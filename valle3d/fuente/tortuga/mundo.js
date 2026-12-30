@@ -64,7 +64,7 @@ export const ALMENDRO = { en: [-8.6, 90.2], pericos: [[-8.2, 6.92, 91], [-9.6, 6
 /** El suelo: arena con dunas y riscos; en ella, la piel en sombra bajo el borde, la junta entre las placas y, desde los 31 metros, la roca del arrecife en franjas. */
 export const SUELO = {
   nieve: 99, roca: '0.', senda: '', dureza: '0.',
-  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe; uniform float uGala;\n',
+  cabeza: 'float elipse(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); } float da2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }\nuniform vec3 uLuz, uLuzDe; uniform float uGala;\nvec3 escamaDe(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), n = i + g, o = .5 + (vec2(da2(n), da2(n + 31.7)) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = n; } else if (d < b) b = d; } return vec3(a, b - a, da2(id + 5.3)); }\n',
   claro: '.7*pis',
   encima: '',
   brillo: '',
@@ -78,6 +78,10 @@ export const SUELO = {
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       piedra = mix(piedra, mix(vec3(.050,.085,.085), vec3(.095,.135,.120), bn), cu); piedra = mix(piedra, mix(vec3(.046,.030,.018), vec3(.098,.064,.033), bn), al*smoothstep(14.6, 15.6, P.y)); if (P.y > 15. && al > .5) { float gi = atan(P.z + 8., P.x - 3.)*21., ra = ruido(vec2(gi, P.y*.16 + 3.))*.6 + ruido(vec2(gi*2.7 + 9., P.y*.22))*.4; piedra = mix(piedra, vec3(.20,.085,.022)*(.8 + .5*bn), smoothstep(.50, .62, ra)*.65); piedra *= .82 + .30*smoothstep(.0, .35, fract(P.y*.62 + an*.5)); } // (839) entre escudo y escudo, el carey de abajo: castaño y mate
+      // Y sobre él, su piel: escamas gruesas, cada una con su tono y su bulto, y la junta más clara. Es el muro por donde pasa el camino, y de cerca se veía liso.
+      float pie = al*smoothstep(14.8, 15.8, P.y)*(1. - ar); if (pie > .01) { vec2 qp = vec2(atan(P.z + 8., P.x - 3.)*27., P.y*.92 + ruido(P.xz*.3)*.6); float pq = max(length(dFdx(qp)), length(dFdy(qp))); if (pq < 1.) { vec3 ce = escamaDe(qp); float ve = smoothstep(.55, .12, pq)*pie, ju = smoothstep(.15 + pq*.5, .02, ce.y), co = smoothstep(.0, .30, ce.y);
+        piedra = mix(piedra, mix(vec3(.155,.074,.034), vec3(.30,.158,.068), ce.z*.65 + bn*.35)*(.74 + .36*co), ve*.85); piedra = mix(piedra, vec3(.44,.285,.145), ju*ve*.55);
+        vec3 dX = dFdx(vMundo), dY = dFdy(vMundo), r1 = cross(dY, nm), r2 = cross(nm, dX); float de = dot(dX, r1), al2 = co*.17 - ce.x*ce.x*.14 + .03*bn; vec3 gr = sign(de)*(dFdx(al2)*r1 + dFdy(al2)*r2)/max(abs(de), 1e-6); nm = normalize(nm - gr*ve/(1. + .8*length(gr))); } }
       // El banco de arena donde descansa la cabeza: la misma arena, apenas más tostada donde guarda humedad. Ni manchas ni hierba.
       { float ban = 1. - al; vec3 lim = mix(vec3(.90,.745,.485), vec3(.80,.635,.40), smoothstep(.35, .75, cn*.7 + an*.3)*.8); piedra = mix(piedra, lim, ban); }
       // Debajo del borde no hay carey sino su panza, en sombra.

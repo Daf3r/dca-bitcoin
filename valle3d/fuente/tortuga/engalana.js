@@ -1,6 +1,7 @@
 // (837) La tortuga en fiestas. Lo que se pone va en su propio archivo (`fiestas-mar.js`) y se pide con el valle ya pintado, solo el día que hay fiesta (aparte.js). Sale de la fecha, no del turno: dura el día entero. Toma el lugar de ../engalana.js.
 import * as T from 'three';
 import { hay, trae } from './aparte.js';
+import { criaQueLlega } from './cria-llega.js';
 import { porAqui } from './fiesta-que-llega.js';
 import { U } from './materiales.js';
 import { saludo } from './saludo.js';
@@ -17,7 +18,8 @@ const TARDA = (cual) => (cual === 'meta' ? 14 : 4.4);
  * `compila` prepara unas piezas sin detener la pantalla; `calma()`, si hay que saltarse las animaciones; `vive()`, si el valle sigue ahí.
  */
 export function engalana({ compila = async () => {}, calma = () => false, vive = () => true, pide = () => {} } = {}) {
-  const G = new T.Group(), puestas = new Map();
+  const G = new T.Group(), puestas = new Map(), nina = criaQueLlega({ hay, trae, compila, vive, pide });
+  G.add(nina.grupo);
   let taller = hay(PIEZAS), vienen = false, directa = false, tocan = [], dia = '', calla = 0;
   /** El nombre con que se guarda: septiembre cambia cada día, porque cada día llega una lancha. */
   const llave = (q) => (q === 'patria' ? `patria ${dia}` : q);
@@ -57,6 +59,7 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
       const hasta = (x, y, d) => x + Math.sign(y - x) * Math.min(d, Math.abs(y - x));
       calla = hasta(calla, tocan.includes('calla') ? 1 : 0, dt / 4);
       U.uCalla.value = paso(0, 1, calla);
+      nina.mueve(U.uReloj.value, doce);
       if (!puestas.size) return;
       const s = U.uReloj.value, ala = saludo(s, Math.max(U.uDuerme.value, U.uCalla.value));
       for (const [k, g] of puestas) {
@@ -65,11 +68,16 @@ export function engalana({ compila = async () => {}, calma = () => false, vive =
         if (!g.espera && (g.entra.value !== g.va || !g.va)) { g.pasa(hasta(g.entra.value, g.va, dt / g.tarda)); if (!g.entra.value && !g.va) suelta(k, g); }
       }
     },
+    /** Tocaron una tortuga: contesta, y su nombre sale en el letrero. `cerca(p, r)`: si el dedo cae a menos de `r` metros de ese punto. */
+    toca: (cerca) => nina.toca(cerca, U.uReloj.value),
+    /** Dónde tiene la cabeza la de ese nombre, para ponerle ahí su letrero. */
+    cabeza: (nombre) => nina.cabeza(nombre),
     // La foto espera el taller sin cambiar la fiesta de la escena mientras llega.
     prepara() {
       if (!taller) return trae(PIEZAS).then((m) => { if (vive()) taller = m; });
     },
     baja() {
+      nina.baja();
       if (taller || vienen || !tocan.length) return;
       vienen = true;
       trae(PIEZAS).then((m) => { taller = m; if (vive()) { acomoda(directa || calma()); pide(); } }).catch(() => {}).finally(() => { vienen = false; });

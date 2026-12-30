@@ -29,7 +29,7 @@ export function dePlaca(x, z) {
 }
 /** Hasta dónde llega una placa desde su centro, hacia `a`: la mitad del camino a la vecina, o el anillo de la orilla. [largo, de quién es la junta] */
 const DENTRO = 0.885;
-const alcance = (k, a) => {
+export const alcance = (k, a) => {
   const [px, pz] = PLACAS[k], dx = sin(a), dz = cos(a), A = (dx / 0.85) ** 2 + (dz / 0.95) ** 2, B = (px * dx) / 0.85 ** 2 + (pz * dz) / 0.95 ** 2, D = (px / 0.85) ** 2 + (pz / 0.95) ** 2 - DENTRO ** 2; let l = (-B + Math.sqrt(max(0, B * B - A * D))) / A, de = -1;
   for (const [i, [x, z]] of PLACAS.entries()) { const X = (x - px) * 1.05 ** 2, Z = (z - pz) * 1.12 ** 2, q = X * dx + Z * dz; if (i === k || q <= 0) continue; const t = (X * (x - px) + Z * (z - pz)) / 2 / q; if (t < l) { l = t; de = i; } }
   return [l, de];

@@ -1,5 +1,7 @@
 // (830) La tortuga: su caparazón de carey, las aletas, la cabeza, la panza y la cola. La forma, en forma.js; la piel, en pellejo.js; lo que se mueve, en respira.js.
 import * as T from 'three';
+import { cabezaDe } from './cabeza-forma.js';
+import { Cuerpo, placaDePiel, tinte } from './cuerpo.js';
 import { FORMA } from './forma.js';
 import { OJO } from './mirada.js';
 import { cuenca, hunde, ojo } from './parpados.js';
@@ -81,38 +83,6 @@ export function carey(cu) {
 }
 
 // ── El cuerpo ──
-/** Junta las piezas del cuerpo en una sola malla. Cada punto lleva su color y su `cuero`: [a lo largo, a lo ancho, cuántas escamas, a quién obedece]. */
-class Cuerpo {
-  constructor() { this.g = []; this.m = new T.Matrix4(); }
-  en(donde, f) { const a = this.m; this.m = a.clone().multiply(new T.Matrix4().compose(new T.Vector3(donde.x ?? 0, donde.y ?? 0, donde.z ?? 0), new T.Quaternion().setFromEuler(new T.Euler(donde.rx ?? 0, donde.ry ?? 0, donde.rz ?? 0, 'YXZ')), new T.Vector3(donde.s ?? donde.sx ?? 1, donde.s ?? donde.sy ?? 1, donde.s ?? donde.sz ?? 1))); f(); this.m = a; }
-  /** `piel(i)` → [u, v, escamas]; `cierra(i)`, en los párpados: 10 más lo que gira al cerrarse, y el signo dice cuál (respira.js). */
-  pon(geo, color, { piel = () => [0, 0, 0], cierra = null } = {}) {
-    const g = geo.index ? geo : geo.setIndex([...Array(geo.attributes.position.count).keys()]), n = g.attributes.position.count, c = color instanceof Float32Array ? color : new Float32Array(n * 3), s = new Float32Array(n * 4);
-    if (c !== color) { const k = new T.Color(color); for (let i = 0; i < n; i++) k.toArray(c, i * 3); }
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-    g.applyMatrix4(this.m); const p = g.attributes.position; for (let i = 0; i < n; i++) s.set([...piel(i), pesoDe(p.getX(i), p.getY(i), p.getZ(i))], i * 4);
-    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('cuero', new T.BufferAttribute(s, 4)); g.setAttribute('cierra', new T.BufferAttribute(Float32Array.from({ length: n }, (_, i) => cierra?.(i) ?? 0), 1)); this.g.push(g);
-  }
-  esfera(r, color, donde, { n = 16, ...o } = {}) { this.en(donde, () => this.pon(new T.SphereGeometry(r, n, Math.round(n * 0.66)), color, o)); }
-  malla(material) {
-    const n = this.g.reduce((s, g) => s + g.attributes.position.count, 0), q = this.g.reduce((s, g) => s + g.index.count, 0), G = new T.BufferGeometry(), ix = new (n > 65535 ? Uint32Array : Uint16Array)(q);
-    for (const [k, w] of [['position', 3], ['normal', 3], ['color', 3], ['cuero', 4], ['cierra', 1]]) { const a = new Float32Array(n * w); let v = 0; for (const g of this.g) { a.set(g.attributes[k].array, v); v += g.attributes[k].array.length; } G.setAttribute(k, new T.BufferAttribute(a, w)); }
-    let v = 0, b = 0; for (const g of this.g) { for (const i of g.index.array) ix[v++] = i + b; b += g.attributes.position.count; } G.setIndex(new T.BufferAttribute(ix, 1));
-    return new T.Mesh(G, material);
-  }
-}
-const tinte = (a, b, k) => `#${new T.Color(a).lerp(new T.Color(b), tope(k)).getHexString()}`;
-/** Una placa redondeada que descansa en la piel: ahí queda lisa y con su canto. `M4` la pone; `a` y `b`, su medio largo y su medio ancho. */
-function placaDePiel(c, M4, a, b, color, canto, { n = 6, alto = 0.24, giro = 0 } = {}) {
-  const F = [[1.03, -0.5], [1, 0.3], [0.9, 0.75], [0.62, 1], [0.01, 1.08]], Q = 24, g = manta(F.length, Q, (i, l) => { const t = (i / Q) * ARO + giro, k = Math.cos(Math.PI / n) / Math.cos(((((t - giro) % (ARO / n)) + ARO / n) % (ARO / n)) - Math.PI / n), r = mezcla(1, k, 0.62) * F[l][0]; return [Math.cos(t) * r * a, F[l][1] * alto, Math.sin(t) * r * b, l < 2 ? canto : color]; });
-  alDerecho(g[0], (i) => (i % F.length > 2 ? { x: 0, y: 1, z: 0 } : null)); cose2(g[0], F.length, Q); g[0].applyMatrix4(M4);
-  // Cada escudo cuenta sus anillos desde su centro, como una placa del carey, pero sin la miel (-0.75: pellejo.js).
-  const id = (escudos = (escudos + 1) % 97) * 10; c.pon(...g, { piel: (i) => { const t = (Math.floor(i / F.length) / Q) * ARO, r = Math.min(1, F[i % F.length][0]); return [id + Math.cos(t) * r, Math.sin(t) * r, -0.75]; } });
-}
-let escudos = 0;
-/** Cose el principio y el final de una manta que da la vuelta por columnas. */
-function cose2(g, filas, cols) { const N = g.attributes.normal; for (let j = 0; j < filas; j++) { const a = j, b = cols * filas + j, v = [0, 1, 2].map((k) => N.array[a * 3 + k] + N.array[b * 3 + k]), L = Math.hypot(...v) || 1; for (const q of [a, b]) N.setXYZ(q, v[0] / L, v[1] / L, v[2] / L); } }
-
 /** Una aleta: larga, con el canto de adelante grueso, piel por las dos caras y sus placas grandes en hilera, también por debajo. `cara`: hacia dónde mira su lado de arriba. */
 function aleta(c, A, cara = [0, 1, 0], { placas = 14, debajo = false, conLapas = [] } = {}) {
   const NA = new T.Vector3(...cara).normalize(), K = new T.CatmullRomCurve3(A.map(([x, z, y, r]) => new T.Vector3(x, y - r * 0.4, z))), largo = K.getLength(), N = 44, S = 30;
@@ -137,19 +107,8 @@ const suaveT = (k) => k * k * (3 - 2 * k);
 const CAB = { x: 8, y: 13.82, z: 41.2, ry: -0.22, rx: -0.05, s: 1.1 };
 /** La cabeza por anillos: [alto del centro, z, medio ancho, hacia arriba, hacia abajo]. La nariz es corta y redonda. */
 const ANILLOS = [[0.3, -7.2, 2.4, 2.2, 2], [0.6, -5.3, 4.9, 4.2, 3.8], [1, -2.4, 6.6, 5.6, 5.1], [0.8, 0.8, 6.9, 5.7, 5], [0.2, 3.5, 6.3, 4.5, 4.6], [-0.35, 5.7, 5.2, 3.05, 3.8], [-0.85, 7.5, 3.75, 2.05, 2.75], [-1.1, 8.6, 2.3, 1.32, 1.72], [-1.18, 9.02, 1.2, 0.72, 0.9], [-1.2, 9.16, 0.004, 0.004, 0.004]];
-const anillo = (() => { const c = [0, 2, 3, 4].map((k) => new T.CatmullRomCurve3(ANILLOS.map((a) => new T.Vector3(a[1], a[k], 0)), false, 'centripetal')); return (t) => { const [y, w, a, b] = c.map((q) => q.getPoint(t)); return [y.y, y.x, w.y, Math.max(0.003, a.y), Math.max(0.003, b.y)]; }; })();
-/** Dónde toca la cara quien viene de frente por (x, y): su z. */
-function frente(x, y) {
-  const dentro = (t) => { const [cy, , w, a, b] = anillo(t), v = (y - cy) / (y > cy ? a : b); return (x / w) ** 2 + v * v <= 1; };
-  for (let i = 100; i > 0; i--) if (dentro(i / 100)) { let a = i / 100, b = Math.min(1, a + 0.01); for (let k = 0; k < 12; k++) { const m = (a + b) / 2; if (dentro(m)) a = m; else b = m; } return anillo(a)[1]; }
-  return 0;
-}
-/** Un punto de la cara y hacia dónde mira ahí su piel. */
-function enCara(x, y) { const e = 0.12, z = frente(x, y), n = new T.Vector3(-(frente(x + e, y) - frente(x - e, y)) / (2 * e), -(frente(x, y + e) - frente(x, y - e)) / (2 * e), 1).normalize(); return { p: new T.Vector3(x, y, z), n }; }
+const { anillo, enCara, anilloEn, dentro } = cabezaDe(ANILLOS);
 const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, CAB.y, CAB.z), new T.Quaternion().setFromEuler(new T.Euler(CAB.rx, CAB.ry, 0, 'YXZ')), new T.Vector3(CAB.s, CAB.s, CAB.s)); return m; })();
-/** El anillo de la cabeza que pasa por ese z. */
-const anilloEn = (() => { const T = Array.from({ length: 601 }, (_, i) => anillo(i / 600)); return (z) => { let a = 0, b = 600; while (b - a > 1) { const m = (a + b) >> 1; if (T[m][1] < z) a = m; else b = m; } const k = tope((z - T[a][1]) / (T[b][1] - T[a][1] || 1)); return T[a].map((v, i) => mezcla(v, T[b][i], k)); }; })();
-const dentro = (p) => { if (p.z < ANILLOS[0][1] || p.z > ANILLOS.at(-1)[1]) return 1; const [cy, , w, a, b] = anilloEn(p.z), v = (p.y - cy) / (p.y > cy ? a : b); return (p.x / w) ** 2 + v * v - 1; };
 const CUENCA = cuenca(OJO, dentro);
 /** Lo que necesita saber quien los mueve (respira.js): de cada ojo, su centro y el eje sobre el que gira su párpado. */
 const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enMundo).toArray() }));
@@ -206,7 +165,7 @@ function costados(c) {
 }
 /** La tortuga entera, menos lo que crece encima. */
 export function tortuga() {
-  const c = new Cuerpo();
+  const c = new Cuerpo(pesoDe);
   carey(c);
   // El cuello, con sus pliegues: sale chato por debajo del borde, como en las de verdad, y así el camino le pasa por encima.
   { const K = new T.CatmullRomCurve3([[3, 11.8, 4], [4, 12, 16], [5.4, 12, 25], [6.8, 12.6, 31.5], [8, 14, 38.4]].map((p) => new T.Vector3(...p))), N = 78, S = 34, uv = [], g = manta(S + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), l = new T.Vector3(d.z, 0, -d.x).normalize(), n = new T.Vector3().crossVectors(d, l).normalize(), a = (j / S) * ARO - Math.PI / 2, s = Math.sin(a), surco = (1 - Math.abs(Math.sin(t * 40 + 0.4 * Math.sin(a * 2)))) ** 1.7 * paso(0.55, 0.66, t), r = mezcla(mezcla(9.4, 6, tope(t / 0.72)), 4.9, tope((t - 0.72) / 0.28)) * (1 - 0.13 * surco), b = paso(-0.2, -0.55, s); const chato = s > 0 ? mezcla(0.62, 1, paso(29.5, 38, q.z)) : mezcla(0.66, 0.78, paso(24, 33, q.z)); // la papada queda dentro de la cabeza
