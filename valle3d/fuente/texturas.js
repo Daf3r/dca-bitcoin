@@ -237,20 +237,30 @@ export const conTrama = (capa, { k = 1, bulto = k, veta = 0, donde = '1.', escal
   color: `vec3 gT; vec2 tT = grano(vMundo*${escala.toFixed(3)}, nm, ${CAPAS[capa] === undefined ? capa : `${CAPAS[capa]}.`}, ${veta}., gT); float dT = ${donde}; vec2 mT = manchas(vMundo); diffuseColor.rgb *= 1. + uTrama.x*dT*(tT.x*${k.toFixed(2)} + mT.x*.22 + mT.y*vec3(.08, .01, -.09));`,
   normal: `nm = normalize(nm - gT*dT*uTrama.y*${(2.6 * bulto).toFixed(2)});`,
 });
+/** (878) Las paredes encaladas no llegan enteras a viejas: por el pie, a trozos, el repello se cae y asoma de qué está hecha la pared. Solo lo calcula lo que es de cal. */
+const { bajoCal = { capa: 'ladrillo', color: [0.4, 0.21, 0.11] } } = DEL_MUNDO;
+const SALTADO = bajoCal && /* glsl */ `if (capaP == ${CAPAS.cal}.) {
+    vec3 nP = abs(normalize(cross(xP, yP))); vec2 uP = vec2(nP.x > nP.z ? vLugar.z : vLugar.x, vLugar.y); float aP = vTexto.z*2.55;
+    float finoP = textureLod(uGrano, vec3(uP*.13, ${CAPAS.ruido}.), 0.).r, salP = textureLod(uGrano, vec3(uP*vec2(.036, .050), ${CAPAS.ruido}.), 0.).g + (finoP - .5)*.10 + .055*smoothstep(1.5, .2, aP) - .3*smoothstep(1., 2.2, aP) - nP.y;
+    float caeP = smoothstep(.615, .621, salP);
+    if (caeP > 0.) { vec3 gB; vec2 tB = granoDe(vLugar, xP, yP, cross(xP, yP), ${CAPAS[bajoCal.capa]}., 0., gB); cP = mix(cP, vec3(${bajoCal.color.map((c) => c.toFixed(3)).join(',')})*(1. + tB.x*1.3 + mP.x*.4)*mix(.55, 1., smoothstep(.619, .640, salP)), caeP); gP = mix(gP, gB, caeP); }
+    else cP *= 1. + .10*smoothstep(.596, .615, salP); // el canto del repello, donde se quebró
+  }`;
 /** Lo que \`mate()\` le pone a toda pieza de \`Modelo\`: \`piel\` es (material, veta, canto, altura sobre su base). */
 export const PIEL_V = 'attribute vec4 piel; varying vec3 vTexto, vLugar;';
 export const PIEL_F = 'varying vec3 vTexto, vLugar; uniform mat4 modelViewMatrix;';
-export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*32.), piel.zw); vLugar = position;';
+export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*64.), piel.zw); vLugar = position;';
 export const PONE_F = /* glsl */ `
 float cualP = floor(vTexto.x + .5);
 if (cualP > .5 && uTrama.x > 0.) {
-  float vetaP = floor(cualP/32.), capaP = cualP - vetaP*32.; vec3 xP = dFdx(vLugar), yP = dFdy(vLugar), gP; vec2 tP = granoDe(vLugar, xP, yP, cross(xP, yP), capaP, vetaP, gP), mP = manchas(vLugar);
+  float vetaP = floor(cualP/64.), capaP = cualP - vetaP*64.; vec3 xP = dFdx(vLugar), yP = dFdy(vLugar), gP; vec2 tP = granoDe(vLugar, xP, yP, cross(xP, yP), capaP, vetaP, gP), mP = manchas(vLugar);
   vec3 cP = diffuseColor.rgb; float kP = MODO[int(capaP)].y;
   cP *= 1. + uTrama.x*(tP.x*1.05 + mP.x*.34*kP);
   // Un tono más cálido o más frío, no solo más claro o más oscuro.
   cP *= 1. + uTrama.x*mP.y*kP*vec3(.13, .02, -.15);
   // El canto gastado, donde más roza: a trozos.
   cP = mix(cP, cP*1.22 + .045, uTrama.w*smoothstep(.35, .8, vTexto.y + tP.y*.9 + mP.y*.5)*step(.01, vTexto.y)*.8);
+  ${SALTADO}
   // La humedad y la tierra que sube por el pie.
   float pieP = smoothstep(.75, .0, vTexto.z*2.55 + (mP.x + tP.x)*.55); cP = mix(cP, cP*vec3(.60, .57, .44), uTrama.z*pieP*.75);
   diffuseColor.rgb = cP;

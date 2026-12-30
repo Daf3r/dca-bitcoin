@@ -3,6 +3,8 @@
 const { floor, abs, min, max, sin, cos, sqrt, PI } = Math, paso = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const DEL_MUNDO = {
   fuerza: 0.75,
+  /** Debajo del repello hay piedra. */
+  bajoCal: { capa: 'ladrillo', color: [0.4, 0.34, 0.25] },
   capas: {
     /** Piedra labrada: los golpes del cincel, en tandas que van cada una para su lado, y algún poro. */
     piedra: { lado: 1.9, color: 0.95, relieve: 1.05, haz: ({ nube, celdas, de }) => {

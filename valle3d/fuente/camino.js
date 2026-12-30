@@ -56,6 +56,10 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
         #ifdef USE_COLOR
           claro = smoothstep(.42, .62, max(vColor.r, vColor.g)); enc = mix(enc, vColor.rgb*vec3(1.35, 1.02, .62)*1.1, claro);
+          // (878) El vidrio refleja: el cielo por arriba, lo verde por abajo, y una franja clara en diagonal que se corre al moverse quien mira.
+          if (claro < .9) { vec3 nV = normalize(cross(dFdx(vMundo), dFdy(vMundo))), dV = normalize(vMundo - cameraPosition), rV = reflect(dV, nV); vec2 uV = vec2(abs(nV.x) > abs(nV.z) ? vMundo.z : vMundo.x, vMundo.y);
+            float hV = smoothstep(-.05, .16, rV.y + .05*sin(rV.x*17. + rV.z*9.) + .03*sin(rV.x*41. + 1.)), kV = (1. - claro)*step(abs(nV.y), .5), fV = fract(uV.x*.42 + uV.y*.30 + dot(cameraPosition.xz, vec2(.021, .013))), bV = smoothstep(.30, .33, fV)*smoothstep(.52, .49, fV) + smoothstep(.57, .59, fV)*smoothstep(.65, .63, fV);
+            outgoingLight = mix(outgoingLight, mix(vec3(.030,.075,.060), mix(vec3(.16,.40,.55), uNiebla, .45), hV), kV*(.34 + .50*pow(1. - abs(dot(dV, nV)), 2.5))); outgoingLight += uNiebla*bV*kV*(.09 + .19*hV); }
         #endif
         if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
