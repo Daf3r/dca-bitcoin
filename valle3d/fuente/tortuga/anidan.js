@@ -114,6 +114,12 @@ export function sePone(v, t, C, k, s, suelo) {
 }
 
 // ── La huella ──
+/** Las paredes de lo hundido: `alto`, en metros, y `aqui`, cuánto se ve. La que da al sol o a la luna sale clara, y la otra, en sombra. */
+const PAREDES = `{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec3 gr = (dFdx(alto)*r1 + dFdy(alto)*r2)*sign(de)/max(abs(de), 1e-7)*aqui;
+      #if NUM_DIR_LIGHTS > 0
+      vec3 sol = (vec4(directionalLights[0].direction, 0.)*viewMatrix).xyz; float da = clamp(-dot(gr.xz, normalize(sol.xz + 1e-4)), -1., 1.); diffuseColor.rgb *= 1. + da*(da > 0. ? .22 : .62);
+      #endif
+      nm = normalize(nm - gr); }`;
 /** Lo que va dejando: las marcas de las aletas, donde de verdad se apoyó, y el surco de la panza. Una marca sale cuando ella ya le pasó por encima y se borra después, del mar para arriba. */
 function huella(v, C, suelo) {
   const m = new Modelo(), hay = [], tono = [], por2 = [], P = [], I = [], { talla, h: hombro } = C, F = PASO[v.k], fin = v.T[6];
@@ -148,11 +154,7 @@ function huella(v, C, suelo) {
     color: `float t = vHay.y + .16*(ruido(vHay.zw*vec2(3.4, 3.4)) - .5) + .08*(ruido(vMundo.xz*11.) - .5), raya = ruido(vec2(vHay.z*15., vHay.w*.9)), adentro = smoothstep(.66, .34, t), aqui = smoothstep(1., .78, t);
       diffuseColor.rgb *= mix(vec3(1.02,.94,.70), vec3(.70,.57,.36), adentro)*(.92 + .16*raya*adentro); diffuseColor.a = vHay.x*aqui*(.42 + .44*adentro);
       float alto = .17*smoothstep(.18, .70, vHay.y) - .05*smoothstep(.72, 1., vHay.y);`,
-    normal: `{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec3 gr = (dFdx(alto)*r1 + dFdy(alto)*r2)*sign(de)/max(abs(de), 1e-7)*aqui;
-      #if NUM_DIR_LIGHTS > 0
-      vec3 sol = (vec4(directionalLights[0].direction, 0.)*viewMatrix).xyz; float da = clamp(-dot(gr.xz, normalize(sol.xz + 1e-4)), -1., 1.); diffuseColor.rgb *= 1. + da*(da > 0. ? .22 : .62);
-      #endif
-      nm = normalize(nm - gr); }`,
+    normal: PAREDES,
   }));
   o.receiveShadow = true; o.renderOrder = 1; o.frustumCulled = false; return { o, pon: (t) => { va.value = t; } };
 }
@@ -209,7 +211,7 @@ function tirada(v, C, suelo) {
   } };
 }
 
-export { ASIENTA, cuerpoDe, DE_LUNA, posturaSuave };
+export { ASIENTA, cuerpoDe, DE_LUNA, PAREDES, posturaSuave };
 /** Las dos playas. `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
   const G = new T.Group(), sitios = [['frente', piso, () => true], ['atras', arena, () => ATRAS.libre()]].map(([playa, suelo, sale]) => ({ playa, suelo, sale, hay: null, toque: -99, G: new T.Group() }));

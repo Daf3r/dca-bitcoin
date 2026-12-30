@@ -34,9 +34,10 @@ Es la misma malla de las seis que cruzan la playa de día (`vida-playa.js: herma
 ## La arribada (`arribada.js`)
 Veinte carriles, y por cada uno sube una golfina cada diez minutos: hay de ocho a veinte a la vez. Cada una hace lo mismo que Lola, con sus mismas cuentas (`anidan.js: sePone`): sube, hace su cama, abre el hoyo, pone, lo tapa y se va. Lola viene entre ellas, y responde si la tocas.
 - **Ninguna toca a otra** ni a una mata, una piedra o la lancha. Los carriles y sus salidas están en `CARRILES`; si cambias la playa o su paso, saca otros con `node valle3d/carriles-arribada.mjs`.
-- **Son un poco más chicas que Lola**, tres cuartos, para que quepan. Van con menos triángulos (`simplifica`) y en una sola malla: cada una trae su postura en sus atributos (`piel-de-tortuga.js: pielDeMuchas`). Al que quita triángulos se le enseña la cabeza más grande de lo que es, y así le cuida la cara.
+- **Cada una es distinta** (`SUYO`): del 60 al 80 % de Lola, con su tono —oliva, café, gris o casi negro—, una o dos placas más claras, algas en la orilla, percebes en algunas y, a la que ya hizo su cama, arena en el lomo. Todo sale de su número de carril, sin otra malla.
+- **Dos mallas**: de lejos, una ligera (`simplifica`, con la cabeza agrandada para que le cuide la cara); las cuatro que queden a menos de 27 metros de quien mira, la entera, porque la ligera enseña picos en la orilla. Cada una trae su postura en sus atributos (`piel-de-tortuga.js: pielDeMuchas`).
 - **De lejos les da más la luna**: la arena es de su mismo tono y desde la tele se perdían.
-- **Sus huellas** son dos hileras de comas, una y después la otra, con su montoncito de arena detrás. Se borran antes de que suba la siguiente.
+- **Sus huellas** son hoyos en dos hileras, uno y después el otro, con su pared clara y su pared en sombra (`anidan.js: PAREDES`) y el roce de la panza en medio. Desde lejos se juntan y se lee el camino. Se borran antes de que suba la siguiente.
 - **Esas noches no anida otra especie adelante**, de las ocho en adelante. En las fiestas de agosto y el 14 y el 15 de septiembre no hay arribada.
 
 En la vida real, en El Salvador las golfinas anidan casi siempre solas; las arribadas grandes son de Costa Rica, Nicaragua y México. Aquí es un regalo de este mapa: si se escribe un texto sobre ella, que no diga que pasa en las playas del país.
@@ -47,7 +48,12 @@ Las horas, los letreros y las tomas están en `docs/pulido-visual/mapa-tortuga/p
 ## Qué se midió
 `tests/noches_de_la_tortuga.mjs`: las noches caen con las lunas de 2027 y nunca en otra; ninguna visita de las que anidan se cruza con las tortuguitas; las sesenta llegan al mar, sin brincos y a más de 95 cm una de otra. En la arribada, ninguna golfina toca a otra en toda la noche, ninguna brinca, la cría no pasa por ahí y al terminar no queda nadie.
 
-Con todo a la vista a la vez, la noche de las tortuguitas pesa 3.18 M de triángulos y la de la arribada 3.55 M; el tope es 3.6 M.
+Con todo a la vista a la vez, la noche de las tortuguitas pesa 3.18 M de triángulos y la de la arribada 3.48 M; el tope es 3.6 M.
+
+## Lo que ganaron todas las tortugas
+- **El párpado baja parejo.** A medio cerrar, la raya iba en diagonal hacia el pico y parecían enojadas; ahora se ladea un poquito en el camino.
+- **Las escamas salen limpias.** Su relieve se sacaba comparando cada punto con el de al lado, y de cerca se veía a cuadritos. Ahora la cuesta se calcula exacta (`celda`: `deA`, `deB`).
+- **De noche el palmar se apaga** y tira al azul de la arena (`arboleda.js: DE_NOCHE`).
 
 ## Ojo con los sombreadores
 Al compilar para la app se acortan los textos de los sombreadores. Un `.replace()` sobre uno de ellos funciona en las fotos y falla en la app: la primera arribada salió ahí sin tortugas, solo con sus huellas. Lo que cambia entre dos versiones va como parámetro.

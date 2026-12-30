@@ -17,7 +17,9 @@ const mueve = ({ OJOS, BOCA, ALETAS: { frente: F, timon: G }, gira = [0, 0.55, 3
     float w = cuero.w; vec3 n = objectNormal; ${BOCA.baja('w > 1.99 && w < 2.01')}
     if (abs(cierra) > 5.) {
       vec3 C = cierra > 0. ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, A = cierra > 0. ? ${V3(OJOS[1].eje)} : ${V3(OJOS[0].eje)}, Z = cierra > 0. ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; float g = (abs(cierra) - 10.)*uPar, co = cos(g), se = sin(g); vec3 q = transformed - C;
-      q = q*co + cross(A, q)*se + A*dot(A, q)*(1. - co); float fr = dot(q, Z); transformed = C + q - Z*fr*0.32*uPar*smoothstep(.60, .94, fr/max(length(q), .001)); n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
+      q = q*co + cross(A, q)*se + A*dot(A, q)*(1. - co);
+      // A media bajada la raya quedaba en diagonal hacia el pico, con cara de enojo: ladeada un poquito, baja pareja.
+      float la = -sign(cierra)*.9*uPar*(1. - uPar)*clamp((abs(cierra) - 10.)*.8, 0., 1.), cl = cos(la), sl = sin(la); q = q*cl + cross(Z, q)*sl + Z*dot(Z, q)*(1. - cl); n = n*cl + cross(Z, n)*sl + Z*dot(Z, n)*(1. - cl); float fr = dot(q, Z); transformed = C + q - Z*fr*0.32*uPar*smoothstep(.60, .94, fr/max(length(q), .001)); n = n*co + cross(A, n)*se + A*dot(A, n)*(1. - co);
     }
     // Al cerrarse, el globo se mete y el párpado queda llano: si no, dormida tenía dos pelotas.
     if (cuero.z > 2.5 && cuero.z < 4.5) { vec3 C = cuero.z < 3.5 ? ${V3(OJOS[1].c)} : ${V3(OJOS[0].c)}, Z = cuero.z < 3.5 ? ${V3(OJOS[1].ve)} : ${V3(OJOS[0].ve)}; transformed -= Z*max(dot(transformed - C, Z), 0.)*.42*uPar; }
@@ -38,13 +40,14 @@ const cabezaV = ({ BOCA }, trae = POSE) => `attribute vec4 cuero; attribute floa
 const cabezaF = ({ BOCA }) => `varying vec3 vPiel, vSuyo; uniform vec3 uLuz, uLuzDe, uAguaBaja, uBrillo; uniform vec2 uMira; uniform float uReloj, uMoja, uBoca; ${BOCA.cabeza}
   ${RUIDO}
   float rampa(float a, float b, float x){ float u = clamp((x - a)/(b - a), 0., 1.); return 6.*u*(1. - u)/(b - a); }
-  vec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62; float d = length(g + o - f); if (d < a) { b = a; a = d; id = i + g; } else if (d < b) b = d; } return vec3(a, b - a, azar1(id)); }`;
+  vec2 deA, deB; // hacia dónde quedan las dos más cercanas: con eso la cuesta de la escama sale exacta, y no a cuadritos
+  vec3 celda(vec2 p){ vec2 i = floor(p), f = fract(p), id = vec2(0.); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = .5 + (azar2(i + g) - .5)*.62, v = g + o - f; float d = length(v); if (d < a) { b = a; deB = deA; a = d; deA = v/max(d, .001); id = i + g; } else if (d < b) { b = d; deB = v/max(d, .001); } } return vec3(a, b - a, azar1(id)); }`;
 /** La piel: escamas suaves; el carey, con sus rayos; el peto, con sus placas; y los ojos de la familia (mirada.js). */
 const color = ({ BOCA, pinta }) => `vec3 base = diffuseColor.rgb; float relieve = 0., brilla = 0., propia = 0., esCarey = 0.; vec2 cuesta = vec2(0.); float metro = length(fwidth(vSuyo));
     if (vPiel.z > -.5 && vPiel.z < 2.5) {
       vec2 q = vPiel.xy/${pinta.escama}; vec3 ce = celda(q); float fina = fwidth(q.x) + fwidth(q.y), orilla = fwidth(ce.y), hay = smoothstep(.25, .75, vPiel.z), junta = smoothstep(.13 + fina*.4 + orilla*.7, .02 - orilla*.7, ce.y)*(1. - smoothstep(.5, 1.2, fina)), poro = ruido(vSuyo.xy*9. + vSuyo.z*7.) - .5;
       ${pinta.piel}
-      cuesta = hay*smoothstep(.9, .3, fina)*(.030*rampa(.03, .30, ce.y)*vec2(dFdx(ce.y), dFdy(ce.y)) - .012*rampa(.05, .55, ce.x)*vec2(dFdx(ce.x), dFdy(ce.x))); relieve = .006*poro*smoothstep(.05, .015, metro);
+      { vec2 cu = .030*rampa(.03, .30, ce.y)*(deA - deB) + .012*rampa(.05, .55, ce.x)*deA; cuesta = hay*smoothstep(.9, .3, fina)*vec2(dot(cu, dFdx(q)), dot(cu, dFdy(q))); } relieve = .006*poro*smoothstep(.05, .015, metro);
       // El pecho: por delante, el cuello lleva las mismas placas del peto, más chicas mientras más arriba. Dos por hilera, y su junta honda.
       if (vPiel.x > 39.5 && vPiel.x < 44.5) {
         float de = min(abs(vPiel.y + 2.356), abs(vPiel.y - 7.069)), fi = vPiel.x*1.45 + .10*sin(de*4.), y = abs(fract(fi) - .5), l = abs(de - .62*step(.5, fract(floor(fi)*.5))), j = min((.5 - y)*.95, l), an = fwidth(j), pe = 1. - smoothstep(.0, .55, vPiel.z);
@@ -93,10 +96,10 @@ export const pielBajoElAgua = (E, P) => mate({ uniforms: { ...P, uAguaBaja: UA.u
     float K = smoothstep(.10, .85, uHunde), hon = smoothstep(.5, 5.2, vHondo)*K; outgoingLight = mix(outgoingLight, mix(mar*mix(.62, .72, uNoche), mix(suyo, diffuseColor.rgb*mix(vec3(.94,.88,.74), vec3(.20,.24,.34), uNoche), esCarey), .36 + .22*esCarey), hon);
     float mira = max(normalize(cameraPosition - vMundo).y, 0.); diffuseColor.a = mix(exp(-vHondo*.38)*.92*smoothstep(.02, .34, mira), mix(.86, .66, hon), K);`,
 });
-/** (846) La misma piel para muchas a la vez (arribada.js): lo que en una sola es su pose, aquí lo trae cada una en sus atributos. */
-export function pielDeMuchas(E, mas = '') {
-  const suyas = 'attribute vec4 aCab, aAla0, aAla1, aTimon, aResto; vec4 uCab, uAla[2]; vec2 uTuerce; vec3 uTimon; float uPar;', P = pose();
+/** (846) La misma piel para muchas a la vez (arribada.js): lo que en una sola es su pose, aquí lo trae cada una en sus atributos. `suyo` pinta lo de cada una, con su `vUna`. */
+export function pielDeMuchas(E, mas = '', suyo = '') {
+  const suyas = 'attribute vec4 aCab, aAla0, aAla1, aTimon, aResto; vec4 uCab, uAla[2]; vec2 uTuerce; vec3 uTimon; float uPar; varying vec2 vUna;', P = pose();
   return mate({ uniforms: { uMira: P.uMira, uMoja: P.uMoja, uBoca: P.uBoca, uAguaBaja: UA.uAguaBaja, uBrillo: UA.uBrillo } }, {
-    cabezaV: cabezaV(E, suyas), vertice: `vPiel = cuero.xyz; vSuyo = position; uCab = aCab; uAla[0] = aAla0; uAla[1] = aAla1; uTuerce = aResto.xy; uPar = aResto.z; uTimon = aTimon.xyz; ${mueve(E, '*mat3(instanceMatrix)')}`,
-    cabeza: cabezaF(E), color: color(E), normal: NORMAL, brillo: BRILLO + mas });
+    cabezaV: cabezaV(E, suyas), vertice: `vPiel = cuero.xyz; vSuyo = position; uCab = aCab; uAla[0] = aAla0; uAla[1] = aAla1; uTuerce = aResto.xy; uPar = aResto.z; uTimon = aTimon.xyz; vUna = vec2(aTimon.w, aResto.w); ${mueve(E, '*mat3(instanceMatrix)')}`,
+    cabeza: `${cabezaF(E)} varying vec2 vUna;`, color: `${color(E)} ${suyo}`, normal: NORMAL, brillo: BRILLO + mas });
 }

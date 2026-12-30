@@ -45,7 +45,8 @@ export function cuerpoDe(E) {
   /** El cuerpo que lleva debajo: la piel de los lados y el peto, abombado, con sus placas crema. */
   function panza(c) {
     const N = 52, tramo = (F, peto) => {
-      const uv = [], g = manta(F.length, N, (i, j) => { const [x, z] = borde((i / N) * ARO, F[j][0]), y = F[j][1]; uv.push(peto ? [x, z, -4] : [(i / N) * ARO * 3.4, y, 1]); return [x, y, z, peto ? PANZA : tinte(PIEL[1], PANZA, paso(0.2, -0.3, y))]; }), P = g[0].attributes.position.array;
+      const uv = [], g = manta(F.length, N, (i, j) => { const [x, z] = borde((i / N) * ARO, F[j][0]), y = F[j][1]; uv.push(peto ? [x, z, -4] : [(i / N) * ARO * 3.4, y, paso(0, 0.42, y)]); // abajo, donde asoma entre el caparazón y la arena, las escamas salían cortadas, como dientes
+      return [x, y, z, peto ? PANZA : tinte(PIEL[1], PANZA, paso(0.2, -0.3, y))]; }), P = g[0].attributes.position.array;
       alDerecho(g[0], (i) => ({ x: P[i * 3], y: P[i * 3 + 1] - 0.4, z: P[i * 3 + 2] })); cose2(g[0], F.length, N); c.pon(...g, { piel: (i) => uv[i] });
     };
     tramo([[1.0, 0.46], [0.97, 0.1], [0.95, -0.3]], false); tramo([[0.955, -0.26], [0.95, -0.42], [0.86, -0.74], [0.7, -0.98], [0.45, -1.12], [0.2, -1.17], [0.001, -1.18]], true);
