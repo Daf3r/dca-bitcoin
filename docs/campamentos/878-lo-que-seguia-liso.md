@@ -54,8 +54,12 @@ Cada pieza se repitió hasta tres veces. Aquí, algunas de las vueltas:
 - **La portada**: en el reino, la tarima baja cuando el precio va arriba a la derecha. En el remendado, el hielo y la lava flotan debajo del saldo, no detrás. Eran dos de los tres hallazgos del [892](892-retiros-y-saldo-a-la-vista.md); el tercero es el de la cena.
 - **El cartero, en diciembre**: al acabar la siesta, a las 14:11, los hermanos, Puppy y el más chico pasaban por encima de él, porque el camino que deja libre el portal cruzaba justo por donde está parado. Se van por detrás. El 16 de diciembre queda fijo en `tests/los_tres_hermanos.mjs`.
 - **La tablita de la cumbre**: desde la vista de arriba se le mira la espalda, y era una plancha. Ahora son tablas con travesaños y clavos; en el remendado, con un retazo cosido.
+- **Frente a la iglesia**: en la misa de gallo, los domingos y en Ramos, la maestra se le montaba en la cara al osezno al mirarlos desde la plaza. Se corrió hacia la fuente, y el pescador, un paso al lado (`momentos.js`, `guiones.js`).
+- **Un texto**: dos letreros del prado decían «a el más chico». Ahora dicen «al más chico» (`hermanos-3d.js: AL_MAS_CHICO`).
 
 ![La portada y la cena](878/pantalla.webp)
+
+![Frente a la iglesia: arriba, antes; abajo, ahora](878/iglesia.webp)
 
 ![La siesta de diciembre: se van por detrás del cartero](878/cartero.webp)
 
@@ -67,7 +71,7 @@ Cada pieza se repitió hasta tres veces. Aquí, algunas de las vueltas:
 - **El agua quieta de lejos**: el rizo se apaga con la distancia, porque ahí solo haría ruido.
 
 ## Lo que pesa
-- Cada mapa sigue por debajo de sus topes: el reino, 158.3 KB más que el valle (tope, 168), y el remendado, 118.7 (tope, 120). En ese mapa ya no cabe nada nuevo sin quitar algo.
+- Cada mapa sigue por debajo de sus topes: el reino, 158.3 KB más que el valle (tope, 168), y el remendado, 118.8 (tope, 120). En ese mapa ya no cabe nada nuevo sin quitar algo.
 - Las flores nuevas pesan menos que las bolitas de antes.
 - **El agua de cerca**, medida sin tarjeta gráfica, en milisegundos por cuadro: en la portada y en la playa no se distingue de no tenerla; en la laguna, en el PC, es a lo más un 3 % del cuadro, y en el teléfono, un 1 %. Se queda entera en los dos.
 
