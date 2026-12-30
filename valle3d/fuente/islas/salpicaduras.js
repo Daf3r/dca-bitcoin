@@ -24,6 +24,9 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
     }
   }
   golpe(pie,true);
+  // El rocío fino que se desprende de los lados también sigue la parábola.
+  for(let i=0;i<62;i++) agrega(pie,.031+.058*az(),5,TAU*az(),az(),.43+.98*az());
+  const continuas=centros.length/4;
   for(const {X,Y,Z,alto,alcance,eje} of salidas) {
     golpe([X,Y,Z],false);
     const n=t.detalle?34:23;
@@ -31,8 +34,6 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
       agrega(eje(0),.029+.059*az(),4,alcance,(i+.72*az())/n,Math.sqrt(alto/4.905));
     }
   }
-  // El rocío fino que se desprende de los lados también sigue la parábola.
-  for(let i=0;i<62;i++) agrega(pie,.031+.058*az(),5,TAU*az(),az(),.43+.98*az());
 
   const base=new T.SphereGeometry(1,t.detalle?7:6,t.detalle?5:4);
   const g=new T.InstancedBufferGeometry();
@@ -111,6 +112,10 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
   m.name='Gotas de los caños y espuma del salto';
   m.userData.entera=true;
   m.renderOrder=-1;
+  // En seco las instancias de los cuatro desagües tienen opacidad cero.
+  // Tampoco hace falta procesar sus vértices.
+  const todas=g.instanceCount;
+  m.onBeforeRender=()=>{ g.instanceCount=uniforms.islaLluvia.value<=.115?continuas:todas; };
   t.grupo.add(m);
   casco.addEventListener('dispose',()=>{ g.dispose(); material.dispose(); });
 }

@@ -59,6 +59,13 @@ export function juntos(grupo, escala) {
       visibles = -1;
       cercanos = 0;
       const partes = grupo.children.slice(-2), lejos = todos.map(indicesLejanos);
+      // Se conserva la misma posición y la misma ponderación de cada hueso.
+      // El contorno comparte las normales con la piel, también al compactarlas.
+      const [piel,borde]=partes.map(p=>p.geometry.attributes);
+      const n=piel.normal.array, c=piel.color.array;
+      piel.normal=borde.normal=new T.BufferAttribute(Int16Array.from(n,x=>Math.round(T.MathUtils.clamp(x,-1,1)*32767)),3,true);
+      if(c.every(x=>x>=0 && x<=1))
+        piel.color=new T.BufferAttribute(Uint16Array.from(c,x=>Math.round(x*65535)),3,true);
       // Un solo responsable de los índices. El trabajador de detalle desconoce quién entró.
       for (const p of partes) p.userData.entera = true;
       muestra = partes.map((p, i) => tramos(p.geometry, todos, lejos, i));

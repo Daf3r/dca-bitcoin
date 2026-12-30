@@ -231,7 +231,13 @@ class Lote {
     atributo('normal',this.N,3,true);
     atributo('color',this.C,3,true);
     atributo('uv',this.U,2);
-    atributo('fibra',this.F,3);
+    // En las piezas rígidas suelen bastar tres enteros pequeños. Las
+    // telas se reúnen más tarde y las losas aún reciben distancias reales.
+    const datos=this.F.subarray(0,this.vertices*3);
+    if(nombre!=='telas' && nombre!=='sendero de losas' &&
+        datos.every(x=>x>=-128 && x<=127 && Number.isInteger(x)))
+      g.setAttribute('fibra',new T.BufferAttribute(new Int8Array(datos),3));
+    else atributo('fibra',datos,3);
     const orden = new this.I.constructor(this.indices);
     let v=0;
     for (const [k,trozos] of this.trozos.entries()) {
@@ -291,8 +297,8 @@ function articulaciones(lote,material,huesos,desde) {
   pieza.name='aparejos móviles';
   pieza.receiveShadow=true;
   pieza.bind(new T.Skeleton(huesos,huesos.map(()=>new T.Matrix4())),new T.Matrix4());
-  // La gaviota y los peces dan la vuelta a popa y el humo sube desde el muelle.
-  pieza.boundingSphere=new T.Sphere(new T.Vector3(25,32,2),54);
+  // Las gaviotas recorren también los prados y la costa más allá del casco.
+  pieza.boundingSphere=new T.Sphere(new T.Vector3(29,32,12),72);
   // Sus posiciones locales se solapan antes de aplicar cada hueso. El simplificador
   // de figuras estáticas vería las ollas, las alas y el timón en el mismo punto.
   pieza.userData.entera=true;
