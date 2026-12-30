@@ -147,7 +147,7 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
     const t = i / n, h = Math.min(1, t * 1.6), x = mezcla(a.x, cae.x, h), z = mezcla(a.z, cae.z, 1 - (1 - h) ** 2), y = mezcla(a.y, cae.y - 0.1, t ** 1.7);
     for (let j = 0; j <= 4; j++) {
       const s = j / 2 - 1;
-      pos.push(x + s * mezcla(0.85, 1.25, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
+      pos.push(x + s * mezcla(0.95, 1.42, t), y + (1 - s * s) * 0.06, z + (1 - s * s) * 0.34 + 0.12);
       uv.push(s, t * 5);
       tipo.push(1);
       if (i < n && j < 4) {

@@ -1,5 +1,6 @@
 // (860) El río del valle de cerca: se le ve el lecho de cantos, la corriente corre pareja (sin estirarse) y la espuma nace donde topa con una piedra, donde cae y en la orilla.
 import { ALTO, piedrasDelAlto, rocio } from './arroyo-alto.js';
+import { caeCerca } from './caida-cerca.js';
 import { rio as comun } from './camino.js';
 import { GUIJAS } from './guijas.js';
 import { RUIDO } from './materiales.js';
@@ -73,6 +74,7 @@ const vec2 RUMBO[${EN_LA_CORRIENTE.length}] = vec2[](${vec((q) => `vec2(${n(q.tx
       float um = mix(.955, mix(.50, .60, dista), clamp(vT*.95 + estela*.80 + ori*.34 + boca*.95, 0., 1.));
       float es = max(choca, smoothstep(um, um + .20, enc)*mix(.80, 1., vT));
       c = mix(c, uEspuma*mix(vec3(1.), vec3(.42,.52,.68), noche)*(.90 + .12*lomo), clamp(es, 0., 1.)*.92)*mix(1., .74, noche);
+      ${caeCerca('mix(vec3(1.), vec3(.40, .50, .74), uNoche)')}
       ${ALTO}`,
 };
 /** Las que flanquean el salto a la laguna: [punto del río, a qué lado, radio, cuánto se hunde]. */

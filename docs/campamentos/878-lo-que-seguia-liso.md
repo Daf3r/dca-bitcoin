@@ -37,6 +37,10 @@ Lo que queda en rojo es, casi todo, el cielo, el agua lejana y la piel de los os
 
 ![El remendado](878/remendado.webp)
 
+**La cascada que es puerta de la cueva.** La cámara se le pega hasta ver metro y medio de agua, y ahí era un manchón; en el reino, además, un mordisco del borde dejaba ver la roca oscura. Ahora caen paños, hebras, hilos y gotas, cada uno a su paso, y al pie hierve la espuma y se abre en ondas por la poza. Es más ancha, y donde cae de más bajo la cámara la mira más abajo. Está en `caida-cerca.js`, para los tres mapas; a más de diecisiete metros no se calcula nada.
+
+![Las tres cascadas, de cerca](878/cascadas.webp)
+
 Cada pieza se repitió hasta tres veces. Aquí, algunas de las vueltas:
 
 ![Las vueltas](878/vueltas.webp)
@@ -63,7 +67,7 @@ Cada pieza se repitió hasta tres veces. Aquí, algunas de las vueltas:
 - **El agua quieta de lejos**: el rizo se apaga con la distancia, porque ahí solo haría ruido.
 
 ## Lo que pesa
-- Cada mapa sigue por debajo de sus topes: el reino, 158.2 KB más que el valle (tope, 168), y el remendado, 118.6 (tope, 120). En ese mapa ya no cabe nada nuevo sin quitar algo.
+- Cada mapa sigue por debajo de sus topes: el reino, 158.3 KB más que el valle (tope, 168), y el remendado, 118.7 (tope, 120). En ese mapa ya no cabe nada nuevo sin quitar algo.
 - Las flores nuevas pesan menos que las bolitas de antes.
 - **El agua de cerca**, medida sin tarjeta gráfica, en milisegundos por cuadro: en la portada y en la playa no se distingue de no tenerla; en la laguna, en el PC, es a lo más un 3 % del cuadro, y en el teléfono, un 1 %. Se queda entera en los dos.
 
