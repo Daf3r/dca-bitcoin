@@ -1,2 +1,3 @@
 // (841) La cría de la montaña, en su propio archivo (aparte.js): lo pide cria-llega.js con el valle ya pintado.
 export { cria } from './cria.js';
+export { asomados } from './asomados.js';

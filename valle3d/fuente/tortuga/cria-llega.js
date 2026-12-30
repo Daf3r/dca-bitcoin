@@ -7,7 +7,7 @@ const PIEZA = 'cria-tortuga', V = new T.Vector3();
 /** @param {{ hay: (n: string) => any, trae: (n: string) => Promise<any>, compila: (l: any[]) => Promise<any>, vive: () => boolean, pide: () => void }} de */
 export function criaQueLlega({ hay, trae, compila, vive, pide }) {
   const G = new T.Group(); let ella = null, viene = false;
-  const pon = (m, deUna) => { ella = m.cria(); if (!deUna) { ella.visible = false; compila(ella.children).then(() => { ella.visible = true; pide(); }); } G.add(ella); };
+  const pon = (m, deUna) => { ella = m.cria(); if (!deUna) { ella.visible = false; compila(ella.children).then(() => { ella.visible = true; pide(); }); } G.add(ella, m.asomados()); };
   const ya = hay(PIEZA);
   if (ya) pon(ya, true);
   return {

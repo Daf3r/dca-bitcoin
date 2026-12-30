@@ -1,6 +1,7 @@
 // (830) El agua de la montaña tortuga: el arroyo de siempre, que aquí baja en gradas, y la que todavía le escurre a ella. Toma el lugar de ../cascada.js en los otros mapas; lo pide ladera.js.
 import * as T from 'three';
 import { UA } from './agua.js';
+import { enPared } from './arrecife.js';
 import { AGUA as AGUAS, charco, unSoloRio } from './caidas.js';
 import { rio as rioDelValle } from './camino.js';
 import { pozasEnGradas } from './costa.js';
@@ -116,6 +117,11 @@ function siempreCae() {
     cinta([0.97, 1.03, 1.08, 1.12].map((r) => enElLomo(a, r)).map((p) => [p[0], p[1] + 0.02, p[2]]), (t) => w * (0.35 + 0.65 * t), 0, lado);
     for (const [corre, k, atras] of [[0, 1, 0], [0.22, 0.55, -0.28], [-0.3, 0.4, -0.2]]) cinta(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = 1 - (1 - t) ** 2.4; return [mezcla(x, X, h) + lado[0] * corre * w * 2 + Math.cos(g) * atras, mezcla(NACE.y + 0.55, y1, t ** 1.6), mezcla(z, Z, h) + lado[2] * corre * w * 2 + Math.sin(g) * atras]; }), (t) => w * k * mezcla(1, 1.18, t), 1, lado);
     ruedo(X, y1, Z, w * 1.9);
+  }
+  // (842) Por la pared de atrás: tres chorritos que bajan de grada en grada, pegados a la roca, y un hilo que escurre a cada lado.
+  for (const [a, y0, y1, w] of [[244, 47.5, 32.4, 0.55], [281, 49, 32.2, 0.62], [306, 45, 32.6, 0.5], [216, 42.5, 32.6, 0.45], [264, 43, 36.2, 0.3], [294, 42.6, 36.4, 0.3]]) {
+    const l = [], N = 26; for (let i = 0; i <= N; i++) { const y = mezcla(y0, y1, i / N), q = enPared(a + 1.1 * Math.sin(y * 0.9 + a), y, -0.14 - 0.1 * Math.sin(y * 1.9) ** 2); l.push([q.x, q.y, q.z]); }
+    const g = enPared(a, (y0 + y1) / 2).ry; cinta(l, (t) => w * (0.6 + 1.1 * t), 0, [Math.cos(g), 0, -Math.sin(g)]);
   }
   return pinta('1.');
 }

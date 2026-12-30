@@ -74,14 +74,10 @@ export const SUELO = {
   // La senda de tierra se pinta antes de decidir qué tan clara es (`claro` la usa): por eso todo el suelo va en `senda`.
   SUELO.senda = `
       vec3 fn = normalize(cross(dFdx(vMundo), dFdy(vMundo))); if (dot(fn, cameraPosition - vMundo) < 0.) fn = -fn; inc = 1. - fn.y;
-      float al = step(${ELLA}, 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12), ar = al*smoothstep(30.5, 32., P.y + an*2.);
+      float al = step(${ELLA}, 1.), cu = al*smoothstep(.0, .6, P.y - (P.z < -12. ? .4 : 8.4)), an = ruido(vec2(P.x*.5 + P.z*.32, P.y*.62 - P.z*.3)), bn = ruido(vec2(P.x*1.7 + P.z*.9, P.y*1.9 - P.z*.8)), cn = ruido(P.xz*.21 + P.y*.12), ar = al*smoothstep(14.7, 15.5, P.y + an*.5);
       roca = max(al*smoothstep(.0, .8, P.y - (P.z < -12. ? .4 : 8.4)), smoothstep(1.06, .9, elipse(P.xz, vec2(4., 34.), vec2(56., 26.)) + (hn - .5)*.2)); nieve = 0.;
       piedra = mix(vec3(.80,.63,.40), vec3(.93,.79,.55), smoothstep(.3, .75, an*.6 + bn*.4));
       piedra = mix(piedra, mix(vec3(.050,.085,.085), vec3(.095,.135,.120), bn), cu); piedra = mix(piedra, mix(vec3(.046,.030,.018), vec3(.098,.064,.033), bn), al*smoothstep(14.6, 15.6, P.y)); if (P.y > 15. && al > .5) { float gi = atan(P.z + 8., P.x - 3.)*21., ra = ruido(vec2(gi, P.y*.16 + 3.))*.6 + ruido(vec2(gi*2.7 + 9., P.y*.22))*.4; piedra = mix(piedra, vec3(.20,.085,.022)*(.8 + .5*bn), smoothstep(.50, .62, ra)*.65); piedra *= .82 + .30*smoothstep(.0, .35, fract(P.y*.62 + an*.5)); } // (839) entre escudo y escudo, el carey de abajo: castaño y mate
-      // Y sobre él, su piel: escamas gruesas, cada una con su tono y su bulto, y la junta más clara. Es el muro por donde pasa el camino, y de cerca se veía liso.
-      float pie = al*smoothstep(14.8, 15.8, P.y)*(1. - ar); if (pie > .01) { vec2 qp = vec2(atan(P.z + 8., P.x - 3.)*27., P.y*.92 + ruido(P.xz*.3)*.6); float pq = max(length(dFdx(qp)), length(dFdy(qp))); if (pq < 1.) { vec3 ce = escamaDe(qp); float ve = smoothstep(.55, .12, pq)*pie, ju = smoothstep(.15 + pq*.5, .02, ce.y), co = smoothstep(.0, .30, ce.y);
-        piedra = mix(piedra, mix(vec3(.155,.074,.034), vec3(.30,.158,.068), ce.z*.65 + bn*.35)*(.74 + .36*co), ve*.85); piedra = mix(piedra, vec3(.44,.285,.145), ju*ve*.55);
-        vec3 dX = dFdx(vMundo), dY = dFdy(vMundo), r1 = cross(dY, nm), r2 = cross(nm, dX); float de = dot(dX, r1), al2 = co*.17 - ce.x*ce.x*.14 + .03*bn; vec3 gr = sign(de)*(dFdx(al2)*r1 + dFdy(al2)*r2)/max(abs(de), 1e-6); nm = normalize(nm - gr*ve/(1. + .8*length(gr))); } }
       // El banco de arena donde descansa la cabeza: la misma arena, apenas más tostada donde guarda humedad. Ni manchas ni hierba.
       { float ban = 1. - al; vec3 lim = mix(vec3(.90,.745,.485), vec3(.80,.635,.40), smoothstep(.35, .75, cn*.7 + an*.3)*.8); piedra = mix(piedra, lim, ban); }
       // Debajo del borde no hay carey sino su panza, en sombra.

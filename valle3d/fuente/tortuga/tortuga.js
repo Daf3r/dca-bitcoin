@@ -112,9 +112,9 @@ const enMundo = (() => { const m = new T.Matrix4().compose(new T.Vector3(CAB.x, 
 const CUENCA = cuenca(OJO, dentro);
 /** Lo que necesita saber quien los mueve (respira.js): de cada ojo, su centro y el eje sobre el que gira su párpado. */
 const OJOS = [-1, 1].map((l) => ({ c: new T.Vector3(OJO.x * l, OJO.y, OJO.z).applyMatrix4(enMundo).toArray(), eje: new T.Vector3(CUENCA.X.x, CUENCA.X.y * l, CUENCA.X.z * l).transformDirection(enMundo).toArray() }));
-/** El color y la piel de la cara en un punto: abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte. `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
+/** El color y la piel de la cara en un punto: abajo, crema; el pico, miel; en los cachetes, un rubor. Entre un color y otro no hay corte; en la punta de la nariz, donde se juntan todos los anillos, lo de abajo se decide por lo alto, que por la vuelta salía un pico (842). `s`, de -1 abajo a 1 arriba; `t`, la vuelta. */
 function pielDeCara(x, y, z, s, t) {
-  const R = new T.Vector3(), panza = paso(-0.2, -0.42, s + 0.02 * z), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.45, 2.6, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
+  const R = new T.Vector3(), panza = mezcla(paso(-0.2, -0.42, s + 0.02 * z), paso(-2.2, -3.4, y), paso(4.6, 7, z)), R1 = R.set(x * 0.62, (y + 1.55) * 1.02, 0).length(), pico = paso(3.45, 2.6, R1) * paso(4.6, 5.4, z) * (1 - panza), rubor = 0.85 * paso(1.7, 0.5, R.set(Math.abs(x) - 5.5, (y + 1.35) * 1.25, z - 4.3).length());
   return { piel: [z + 30, t * 6, (1 - panza) * (1 - paso(0, 0.45, pico)) * (1 - rubor) * paso(7, 4.6, z)], color: tinte(tinte(tinte(tinte(PIEL[1], PIEL[2], s), PANZA, panza), '#f8ecd0', pico), '#ff9d92', rubor) };
 }
 /** Lo mismo, para un punto suelto de la piel de la cabeza (el que queda debajo de un párpado). */
