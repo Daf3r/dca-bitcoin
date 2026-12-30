@@ -9,16 +9,16 @@ export function boca(B, abierta, aCara) {
 float abreBoca(float x){ float k = min(abs(x)/${G(B.W * 0.97)}, 1.); return ${G(B.abre)}*(1. - k*k*(.45 + .55*k)); }`;
   return {
     cabezaV: `varying vec3 vCara; const mat4 A_CARA = mat4(${aCara.map(G).join(',')}), DE_CARA = inverse(A_CARA);\n${comun}`, cabeza: `varying vec3 vCara;\n${comun}`,
-    /** Lo de abajo de la raya baja y se va un poco para atrás. Los labios saben de qué lado están (`cierra`: 1, el de arriba; 2, el de abajo). `si`, qué puntos son de la cabeza. */
+    /** Lo de abajo de la raya baja y se va un poco para atrás. Los labios saben de qué lado están (`cierra`: 1, el de arriba; 2, el de abajo). La orilla del párpado llega hasta la comisura, y ahí ya es mejilla: también se abre. `si`, qué puntos son de la cabeza. */
     baja: (si) => `vCara = vec3(0., 99., -9.);
-    if (${si} && abs(cierra) < 5.) {
-      vec3 L = (A_CARA*vec4(transformed, 1.)).xyz; float d = L.y - rayaBoca(L.x), que = cierra > 1.5 ? 1. : cierra > .5 ? 0. : smoothstep(.10, -.22, d), q = que*abreBoca(L.x)*${abierta}*smoothstep(.6, 4.2, L.z);
+    if (${si}) {
+      vec3 L = (A_CARA*vec4(transformed, 1.)).xyz; float d = L.y - rayaBoca(L.x), que = abs(cierra) > 5. ? smoothstep(.10, -.22, d)*smoothstep(10.06, 10., abs(cierra)) : cierra > 1.5 ? 1. : cierra > .5 ? 0. : smoothstep(.10, -.22, d), q = que*abreBoca(L.x)*${abierta}*smoothstep(.6, 4.2, L.z);
       vCara = L - vec3(0., q, 0.); if (q > .0001) transformed += mat3(DE_CARA)*vec3(0., -q, -.30*q);
     }`,
     /** Lo de adentro. Cambia `base`, y apaga ahí la escama y su relieve. */
     pinta: `if (${abierta} > .004 && vCara.z > 1. && abs(vCara.x) < ${G(B.W)}) {
-      float ab = abreBoca(vCara.x)*${abierta}, d = rayaBoca(vCara.x) - vCara.y, en = d/max(ab, .001), af = fwidth(d) + .012, fi = pow(max(0., 1. - pow(abs(vCara.x)/${G(B.W)}, 2.4)), .8), den = smoothstep(${G(B.labio[1])}*fi - af, ${G(B.labio[1])}*fi, d)*smoothstep(ab + .16, ab + .16 - af, d)*smoothstep(.0, .05, ab);
-      // El labio de arriba se queda en su sitio, y su orilla sale pareja aunque la piel, al estirarse, le pase por delante.
+      float ab = abreBoca(vCara.x)*${abierta}, d = rayaBoca(vCara.x) - vCara.y, en = d/max(ab, .001), af = fwidth(d) + .012, fi = pow(max(0., 1. - pow(abs(vCara.x)/${G(B.W)}, 2.4)), .8), den = smoothstep(${G(B.labio[1])}*fi - af, ${G(B.labio[1])}*fi, d)*smoothstep(ab + .16*fi, ab + .16*fi - af, d)*smoothstep(.0, .05, ab);
+      // Todo adelgaza con fi: la comisura termina en punta. El labio de arriba se queda en su sitio, y su orilla sale pareja aunque la piel, al estirarse, le pase por delante.
       float lab = smoothstep(-${G(B.labio[0])}*fi - af, -${G(B.labio[0])}*fi, d)*smoothstep(${G(B.labio[1])}*fi + af, ${G(B.labio[1])}*fi, d)*smoothstep(.0, .05, ${abierta}); base = mix(base, vec3(.040,.024,.062), lab); cuesta *= 1. - lab; relieve *= 1. - lab;
       if (den > .001) {
         vec2 p = vec2(vCara.x/${G(B.W)}, (${G(B.y)} - ${abierta}*${G(B.abre)} - vCara.y)/${G(B.abre)}); float an = length(p*vec2(2.0, 1.85) + vec2(0., .22)), le = smoothstep(1.02, .95, an);

@@ -20,7 +20,7 @@ export const LOMO = { largo: 0.98 * S, ancho: 0.86 * S };
 function lomo(c) {
   const FILAS = 8, COLS = 44, m = new Modelo(); m.fino = m.liso = true; const P = caparazon(m, CAREY, { filas: FILAS, cols: COLS, H, n: 22 }), g = m.geometria(), q = g.attributes.position, de = g.attributes.normal, piel = [], quilla = new Set(), joroba = (FILAS + 1) * (COLS + 1), filo = P.length - 22 * 20;
   for (const [i, [x, z, k]] of P.entries()) {
-    if (i < joroba) { q.setXYZ(i, q.getX(i) * 0.978, q.getY(i) - 0.012, q.getZ(i) * 0.978); piel.push([0, 0, -3]); } // la joroba de abajo solo asoma en las juntas
+    if (i < joroba) { q.setXYZ(i, q.getX(i) * 0.994, q.getY(i) + 0.004, q.getZ(i) * 0.994); piel.push([0, 0, -3]); } // la joroba de abajo solo asoma en las juntas
     else if (i < filo) {
       const [px, pz] = PLACAS[k], a = atan2(x - px, z - pz), r = hypot(x - px, z - pz) / max(0.01, alcance(k, a)[0]), n = normalDelLomo(x, z, H), alza = (px === 0 ? 0.024 : 0.012) * paso(1, 0.1, r) * paso(0.16, 0, abs(x - px * 1.02));
       // La quilla: las recién nacidas llevan un filito por el centro y uno a cada lado, que se les borra al crecer.
@@ -73,16 +73,17 @@ function cabeza(c) {
   }
   // La sonrisa, más corta y más redonda que la de su mamá.
   { const M = 44, F = 5, C = ['#7a5f74', '#43304f', '#574360', '#fffaf0', '#ffeecb'], L = Array.from({ length: M + 1 }, (_, i) => { const k = (i / M) * 2 - 1; return [k, BOCAS.cria.W * k, raya(BOCAS.cria, k)]; });
-    const g = manta(F, M, (i, f) => { const [k, x, y] = L[i], a = L[max(0, i - 1)], b = L[min(M, i + 1)], h = hypot(b[1] - a[1], b[2] - a[2]), nx = -(b[2] - a[2]) / h, ny = (b[1] - a[1]) / h, fino = max(0, 1 - abs(k) ** 2.4) ** 0.8, d = [0.19, 0.06, -0.14, -0.17, -0.55][f] * fino + (f < 3 ? 0.02 * (1 - f) : 0), { p, n } = enCara(x + nx * d, y + ny * d); p.addScaledVector(n, f > 3 ? 0.03 : 0.09); return [p.x, p.y, p.z, C[f]]; });
+    const g = manta(F, M, (i, f) => { const [k, x, y] = L[i], a = L[max(0, i - 1)], b = L[min(M, i + 1)], h = hypot(b[1] - a[1], b[2] - a[2]), nx = -(b[2] - a[2]) / h, ny = (b[1] - a[1]) / h, fino = max(0, 1 - abs(k) ** 2.4) ** 0.8, d = [0.19, 0.06, -0.14, -0.17, -0.55][f] * fino + (f < 3 ? 0.02 * (1 - f) * min(1, fino * 4) : 0), { p, n } = enCara(x + nx * d, y + ny * d); p.addScaledVector(n, mezcla(f > 3 ? 0.03 : 0.09, 0, paso(0.9, 1, abs(k)))); // las puntas mueren en la mejilla
+      return [p.x, p.y, p.z, C[f]]; });
     alDerecho(g[0], { x: 0, y: 0, z: 1 }); c.pon(...g, { cierra: (i) => (i % F < 3 ? 1 : 2) }); }
   // Las placas de la frente: las recién nacidas ya las traen, grandes y blandas.
   const T0 = Array.from({ length: 201 }, (_, i) => anillo(i / 200)[1]), arriba = (z, a) => { let t = 0; for (let i = 0; i < 200; i++) if (abs(T0[i] - z) < abs(T0[floor(t * 200)] - z)) t = i / 200; const en = (t0, a0) => { const [cy, Z, w, u] = anillo(t0); return V(sin(a0) * w, cy + cos(a0) * u, Z); }, d = en(t + 0.01, a).sub(en(t - 0.01, a)).normalize(), e = en(t, a + 0.02).sub(en(t, a - 0.02)).normalize(), n = V().crossVectors(d, e).normalize(); if (n.y < 0) n.negate(); return new T.Matrix4().makeBasis(d, n, V().crossVectors(d, n)).setPosition(en(t, a)); };
   for (const [z, a, A, B, k] of [[0.2, 0, 2.0, 1.95, 1], [-3.6, 0, 1.7, 1.8, 0], [-1.6, 0.46, 1.7, 1.4, 0], [-1.6, -0.46, 1.7, 1.4, 0], [3.1, 0.2, 1.15, 0.95, 0], [3.1, -0.2, 1.15, 0.95, 0]]) placaDePiel(c, arriba(z, a), A, B, k ? '#6cace4' : '#7fbcec', '#5a94d2', { alto: 0.15, cae: 0.074 });
 }
-/** El cuello: sale por debajo del lomo. */
+/** El cuello: sale de adentro, entre el lomo y el peto. La garganta baja de lleno ya pasada la orilla del peto; si no, se le encima al pecho. */
 function cuello(c) {
   const K = new T.CatmullRomCurve3([V(0, 0.02, 1.6), V(0, 0.28, 3.0), V(0, 1.1, 4.0), V(0, 1.85, 5.1)]), N = 26, Q = 30, uv = [];
-  const g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), n = V(0, d.z, -d.y).normalize(), a = (j / Q) * ARO - PI / 2, s = sin(a), surco = (1 - abs(sin(t * 15 + 0.4 * sin(a * 2)))) ** 1.7 * paso(0.2, 0.45, t), r = mezcla(1.62, 1.42, t) * (1 - 0.1 * surco) * (1 - 0.34 * paso(0.72, 1, t)), b = paso(-0.15, -0.55, s); q.addScaledVector(n, s * r * 0.86 * (s < 0 ? mezcla(0.62, 1, paso(0.1, 0.5, t)) : 1)); q.x += cos(a) * r; uv.push([t * 4 + 40, a * 1.5, (1 + 0.6 * paso(0.3, 0.8, t)) * (1 - b)]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#e6c48f' : HONDO, surco * 0.5)]; });
+  const g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), d = K.getTangent(t), n = V(0, d.z, -d.y).normalize(), a = (j / Q) * ARO - PI / 2, s = sin(a), surco = (1 - abs(sin(t * 15 + 0.4 * sin(a * 2)))) ** 1.7 * paso(0.2, 0.45, t), r = mezcla(1.62, 1.42, t) * (1 - 0.1 * surco) * (1 - 0.34 * paso(0.72, 1, t)), b = paso(-0.15, -0.55, s); q.addScaledVector(n, s * r * 0.86 * (s < 0 ? mezcla(0.3, 1.06, paso(0.34, 0.6, t)) : 1)); q.x += cos(a) * r; uv.push([t * 4 + 40, a * 1.5, (1 + 0.6 * paso(0.3, 0.8, t)) * (1 - b)]); return [q.x, q.y, q.z, tinte(tinte(tinte(PIEL[0], PIEL[1], t), PANZA, b), b > 0.5 ? '#e6c48f' : HONDO, surco * 0.5)]; });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => { const q = K.getPoint(floor(i / (Q + 1)) / N); return { x: P[i * 3] - q.x, y: P[i * 3 + 1] - q.y, z: 0 }; }); cose(g[0], Q + 1); c.pon(...g, { piel: (i) => uv[i] });
 }
 

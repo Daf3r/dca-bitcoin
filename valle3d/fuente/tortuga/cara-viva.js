@@ -4,6 +4,7 @@ import { UC } from './cielo.js';
 import { haceLaCria } from './cria-dia.js';
 import { PROPIOS } from './lumbres.js';
 import { U } from './materiales.js';
+import { tren } from './pasan.js';
 import { mezcla, paso, tope } from './util.js';
 
 const { abs, atan2, floor, hypot, max, sin, cos } = Math;
@@ -33,12 +34,12 @@ export function haceLaCara(de, { llena = 0, claro = 1, duerme = 0 } = {}) {
   let boca = 0, cierra = 0, alza = 0;
   for (const t of BOSTEZO.son) { const w = doce - t; if (w > 0 && w < BOSTEZO.dura) { boca = rato(w, 0.7, 2.9, 4.5, 6.3); cierra = rato(w, 1.3, 2.7, 4.9, 6.7); alza = 0.13 * rato(w, 0.2, 2.8, 4.4, 7.1); } }
   const sol = rato(doce, ...SOL) * claro, luna = llena * claro * paso(LUNA_LLENA.sube, LUNA_LLENA.arriba, doce) * paso(LUNA_LLENA.abajo, LUNA_LLENA.baja, doce);
-  // A su cría la busca con los ojos cuando se alza a saludar.
-  const q = haceLaCria(doce), ve = q.saluda, C = hacia([q.x, 6, q.z]);
+  // A su cría la busca con los ojos cuando se alza a saludar o se ríe.
+  const q = haceLaCria(doce), ve = max(q.saluda, 0.75 * (q.rie ?? 0)), C = hacia([q.x, 6, q.z]);
   mira[0] = mezcla(mira[0], C[0], ve); mira[1] = mezcla(mira[1], C[1], ve);
   mira[1] = mezcla(mira[1], 0.24, luna) - 0.06 * sol; mira[0] = mezcla(mira[0], -0.2, luna);
   const vivo = 1 - duerme;
-  return { mira, boca: max(boca, 0.16 * ve) * vivo, cierra: max(cierra * 0.96, sol * 0.22), alza: (max(alza, 0.115 * luna) + 0.012 * sin(doce * 0.83776)) * vivo, gira: (0.05 * ve * Math.sign(C[0]) - 0.05 * luna) * vivo };
+  return { mira, boca: max(boca, 0.16 * ve) * vivo, cierra: max(cierra * 0.96, sol * 0.1), alza: (max(alza, 0.115 * luna) + 0.012 * sin(doce * 0.83776)) * vivo, gira: (0.05 * ve * Math.sign(C[0]) - 0.05 * luna) * vivo };
 }
 
 /** Lo que cambia de un cuadro a otro en este aparato: a quién sigue y cuándo la tocaron. */
@@ -47,6 +48,8 @@ export const tocaLaCara = () => { if (visto - toque > 5 || visto < toque) toque 
 /** La pone al día. `tu`: por dónde va «Tú». */
 export function caraViva(doce, tu) {
   const fase = UC.uFase.value, llena = paso(0.055, 0.03, abs(fase - 0.5)), h = haceLaCara(doce, { llena, claro: 1 - tope(U.uLluvia.value * 3), duerme: PROPIOS.uDuerme.value }), dt = tope(doce - visto, 0, 0.2); visto = doce;
+  // Uno de cada tres trenes lo ve pasar, y le sonríe.
+  { const t = U.uReloj.value, [x, y, z, k] = tren(t); if (k > 0.002 && floor((t + 14) / 64) % 3 === 1) { const [a, b] = hacia([x, y, z]), v = k * (1 - PROPIOS.uDuerme.value) * (1 - h.cierra); h.mira = [mezcla(h.mira[0], a, v), mezcla(h.mira[1], b, v)]; h.gira -= 0.045 * v; h.boca = max(h.boca, 0.14 * v); } }
   // Mientras «Tú» camina, lo sigue con los ojos; cuando llega, se queda viéndolo un momento.
   if (tu) { if (antes && hypot(tu.x - antes[0], tu.z - antes[2]) > 0.02 * dt * 30 && tu.y > 8) { ultimo = doce; } antes = [tu.x, tu.y, tu.z]; }
   const quiere = ultimo !== null && doce - ultimo < 3.5 && doce >= ultimo ? 1 : 0; sigue += (quiere - sigue) * (1 - Math.exp(-dt * 2.6));
