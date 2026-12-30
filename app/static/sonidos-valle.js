@@ -1,16 +1,16 @@
 // El altavoz del valle (Modo ambiental, visitas y «Recorrer el valle»). Siempre apagado: nada se construye hasta que alguien lo toca, y no se
 // recuerda. (465) Al encenderlo, cada pocas décimas mira qué pasa y se lo cuenta a la orquesta: la plaza, la lluvia en los techos, la guitarra
 // cuando el músico toca, la campana a la hora en punto, los grillos, el tren.
-const CADA = 300, ADELANTO = 1.6;
+const CADA = 300, ADELANTO = 1.6, MAR = document.documentElement.dataset.mundo === 'tortuga';
 /** Jueves y Viernes Santo: ni campana ni música en todo el día. */
 export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.fiestaDelAnio(window.libroCielo.dia()));
 
 /**
- * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null, clavados?: number }} [donde] lo que solo sabe la
+ * @param {() => { lugar?: string, momento?: string, h?: number, musica?: boolean, cohetes?: number, tren?: number | null, clavados?: number, soplos?: number }} [donde] lo que solo sabe la
  *   pantalla: qué lugar se mira y, con el valle en 3D, qué se ve en él ahora mismo.
  */
 export function sonidoValle(donde = () => ({})) {
-  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false, clavados = -1, /** @type {any} */ banda = null;
+  let ctx, orq, reglas, dia, latido = 0, antes = 0, silbo = false, clavados = -1, soplos = -1, /** @type {typeof import('./sonidos-del-mar.js') | null} */ mar = null, /** @type {any} */ banda = null;
   const activo = () => Boolean(ctx);
 
   /** Lo que se oye: el calendario (dia-3d.js) y lo que está a la vista. */
@@ -24,13 +24,15 @@ export function sonidoValle(donde = () => ({})) {
   function enciende(crear) {
     if (orq) return;
     orq = crear(ctx);
+    if (mar) orq.suma(mar.instrumentos);
     orq.abre();
   }
   function cambiar() {
     if (!orq || !reglas) return;
     clearTimeout(latido);
     const d = mira(), tren = d.tren ?? null;
-    orq.pon(reglas.escenaSonora(d));
+    const e = reglas.escenaSonora(d);
+    orq.pon(mar ? mar.escenaDelMar(e, d) : e);
     // La hora en punto, contada por la torre. Se mira un segundo antes, para que el primer golpe caiga a la vez que se ve.
     const luego = (d.h + 1 / 3600) % 24, uvas = reglas.momentoSonoro(d) === 'finde', toques = reglas.toquesDeHora(antes, luego, d.santo, uvas);
     antes = luego;
@@ -42,6 +44,10 @@ export function sonidoValle(donde = () => ({})) {
     const va = d.clavados ?? -1, fuerza = reglas.CLAVADO[d.lugar ?? 'portada'] ?? 0;
     if (va > clavados && clavados >= 0 && fuerza) orq.toque('chapuzon', undefined, fuerza);
     clavados = va;
+    // (850) El caracol suena cuando el caracolero lo sopla. En los días santos lo levanta, pero calla.
+    const sopla = d.soplos ?? -1, alli = mar?.CARACOLA[d.lugar ?? 'portada'] ?? 0;
+    if (sopla > soplos && soplos >= 0 && alli && !d.santo) orq.toque('caracola', undefined, alli);
+    soplos = sopla;
     orq.avanza(ctx.currentTime + ADELANTO);
     banda?.avanza(ctx.currentTime + ADELANTO);
     latido = setTimeout(cambiar, CADA);
@@ -53,12 +59,14 @@ export function sonidoValle(donde = () => ({})) {
     ctx = c;
     try {
       const pide = (n) => { const u = new URL(n, import.meta.url); u.search = new URL(import.meta.url).search; return import(u.href); };
-      const [, o, e, d] = await Promise.all([c.resume(), pide('./orquesta.js'), pide('./escenas-sonoras.js'), pide('./dia-3d.js')]);
+      const [, o, e, d, m] = await Promise.all([c.resume(), pide('./orquesta.js'), pide('./escenas-sonoras.js'), pide('./dia-3d.js'), MAR ? pide('./sonidos-del-mar.js') : null]);
       if (ctx !== c) return;
-      [reglas, dia] = [e, d];
+      [reglas, dia, mar] = [e, d, m];
+      // Si las teclas ya la habían encendido, se le suman ahora.
+      if (orq && mar) orq.suma(mar.instrumentos);
       antes = mira().h;
       silbo = false;
-      clavados = -1;
+      clavados = soplos = -1;
       enciende(o.orquesta);
       cambiar();
     } catch (e) {
@@ -70,7 +78,7 @@ export function sonidoValle(donde = () => ({})) {
   function parar(ya = false) {
     clearTimeout(latido);
     const c = ctx, o = orq;
-    ctx = orq = reglas = banda = null;
+    ctx = orq = reglas = banda = mar = null;
     if (!c) return;
     if (ya || !o) { c.close().catch(() => {}); return; }
     o.cierra();

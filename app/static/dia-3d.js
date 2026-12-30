@@ -205,7 +205,7 @@ export function conPizarra(dia, llega, items) {
 }
 /** El cartel de la plaza: el momento que se ve; si hay pizarra, lo que dice, y en las noches de cuento, cuál toca (584). @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
 export const cartelDePlaza = ({ momento, renglones, asoma }) => (asoma ? [(MOMENTOS[momento] ?? MOMENTOS[''])[0], `${asoma} anda de visita: vive en la calle nueva.`] : momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
-  : momento === 'cuentos' ? [MOMENTOS.cuentos[0], `Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`] : MOMENTOS[momento] ?? MOMENTOS['']);
+  : momento === 'cuentos' ? [MOMENTOS.cuentos[0], delArbol(`Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`)] : MOMENTOS[momento] ?? MOMENTOS['']);
 
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
 /** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
@@ -386,6 +386,10 @@ export const MOMENTOS = {
   misamar: ['Misa del gallo frente al mar', 'Está abierto el portón. Entre un canto y otro se oyen las olas.'],
   docemar: ['Las doce en la playa', 'Se abrazan, alzan los brazos y miran al cielo.'],
 };
+/** (848) La tortuga: el árbol de su plaza es un almendro, y el 31 barre el lanchero. */
+const delArbol = (t) => (MUNDO === 'tortuga' ? t.replace('de la ceiba', 'del almendro').replace('la ceiba', 'el almendro') : t);
+for (const k of ['capsula', 'sombra', 'concurso', 'lectura']) MOMENTOS[k][1] = delArbol(MOMENTOS[k][1]);
+if (MUNDO === 'tortuga') MOMENTOS.limpia[1] = 'La panadera y el lanchero recogen lo que dejó la fiesta.';
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */
 export function hiloDelDetalle() {

@@ -111,7 +111,10 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       // (848) En una fiesta que lo espera, el guion dice cada cuadro en qué segundo de la vuelta va (`suena`); al callarse, vuelve a su reloj.
       const U0 = b[0].userData; if (U0.suena !== undefined) { U0.corre = U0.suena - t0; U0.dicho = t0; U0.suena = undefined; }
       const t = abs(t0 - (U0.dicho ?? -99)) < 1.2 ? t0 + U0.corre : t0;
-      const [g, u] = uno(t, 5.8, 1), [h, w] = dos(t, 5, 0.7), aire = entre(u, 0.8, 1.5, 1.7, 2.2), sopla = entre(u, 1.7, 2.2, 4.4, 5), P = brazo0.clone().applyQuaternion(RS).add(W.set(2.6, 55.6 + 1.2 * sopla + 0.25 * sin(u * 31) * sopla, 38.6));
+      const [g, u] = uno(t, 5.8, 1), [h, w] = dos(t, 5, 0.7), va = g * k > 0.6 && u > 1.9 && u < 5;
+      // (850) Cuántas veces ha soplado, para quien lo oye (sonidos-valle.js): se cuenta cuando agarra la nota.
+      U0.soplos ??= 0; if (va && !U0.sopla) U0.soplos++; U0.sopla = va;
+      const aire = entre(u, 0.8, 1.5, 1.7, 2.2), sopla = entre(u, 1.7, 2.2, 4.4, 5), P = brazo0.clone().applyQuaternion(RS).add(W.set(2.6, 55.6 + 1.2 * sopla + 0.25 * sin(u * 31) * sopla, 38.6));
       C.va(g * k, P.toArray(), QS, { polo: [46, 26, -4] });
       cu.scale.x *= 1 + (0.055 * aire - 0.014 * sopla) * k; cu.scale.z *= 1 + (0.06 * aire - 0.018 * sopla) * k; cu.rotation.x -= (0.05 * aire + 0.07 * sopla) * k;
       const s = sin(w * 7) * entre(w, 0.8, 1.1, 3.6, 4.2); S.va(h * k, [-43 - s, 59 + 2 * abs(s), 21], en(0, 0, 0.07 * s), { polo: [-50, 36, -2] });
