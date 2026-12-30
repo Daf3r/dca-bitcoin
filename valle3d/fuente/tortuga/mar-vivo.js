@@ -19,7 +19,8 @@ export const MAR_VIVO = `if (uVivo > .01) {
             lu += le*smoothstep(1.5, .1, hondo)*step(-.06, hondo)*(.34 + .5*v1) + smoothstep(.60, 1., bj)*smoothstep(.3, 1.4, hondo)*step(P.z, 30.)*mix(.10 + .5*hilo, .30 + .7*v1, le);
             // Tres o cuatro olas que entran prendidas a la bahía, una detrás de otra: el frente vivo y, detrás, el velo que deja. Cada una dura lo que tarda en llegar.
             float zo = (P.z + 16.*sin(P.x*.017 + 1.) + 22.*ruido(P.xz*vec2(.012, .006) + 9.))/92. - t*.030, no = floor(zo), fo = 1. - fract(zo), tramo = smoothstep(.40, .72, ruido(vec2(P.x*.013 + no*7.3, no*3.1 + t*.012)));
-            lu += tramo*(smoothstep(.0, .03, fo)*smoothstep(mix(.10, .16, le), .03, fo)*(.55 + .75*ruido(vec2(P.x*.30, no + t*.5))) + .20*smoothstep(.55, .08, fo)*step(.03, fo)*v1)*smoothstep(.6, 2.2, hondo)*smoothstep(20., -30., P.z)*smoothstep(760., 420., d)*mix(.55, 1., le);
+            float fb = fo + (1. - le)*(.075*(v1 - .5) + .05*(v2 - .5)); // de cerca, el frente se deshilacha: parejo, acababa en un borde recto
+            lu += tramo*(smoothstep(mix(-.02, 0., le), mix(.075, .03, le), fb)*smoothstep(mix(.13, .16, le), .03, fb)*(.55 + .75*ruido(vec2(P.x*.30, no + t*.5))) + .20*smoothstep(.55, .08, fo)*step(.03, fo)*v1)*smoothstep(.6, 2.2, hondo)*smoothstep(20., -30., P.z)*smoothstep(760., 420., d)*mix(.55, 1., le);
             // Allá afuera, manchas enteras que se prenden y se apagan: la cresta de la marejada y, adentro, el hormigueo.
             float man1 = smoothstep(.44, .74, ruido(P.xz*vec2(.011, .021) + vec2(t*.021, -t*.013))), cr = smoothstep(.60, .86, ruido(vec2(P.x*.075 + t*.06, P.z*mix(.42, .16, lejos) + 1.6*ruido(P.xz*.06 + 5.) - t*.16)));
             lu += man1*(cr*mix(.30 + .35*v1, .80, lejos) + .22*hilo*(1. - lejos))*smoothstep(900., 260., d)*smoothstep(.2, 1.2, hondo);

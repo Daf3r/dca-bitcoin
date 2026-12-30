@@ -57,6 +57,6 @@ for (const [i, [de, a]] of ARRIBAN.entries()) {
   }
   assert.equal(van.size, 0, 'al terminar, todavía quedaba alguna');
 }
-assert.ok(aire > 0.05, `dos se tocan: ${aire.toFixed(2)} m`); assert.ok(min(...hayAhi.slice(0, 600)) >= 7);
+assert.ok(aire > 0.45, `dos pasan muy juntas: ${aire.toFixed(2)} m`); assert.ok(min(...hayAhi.slice(0, 600)) >= 7);
 console.log(`la arribada, ${arriba.length} noches al año: suben ${vienen} en la primera tanda, de ${min(...hayAhi.slice(0, 600))} a ${max(...hayAhi)} a la vez, a ${aire.toFixed(2)} m cuando más cerca`);
 console.log('Las noches de la tortuga: ✓');

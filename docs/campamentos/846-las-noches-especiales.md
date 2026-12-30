@@ -46,7 +46,7 @@ En la vida real, en El Salvador las golfinas anidan casi siempre solas; las arri
 Las horas, los letreros y las tomas están en `docs/pulido-visual/mapa-tortuga/para-la-tele/noches-tele.js`.
 
 ## Qué se midió
-`tests/noches_de_la_tortuga.mjs`: las noches caen con las lunas de 2027 y nunca en otra; ninguna visita de las que anidan se cruza con las tortuguitas; las sesenta llegan al mar, sin brincos y a más de 95 cm una de otra. En la arribada, ninguna golfina toca a otra en toda la noche, ninguna brinca, la cría no pasa por ahí y al terminar no queda nadie.
+`tests/noches_de_la_tortuga.mjs`: las noches caen con las lunas de 2027 y nunca en otra; ninguna visita de las que anidan se cruza con las tortuguitas; las sesenta llegan al mar, sin brincos y a más de 95 cm una de otra. En la arribada, entre dos golfinas quedan siempre 58 cm o más, ninguna brinca, la cría no pasa por ahí y al terminar no queda nadie.
 
 Con todo a la vista a la vez, la noche de las tortuguitas pesa 3.18 M de triángulos y la de la arribada 3.48 M; el tope es 3.6 M.
 

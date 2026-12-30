@@ -37,7 +37,7 @@ export function espumas() {
           float pun = ruido(vec2(ab*5.5 + az, 3.7)), H = pow(max(0., 1. - ab*ab), 1.6)*(.46 + .72*pun)*sube - baja*(.75 + .5*pun), hebra = ruido(vec2(ab*13. + az, y*4.2 + e*5.));
           a = smoothstep(.02, -.16, y - H)*smoothstep(.16, .52, hebra + .35*smoothstep(.35, 0., y) + .22*(1. - e)); tono = .72 + .28*hebra;
           vec2 q = vec2(ab*9., (y + baja*.9 - sube*.42)*9.); vec2 id = floor(q), f = fract(q) - .5; float su = azar1(id + az), go = smoothstep(.12 + .16*su, .05, length(f - (vec2(azar1(id + 3.1), azar1(id + 7.7)) - .5)*.5))*step(.52, su)*smoothstep(H + .42, H, y)*step(abs(ab), .95); a = max(a, go*sube);
-          a *= smoothstep(1., .62, e)*smoothstep(0., .10, y + .04*pun)*smoothstep(1., .7, abs(ab));
+          a *= smoothstep(1., .62, e)*smoothstep(.02, .24, y + .20*(pun - .5) + .14*(hebra - .5) + .05*(1. - ab*ab))*smoothstep(1., .7, abs(ab));
         }
         a *= vG.w; if (a < .01) discard; vec3 c = mix(uAguaBaja*.45 + uBrillo*.55, uBrillo, clamp(a*1.2, 0., 1.)*tono); c = conNiebla(c, vMundo); c = mix(c, deVida(.35 + a*tono), uVivo*.88); gl_FragColor = vec4(c, a); // (846) sin luna, la espuma también se enciende
         #include <tonemapping_fragment>
