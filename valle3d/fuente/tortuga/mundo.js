@@ -143,3 +143,5 @@ export const SUELO = {
 }
 /** El farol del arranque del sendero: en la arena, para que no le quede delante a quien vende cocos. Dónde va y a qué altura. */
 export const FAROL_SENDA = [-17.5, 105.9, 0.66];
+/** (844) A dónde mira la portada del teléfono, en [x, z]: más a la izquierda que en los otros mapas, para que la cumbre quede al medio y ella entera, con su terraza y su aleta. */
+export const MIRA_DE_PIE = [-11.8, 40.6];

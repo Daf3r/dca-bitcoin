@@ -24,11 +24,11 @@ const mueve = (quien, primero) => (anima, _q, b) => {
   // Lo de cada mano: sigue a la patita como si fuera parte de ella y, al guardarlo, se encoge en el puño.
   const enMano = [0, 1].map((i) => { const h = b[18 + primero + i], a = arte.brazos[i]; h.matrixAutoUpdate = false; return { h, mano: b[11 + i], f: a.f, puno: new T.Vector3(0, 4.6, 4.8).applyQuaternion(a.giro) }; });
   // Cada quien entra en su oficio y lo deja en un segundo largo (la redera, además, se sienta), no de un cuadro al otro; si el reloj brinca (una foto, volver a la app), ya está como toca.
-  const poco = (q, t) => { const p = b[0].userData.poco ??= { t: -9, k: q }, dt = t - p.t; p.k = dt < 0 || dt > 0.4 ? q : p.k + Math.sign(q - p.k) * Math.min(Math.abs(q - p.k), dt / 1.15); p.t = t; return paso(0, 1, p.k); };
+  const poco = (q, t, de = 'poco') => { const p = b[0].userData[de] ??= { t: -9, k: q }, dt = t - p.t; p.k = dt < 0 || dt > 0.4 ? q : p.k + Math.sign(q - p.k) * Math.min(Math.abs(q - p.k), dt / 1.15); p.t = t; return paso(0, 1, p.k); };
   const va = (t, o = {}) => {
     // `puesto`: cuánto está en su sitio, con lo suyo al lado; de camino, nada. La redera, además, se sienta en la arena. `tiene`: cuánto lleva en las manos, de 1 a 0.
     const tiene = b[0].userData.tiene ?? 1, puesto = poco((o.puesto ?? 0) * (quien === 'redera' ? tiene : 1), t);
-    b[0].userData.puesto = puesto;
+    b[0].userData.puesto = puesto; b[0].userData.friega = o.friega && { ...o.friega, k: poco(1, t, 'pocoF') * tiene }; if (!o.friega && b[0].userData.pocoF) poco(0, t, 'pocoF');
     arte.brazos.forEach((a, i) => { a.llena = Boolean(llena[i]) && tiene > 0.5; });
     su.scale.setScalar(1);
     anima(t, quien === 'redera' && puesto ? { ...o, asienta: 0.97 * puesto } : o);

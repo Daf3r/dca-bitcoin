@@ -2,7 +2,8 @@
 // `osos.js` presta su esqueleto y sus herramientas (K). Lo que llevan en cada mano va en su propio hueso (`m.enMano`), que sigue a la mano: así lo guardan cuando necesitan la patita (los-diez.js).
 import * as T from 'three';
 import { conLlama, encendido, GT, piezas, SUELTO } from './costura-mar.js';
-import { caracola, cuernos, tortuguita } from './piezas-mar.js';
+import { caracola, cuernos } from './piezas-mar.js';
+import { tortuguita } from './tortuguita.js';
 import { mezcla } from './util.js';
 
 const { PI, abs, cos, sin } = Math;

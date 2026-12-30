@@ -2,7 +2,7 @@
 // Toma el lugar de ../cueva-suya.js.
 import * as T from 'three';
 import { mate } from './materiales.js';
-import { aletaDeTortuguita, tortuguita } from './piezas-mar.js';
+import { aletaDeTortuguita, tortuguita } from './tortuguita.js';
 import { mezcla, Modelo, semilla, tope } from './util.js';
 
 const { sin, cos, abs, hypot, atan2 } = Math;
@@ -42,19 +42,29 @@ function coralVivo(cr, cual, [x, y, z, s, cuelga], menos = 1) {
 
 /** Cambia un pedazo del sombreador; si no está, avisa. */
 const cose = (t, pares) => pares.reduce((q, [a, b]) => { if (!q.includes(a)) throw new Error(`834: no está «${a}»`); return q.replace(a, b); }, t);
-/** La tortuguita que nada en la poza, con luz propia muy bajita. Da la vuelta despacio, y cada tantas brazadas se deja llevar. */
+/** La tortuguita que nada en la poza, con luz propia muy bajita. Da la vuelta despacio, y cada tantas brazadas se deja llevar. Se arma en grande y se encoge, para que la textura de su carey salga menuda. */
+const GRANDE = 2.6;
 function nadadora(G, { cx, cz, rx, rz, y }) {
-  const mat = mate({}, { seco: true, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.42, .62, .60);' }), malla = (f) => { const m = new Modelo(); f(m); return new T.Mesh(m.geometria(), mat); };
-  const g = new T.Group(), cuerpo = malla((m) => m.en({ y: -0.17 }, () => tortuguita(m, { aletas: false }))), aletas = [-1, 1].flatMap((l) => [[0.28, 0.2, 1], [0.24, -0.27, 0.62]].map(([x, z, s]) => {
-    const a = malla((m) => m.en({ s }, () => aletaDeTortuguita(m, l))); a.position.set(l * x, -0.04, z); a.rotation.order = 'YXZ'; return { a, l, atras: s < 1 };
+  const mat = mate({}, { seco: true, brillo: 'outgoingLight += diffuseColor.rgb*vec3(.34, .46, .46);' }), malla = (f) => { const m = new Modelo(); m.en({ s: GRANDE }, () => f(m)); return new T.Mesh(m.geometria(), mat); };
+  const g = new T.Group(), cuerpo = malla((m) => m.en({ y: -0.19 }, () => tortuguita(m, { aletas: false }))), aletas = [-1, 1].flatMap((l) => [[0.28, 0.2, 1], [0.24, -0.27, 0.62]].map(([x, z, s]) => {
+    const a = malla((m) => m.en({ s }, () => aletaDeTortuguita(m, l))); a.position.set(l * x, 0, z).multiplyScalar(GRANDE); a.rotation.order = 'YXZ'; return { a, l, atras: s < 1 };
   }));
-  g.add(cuerpo, ...aletas.map((q) => q.a)); g.scale.setScalar(1.26); G.add(g);
-  const RX = rx * 0.55, RZ = rz * 0.57, W = 0.26;
+  g.add(cuerpo, ...aletas.map((q) => q.a)); const MIDE = 1.5; g.scale.setScalar(MIDE / GRANDE); G.add(g);
+  // Lo que ella mueve en el agua: una orilla clara a su alrededor, dos ondas que se abren y la estela que deja atrás.
+  const uT = { value: 0 }, uF = { value: 1 }, onda = new T.Mesh(new T.PlaneGeometry(5.2, 5.2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { uT, uF }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+    fragmentShader: `varying vec2 p; uniform float uT, uF; void main(){ float d = length((p - vec2(0., .02))/vec2(.60, .68)), o = fract(d*.62 - uT*.34), a = smoothstep(.0, .10, o)*smoothstep(.30, .13, o)*smoothstep(3.4, 1.3, d)*smoothstep(.9, 1.15, d)*.42;
+      a += smoothstep(.14, .0, abs(d - 1.02 - .03*sin(atan(p.y, p.x)*7. + uT*2.2)))*.62; float v = abs(p.x) - (.42 - p.y*.34); a += uF*smoothstep(.13, .0, abs(v))*smoothstep(-.3, -.8, p.y)*smoothstep(-2.5, -1., p.y)*.5;
+      if (a < .01) discard; gl_FragColor = vec4(vec3(.62, 1., .96), a); }` }));
+  onda.renderOrder = 3; G.add(onda);
+  const RX = rx * 0.46, RZ = rz * 0.48, W = 0.26;
   return (t) => {
-    const a = t * W + 2.2, brazo = t * 2.1, fuerza = 0.55 + 0.45 * sin(t * 0.5);
-    g.position.set(cx + cos(a) * RX, y + 0.03 + 0.025 * sin(t * 1.3), cz - 0.1 + sin(a) * RZ);
+    const a = t * W + 2.2, brazo = t * 2.1, fuerza = 0.55 + 0.45 * sin(t * 0.5), x = cx + cos(a) * RX, z = cz - 0.1 + sin(a) * RZ;
+    g.position.set(x, y + 0.02 + 0.02 * sin(t * 1.3), z);
     g.rotation.set(0.05 * sin(t * 1.3), atan2(-sin(a) * RX, cos(a) * RZ), 0.06 * sin(t * 0.9));
-    for (const { a: q, l, atras } of aletas) q.rotation.set(0, l * (atras ? -0.75 + 0.22 * fuerza * sin(brazo + (l > 0 ? 0 : 3.1)) : 0.1 + 0.42 * fuerza * cos(brazo)), l * (atras ? -0.1 : -0.12 + 0.3 * fuerza * sin(brazo)));
+    onda.position.set(x, y + 0.012, z); onda.rotation.y = g.rotation.y; uT.value = t; uF.value = fuerza;
+    // La brazada: las de adelante barren hacia atrás por debajo del agua y vuelven por encima; las de atrás timonean.
+    for (const { a: q, l, atras } of aletas) q.rotation.set(0, l * (atras ? 0.75 + 0.22 * fuerza * sin(brazo + (l > 0 ? 0 : 3.1)) : 0.08 + 0.4 * fuerza * cos(brazo)), l * (atras ? 0.04 : 0.1 + 0.26 * fuerza * sin(brazo)));
   };
 }
 export const SUYA = {

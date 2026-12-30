@@ -1,8 +1,8 @@
 // (834) Las tortugas de la orilla: la golfina que se deja pulir, la joven que lleva a nadar y las recién nacidas. Las tres salen de la misma forma; cambian el tamaño, los colores y cuántos cortes llevan. Miran hacia +z y miden 2 de largo por 1.7 de ancho.
 // La estrella de la frente es solo de la grande: estas no la llevan.
 import * as T from 'three';
-import { Modelo, paso, ruido, tope } from './util.js';
-import { aletaDeTortuguita, manta, tortuguita } from './piezas-mar.js';
+import { paso, ruido, tope } from './util.js';
+import { manta } from './piezas-mar.js';
 
 const { PI, sin, cos, abs, hypot, max, min, floor } = Math, ARO = PI * 2, C1 = new T.Color(), C2 = new T.Color();
 const lerp = (a, b, t) => `#${C1.set(a).lerp(C2.set(b), tope(t)).getHexString()}`;
@@ -36,8 +36,8 @@ export const alcance = (k, a) => {
 };
 /** Cada placa es una pieza: sube de su junta con el canto redondo, lleva sus anillos de crecer y sus rayitas, y queda más clara al centro. */
 const ANILLOS = [[1, -0.004, 0], [0.955, 0.019, 0.1], [0.86, 0.026, 0.42], [0.8, 0.024, 0.2], [0.74, 0.03, 0.5], [0.46, 0.036, 0.74], [0.4, 0.034, 0.6], [0.2, 0.039, 0.95], [0.002, 0.041, 1]];
-/** El caparazón: la joroba lisa, que es la junta, y encima sus trece placas y las veintidós del borde. `n`, cuántos rayos lleva cada una. Devuelve, por vértice, [x, z, de qué placa es, qué tan adentro de ella, su vecina]. */
-export function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20 } = {}) {
+/** El caparazón: la joroba lisa, que es la junta, y encima sus trece placas y las veintidós del borde. `n`, cuántos rayos lleva cada una; `anillos`, sus cantos; `V`, cuántas en el borde; `junta`, la mitad de lo que las separa. Devuelve, por vértice, [x, z, de qué placa es, qué tan adentro de ella, su vecina]. */
+export function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20, anillos = ANILLOS, V = 22, junta = 0.013 } = {}) {
   const P = [];
   const sobre = (x, z, h) => { const p = lomoEn(x, z, H), q = normalDelLomo(x, z, H); return [p[0] + q.x * h, p[1] + q.y * h, p[2] + q.z * h]; };
   m.pon(...manta(filas, cols, (i, j) => { const r = i === 0 ? 0.0001 : i / filas, a = (j / cols) * ARO, [X, y, Z] = lomo(sin((PI / 2) * r), a, H), [bx, bz] = borde(a), x = bx * r, z = bz * r, [k, , k2] = dePlaca(x, z); P.push([x, z, k, 0, k2]); return [X, y - 0.014, Z, C.junta]; }));
@@ -46,12 +46,12 @@ export function caparazon(m, C, { filas = 10, cols = 40, H = 0.56, n = 20 } = {}
     const A = Array.from({ length: n }, (_, i) => (i / n) * ARO); let antes = alcance(k, 0)[1];
     for (let i = 1; i <= 360; i++) { const a = (i / 360) * ARO, de = alcance(k, a)[1]; if (de !== antes) { let u = a - ARO / 360, v = a; for (let q = 0; q < 12; q++) { const w = (u + v) / 2; if (alcance(k, w)[1] === antes) u = w; else v = w; } A.push((u + v) / 2); antes = de; } }
     A.sort((a, b) => a - b); const R = A.filter((a, i) => !i || a - A[i - 1] > 0.02).map((a) => [a, ...alcance(k, a)]);
-    m.pon(...manta(ANILLOS.length - 1, R.length, (i, j) => {
-      const [a, l, de] = R[j % R.length], [f, h, q] = ANILLOS[ANILLOS.length - 1 - i], L = max(0.01, l - 0.013) * f, x = px + sin(a) * L, z = pz + cos(a) * L, raya = 0.22 * (ruido(sin(a) * 4 + k * 7, cos(a) * 4 + 3) - 0.5) * (1 - f), t = q + raya; P.push([x, z, k, q, de]);
+    m.pon(...manta(anillos.length - 1, R.length, (i, j) => {
+      const [a, l, de] = R[j % R.length], [f, h, q] = anillos[anillos.length - 1 - i], L = max(0.01, l - junta) * f, x = px + sin(a) * L, z = pz + cos(a) * L, raya = 0.22 * (ruido(sin(a) * 4 + k * 7, cos(a) * 4 + 3) - 0.5) * (1 - f), t = q + raya; P.push([x, z, k, q, de]);
       return [...sobre(x, z, h + (px === 0 ? 0.022 * paso(0.1, 0, abs(x)) * paso(1, 0.8, f) : 0)), lerp(lerp(C.orilla, C.medio, t * 2), C.centro, (t - 0.5) * 1.7)];
     }, false));
   }
-  const V = 22; for (let k = 0; k < V; k++) m.pon(...manta(3, 4, (i, j) => {
+  for (let k = 0; k < V; k++) m.pon(...manta(3, 4, (i, j) => {
     const a = ((k + 0.5 + (j / 4 - 0.5) * 0.93) / V) * ARO, u = i / 3, r = 0.9 + 0.095 * u, [bx, bz] = borde(a), x = bx * r, z = bz * r, alza = i > 0 && i < 3 && j > 0 && j < 4 ? 1 : 0, [X, Y, Z] = lomo(sin((PI / 2) * r), a, H); P.push([x, z, -1, alza, -1]);
     return [X * (1 + 0.02 * alza), Y + (alza ? 0.02 : 0.002), Z * (1 + 0.02 * alza), alza ? lerp(C.medio, C.centro, 0.35) : C.orilla];
   }));
@@ -83,7 +83,3 @@ export function aleta(m, C, { L = 1.05, w = 0.3, cortes = 10, n = 10, l = 1, atr
 export function atras(m, C, { n = 8 } = {}) { for (const l of [-1, 1]) m.en({ x: 0.34 * l, y: 0.03, z: -0.78, ry: 0.75 * l }, () => aleta(m, C, { L: 0.46, w: 0.2, cortes: 5, n, l, atras: 0.35 })); m.pon(new T.ConeGeometry(0.06, 0.26, 7), C.piel, { y: 0.04, z: -1.06, rx: -1.75 }); }
 /** Una tortuga entera, quieta. */
 export function tortuga(m, C, o = {}) { caparazon(m, C, o); m.en({ y: 0.05, z: 0.86 }, () => cabeza(m, C, o)); for (const l of [-1, 1]) m.en({ x: 0.56 * l, y: 0.06, z: 0.56 }, () => aleta(m, C, { l, ...o.aleta })); atras(m, C, o); }
-/** Las que cruzan la playa: la tortuguita de siempre (mar.js), con el cuerpo en una malla y las aletas en otra, para que remen. Mide 2 de largo, como las demás de aquí. */
-export const HOMBRO = [0.57, 0.29, 0.41];
-export const cria = () => { const m = new Modelo(); m.en({ s: 2.05 }, () => tortuguita(m, { fina: false, aletas: false })); return m.geometria(); };
-export const aletaDeCria = (l) => { const m = new Modelo(); m.en({ s: 2.05 }, () => aletaDeTortuguita(m, l, 0.6)); return m.geometria(); };

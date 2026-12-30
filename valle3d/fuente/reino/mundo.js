@@ -83,3 +83,5 @@ export const TALLER_ORILLA = { orilla: 'faro', x: -3.16, z: 2.55, radio: 1.4 };
 export const PUESTOS_PLAZA = [[-27.87, 95.64, .56], [-27.01, 94.97, .62]];
 /** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
 export const FAROL_SENDA = [-19.2, 105.4];
+/** (844) A dónde mira la portada del teléfono, en [x, z]. Aquí, a donde siempre. */
+export const MIRA_DE_PIE = null;

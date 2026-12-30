@@ -7,7 +7,8 @@ import { curva, deTela, florcitas, HOJAS, hojita, mono, BLANCO, PAPEL, rama } fr
 import { ARO, CREMA, flor, LILA, MORADO, ORO, papelPicado, velaEnConcha } from './fiestas-util.js';
 import { pincel, TIERRA } from './fiestas-velas.js';
 import { U } from './materiales.js';
-import { caparazonChico, cuernos, manta, MAR, red, soga, tronco, valva, vidriecito } from './piezas-mar.js';
+import { cuernos, manta, MAR, red, soga, tronco, valva, vidriecito } from './piezas-mar.js';
+import { caparazonChico } from './tortuguita.js';
 import { conchita } from './plaza-mar.js';
 import { mezcla, Modelo, semilla } from './util.js';
 

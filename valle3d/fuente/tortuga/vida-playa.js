@@ -6,8 +6,9 @@ import { lineaDeMarea } from './linea-de-marea.js';
 import { alBorde } from './maqueta-corte.js';
 import { nido } from './marea.js';
 import { mate, U } from './materiales.js';
-import { MAR, estrella, manta, tortuguita, valva } from './piezas-mar.js';
-import { huella, otraOrilla, playaDeAbajo } from './playa-abajo.js';
+import { MAR, estrella, manta, valva } from './piezas-mar.js';
+import { aletaDeTortuguita, tortuguita } from './tortuguita.js';
+import { hoyuelo, huella, otraOrilla, playaDeAbajo } from './playa-abajo.js';
 import { NIDO, petateLargo, POZA, poza, troncoDeMar } from './pozas.js';
 import { AGUA, altura, costa } from './terreno.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
@@ -69,8 +70,8 @@ function tortuguitas() {
   tortuguita(m, { fina: false, aletas: false });
   // Las cuatro aletas, cada una en su hueso: adelante 1 y 2, atrás 3 y 4.
   for (const l of [-1, 1]) {
-    m.hueso = l < 0 ? 1 : 2; m.esfera(1, '#5fae9d', { x: l * 0.45, y: 0.1, z: 0.2, sx: 0.27, sy: 0.055, sz: 0.13, ry: l * 0.4, rz: l * -0.34, n: 8 });
-    m.hueso = l < 0 ? 3 : 4; m.esfera(1, '#5fae9d', { x: l * 0.33, y: 0.07, z: -0.34, sx: 0.17, sy: 0.05, sz: 0.1, ry: l * -0.6, rz: l * -0.2, n: 7 });
+    m.hueso = l < 0 ? 1 : 2; m.en({ x: l * 0.28, y: 0.14, z: 0.2 }, () => aletaDeTortuguita(m, l, 0.6));
+    m.hueso = l < 0 ? 3 : 4; m.en({ x: l * 0.24, y: 0.12, z: -0.27, ry: l * 0.75, s: 0.62 }, () => aletaDeTortuguita(m, l, 0.6));
   }
   const o = deTantos(m.geometria(), mate({}, {
     cabezaV: 'attribute float hueso; attribute vec4 va;',
@@ -175,7 +176,7 @@ function quieto(dentro) {
   const m = plantaSi(new Modelo(), (x, z) => enLaTabla(x, z) === dentro), az = semilla(830), en = (x, z, o, f) => m.en({ x, z, ...o, y: piso(x, z) + (o.y ?? 0) }, f);
   en(NIDO[0], NIDO[1] - 0.55, { s: 1.15 }, () => nido(m));
   // Dos hileras de comas a cada lado del surco: así dejan la arena.
-  for (const { L, en: por, i } of SALEN) if (i % 2 === 0) for (let d = 1.3; d < L; d += PASO_T / 2) { const [x, z, ry] = por(d); if (piso(x, z) < AGUA + 0.25) break; const l = Math.round(d / (PASO_T / 2)) % 2 ? 1 : -1; en(x + cos(ry) * 0.34 * l, z - sin(ry) * 0.34 * l, { y: 0.035, ry: ry + 0.7 * l }, () => m.pon(new T.CircleGeometry(1, 7).rotateX(-PI / 2), '#b58c5e', { sx: 0.19, sz: 0.075 }).pon(new T.CircleGeometry(1, 6).rotateX(-PI / 2), '#f0d9ab', { y: -0.004, x: 0.02, z: 0.075, sx: 0.2, sz: 0.05 })); }
+  for (const { L, en: por, i } of SALEN) if (i % 2 === 0) for (let d = 1.3; d < L; d += PASO_T / 2) { const [x, z, ry] = por(d); if (piso(x, z) < AGUA + 0.25) break; const l = Math.round(d / (PASO_T / 2)) % 2 ? 1 : -1; en(x + cos(ry) * 0.34 * l, z - sin(ry) * 0.34 * l, { y: 0.035, ry: ry + 0.7 * l }, () => hoyuelo(m, 0.17, 0.062, { coma: 0.32 * l })); }
   for (const [a, b, s] of CORREN) { const [ux, uz] = [(a[0] - b[0]) / hypot(a[0] - b[0], a[1] - b[1]), (a[1] - b[1]) / hypot(a[0] - b[0], a[1] - b[1])]; en(a[0] + ux * 1.35 * s, a[1] + uz * 1.35 * s, { s }, () => hoyo(m, az)); en(b[0] - ux * 1.35 * s, b[1] - uz * 1.35 * s, { s: s * 0.9 }, () => hoyo(m, az)); }
   // (835) Por donde llegan los tres a verlas: sus pasos, de la orilla de la plaza hasta el petate.
   { const c = new T.CatmullRomCurve3([[-27.6, 116.6], [-31.4, 116.3], [-35, 116.8], [-38.4, 116.2], [-40.2, 115.4]].map(([x, z]) => new T.Vector3(x, 0, z))), N = Math.round(c.getLength() / 0.92); for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N), d = c.getTangentAt(i / N), l = i % 2 ? 1 : -1; en(p.x + d.z * 0.34 * l, p.z - d.x * 0.34 * l, { y: 0.035, ry: Math.atan2(d.x, d.z) }, () => huella(m, i % 5 === 3 ? 0.62 : 0.86)); } }

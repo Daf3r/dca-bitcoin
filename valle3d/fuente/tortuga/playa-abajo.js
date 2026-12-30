@@ -1,12 +1,14 @@
 // La playa de abajo: lo que se ve en el teléfono entre la plaza y el borde de la pantalla. Una lancha varada, huellas de oso, dos cangrejos y conchas. En el monitor queda fuera del cuadro.
 import * as T from 'three';
-import { MAR, caracol, tronco, valva } from './piezas-mar.js';
+import { MAR, caracol, manta, tronco, valva } from './piezas-mar.js';
 import { lancha } from './lanchas.js';
 import { ruido } from './util.js';
 
 const { PI } = Math, HUELLA = '#b1875a', LABIO = '#f2dcae';
+/** Una marca en la arena, de orilla suave: honda en medio y del color de la arena en el borde. `coma`: se tuerce, como la que deja una aleta. */
+export const hoyuelo = (m, sx, sz, { x = 0, z = 0, y = 0, coma = 0, hondo = HUELLA, n = 10 } = {}) => m.pon(...manta(2, n, (i, j) => { const a = (j / n) * PI * 2, r = [0.001, 0.62, 1][i], u = Math.sin(a) * r * sx, v = Math.cos(a) * r * sz; return [x + u, y, z + v + coma * (u * u) / sx, [hondo, '#d9bd8b', '#eedcb0'][i]]; }));
 /** Una pata marcada en la arena: la planta y tres dedos, y detrás el bordito que se levanta al pisar, más claro. Mira a +z. */
-export const huella = (m, s) => { const g = (r, x, z, a, b) => m.pon(new T.CircleGeometry(1, 9).rotateX(-PI / 2), HUELLA, { x: x * s, z: z * s, sx: a * s, sz: b * s }); m.pon(new T.RingGeometry(0.86, 1.24, 12, 1, PI * 0.86, PI * 1.28).rotateX(-PI / 2), LABIO, { y: 0.012, sx: 0.27 * s, sz: 0.34 * s }); g(0, 0, 0, 0.24, 0.3); for (const [x, z] of [[-0.2, 0.42], [0, 0.5], [0.2, 0.42]]) g(0, x, z, 0.09, 0.11); };
+export const huella = (m, s) => { m.pon(new T.RingGeometry(0.9, 1.2, 12, 1, PI * 0.86, PI * 1.28).rotateX(-PI / 2), LABIO, { y: 0.004, sx: 0.27 * s, sz: 0.34 * s }); hoyuelo(m, 0.25 * s, 0.31 * s, { y: 0.006 }); for (const [x, z] of [[-0.2, 0.42], [0, 0.5], [0.2, 0.42]]) hoyuelo(m, 0.1 * s, 0.12 * s, { x: x * s, z: z * s, y: 0.006, n: 7 }); };
 /** Un cangrejo coral, bajo y ancho: el caparazón con sus granos y su orilla de picos, ocho patas dobladas que llegan al suelo, ojos altos y una pinza más grande. Mide 1.9 m con las patas abiertas. */
 export function cangrejo(m, { C = '#e2492f', C2 = '#ff8a5e', alza = 0.5 } = {}) {
   const CLARO = '#ffd9b8', cascara = (x, y, z) => (ruido(x * 7 + 3, z * 8 + y * 5) > 0.7 ? '#b8331f' : y > 0.25 && ruido(x * 13 + 1, z * 12) > 0.74 ? '#ffb48c' : y > 0 ? C2 : C);

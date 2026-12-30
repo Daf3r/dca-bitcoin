@@ -1,7 +1,8 @@
 // Las piezas de la plaza de la tortuga: la fuente de almeja, el quiosco de caparazón, la iglesia de cal y concha, la caseta del reloj, el almendro, los puestos, las bancas, los faroles y lo menudo.
 // Cada una se escribe en m (lo quieto) y v (lo que se enciende), en las medidas y las alturas de la pieza que reemplaza.
 import * as T from 'three';
-import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tortuguita, tronco } from './piezas-mar.js';
+import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tronco } from './piezas-mar.js';
+import { tortuguita } from './tortuguita.js';
 import { abanico, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
 import { ALERO, FAROL, medioArco, poste, TARIMA, tarima, TRASERA } from './quiosco.js';
 import { hecho, mezcla, mezclaColor as entre, paso, semilla } from './util.js';

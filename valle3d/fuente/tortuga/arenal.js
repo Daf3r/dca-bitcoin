@@ -2,7 +2,8 @@
 // el nido que alguien encontró y señaló; detrás de la cerca, el tronco que dejó la última marea alta. Todo donde no pasa nadie (flora-suya.js: `estorba`).
 import * as T from 'three';
 import { conchaTirada, piedraDeCoral } from './costa.js';
-import { flotador, MAR, manta, soga, tortuguita, tronco } from './piezas-mar.js';
+import { flotador, MAR, manta, soga, tronco } from './piezas-mar.js';
+import { tortuguita } from './tortuguita.js';
 import { altura } from './terreno.js';
 import { hecho, semilla } from './util.js';
 

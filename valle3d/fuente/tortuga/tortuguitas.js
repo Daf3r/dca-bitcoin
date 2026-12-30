@@ -2,7 +2,7 @@
 // cuando se va, se resbala sola.
 import { abs, apoya, ARO, aros, atan2, conReloj, cos, enSuCuerpo, gira, hypot, manos, MAR, max, mezcla, min, Modelo, ovalo, parada, paso, PI, rato, sin, suela, T, tope } from './en-la-arena.js';
 import { PLAYA } from './orilla-plantas.js';
-import { aletaDeCria, cria, HOMBRO } from './tortugas-de-orilla.js';
+import { aletaDeCria, cria, HOMBRO } from './tortuguita.js';
 
 const CB = new T.Color();
 const RD = { x0: -3.3, x1: 2.5, z: 1.75, alto: 0.95 }, TU_N = [-0.45, 1.02], HQ = 0.62, NIDO = [1.5, 4.75], CRIAS = 15;

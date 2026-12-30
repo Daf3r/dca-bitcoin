@@ -49,7 +49,17 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
 
   if (quien === 'cuidadora') {
     const C = objeto(1, [0.1, 0, -0.4]);
+    const IN = new T.Matrix4(), HP = new T.Vector3(), HQ = new T.Quaternion(), UM = 100 / 3.5 / 1.02, UY = 100 / 3.5 / 0.98;
+    // (844) Cepilla de verdad: las cerdas van por el lomo de la lancha, siguiendo su curva, y el mango sale de ahí. El punto se busca en el suelo de la plaza y se pasa a su cuerpo, así el vaivén no despega el cepillo.
+    const friega = ({ k: f, d, x, toca, lomo, lejos }, k) => {
+      const y = lomo(d), a = Math.atan2(lomo(d - 0.03) - lomo(d + 0.03), 0.06), n = 12.4 + 7 * (1 - toca), c = cos(a), s = sin(a);
+      cu.rotation.x += 0.09 * f * k; cu.rotation.y -= 0.05 * f * k; cu.position.z += 1.2 * f * k; cu.updateMatrix(); IN.copy(cu.matrix).invert();
+      HP.set(33 + x, y * UY + n * c - 27 * s, (lejos - d) * UM - n * s - 27 * c).applyMatrix4(IN).add(base[1]); HQ.copy(cu.quaternion).invert().multiply(en(PI / 2 - a, 0, 0));
+      C.va(f * k, HP.toArray(), HQ, { polo: [50, 26, -2] });
+      return [(0.1 + 0.1 * toca) * f * k, (0.2 * toca - 0.25 * (1 - toca)) * f * k, 0.05 * sin(d * 4) * f * k];
+    };
     haz.cuidadora = (t, k) => { // le cepilla las placas, a brazo entero de arriba abajo; después se agacha y le rasca la aleta, con pasadas cortas y rápidas
+      const F = b[0].userData.friega; if (F?.k > 0.001) { const r = friega(F, k); if (F.k > 0.999) return r; }
       const [g, u] = uno(t, 5.6), [h, w] = dos(t, 5.6, 0.9), s = sin((u - 0.7) * 4.2), c = cos((u - 0.7) * 4.2), pasa = entre(w, 0.9, 1.3, 4.2, 4.8), r = sin(w * 10.5) * pasa, va = sin(w * 2.1) * pasa;
       C.va(g * k, [38.5 + 1.5 * c, 45 + 12.5 * s, 29 + 3 * c], en(0.5 - 0.16 * s, 0, -0.34 - 0.1 * s), { polo: [50, 30, -4] });
       C.va(h * k, [31 + 6 * va, 35 + 1.2 * abs(r), 27 + 5 * r], en(1.98, 0.16 + 0.16 * va, 0), { polo: [46, 34, -6] });

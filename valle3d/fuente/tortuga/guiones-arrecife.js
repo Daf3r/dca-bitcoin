@@ -23,6 +23,8 @@ const ciclo = (t, c) => t - floor(t / c) * c, entre = (u, a, b, c, d) => paso(a,
 const brinco = (u, a, b, d = 0.62) => (u > a && u < a + d * floor((b - a) / d) ? ((u - a) % d) / d : 0);
 export const SUYO = { suyo: true };
 /** El tallo de la hoja, a un lado de la mejilla: con el paraguas de siempre le cruzaba la cara. */
+/** La sarta en alto, del lado de la cuerda y por fuera de la mejilla. */
+const CUELGA = { en: [45, 79, 11], dedos: [0.35, 0.85, 0.4], palma: [-0.5, 0, 0.8], polo: [47, 46, 0] };
 const TALLO = { en: [40, 47, 27], dedos: [0.05, 0.12, 1], palma: [-1, 0.1, 0], polo: [48, 28, -4] };
 
 // ── Lo que hacen ── `f`, para que dos no hagan lo mismo a la vez; `gira`, hacia dónde voltean.
@@ -43,7 +45,17 @@ const curiosea = (f = 0, gira = 0) => (t) => { const u = ciclo(t + f, 8), b = en
 /** Canta o reza bajito, con las patitas juntas. */
 const reza = (f = 0, gira = 0) => (t) => ({ manos: [V.junta, V.junta], mece: 0.3 * sin(t * 1.1 + f), baja: 0.16 + 0.08 * sin(t * 0.4 + f), gira });
 /** Cepilla con la derecha: pasadas cortas, y de cuando en cuando se endereza a ver cómo va quedando. */
-const cepilla = (f = 0, gira = 0) => (t) => { const v = entre(ciclo(t + f * 2.3, 11), 7.4, 8.2, 9.6, 10.6), a = 1 - v, k = 0.5 + 0.5 * sin(t * 5.2 + f); return { manos: [V.reposa, { capas: [[V.calienta, 1], [[V.calienta, V.borde, k], a]] }], baja: 0.32 * a + 0.06, ladea: 0.08 * v, gira, mece: (0.5 * a + 0.1) * sin(t * 5.2 * 0.5 + f) }; };
+/** Dónde pone el cepillito cada quien, con la palma hacia lo que lava, y hacia dónde va y viene. */
+const FROTA = {
+  popa: [{ en: [13, 43, 30], dedos: [-0.1, 1, 0.12], palma: [0, -0.12, 1], polo: [38, 26, 2] }, [5, 3.4, 0]],
+  borda: [{ en: [14, 44, 34], dedos: [-0.15, 0.75, 0.66], palma: [0, -0.62, 0.78], polo: [38, 28, 4] }, [4.5, 1.2, 0]],
+  mejilla: [{ en: [21, 45, 30], dedos: [0.1, 1, 0.1], palma: [-0.25, 0.1, 1], polo: [44, 28, 0] }, [2.6, 3.4, 0]],
+};
+/** Lava con el cepillito puesto en su sitio: pasadas parejas de ida y vuelta, y cada tanto lo baja y mira cómo va. */
+const frota = (f, [toma, [x, y, z]], gira = 0) => {
+  const a = { ...toma, en: toma.en.map((v, i) => v - [x, y, z][i]) }, b = { ...toma, en: toma.en.map((v, i) => v + [x, y, z][i]) };
+  return (t) => { const v = entre(ciclo(t + f * 3.1, 13), 9.6, 10.6, 11.6, 12.6), k = 0.5 + 0.5 * sin(t * 4.2 + f); return { manos: [V.reposa, { capas: [[V.calienta, 1], [[a, b, k], 1 - v]] }], baja: 0.16 * (1 - v), ladea: 0.08 * v, gira: gira * v, mece: 0.35 * (1 - v) * sin(t * 4.2 + f - 0.5) }; };
+};
 /** Palmea la masa de una patita a la otra; cada tanto, para y mira la plancha. */
 const palmea = (c = 6) => (t) => { const p = 0.5 + 0.5 * sin(t * 6.4), k = entre(ciclo(t, c), 0.1, 0.6, c - 1.7, c - 1.1); return { manos: [[V.junta, V.palillo, k * p * 0.8], [V.junta, V.palillo, k * (1 - p) * 0.8]], baja: 0.24, mece: 0.3 * sin(t * 1.6) }; };
 /** Cabecea: la cabeza se le va yendo y vuelve de un tironcito. */
@@ -128,7 +140,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
         nidera: [-46.0, 112.2, 0.25, oficio(0.1), SUYO], cuidadora: [-39.8, 112.4, -0.25, oficio(-0.1), SUYO], lanchero: conPortal() ? [-15.2, 107.8, -0.35, oficio(-0.1), { ...SUYO, y: 0.8 }] : [-19.7, 107.0, -0.35, oficio(-0.1), { ...SUYO, y: PISO + 0.07 }],
         abuela: [-38.2, 101.6, 0.3, come(0, 0.1)], panadera: [-33.6, 101.4, 0.1, mece(0.3), SUYO], osezna: [-31.6, 105.6, 0, come(2)], maestra: [-28.4, 102.2, -0.4, come(3.2, -0.15)], cartero: [-25.0, 103.8, 0.25, hola(9, 0.8, -1), SUYO],
       };
-      return { estan, fuera: fuera(estan), luz: [-32.9, 3, 101, 7], aparta: { cartero: [-21.4, 100.6] }, saca: () => [P('corral de nidos', C.corralDeNidos, -42.6, 115.6, 0.06), P('lancha de vuelta', C.lanchaDeVuelta, conPortal() ? -18.4 : -23.0, conPortal() ? 111.4 : 110.4, 0.1)], lleva: () => [lleva('osezna', 'pan', 1, pan, V.vaso), ...jicaras('abuela', 'maestra')] };
+      return { estan, fuera: fuera(estan), luz: [-32.9, 3, 101, 7], aparta: { cartero: [-21.4, 100.6] }, saca: () => [P('corral de nidos', C.corralDeNidos, -46.7, 116.8, 0.1), P('lancha de vuelta', C.lanchaDeVuelta, conPortal() ? -18.4 : -23.0, conPortal() ? 111.4 : 110.4, 0.1)], lleva: () => [lleva('osezna', 'pan', 1, pan, V.vaso), ...jicaras('abuela', 'maestra')] };
     },
     // De lunes a viernes, de 7:00 a 11:30. Suena el caracol: la marea va subiendo, y con eso empieza la clase.
     marea: () => {
@@ -144,7 +156,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     vivero: () => {
       const estan = {
         coralero: [-36.6, 103.2, 0.2, oficio(0.1), SUYO], buza: [-31.6, 102.8, -0.3, oficio(-0.1), SUYO], surfito: enSuPuesto('surfito', -0.1), osezna: [-38.9, 106.2, 0.35, curiosea(0, 0.2)], osezno: [-42.0, 105.6, 0.3, senala(1, 1, 0.1)],
-        abuela: [-28.4, 102.0, -0.2, platica(0, -0.1)], panadera: [-22.2, 102.6, -0.35, mece(0.3, 1, -0.1), SUYO], musico: [-51.4, 103.0, 0.3, toca(2.2)],
+        abuela: [-25.5, 102.0, -0.3, platica(0, -0.1)], panadera: [-22.2, 102.6, -0.35, mece(0.3, 1, -0.1), SUYO], musico: [-51.4, 103.0, 0.3, toca(2.2)],
       };
       return { estan, fuera: fuera(estan), aparta: { abuela: [-28.4, 101.6], panadera: [-20.6, 102.2] }, saca: () => [P('vivero de coral', C.viveroDeCoral, -34.3, 106.4), suya('surfito')] };
     },
@@ -153,7 +165,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
       const estan = {
         surfito: enSuPuesto('surfito'), caracolero: [-51.4, 104.8, 0.25, oficio(0.1), SUYO], coquera: enSuPuesto('coquera', -0.1), ...sentadito(),
         osezna: [-37.0, 106.8, 0.3, equilibra(0), { y: PISO + 0.3, ancho: 0.6 }], osezno: [-32.8, 107.8, 0.1, equilibra(1.9), { y: PISO + 0.3, ancho: 0.6 }],
-        globero: [-44.0, 100.0, 0.3, mece(0.8, 2), SUYO], abuela: [-40.4, 102.4, 0.15, aplaude(0)], cartero: [-28.2, 101.6, 0.1, aplaude(1.4, -0.1)],
+        globero: [-44.0, 100.0, 0.3, mece(0.8, 2), SUYO], abuela: [-40.4, 102.4, 0.15, aplaude(0)], cartero: [conPortal() ? -27.8 : -31.2, 101.6, 0.1, aplaude(1.4, -0.1)],
       };
       return { estan, fuera: fuera(estan), saca: () => [P('tabla uno', () => C.tablaDePractica(MAR.poza, MAR.coral), -37.0, 106.9, 1.42), P('tabla dos', () => C.tablaDePractica('#7a5cc4', MAR.miel), -32.8, 107.9, 1.5), suya('surfito'), suya('coquera')] };
     },
@@ -177,18 +189,18 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     // De 15:00 a 16:00. Antes de subir a cepillarla a ella, se ensaya en la tortuga de lancha. Entre todos.
     cepillada: () => {
       const estan = {
-        cuidadora: [-32.2, 101.9, -0.32, oficio(0), SUYO], coralero: [-36.6, 102.6, 0.15, cepilla(1, 0)], surfito: [-37.7, 107.3, 1.0, cepilla(0, -0.3)],
-        maestra: [-50.8, 104.0, 0.3, senala(1, 0, 0.05)], abuela: [-42.6, 102.4, 0.3, aplaude(0, 0)], osezna: [-29.4, 106.4, -1.1, cepilla(2, 0.3)], osezno: [-27.0, 102.6, -0.3, (t) => { const u = ciclo(t, 7), k = entre(u, 0.4, 1, 4, 4.8); return { manos: [[V.junta, V.sube, k], [V.calienta, V.borde, 0.5 * k]], cielo: 0.15 * k, brinca: brinco(u, 1.2, 3.8), mece: 0.5 * sin(t * 1.6) }; }], panadera: [-21.4, 102.4, -0.5, mece(0.3, 1.1), SUYO],
+        cuidadora: [-34.1, 103.2, -0.08, (t) => ({ friega: { ...C.CEPILLADA(t), lomo: C.LOMO_DE_LANCHA, lejos: 2.9 } }), SUYO], coralero: [-36.9, 103.75, 0.1, frota(1, FROTA.borda)], surfito: [-37.92, 106.7, 1.66, frota(0, FROTA.popa, 0.3)],
+        maestra: [-50.8, 104.0, 0.3, senala(1, 0, 0.05)], abuela: [-42.6, 102.4, 0.3, aplaude(0, 0)], osezna: [-30.05, 105.55, -1.0, frota(2, FROTA.mejilla, 0.35)], osezno: [-27.0, 102.6, -0.3, (t) => { const u = ciclo(t, 7), k = entre(u, 0.4, 1, 4, 4.8); return { manos: [[V.junta, V.sube, k], [V.calienta, V.borde, 0.5 * k]], cielo: 0.15 * k, brinca: brinco(u, 1.2, 3.8), mece: 0.5 * sin(t * 1.6) }; }], panadera: [-21.4, 102.4, -0.5, mece(0.3, 1.1), SUYO],
       };
-      return { estan, fuera: fuera(estan), saca: () => [P('tortuga de lancha', C.tortugaDeLancha, -34.5, 106.1, -0.08)], lleva: () => [['surfito', MAR.poza], ['coralero', MAR.miel], ['osezna', MAR.coral], ['osezno', '#a77be0']].map(([q, c]) => lleva(q, 'cepillito', 1, () => K.cepillito(c), V.calienta)) };
+      return { estan, fuera: fuera(estan), saca: () => [P('tortuga de lancha', C.tortugaDeLancha, -34.5, 106.1, -0.08)], lleva: () => [['surfito', MAR.poza], ['coralero', MAR.miel], ['osezna', MAR.coral], ['osezno', '#a77be0']].map(([q, c]) => lleva(q, 'cepillito', 1, () => K.cepillito(c), V.calienta)), mueve: (t) => cosas.get('tortuga de lancha')?.userData.espuma(t) };
     },
     // De 16:00 a 17:45. Se cuelga el vidrio de mar, y con la brisa de la tarde suena.
     tendedero: () => {
       const estan = {
-        vidriero: [-38.8, 104.8, 0.25, oficio(0.05), SUYO], caracolero: [-51.6, 104.6, 0.25, oficio(0.1), SUYO], cuidadora: [-30.4, 104.6, -0.45, (t) => { const k = entre(ciclo(t, 10), 1, 2.2, 6.6, 7.8); return { manos: [null, [V.vaso, V.farolAlto, k * (0.94 + 0.06 * sin(t * 1.4))]], cielo: 0.3 * k, gira: 0.2 * k, mece: 0.3 * sin(t * 1.2) }; }],
+        vidriero: [-38.8, 104.8, 0.25, oficio(0.05), SUYO], caracolero: [-51.6, 104.6, 0.25, oficio(0.1), SUYO], cuidadora: [-31.5, 104.5, -0.3, (t) => { const k = entre(ciclo(t, 10), 1, 2.4, 6.4, 7.8); return { manos: [[V.vaso, CUELGA, k * (0.96 + 0.04 * sin(t * 1.4))], null], cielo: 0.3 * k, gira: -0.36 * k, mece: 0.3 * sin(t * 1.2) }; }],
         cartero: [-46.8, 99.6, 0.25, hola(10, 1, -1), SUYO], musico: [-55.6, 104.2, 0.45, toca(2)], osezno: [-34.4, 107.4, 0.05, (t) => { const u = ciclo(t, 8); return { manos: [[V.junta, V.senala, entre(u, 0.4, 1.2, 4, 5)], V.junta], cielo: 0.5, mece: 0.5 * sin(t * 1.5), brinca: brinco(u, 5.6, 7) }; }], maestra: [-26.4, 101.6, -0.45, aplaude(1, -0.15)], globero: [-21.8, 103.0, -0.4, mece(0.8, 1.8), SUYO],
       };
-      return { estan, fuera: fuera(estan), luz: [-34.6, 3.4, 105.2, 8], aparta: { maestra: [-20.4, 101.2], globero: null }, saca: () => [P('tendedero de vidrio', C.tendedero, -34.5, 104.2)], lleva: () => [lleva('cuidadora', 'hilo de vidrio', 1, K.hiloDeVidrio, V.vaso)], mueve: (t) => cosas.get('tendedero de vidrio')?.userData.mece(t) };
+      return { estan, fuera: fuera(estan), luz: [-34.6, 3.4, 105.2, 8], aparta: { maestra: [-20.4, 101.2], globero: null }, saca: () => [P('tendedero de vidrio', C.tendedero, -34.5, 104.2)], lleva: () => [lleva('cuidadora', 'hilo de vidrio', 0, K.hiloDeVidrio, V.vaso)], mueve: (t) => cosas.get('tendedero de vidrio')?.userData.mece(t) };
     },
     // De 17:45 a 20:00. Pupusas en la plancha de lancha, en hoja de huerta, y las luces de la plaza.
     plancha: () => {
@@ -239,7 +251,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
     // ── Con los tres hermanos en la plaza (tres-plaza.js) ── Ellos hacen lo suyo; los de aquí los acompañan sin meterse.
     // De 11:25 a 12:15, cuando le ayudan al cartero.
     correo: () => {
-      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra, abuela: [-39.6, 97.5, 0.3, ...abuela.slice(3)], buza: [-27.4, 102.2, -0.3, oficio(-0.05), SUYO], redera: enSuPuesto('redera', 0.1), coquera: [-18.8, 104.2, -0.45, mece(0.3, 1.2, -0.15), SUYO] };
+      const g = GUION.reparten(), { cartero, maestra, abuela } = g.estan, estan = { cartero, maestra: [-21.95, ...maestra.slice(1)], abuela: [-39.6, 97.5, 0.3, ...abuela.slice(3)], buza: [-27.4, 102.2, -0.3, oficio(-0.05), SUYO], redera: enSuPuesto('redera', 0.1), coquera: [-18.7, 104.2, -0.45, mece(0.3, 1.2, -0.15), SUYO] };
       return { ...g, estan, fuera: fuera(estan, 'osezna', 'osezno', 'panadera'), saca: () => [...(g.saca?.() ?? []), suya('redera')] };
     },
     // De 12:15 a 13:30, el almuerzo: la mesa, el cartero y la panadera son los de su guion. La de los cocos los atiende.

@@ -4,9 +4,11 @@ import * as T from 'three';
 import { halos } from './camino.js';
 import { arma, enCapa } from './enseres.js';
 import { lancha, pescado } from './lanchas.js';
-import { cuernos, manta, MAR, red, soga, tortuguita, tronco, tubos, valva, vidriecito } from './piezas-mar.js';
+import { U } from './materiales.js';
+import { cuernos, manta, MAR, red, soga, tronco, tubos, valva, vidriecito } from './piezas-mar.js';
+import { tortuguita } from './tortuguita.js';
 import { conchita } from './plaza-mar.js';
-import { mezcla, mezclaColor, Modelo, semilla } from './util.js';
+import { mezcla, mezclaColor, Modelo, semilla, tope } from './util.js';
 
 const { PI, sin, cos, abs, floor, max, min } = Math, ARO = PI * 2, HOJA = ['#3f8f4a', '#5aa85a', '#2f7440'];
 /** Una pieza de la plaza: `f(m, v)`; `m` es lo quieto y `v`, lo que alumbra de noche. `h`: halos. */
@@ -143,34 +145,54 @@ export const tendedero = () => {
   G.userData.mece(0.6); return G;
 };
 /** La tortuga de lancha: una lancha volteada sobre dos rodillos, con las placas de seis lados clavadas en el lomo, el cuello en la proa y las aletas de tabla. En ella se aprende a cepillar antes de subir a cepillarla de verdad. 6.4 × 2.3 × 5 m con las aletas. Mira a +x. */
-export const tortugaDeLancha = () => pieza((m) => m.en({ s: 1.12 }, () => {
+export const tortugaDeLancha = () => { const G = pieza((m) => m.en({ s: 1.12 }, () => {
   const L = 2.15, A = 1.36, H = 1.16, Y = 0.3, C = ['#ffe9bd', '#1f5a68', '#2b8a86', '#66bda0'], PIEL = '#4f8fc0', PIEL2 = '#8cc0e2', N = 26;
   // El casco: `u`, de la popa (-1) a la proa (1); `b`, de una borda (0) a la otra (π).
   const ancho = (u) => A * (u > 0 ? (1 - u ** 2.5) ** 0.72 : 1 - 0.42 * u * u), quilla = (u) => H * (1 - 0.2 * u * u), casco = (u, b, sale = 0) => { const w = ancho(u) + sale, s = max(0, sin(b)); return [u * L, Y + quilla(u) * s ** 0.82 + sale * s, w * cos(b)]; };
   const T0 = [0, 0.2, 0.4, 0.62], F = [[0, -0.06, MAR.tronco2], [0, 0.07, MAR.coral]]; T0.slice(0, 3).forEach((b, k) => { const c = [MAR.tronco3, '#d8c3a0', '#bfa27e'][k]; F.push([b + 0.01, 0.055, c], [T0[k + 1], 0.012, c], [T0[k + 1], 0.012, MAR.tronco2]); }); F.push([0.64, 0.02, C[0]], [1.0, 0, C[0]], [PI / 2, 0, C[0]]);
   for (const l of [1, -1]) m.pon(...manta(F.length - 1, N, (i, j) => { const u = -1 + 2 * (j / N) ** 0.92, [b, sale, c] = F[i], [x, y, z] = casco(u, b, sale * (u > 0.96 ? 0.4 : 1)); return [x, y, z * l, c]; }, l > 0));
-  m.pon(...manta(1, 16, (i, j) => { const [x, y, z] = casco(-1, (j / 16) * PI, 0.01); return [x - 0.005, i ? y : Y, i ? z : z * 0.98, i ? '#bfa27e' : MAR.tronco]; }));
+  // La popa: cinco tablas acostadas, con su junta, y el canto de la curva.
+  const alto = quilla(-1) - 0.015, media = (h) => ancho(-1) * Math.sqrt(max(0, 1 - min(1, h / alto) ** (2 / 0.82)));
+  for (let k = 0; k < 5; k++) { const h0 = (k / 5) * alto + 0.008, h1 = ((k + 1) / 5) * alto - 0.008, c = ['#cdb08a', '#d9c19c', '#c2a37b', '#d3b993', '#c9ab84'][k]; m.pon(...manta(5, 12, (i, j) => { const h = mezcla(h0, h1, tope((i - 1) / 3)), w = max(0.02, media(h) - 0.01), hondo = i === 0 || i === 5 ? 0.03 : 0; return [-L - 0.035 + hondo, Y + h, mezcla(-w, w, j / 12), hondo ? MAR.tronco2 : c]; }, true)); }
+  m.tubo(Array.from({ length: 19 }, (_, i) => { const [x, y, z] = casco(-1, (i / 18) * PI, 0.005); return [x - 0.02, y, z]; }), 0.045, MAR.tronco2, { n: 6, tramos: 30 });
   // Las placas, como las del quiosco: tres por el lomo y tres a cada lado, cada una siguiendo la curva del casco.
   const lomo = (x, z, sale) => { const u = min(0.97, max(-0.98, x / L)), k = min(1, abs(z) / ancho(u)), b = Math.acos(k), p = casco(u, b); return [x, p[1] + sale * (0.35 + 0.65 * sin(b)), p[2] * (z < 0 ? -1 : 1) + (z < 0 ? -1 : 1) * sale * cos(b)]; }, R = 0.56, a2 = R * 0.866 * 2.03;
   for (const [cx, cz] of [[-a2, 0], [0, 0], [a2, 0], ...[-1.5, -0.5, 0.5].flatMap((k) => [[k * a2 + 0.06, 1], [k * a2 + 0.06, -1]])]) m.pon(...manta(5, 12, (i, j) => {
     const [k, sale, c] = [[1, -0.01, C[0]], [0.94, 0.05, C[1]], [0.8, 0.09, C[1]], [0.48, 0.12, C[2]], [0.16, 0.13, C[3]], [0.01, 0.135, C[3]]][i], a = (j / 12) * ARO, q = R * 0.97 * k * (j % 2 ? 0.866 : 1), x = cx + sin(a) * q, z0 = cz * R * 1.52 + cos(a) * q, tope = ancho(min(0.97, abs(x / L)) * (x < 0 ? -1 : 1)) * 0.93, z = max(-tope, min(tope, z0)); return [...lomo(x, z, sale), j % 2 === 0 && i > 1 && i < 4 ? mezclaColor(c, '#f0b860', i === 3 ? 0.4 : 0.2) : c]; }, true));
   // La roda y el cuello, que nace de la proa; la cabeza, de tronco lijado y pintado.
   m.tubo([[L * 0.8, Y + 0.12, 0], [L * 0.99, Y + 0.28, 0], [L * 1.0, Y + 0.7, 0]], 0.1, MAR.tronco2, { n: 7, tramos: 5 });
-  m.tubo([[L * 0.7, 0.86, 0], [L * 0.98, 0.9, 0], [L * 1.16, 1.02, 0], [L * 1.21, 1.14, 0]], (t) => 0.42 - 0.1 * t, PIEL, { n: 12, tramos: 8 });
+  m.tubo([[L * 0.72, 0.8, 0], [L * 0.9, 0.86, 0], [L * 1.06, 0.95, 0], [L * 1.17, 1.06, 0], [L * 1.21, 1.16, 0]], (t) => 0.3 + 0.13 * sin(PI * min(1, t * 1.25)) - 0.03 * t, PIEL, { n: 14, tramos: 10 });
+  m.es('soga', () => { for (const [x, y] of [[L * 0.955, 0.88], [L * 0.995, 0.905]]) m.pon(new T.TorusGeometry(0.42, 0.05, 6, 20), MAR.soga, { x, y, ry: PI / 2 }); }); // el amarre de soga donde sale de la proa
   m.en({ x: L * 1.25, y: 1.27, s: 0.92 }, () => {
     m.esfera(0.56, PIEL, { sx: 1.14, sy: 0.94, n: 18 }).esfera(0.4, '#f4d58a', { x: 0.27, y: -0.12, sx: 1.02, sy: 0.74, n: 14 }); for (const [x, y, z, r] of [[-0.2, 0.42, 0.16, 0.13], [-0.1, 0.44, -0.2, 0.11], [-0.44, 0.2, 0.3, 0.12], [-0.36, 0.3, -0.26, 0.1]]) m.esfera(r, PIEL2, { x, y, z, sy: 0.5, rz: 0.5, n: 7 });
     for (const s of [-1, 1]) m.esfera(0.135, '#fff', { x: 0.27, y: 0.2, z: s * 0.37, n: 10 }).esfera(0.095, '#3a2a22', { x: 0.32, y: 0.2, z: s * 0.415, n: 9 }).esfera(0.032, '#ffffff', { x: 0.38, y: 0.26, z: s * 0.47, n: 6 }).esfera(0.02, '#5a3a2a', { x: 0.66, y: -0.02, z: s * 0.07, n: 5 });
     m.tubo([[0.3, -0.1, 0.42], [0.46, -0.2, 0.32], [0.64, -0.2, 0.12], [0.67, -0.18, 0], [0.64, -0.2, -0.12], [0.46, -0.2, -0.32], [0.3, -0.1, -0.42]], 0.022, MAR.tinta, { n: 4, tramos: 14 });
   });
-  // Las aletas: una tabla cada una, atornillada bajo la borda; la punta descansa en el suelo. Y la colita.
+  // Las aletas: una tabla cada una, que nace en el costado con su hombro redondo; la punta descansa en el suelo. Y la colita.
   const pala = new T.Shape([[-0.3, -0.26], [0.4, -0.36], [1.0, -0.28], [1.42, -0.02], [1.34, 0.1], [0.86, 0.16], [0.3, 0.28], [-0.3, 0.26]].map((p) => new T.Vector2(...p)));
-  for (const s of [1, -1]) for (const [x, k, g] of [[1.08, 1, -0.95], [-1.45, 0.66, -2.2]]) m.en({ x, y: 0.4, z: s * (ancho(x / L) - 0.05), ry: s * g, s: k }, () => m.en({ rz: k > 0.9 ? -0.25 : -0.3 }, () => { m.placa(pala, 0.09, PIEL, { rx: -PI / 2, sy: s, y: -0.04, bisel: 0.025, curva: 5 }); for (const [a, b, r] of [[0.35, -0.1, 0.13], [0.72, 0.0, 0.1], [0.98, -0.12, 0.08]]) m.cil(r, r, 0.03, PIEL2, { x: a, y: 0.09, z: -b * s, n: 7 }); }));
-  m.pon(new T.ConeGeometry(0.14, 0.42, 7), PIEL, { x: -L - 0.14, y: 0.5, rz: PI / 2 + 0.3 });
+  for (const s of [1, -1]) for (const [x, k, g] of [[1.08, 1, -0.95], [-0.9, 0.66, -2.2]]) m.en({ x, y: k > 0.9 ? 0.74 : 0.62, z: s * (ancho(x / L) - (k > 0.9 ? 0.05 : 0.02)), ry: s * g, s: k }, () => m.en({ rz: k > 0.9 ? -0.48 : -0.6 }, () => { m.esfera(1, PIEL, { x: 0.02, y: 0.02, sx: 0.36, sy: 0.17, sz: 0.36, n: 12 }); m.placa(pala, 0.09, PIEL, { rx: -PI / 2, sy: s, y: -0.04, bisel: 0.025, curva: 5 }); for (const [a, b, r] of [[0.35, -0.1, 0.13], [0.72, 0.0, 0.1], [0.98, -0.12, 0.08]]) m.cil(r, r, 0.03, PIEL2, { x: a, y: 0.09, z: -b * s, n: 7 }); }));
+  m.tubo([[-L + 0.02, 0.62, 0], [-L - 0.16, 0.6, 0], [-L - 0.32, 0.5, 0], [-L - 0.4, 0.38, 0]], (t) => 0.15 * (1 - t) ** 0.7 + 0.02, PIEL, { n: 9, tramos: 8 });
   for (const x of [-1.15, 0.85]) m.cil(0.17, 0.17, 2.3, [MAR.tronco2, MAR.tronco], { x, y: 0.17, rx: PI / 2, n: 9 });
   // La espuma del jabón de coco: tres montoncitos desparejos, solo donde están cepillando, y unas gotas que escurren.
   const az = semilla(11), copo = (x, z, r, n) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + az() * 0.7, d = r * Math.sqrt(i / n), q = r * (0.62 - 0.4 * (i / n)) * (0.8 + az() * 0.4), p = lomo(x + sin(a) * d * 1.45, z + cos(a) * d * 0.75, 0.1); m.esfera(q, i % 5 === 4 ? '#e2f3f8' : '#ffffff', { x: p[0], y: p[1], z: p[2], sy: 0.8, n: 9 }); } };
-  copo(-1.0, 0.88, 0.36, 14); copo(-0.4, 1.02, 0.16, 6); copo(-0.86, -0.98, 0.26, 9); copo(1.12, 0.6, 0.24, 9);
-}));
+  copo(-1.0, 0.88, 0.36, 14); copo(-0.4, 1.02, 0.16, 6); copo(-1.62, -0.5, 0.24, 8); copo(1.12, 0.6, 0.24, 9); copo(0.1, -0.66, 0.24, 8);
+  }));
+  // La espuma viva: crece por donde acaba de pasar el cepillo de la cuidadora y se deshace despacio.
+  const N = 16, o = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#7d95a0', emissiveIntensity: 0.35 }), N), q = new T.Object3D(), az = semilla(23), P = Array.from({ length: N }, () => [0.5 + az() * 1.5, 0.5 + az() * 0.62, 0.045 + az() * 0.065, az()]);
+  o.castShadow = false; G.add(o);
+  G.userData.espuma = (t) => {
+    P.forEach(([x, d, r, f], i) => {
+      let k = 0; for (let e = 0; e < 1.5; e += 0.14) { const c = CEPILLADA(t - e); k = max(k, c.toca * max(0, 1 - abs(c.d - d) * 5) * (1 - e / 1.5)); }
+      q.position.set(x, LOMO_DE_LANCHA(d) + r * 0.4, -d + 0.03 * sin(t * 2 + f * 9)); q.scale.setScalar(max(0.0001, r * (0.35 + 0.95 * k))); q.updateMatrix(); o.setMatrixAt(i, q.matrix);
+    });
+    o.instanceMatrix.needsUpdate = true;
+  };
+  G.userData.espuma(3); return G;
+};
+/** El lomo de la tortuga de lancha por donde la cepillan, en metros: a `d` del centro, lo alto que queda. */
+export const LOMO_DE_LANCHA = (d) => 0.336 + 1.28 * max(0.02, 1 - (d / 1.42) ** 2) ** 0.41 + 0.1;
+/** La pasada del cepillo grande en el segundo `t`: `d`, a cuánto va del centro del lomo; `x`, cuánto se corre de lado; `toca`, si está puesto o lo tiene en alto. */
+export const CEPILLADA = (t) => { const w = ((t % 10) + 10) % 10, s = (a, b) => { const k = min(1, max(0, (w - a) / (b - a))); return k * k * (3 - 2 * k); }; return { toca: s(0.3, 1) * (1 - s(7.2, 8)), d: 0.8 + 0.25 * sin(t * 4.4), x: 4.5 * sin(t * 0.63) }; };
 /** Los frascos con candela alrededor de una piedra: la luz del cuento. 3.2 × 0.8 × 2.2 m. */
 export const ruedaDeFrascos = () => { const C = ['#7fe0cf', '#ffd07a', '#a9d8f0', '#ffb08f', '#c9b6f2'], P = Array.from({ length: 8 }, (_, i) => [sin((i / 8) * ARO + 0.2) * 1.36, cos((i / 8) * ARO + 0.2) * 0.86]); return pieza((m, v) => {
   m.pon(new T.IcosahedronGeometry(0.62, 1), '#e2b9a0', { y: 0.2, sy: 0.6 }).pon(new T.IcosahedronGeometry(0.4, 1), '#ecd6bc', { x: 0.3, y: 0.42, z: 0.1, sy: 0.6 }); m.en({ y: 0.56, s: 0.72, ry: 0.4 }, () => tortuguita(m));
@@ -190,6 +212,9 @@ export const hamacaDeRed = (L = 8, H = 3.3) => {
 export const petate = (a = MAR.palma3, b = MAR.coral) => pieza((m) => { m.bloque(2.6, 0.06, 1.7, a, { y: 0.03, r: 0.02 }); for (let i = 0; i < 6; i++) m.bloque(0.09, 0.065, 1.72, i % 2 ? b : MAR.cal, { x: -1.15 + i * 0.46, y: 0.032, r: 0.01 }); });
 
 // ── En la mano ──
+/** Lo que cuelga: aunque la mano gire, baja siempre a plomo, con el vaivén que diga `mece(t)`: [hacia adelante, hacia los lados]. */
+const PM = new T.Vector3(), QM = new T.Quaternion(), SM = new T.Vector3(), EM = new T.Euler();
+const aPlomo = (o, mece) => { o.updateMatrixWorld = function () { this.parent?.matrixWorld.decompose(PM, QM, SM); const [a, b] = mece(U.uReloj.value); this.quaternion.setFromEuler(EM.set(a, 0, b)).premultiply(QM.invert()); this.updateMatrix(); T.Group.prototype.updateMatrixWorld.call(this, true); }; return o; };
 const enLaMano = (f) => { const m = new Modelo(); f(m); return enCapa(arma(m)); };
 export const MANO_DIA = {
   /** El coco con su pajilla: se toma por abajo. */
@@ -209,5 +234,10 @@ export const MANO_DIA = {
   /** Una jícara con chocolate o atol. */
   jicara: (lleno = '#8a5230') => enLaMano((m) => m.en({ y: -1, z: 4 }, () => jicara(m, 8.4, {}, lleno).pon(new T.CylinderGeometry(7.1, 7, 0.6, 12), lleno, { y: 4.6 }))),
   /** El hilo de vidrio que se va a colgar. */
-  hiloDeVidrio: () => enLaMano((m) => { m.cil(0.5, 0.5, 44, MAR.soga, { y: -21, n: 4 }); ['#3fd0a4', '#f7836b', '#7fd8e6', '#ffd36a'].forEach((c, i) => m.pon(new T.IcosahedronGeometry(4.6 - (i % 2) * 0.6, 1), c, { y: -8 - i * 10, sz: 0.6, ry: i })); }),
+  hiloDeVidrio: () => {
+    const cuenta = (m, c, y, i) => m.pon(new T.IcosahedronGeometry(4.6 - (i % 2) * 0.6, 1), c, { y, sz: 0.6, ry: i });
+    const abajo = aPlomo(enLaMano((m) => { m.cil(0.5, 0.5, 26, MAR.soga, { y: -13, n: 5 }); cuenta(m, '#7fd8e6', -5, 2); cuenta(m, '#ffd36a', -15, 3); m.pon(...conchita(MAR.coral), { y: -21, rz: PI, s: 6 }); }), (t) => [0.05 * sin(t * 1.9 + 0.6), 0.13 * sin(t * 1.6 - 0.9)]);
+    const G = aPlomo(enLaMano((m) => { m.cil(0.5, 0.5, 26, MAR.soga, { y: -12, n: 5 }); cuenta(m, '#3fd0a4', -8, 0); cuenta(m, '#f7836b', -18, 1); m.pon(new T.TorusGeometry(3.4, 0.7, 5, 12), MAR.soga, { y: 3 }); }), (t) => [0.04 * sin(t * 1.9), 0.08 * sin(t * 1.6)]);
+    abajo.position.y = -24; G.add(abajo); return G;
+  },
 };
