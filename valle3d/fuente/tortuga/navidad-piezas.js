@@ -54,10 +54,10 @@ export function nacimiento(m, v, ve, x, y, z, ry, s) {
     m.es('palo', () => { for (let i = 0; i < 7; i++) m.cil(0.25, 0.25, 5.1 + 0.2 * (i % 2), i % 2 ? MAR.tronco : MAR.tronco2, { z: -1.68 + i * 0.48, rz: PI / 2, n: 8 }); });
     m.es('concha', () => { for (let i = 0; i < 15; i++) m.esfera(0.13, i % 3 ? '#f7e3cd' : MAR.rosa, { x: -2.3 + i * 0.329, y: 0.18, z: 1.38, sy: 0.6, n: 7, m: 4 }); });
     // La concha de pie es la pared y, echada hacia delante, el techo.
-    m.en({ y: 0.05, z: -1.5, rx: 0.03 }, () => valva(m, { alto: 4.5, ancho: 1.02, rayos: 11, hondo: 0.2, n: 4, filas: 9, onda: 0.03, C: ['#e88f86', CREMA, CREMA, '#fbd3c2'] }));
+    m.en({ y: 0.05, z: -1.5, rx: 0.03 }, () => valva(m, { alto: 3.6, ancho: 1.04, rayos: 11, hondo: 0.2, n: 4, filas: 9, onda: 0.03, C: ['#e88f86', CREMA, CREMA, '#fbd3c2'] }));
     // Una vara curva sube por detrás: sostiene la estrella y, en la punta, el farolito.
-    m.es('palo', () => m.tubo([[0, 0.1, -1.95], [0, 3.0, -2.0], [0, 4.7, -1.55], [0, 4.98, -0.5], [0, 4.62, 0.18]], 0.05, MAR.tronco3, { n: 6, tramos: 14 }));
-    m.cil(0.014, 0.014, 1.75, '#4a3026', { y: 3.78, z: 0.18, n: 4 }).cil(0.17, 0.05, 0.12, '#33404c', { y: 2.86, z: 0.18, n: 8 });
+    m.es('palo', () => m.tubo([[0, 0.1, -1.95], [0, 2.4, -2.0], [0, 3.8, -1.55], [0, 4.08, -0.5], [0, 3.72, 0.18]], 0.05, MAR.tronco3, { n: 6, tramos: 14 }));
+    m.cil(0.014, 0.014, 0.95, '#4a3026', { y: 3.28, z: 0.18, n: 4 }).cil(0.17, 0.05, 0.12, '#33404c', { y: 2.76, z: 0.18, n: 8 });
     figura(m, -1.02, 0.1, '#3f7fd0', '#fff3e0', 1.12, 0.45);
     figura(m, 1.02, 0.08, '#8a5a34', '#c98d4b', 1.22, -0.45);
     m.tubo([[1.62, 0.16, 0.5], [1.62, 1.75, 0.47], [1.5, 1.98, 0.47], [1.38, 1.82, 0.47]], 0.045, '#6b4022', { n: 6, tramos: 10 });
@@ -74,7 +74,7 @@ export function nacimiento(m, v, ve, x, y, z, ry, s) {
     });
   });
   v.en(o, () => v.cil(0.12, 0.12, 0.24, '#fff3d0', { y: 2.68, z: 0.18, n: 8 }));
-  ve.en(o, () => estrella(ve, 0.52, 0.22, 0.16, { y: 5.05, z: -0.35 }, 1.75));
+  ve.en(o, () => estrella(ve, 0.52, 0.22, 0.16, { y: 4.15, z: -0.35 }, 1.75));
 }
 /** Una pascua en su maceta de concha, con hojas de dos aguas. */
 export const pascua = hecho('hoja', function pascua(m, x, y, z, s, semi) {

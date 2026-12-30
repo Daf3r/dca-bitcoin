@@ -11,9 +11,9 @@ export const almejaConPerla = hecho('concha', function almejaConPerla(m, a, h, {
   en({ s }, () => {
     // El plato: tallo, vuelo y filo ondulado, como las mesas del arrecife.
     const R = 5.3, pr = [[0.26, -pie - 1], [0.3, -pie * 0.62], [0.44, -pie * 0.36], [0.82, -1.05], [1, -0.26], [0.985, -0.02], [0.9, 0.05], [0.01, 0]], cs = [K.plato, K.plato, K.plato, K.plato, K.plato2, '#fff1dc', K.plato2, '#ffcdbb'];
-    m.pon(...manta(7, 44, (i, j) => { const f = (j / 44) * ARO, k = i > 2 && i < 6 ? 1 + 0.05 * sin(f * 7 + 1) + 0.03 * sin(f * 11) : 1; return [sin(f) * pr[i][0] * R * k, pr[i][1], cos(f) * pr[i][0] * R * k * 0.86, mez(cs[i], '#7c2f48', i < 4 && j % 2 ? 0.2 : 0)]; }, true));
+    m.pon(...manta(7, 44, (i, j) => { const f = (j / 44) * ARO, k = i > 2 && i < 6 ? 1 + 0.05 * sin(f * 7 + 1) + 0.03 * sin(f * 11) : 1; return [sin(f) * pr[i][0] * R * k, pr[i][1], cos(f) * pr[i][0] * R * k * 0.86, mez(cs[i], '#7c2f48', i < 4 && j % 2 ? 0.2 : 0)]; }, true), { de: 'coral' });
     // El asiento de la almeja: piedra de coral, un cerebro y unos tubos que la calzan por atrás.
-    m.pon(new T.IcosahedronGeometry(1, 1), '#f1ddca', { y: 0.35, z: -1.9, sx: 2.5, sy: 1.2, sz: 1.3 }); m.en({ x: -3.3, y: -0.05, z: -1.7 }, () => cerebro(m, 0.95, ['#ffc53d', '#ffe9a8'])); m.en({ x: 3.5, y: -0.1, z: -1.6 }, () => tubos(m, 1.15, ['#57c9b0', '#c9f6e6'], 5, 3));
+    m.pon(new T.IcosahedronGeometry(1, 1), '#f1ddca', { de: 'estrella', y: 0.35, z: -1.9, sx: 2.5, sy: 1.2, sz: 1.3 }); m.en({ x: -3.3, y: -0.05, z: -1.7 }, () => cerebro(m, 0.95, ['#ffc53d', '#ffe9a8'])); m.en({ x: 3.5, y: -0.1, z: -1.6 }, () => tubos(m, 1.15, ['#57c9b0', '#c9f6e6'], 5, 3));
     const V = { alto: 4.7, ancho: 1.4, rayos: 5, onda: 0.07, hondo: 0.3, orejas: false, n: 8, filas: 10, grueso: 0.05, bandas: 4, C: [K.fuera, K.raya, K.filo, K.nacar] }, baja = PI / 2 + 0.24, sube = -0.3, O = { y: 1.62, z: -1.75 };
     m.en({ ...O, rx: baja }, () => valva(m, V));
     a.con({ c, en: [0, O.y, O.z], eje: [1, 0, 0], ang: baja - sube - 0.09, t: [0.05, 0.72] }, () => a.en({ ...O, rx: sube }, () => a.en({ ry: PI }, () => valva(a, V))));

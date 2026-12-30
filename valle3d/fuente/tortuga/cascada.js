@@ -20,7 +20,12 @@ export function rio() {
       // Lo que cae a la laguna: hebras largas que se cruzan, la orilla blanca y rota, y el agua clara entre medio.
       float pe = 1. - abs(normalize(cross(dFdx(vMundo), dFdy(vMundo))).y), inc = max(cae, .5*smoothstep(.0002, .0008, pe) + .5*smoothstep(.004, .05, pe));
       if (mr*inc > .02) { float cu = ruido(vec2(vS.x*2.3 + 3., vS.y*.38 - uTiempo*1.0)), a2 = ruido(vec2(vS.x*30. + cu*3., vS.y*.8 - uTiempo*2.5)), he = (.5 + .5*sin(vS.x*17. + cu*9.))*.46 + (.5 + .5*sin(vS.x*41. - cu*13. + 2.))*.24 + a2*.30;
-        vec3 cl = mix(mix(uRio, uRioBajo, .72), uEspuma, smoothstep(.34, .95, he)*.72); cl = mix(cl, uEspuma, smoothstep(.62, .98, s + (a2 - .5)*.5)*.85); c = mix(c, cl, mr*min(1., inc*1.3)); }` };
+        vec3 cl = mix(mix(uRio, uRioBajo, .72), uEspuma, smoothstep(.34, .95, he)*.72); cl = mix(cl, uEspuma, smoothstep(.62, .98, s + (a2 - .5)*.5)*.85); c = mix(c, cl, mr*min(1., inc*1.3)); }
+      // (844) En las tazas el agua casi no corre: se ve el fondo, claro en la orilla, con su red de luz y sus olitas.
+      float ta = mr*smoothstep(.10, .02, inc)*(1. - cae);
+      if (ta > .02) { vec2 b = vMundo.xz; b += .16*(vec2(ruido(b*2.3 + vec2(uTiempo*.4, 0.)), ruido(b*2.3 + vec2(5., uTiempo*.3))) - .5); float k1 = abs(ruido(b*2.1 + vec2(uTiempo*.12, uTiempo*.09)) - .5), k2 = abs(ruido(b*3.1 - vec2(uTiempo*.10, -uTiempo*.13) + 5.) - .5), pi = ruido(b*4.3 + 2.);
+        vec2 q = vMundo.xz*vec2(3.4, 5.6) + vec2(uTiempo*.6, -uTiempo*.4); float w = ruido(q + vec2(0., .42)) - ruido(q);
+        c = mix(c, mix(uRio*vec3(.80,.92,.98), mix(uRioBajo, uEspuma, .16), smoothstep(.30, .92, s))*(1. - .20*smoothstep(.58, .72, pi)) + uEspuma*(smoothstep(.10, .0, k1)*.6 + smoothstep(.08, .0, k2)*.4)*.22*(1. - .5*uNoche) + uEspuma*smoothstep(.20, .42, w)*.24, ta*.85); c *= 1. + clamp(w*.8, -.2, .25)*ta; c = mix(c, uEspuma, ta*smoothstep(.86, .93, s + .05*(ruido(b*6.) - .5))*.45); }` };
   const pende = (c, i) => { const a = c[Math.max(0, i - 2)].p, b = c[Math.min(c.length - 1, i + 2)].p; return Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); };
   let material = null;
   const G = rioDelValle({

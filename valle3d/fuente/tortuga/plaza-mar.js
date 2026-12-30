@@ -1,6 +1,7 @@
 // Las piezas de la plaza de la tortuga: la fuente de almeja, el quiosco de caparazón, la iglesia de cal y concha, la caseta del reloj, el almendro, los puestos, las bancas, los faroles y lo menudo.
 // Cada una se escribe en m (lo quieto) y v (lo que se enciende), en las medidas y las alturas de la pieza que reemplaza.
 import * as T from 'three';
+import { conNervio, enManta } from './nervios.js';
 import { MAR, cuernos, flotador, manta, placaDeCarey, red, soga, tronco } from './piezas-mar.js';
 import { tortuguita } from './tortuguita.js';
 import { abanico, los2, ojo, ronda, sombra, arco as arcoDe } from './casas.js';
@@ -163,19 +164,21 @@ export function torre(m, v, X, Z, y = 0) {
 }
 
 /** Una hoja de almendro: grande, angosta en el pie y ancha hacia la punta (obovada), con su nervio. */
-let hojaG; const hojaAlm = () => { if (hojaG) return hojaG; const F = [[0, 0.03], [0.3, 0.1], [0.62, 0.25], [0.86, 0.29], [1.02, 0.1]], [g] = manta(4, 2, (i, j) => { const [t, w] = F[i], s = j - 1; return [s * w, 0.09 * abs(s) * w * 3 + 0.13 * sin(t * 2.6) - 0.2 * t * t, t - 0.05 * abs(s) * (i === 4 ? 1 : 0), '#ffffff']; }); return (hojaG = g); };
+let hojaG; const hojaAlm = () => { if (hojaG) return hojaG; const F = [[0, 0.03], [0.3, 0.1], [0.62, 0.25], [0.86, 0.29], [1.02, 0.1]], [g] = manta(4, 2, (i, j) => { const [t, w] = F[i], s = j - 1; return [s * w, 0.09 * abs(s) * w * 3 + 0.13 * sin(t * 2.6) - 0.2 * t * t, t - 0.05 * abs(s) * (i === 4 ? 1 : 0), '#ffffff']; }); return (hojaG = enManta(g, 'hoja', 4, 2)); };
+/** La que ya cayó: va con lo quieto, que lleva la textura de siempre. */
+const hojaCaida = () => { const g = hojaAlm().clone(); g.deleteAttribute('lamina'); return g; };
 /** Las puntas de rama del almendro: [x, y, z, ancho de la copa, de qué piso]. Dos pisos abiertos: el de abajo, ancho y a la altura de los aleros; el de arriba, chico y corrido. Entre los dos y por encima se ven las casas. */
 const COPAS = [[-3.5, 4.15, 0.3, 1.5, 0], [-1.7, 4.45, 1.75, 1.4, 0], [1.0, 4.25, 2.0, 1.45, 0], [3.1, 4.5, 0.5, 1.45, 0], [2.4, 4.3, -1.7, 1.4, 0], [-1.2, 4.35, -2.0, 1.45, 0], [-1.35, 6.05, 0.2, 1.3, 1], [0.75, 6.35, 0.5, 1.35, 1], [0.1, 6.15, -1.0, 1.2, 1]];
 /** El almendro de playa: tronco gris a la vista, con sus raíces, ramas casi acostadas y rosetas de hojas grandes, unas ya rojas. Las hojas van en `H`, que se mece. Mide 9.6 × 7 × 6.6 m. */
 export function almendro(m, H, X, Z, y = 0, pie = X) {
   const g = new T.CylinderGeometry(1, 1, 1, 16, 8).translate(0, 0.5, 0), p = g.attributes.position, eje = (t) => (pie - X) * (1 - paso(0.32, 0.72, t)) + 0.3 * sin(t * 3.2) * paso(0.3, 0.8, t);
   for (let i = 0; i < p.count; i++) { const t = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), q = Math.hypot(p.getX(i), p.getZ(i)), raiz = max(0, cos(a * 5 + 0.7)) ** 1.6 * 1.1 * (1 - min(1, t * 2.4)) ** 2.4, r = q * (0.62 - t * 0.38 + (1 - min(1, t * 5)) ** 2 * 0.2 + raiz); p.setXYZ(i, cos(a) * r + eje(t), t * 6.1 - 0.1, sin(a) * r); }
-  g.computeVertexNormals(); m.pon(g, (_x, yy) => (sin(yy * 6) > 0.72 ? '#a08e78' : '#bba890'), { x: X, y, z: Z });
+  g.computeVertexNormals(); m.pon(g, (_x, yy) => (sin(yy * 6) > 0.72 ? '#a08e78' : '#bba890'), { x: X, y, z: Z, de: 'palo' });
   const az = semilla(21), V = [['#2f7d45', '#55a658'], ['#3b8f4a', '#74bd62'], ['#4b9d4f', '#93cf6c']], ROJ = [['#b8352c', '#ee5f4a'], ['#d8702c', '#f7ac50']];
   for (const [k, [cx, cy, cz, R, piso]] of COPAS.entries()) {
     const nace = piso ? 4.7 : 2.95, x0 = X + eje(nace / 6.1); m.tubo([[x0, y + nace, Z], [mezcla(x0, X + cx, 0.5), y + cy - 0.28, Z + cz * 0.5], [X + cx, y + cy - 0.02, Z + cz]], (t) => (piso ? 0.16 : 0.22) * (1 - 0.62 * t), '#ab987f', { n: 6, tramos: 5, tapas: false });
     // El colchón de sombra, muy delgado, y encima las rosetas: cada una abre cinco o seis hojas grandes.
-    H.pon(new T.IcosahedronGeometry(1, 1), ['#245f3c', '#3a8a48'], { x: X + cx, y: y + cy + 0.12, z: Z + cz, sx: R * 0.84, sy: 0.2, sz: R * 0.78, ry: k });
+    H.pon(conNervio(new T.IcosahedronGeometry(1, 1), 'bulto'), ['#245f3c', '#3a8a48'], { x: X + cx, y: y + cy + 0.12, z: Z + cz, sx: R * 0.84, sy: 0.2, sz: R * 0.78, ry: k });
     const M = piso ? 9 : 10; for (let i = 0; i < M; i++) {
       const u = (i + 0.35) / M, a = i * 2.39996 + k * 1.3, r = R * 0.92 * u ** 0.55, rx = cos(a) * r, rz = sin(a) * r * 0.92, roja = az() < 0.17, c = roja ? ROJ[i % 2] : V[(i + k) % 3];
       H.en({ x: X + cx + rx, y: y + cy + 0.22 + 0.24 * (1 - (r / R) ** 2) + az() * 0.1, z: Z + cz + rz, rx: (rz / R) * 0.42, rz: (-rx / R) * 0.42, s: 0.86 + az() * 0.24 }, () => { const n = 6; for (let q = 0; q < n; q++) H.pon(hojaAlm(), roja && q % 3 === 2 ? V[1] : c, { ry: (q / n) * ARO + a, rx: 0.02 + (q % 2) * 0.2, s: 1.0 }); });
@@ -184,7 +187,7 @@ export function almendro(m, H, X, Z, y = 0, pie = X) {
   // La rama baja hacia la plaza, donde se posa el tecolote.
   m.tubo([[X + 0.1, y + 4.0, Z + 0.1], [X + 1.5, y + 4.31, Z + 1.1], [X + 2.7, y + 4.05, Z + 1.95], [X + 3.9, y + 4.5, Z + 2.5]], (t) => 0.24 - 0.16 * t, '#ab987f', { n: 7, tramos: 8 });
   H.en({ x: X + 4.25, y: y + 4.62, z: Z + 2.4, s: 0.85 }, () => { for (let i = 0; i < 6; i++) H.pon(hojaAlm(), i === 4 ? ROJ[0] : V[i % 3], { ry: i * 1.047, rx: 0.1 + (i % 2) * 0.25 }); });
-  for (const [a, b, s] of [[1.7, 1.5, 0.9], [-1.5, 1.7, 1.1], [0.6, 2.4, 0.8], [-2.6, 2.3, 0.9]]) m.pon(hojaAlm(), ROJ[a > 0 ? 0 : 1], { x: X + a, y: y + 0.12, z: Z + b, ry: a * 5, s: s * 0.8 }); // las que ya cayeron
+  for (const [a, b, s] of [[1.7, 1.5, 0.9], [-1.5, 1.7, 1.1], [0.6, 2.4, 0.8], [-2.6, 2.3, 0.9]]) m.pon(hojaCaida(), ROJ[a > 0 ? 0 : 1], { de: 'hoja', x: X + a, y: y + 0.12, z: Z + b, ry: a * 5, s: s * 0.8 }); // las que ya cayeron
 }
 
 /** El farol: un palo del mar y, arriba, un flotador de vidrio en su malla de soga. El vidrio queda donde siempre, a 4.16 del suelo. */

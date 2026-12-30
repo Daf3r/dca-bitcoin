@@ -1,4 +1,5 @@
 // (830) El monte de la playa, más ligero: los árboles redondos del valle pasan a uvas de playa (copa en pisos aplanados), y los cafetos, a un cocotal joven. Las mismas instancias, con menos puntos.
+import { enManta } from './nervios.js';
 import { manta } from './piezas-mar.js';
 import { follaje } from './pueblo.js';
 import { Modelo, semilla } from './util.js';
@@ -19,5 +20,5 @@ export function floridoDePlaya() {
 }
 /** Un cocotero joven, a ras del suelo: siete palmas en arco. */
 export function cocoChico() {
-  const m = new Modelo(); for (let i = 0; i < 7; i++) m.pon(...manta(3, 2, (a, b) => { const t = a / 3, s = b - 1, w = 0.17 * sin(Math.PI * (0.14 + 0.8 * t)); return [s * w, 0.15 + 0.95 * t - 0.62 * t * t - Math.abs(s) * 0.07, 0.95 * t, b === 1 ? '#ffffff' : '#a9bda4']; }), { ry: i * 0.898, rx: (i % 2) * -0.42 }); return m.geometria();
+  const m = new Modelo(); for (let i = 0; i < 7; i++) { const [g, c] = manta(3, 2, (a, b) => { const t = a / 3, s = b - 1, w = 0.17 * sin(Math.PI * (0.14 + 0.8 * t)); return [s * w, 0.15 + 0.95 * t - 0.62 * t * t - Math.abs(s) * 0.07, 0.95 * t, b === 1 ? '#ffffff' : '#a9bda4']; }); m.pon(enManta(g, 'palma', 3, 2), c, { ry: i * 0.898, rx: (i % 2) * -0.42 }); } return m.geometria();
 }

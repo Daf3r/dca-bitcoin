@@ -3,7 +3,7 @@
 import { ALERO } from './quiosco.js';
 import * as T from 'three';
 import { brillo, halos } from './camino.js';
-import { NACE, TALLA_NACE } from './donde-nace.js';
+import { ESTRELLA_NACE, NACE, TALLA_NACE } from './donde-nace.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { SUYA } from './flora-suya.js';
 import { arbol, COLORES, estrella, figura, nacimiento, ORO, pascua, ROJO, VERDE, VERDEO } from './navidad-piezas.js';
@@ -233,7 +233,7 @@ export function navidad(pinos) {
   CONOS.forEach(([x, yy, z], i) => mv.torno([[0, 0], [0.24, 0], [0.24, 0.05], [0.07, 0.52], [0, 0.52]], (_x, py) => (Math.floor(py * 12) % 2 ? '#fff1dc' : ['#d9382f', '#2f8f5b', '#3f7fd0'][i]), { x, y: yy, z, n: 14 }));
   const conos = new T.Mesh(mv.geometria(), mate()), chispas = volcancitos(fuerza, CONOS.map(([x, yy, z]) => [x, yy + 0.52, z]));
   regalos.castShadow = true;
-  const menudo = luces(lu), brillos = halos([[NACE[0] + 0.05, PISO + 1.75, NACE[1] + 0.4, 2.5], [ax, ay + 4, azz + 1, 7.5]], '#ffc860', 0.42), rayos = destellos([[ax, ay + 10.1, azz, 5.2], [NACE[0], PISO + 3.58, NACE[1] + 0.2, 2.3]]);
+  const menudo = luces(lu), brillos = halos([[NACE[0] + 0.05, PISO + 1.75, NACE[1] + 0.4, 2.5], [ax, ay + 4, azz + 1, 7.5]], '#ffc860', 0.42), rayos = destellos([[ax, ay + 10.1, azz, 5.2], [NACE[0], PISO + ESTRELLA_NACE, NACE[1] + 0.2, 2.3]]);
   G.add(quieto, luz, oro, menudo, brillos, rayos, regalos);
   G.traverse((h) => h.layers.set(1));
   // Las doce: los cohetes, que sí se reflejan en el lago, y los volcancitos de la plaza.

@@ -19,7 +19,7 @@ function aleta(m, sabana, L = 60, w0 = 8.6, w1 = 16.4) {
   const RC = 6.5, VS = [0, 0.3, 0.6, 1 - RC / L, 1 - (RC * 0.62) / L, 1 - (RC * 0.29) / L, 1 - (RC * 0.08) / L, 1], NV = VS.length - 1, US = [-1, -0.4, 0.4, 1], NU = 3;
   const ancho = (v) => { const h = max(0, v * L - (L - RC)); return mezcla(w0, w1, v) - RC + Math.sqrt(max(0, RC * RC - h * h)); }, comba = (v) => 5 * v * v; // recta, apenas vencida hacia adelante
   const en = (u, v, k = 0) => [u * ancho(v), L * v, comba(v) + k], tono = (_x, _y, _z, i) => { const u = Math.floor(i / (NV + 1)); return u === 1 || u === 2 ? ALETA.brillo : ALETA.pala; };
-  for (const k of [1, -1]) m.pon(sabana(NU, NV, (u, v) => en(US[round((k > 0 ? 1 - u : u) * NU)], VS[round(v * NV)], k * 0.8)), tono);
+  for (const k of [1, -1]) m.pon(sabana(NU, NV, (u, v) => en(US[round((k > 0 ? 1 - u : u) * NU)], VS[round(v * NV)], k * 0.8)), tono, { de: 'hule' });
   // Los dos nervios: rectos, salen de la calza y se adelgazan antes de la punta. Pasan de lado a lado de la pala: se ven igual por las dos caras.
   m.sin(() => { for (const l of [-1, 1]) m.tubo([0, 0.27, 0.54, 0.8].map((v) => [l * mezcla(3.2, 6, v), L * v, comba(v)]), (t) => 2.1 - 0.9 * t, ALETA.nervio, { n: 5, tramos: 3 }); });
   // El borde de hule: sube por un canto, da la vuelta a la punta y baja por el otro.
@@ -72,7 +72,7 @@ export const traje = (c) => {
       m.hueso = CABEZA;
       const alza = (a, v) => max(0, v - 0.5) * 2 * (15 * max(0, cos(a)) ** 2.2 - 6 * max(0, -cos(a)) - 1.2 * abs(sin(a)));
       m.en({ y: 86.2, z: -1.4, rx: -0.13 }, () => {
-        ala(m, (_x, _y, _z, i) => (i % 7 < 3 ? MANGO3 : MANGO), { r0: 14, r1: 39, sz: 0.93, grueso: 2.4, n: 34, alza });
+        m.de = 'neopreno'; ala(m, (_x, _y, _z, i) => (i % 7 < 3 ? MANGO3 : MANGO), { r0: 14, r1: 39, sz: 0.93, grueso: 2.4, n: 34, alza }); m.de = undefined;
         // El ribete del ala, en tinta: un borde oscuro que la recorta contra el sendero y el filo crema.
         m.tubo(Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * ARO; return [sin(a) * 38.6, alza(a, 1), cos(a) * 38.6 * 0.93]; }), 1.5, TINTA, { n: 5, tramos: 32 });
         m.torno([[25, -0.6], [25.8, 1], [25.2, 9], [23.4, 14.6], [18.8, 18.8], [10, 20.8], [0, 21.2]], MANGO, { sz: 0.94, n: 32 });

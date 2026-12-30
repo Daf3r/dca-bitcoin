@@ -58,11 +58,18 @@ export const BAJOS = {
             if (ahi > .01 && X > 1290. && X < 1575.) {
               float on = (ruido(vec2(P.x*.07 + t*.10, P.z*.34 - t*.34)) - .5)*30. + (ruido(vec2(P.x*.2 - t*.14, P.z*.95 - t*.5)) - .5)*16., de = Y - (524. + (X - 1370.)*.34) + on*.7, tu = smoothstep(-5., 9., de)*smoothstep(1292., 1312., X + on*.3)*smoothstep(1555., 1470., X + on), pl = smoothstep(.60, .68, ruido(vec2((X + on)*.030, Y*.052)));
               c = mix(c, mix(vec3(.17, .29, .55), vec3(.86, .80, .56), pl*.55)*mix(al*1.5 + .12, .34, smoothstep(0., .6, uNoche))*mix(vec3(1.), uAgua/max(dot(uAgua, vec3(.33)), .02), .25), tu*ahi*.80); } }
+          // (844) Las olitas de cerca: dos trenes que se cruzan. La cara que mira al cielo se aclara y la otra se hunde; en la cresta, una chispa.
+          float ol = smoothstep(165., 45., d)*step(0., hondo);
+          if (ol > .01) {
+            vec2 w1 = P.xz*vec2(1.15, 2.7) + o*.5 + vec2(t*.30, -t*.24), w2 = mat2(.88, -.47, .47, .88)*P.xz*vec2(2.3, 4.9) - vec2(t*.42, t*.30); float s1 = ruido(w1 + vec2(.05, .30)) - ruido(w1), s2 = ruido(w2 + vec2(.05, .34)) - ruido(w2), s = s1*.62 + s2*.38;
+            c *= 1. + clamp(s*1.15, -.20, .26)*ol; c += uBrillo*smoothstep(.17, .34, s)*ol*mix(.30, .12, smoothstep(0., .5, uNoche));
+          }
           // De cerca y en lo bajito se ve el fondo: los rizos de la arena y la red de luz que tiembla encima.
           float ce = smoothstep(105., 32., d)*smoothstep(.02, .22, hondo)*smoothstep(3.0, .7, hondo);
           if (ce > .01) {
             vec2 fq = P.xz + o*.45; float ri = sin(fq.y*3.4 + fq.x*.7 + 3.4*ruido(fq*.35)), k1 = abs(ruido(fq*.72 + vec2(t*.11, t*.07)) - .5), k2 = abs(ruido(fq*1.05 - vec2(t*.09, -t*.12) + 5.) - .5);
-            c *= 1. + ce*(.075*ri + .16*(ruido(fq*.23 + 9.) - .5)); c += uBrillo*ce*(smoothstep(.10, .0, k1)*.55 + smoothstep(.085, .0, k2)*.45)*mix(.20, .05, smoothstep(0., .5, uNoche));
+            c *= 1. + ce*(.075*ri + .16*(ruido(fq*.23 + 9.) - .5)); c = mix(c, vec3(1.16, 1.02, .74)*al*1.35, ce*.42*smoothstep(.62, .08, hondo)*(1. - .5*uNoche)); float pe = ruido(fq*2.9 + 3.), pj = ruido(fq*vec2(5.3, 4.7) - 6.); c *= 1. - ce*.24*smoothstep(.62, .74, pe)*smoothstep(1.7, .6, hondo); c = mix(c, c*1.16 + vec3(.05, .035, .0), ce*.6*smoothstep(.70, .80, pj)*smoothstep(1.7, .5, hondo)); // piedritas y conchas del fondo
+            c += uBrillo*ce*(smoothstep(.10, .0, k1)*.55 + smoothstep(.085, .0, k2)*.45)*mix(.20, .05, smoothstep(0., .5, uNoche));
           }`,
   espuma: `{ float q = deElla(P.xz);
           if (q > -3. && q < 9. && P.z < 30.) {

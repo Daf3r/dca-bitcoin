@@ -2,7 +2,8 @@
 // salvavidas con el reloj, el quiosco bajo un caparazón, el almendro de playa y las casas de abanico, de palma y de caracol. Toma el lugar de ../pueblo.js; las piezas están en
 // casas.js, plaza-mar.js, costa.js, playa-abajo.js y suelo-arena.js. Las puertas, los aleros y los techos se apuntan en las mismas listas que en el valle.
 import * as T from 'three';
-import { ALEROS, junta, PISO, PUERTAS, TECHOS, aguaViva, hojasMate, CABLE_CEIBA, PIE_CEIBA } from '../pueblo.js';
+import { aguaDeFuente } from './agua-de-fuente.js';
+import { ALEROS, junta, PISO, PUERTAS, TECHOS, hojasMate as hojasDeTodos, CABLE_CEIBA, PIE_CEIBA } from '../pueblo.js';
 import { brillo, halos } from './camino.js';
 import { arenal } from './arenal.js';
 import { losaDePlaza, orillaDePlaza } from './calle-del-prado.js';
@@ -11,6 +12,7 @@ import { cercaDeDuna } from './costa.js';
 import { escuela, PISO_E } from './escuela.js';
 import { mate } from './materiales.js';
 import { FAROL_SENDA } from './mundo.js';
+import { NERVIOS } from './nervios.js';
 import { MAR } from './piezas-mar.js';
 import { almendro, banca, bici, concha, farol as farolDeMar, fuente, guirnalda, iglesia, libreria, maceta as macetaDeConcha, puesto, quiosco, torre } from './plaza-mar.js';
 import { BANCA, ALERO, FAROL, gancho, TRASERA } from './quiosco.js';
@@ -20,6 +22,8 @@ import { Modelo, semilla } from './util.js';
 import { vidaDePlaya } from './vida-playa.js';
 
 export * from '../pueblo.js';
+/** (844) Las hojas de siempre, con su nervio. */
+export function hojasMate(op) { return hojasDeTodos({ ...op, mas: NERVIOS }); }
 export const maceta = (m, x, y, z, s, az) => macetaDeConcha(m, x, y, z, s, az);
 export const farol = (m, v, x, z, hal, y = PISO) => farolDeMar(m, v, x, z, hal, y);
 
@@ -87,7 +91,7 @@ export function pueblo() {
   for (const [x, z, ry] of fila.slice(1, 6)) for (let i = 0; i < 9; i++) {
     const zz = z + 3.6 + i * 1.75, xx = x + Math.sin(i * 0.9 + x) * 0.35 + ry * i;
     if (zz > 87 || (Math.abs(xx + 39.2) < 2.6 && zz > 86)) continue;
-    m.esfera(1, i % 2 ? '#f0d6b8' : '#e2b9a0', { x: xx, y: altura(xx, zz) + 0.02, z: zz, ry: (az() - 0.5) * 0.4, sx: 0.74, sy: 0.14, sz: 0.44, n: 9, m: 5 });
+    m.esfera(1, i % 2 ? '#f0d6b8' : '#e2b9a0', { de: 'estrella', x: xx, y: altura(xx, zz) + 0.02, z: zz, ry: (az() - 0.5) * 0.4, sx: 0.74, sy: 0.14, sz: 0.44, n: 9, m: 5 });
   }
   const chorros = fuente(m, -45.6, 104.2, PISO);
   for (const [x, z] of [[-47.6, 95.6], [-36.9, 95.7], [-29.1, 95.6], [-22.4, 97.3], [-58.4, 107.5]]) farol(m, v, x, z, hal);
@@ -115,7 +119,7 @@ export function pueblo() {
   quieto.castShadow = quieto.receiveShadow = verde.castShadow = verde.receiveShadow = true;
   const BC = ['#8fe3cf', '#ffd07a', '#a9d8f0', '#ffb08f'], bm = new Modelo();
   focos.forEach(([x, y, z], i) => bm.esfera(0.1, BC[i % 4], { x, y, z, sy: 1.3, n: 7, m: 6 }));
-  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 })), agua = new T.Mesh(junta(chorros), aguaViva());
+  const bomb = new T.Mesh(bm.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5, cuerda: 1 })), agua = new T.Mesh(junta(chorros), aguaDeFuente());
   const campana = new T.Mesh(camp.geometria(), mate());
   campana.position.set(-51.2, PISO + 7.18, 95.22);
   campana.castShadow = true;

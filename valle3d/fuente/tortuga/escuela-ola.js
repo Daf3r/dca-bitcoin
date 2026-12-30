@@ -21,7 +21,7 @@ export function escuela(m, v, hal, { ESCUELA, PISO_E, FRENTE, MARCO, PARED, BASE
   const hojas = [], az = semilla(570), W = 7.4, D = 4.4, H = 3.55, [X, Z, ry] = ESCUELA;
   los2(m, v, { x: X, y: PISO_E, z: Z, ry }, () => {
     // El piso, la barda de atrás y los dos medios muros de adelante, con la ola.
-    m.bloque(W + 0.7, 2.4, D + 0.7, '#e2b9a0', { y: -1.24, r: 0.1 }).bloque(W + 0.4, 0.14, D + 0.4, MAR.cal, { y: -0.02, r: 0.05 });
+    m.bloque(W + 0.7, 2.4, D + 0.7, '#e2b9a0', { de: 'estrella', y: -1.24, r: 0.1 }).bloque(W + 0.4, 0.14, D + 0.4, MAR.cal, { y: -0.02, r: 0.05 });
     m.bloque(W, 2.7, 0.24, MAR.cal, { y: 1.35, z: -D / 2 + 0.12, r: 0.05 });
     for (const s of [-1, 1]) { m.bloque(0.22, 1.05, D, MAR.cal, { x: s * (W / 2 - 0.11), y: 0.52, r: 0.06 }).bloque(1.9, 1.05, 0.24, MAR.cal, { x: s * (W / 2 - 0.95), y: 0.52, z: D / 2 - 0.12, r: 0.06 }); ola(m, s < 0 ? -W / 2 + 0.05 : 1.86, s < 0 ? -1.86 : W / 2 - 0.05, 0.02, D / 2, 0.86, 3); }
     for (const s of [-1, 1]) m.en({ ry: (s * PI) / 2 }, () => ola(m, -D / 2 + 0.1, D / 2 - 0.1, 0.02, W / 2, 0.86, 3));
@@ -57,7 +57,7 @@ export function escuela(m, v, hal, { ESCUELA, PISO_E, FRENTE, MARCO, PARED, BASE
       m.bloque(0.5, 3.5, 0.2, TABLA, { x: s * MARCO, y: 1.72, z: FRENTE + 0.06, r: 0.03 }); maceta(m, s * 2.4, -0.32, FRENTE + 0.55, 0.95, semilla(s < 0 ? 5 : 23));
     }
     m.bloque(2.68, 0.32, 0.24, TABLA, { y: 3.42, z: FRENTE + 0.07, r: 0.03 });
-    m.cil(1.75, 1.85, 0.5, '#f3dcc0', { y: -0.25, z: FRENTE + 0.4, sz: 0.62, n: 22 }).cil(2.15, 2.25, 0.5, '#e6c9a6', { y: -0.42, z: FRENTE + 0.5, sz: 0.68, n: 22 });
+    m.cil(1.75, 1.85, 0.5, '#f3dcc0', { de: 'estrella', y: -0.25, z: FRENTE + 0.4, sz: 0.62, n: 22 }).cil(2.15, 2.25, 0.5, '#e6c9a6', { de: 'estrella', y: -0.42, z: FRENTE + 0.5, sz: 0.68, n: 22 });
     // El farol de la entrada, un flotador chico en su gancho de rama.
     m.tubo([[1.66, 2.95, FRENTE + 0.02], [1.66, 3.14, FRENTE + 0.26], [1.66, 2.86, FRENTE + 0.44]], 0.04, MAR.tronco2, { n: 5, tramos: 5 }); flotador(m, v, 1.66, 2.56, FRENTE + 0.44, 0.22, '#fff3d0');
   });
@@ -65,11 +65,11 @@ export function escuela(m, v, hal, { ESCUELA, PISO_E, FRENTE, MARCO, PARED, BASE
   // La cerca: tablas de surf chiquitas, una por color, con su soga; y las piedras que bajan al sendero.
   const C = [MAR.coral, MAR.miel, MAR.poza, MAR.rosa2, MAR.carey, '#8cc7a0', MAR.cal];
   for (const [a, b, n] of [[-5.1, -1.95, 8], [1.95, 4.1, 6]]) for (let i = 0; i < n; i++) { const [x, z] = deEscuela(a + ((b - a) * i) / (n - 1), 6.75), y = altura(x, z), c = C[(i + (a > 0 ? 3 : 0)) % 7]; m.esfera(1, c, { x, y: y + 0.32, z, sx: 0.17, sy: 0.72, sz: 0.06, n: 8, m: 6 }).esfera(1, c === MAR.cal ? MAR.coral : MAR.cal, { x, y: y + 0.32, z: z + 0.012, sx: 0.045, sy: 0.66, sz: 0.06, n: 5, m: 4 }); if (i < n - 1) { const [x2, z2] = deEscuela(a + ((b - a) * (i + 1)) / (n - 1), 6.75); m.tubo([[x, y + 0.46, z - 0.06], [(x + x2) / 2, (y + altura(x2, z2)) / 2 + 0.4, (z + z2) / 2 - 0.06], [x2, altura(x2, z2) + 0.46, z2 - 0.06]], 0.028, MAR.soga2, { n: 4, tramos: 4, tapas: false }); } }
-  for (let i = 0; i < 6; i++) { const [x, z] = deEscuela(sin(i * 1.4) * 0.25, 4.95 + i * 1.02); m.esfera(1, i % 2 ? '#f0d6b8' : '#e2b9a0', { x, y: altura(x, z) + 0.02, z, ry: (az() - 0.5) * 0.3, sx: 0.68, sy: 0.13, sz: 0.4, n: 10, m: 5 }); }
+  for (let i = 0; i < 6; i++) { const [x, z] = deEscuela(sin(i * 1.4) * 0.25, 5.62 + i * 0.93); m.esfera(1, i % 2 ? '#f0d6b8' : '#e2b9a0', { de: 'estrella', x, y: altura(x, z) + 0.02, z, ry: (az() - 0.5) * 0.3, sx: 0.68, sy: 0.13, sz: 0.4, n: 10, m: 5 }); }
   // La pared del mural: cal, la ola al pie y una hilera de conchas encima.
   const [px, pz, pg] = PARED, { an, al } = MURAL;
   m.en({ x: px, y: BASE, z: pz, ry: pg }, () => {
-    m.bloque(an + 0.7, 2.2, 0.5, '#e2b9a0', { y: -1.95, r: 0.08 }).bloque(an + 0.44, al + 0.72, 0.36, '#fffaf0', { y: 0.15 + (al + 0.72) / 2, r: 0.04 }).bloque(an + 0.48, 1.3, 0.42, MAR.cal2, { y: -0.18, r: 0.05 }); ola(m, -an / 2 - 0.2, an / 2 + 0.2, -0.3, 0.21, 0.82, 6);
+    m.bloque(an + 0.7, 2.2, 0.5, '#e2b9a0', { de: 'estrella', y: -1.95, r: 0.08 }).bloque(an + 0.44, al + 0.72, 0.36, '#fffaf0', { y: 0.15 + (al + 0.72) / 2, r: 0.04 }).bloque(an + 0.48, 1.3, 0.42, MAR.cal2, { y: -0.18, r: 0.05 }); ola(m, -an / 2 - 0.2, an / 2 + 0.2, -0.3, 0.21, 0.82, 6);
     for (const s of [-1, 1]) tronco(m, [[s * (an / 2 + 0.34), -1, 0], [s * (an / 2 + 0.36), al * 0.5, 0.02], [s * (an / 2 + 0.33), al + 1.05, 0]], 0.2, { n: 8, nudos: 1, sem: s + 3 });
     // Por detrás, la ola y cuatro flores grandes, pintadas a mano.
     m.en({ z: -0.18, ry: PI }, () => { ola(m, -an / 2 - 0.2, an / 2 + 0.2, 0.32, 0.03, 0.82, 6); for (const [i, c] of [MAR.coral, MAR.miel, MAR.poza, MAR.rosa2].entries()) { const x = (i - 1.5) * 1.42, y = 1.95 + (i % 2) * 0.16; m.esfera(0.34, c, { x, y, z: 0, sz: 0.16, n: 14 }); for (let k = 0; k < 5; k++) { const g = (k / 5) * 2 * PI + i; m.esfera(0.2, c, { x: x + sin(g) * 0.36, y: y + sin(g + PI / 2) * 0.36, z: 0, sz: 0.16, n: 9 }); } m.esfera(0.13, MAR.cal, { x, y, z: 0.05, sz: 0.3, n: 9 }); } });

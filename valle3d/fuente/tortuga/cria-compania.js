@@ -46,7 +46,7 @@ function delfin(material) {
     mira(c, lado(1.58, 0.09) - 0.012, 0.09, 1.58, 0.058, '#5f83a3', 40);
     aleta(c, [[0, 0.5, 0.42], [0, 0.98, 0.02], [0, 1.2, -0.55]], [[0, 0.5, -0.5], [0, 0.66, -0.42], [0, 1.18, -0.62]], [1, 0, 0], (_t, k) => tinte(LOMO, '#36526f', k), { g: 0.07 });
     for (const l of [-1, 1]) {
-      aleta(c, [[0.42 * l, -0.26, 1.12], [0.92 * l, -0.5, 0.98], [1.16 * l, -0.78, 0.32]], [[0.44 * l, -0.3, 0.66], [0.72 * l, -0.52, 0.52], [1.12 * l, -0.78, 0.24]], [0.45 * l, 0.9, 0], (_t, _k, s) => (s > 0 ? LOMO : LADO), { g: 0.06 });
+      aleta(c, [[0.42 * l, -0.26, 1.12], [0.92 * l, -0.5, 0.98], [1.16 * l, -0.78, 0.32]], [[0.44 * l, -0.3, 0.66], [0.74 * l, -0.52, 0.5], [1.15 * l, -0.78, 0.29]], [0.45 * l, 0.9, 0], (_t, _k, s) => (s > 0 ? LOMO : LADO), { g: 0.06, tipo: 1.3 }); // las del pecho
       aleta(c, [[0.0, 0.03, -2.34], [0.55 * l, 0.03, -2.42], [0.98 * l, 0.03, -3.04]], [[0.0, 0.03, -2.86], [0.4 * l, 0.03, -2.72], [0.96 * l, 0.03, -3.12]], [0, 1, 0], (_t, _k, s) => (s > 0 ? LOMO : LADO), { g: 0.055 });
     }
   });
@@ -102,6 +102,8 @@ const bicho = (P) => mate({ side: T.DoubleSide, uniforms: { ...P, uBrillo: UA.uB
   liso: true,
   cabezaV: 'attribute vec4 cuero; varying vec3 vPiel, vSuyo; uniform vec4 uVivo; uniform vec2 uCuello; uniform float uPunta; void rota(inout vec2 p, inout vec2 n, float a){ float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p = m*p; n = m*n; }',
   vertice: `vPiel = cuero.xyz; vSuyo = position; { vec3 n = objectNormal; float w = cuero.w, z = transformed.z;
+    // Las aletas del pecho: al caer se pegan al costado, si no asoman por delante de la espuma.
+    if (abs(cuero.z - 1.3) < .05) { float l = position.x > 0. ? 1. : -1.; vec3 h = vec3(${[0.42, -0.28, 0.95].map((v) => (v * TALLA).toFixed(3)).join(', ')}), q = vec3(transformed.x*l, transformed.yz) - h; n.x *= l; float a = uPunta*.8, c = cos(a), s = sin(a); q.xz = vec2(q.x*c + q.z*s, q.z*c - q.x*s); n.xz = vec2(n.x*c + n.z*s, n.z*c - n.x*s); q.y *= 1. - .5*uPunta; transformed = (q + h)*vec3(l, 1., 1.); n.x *= l; }
     // El que nada: se arquea y menea la cola. Sus ojos y su boca van con él.
     if (cuero.z < 1.5 || abs(w - 40.) < .5) { float c = max(-z - .5, 0.), k = .32*uVivo.x, f = k*z; transformed.y -= uVivo.y*c*c*.065; n.z -= uVivo.y*c*.13*n.y; vec2 e = abs(k) < .001 ? vec2(z, 0.) : vec2(sin(f), cos(f) - 1.)/k; transformed.zy = e + transformed.y*vec2(sin(f), cos(f)); n.zy = vec2(n.z*cos(f) + n.y*sin(f), n.y*cos(f) - n.z*sin(f)); } else if (cuero.z < 2.5 || abs(w - 41.) < .5) { float c = max(.3 - z, 0.); transformed.x += uVivo.y*c*c*.22; n.z += uVivo.y*c*.44*n.x; }
     if (w > .99 && w < 2.01) { vec3 q = transformed - ${CUELLO}; float k = w - 1.; rota(q.zy, n.zy, uCuello.y*k); rota(q.xz, n.xz, -uCuello.x*k); transformed = q + ${CUELLO}; }
@@ -147,7 +149,7 @@ export function compania(E) {
   const trae = (k) => (quien[k] ??= k === 'delfin' ? manada[0] : nuevo({ pez: dorado, gaviota }[k]));
   /** Lo pone en su lugar, con el anillo de espuma donde lo corta el agua. */
   const ponDelfin = (o, e, w) => {
-    o.visible = true; o.position.set(e[0], e[1], e[2]); o.rotation.set(-e[4], e[3], 0.06 * sin(w * 1.7)); o.userData.P.uVivo.value.set(e[5], 0.7 * sin(w * 5.2), 0, 0);
+    o.visible = true; o.position.set(e[0], e[1], e[2]); o.rotation.set(-e[4], e[3], 0.06 * sin(w * 1.7)); o.userData.P.uVivo.value.set(e[5], 0.7 * sin(w * 5.2), 0, 0); o.userData.P.uPunta.value = paso(-0.1, -0.6, e[4]);
     for (const [f, s, para] of corta(e[1] - AGUA, e[4], e[5])) { const g = gordo(s); espuma.userData.pon(e[0] + sin(e[3]) * f, e[2] + cos(e[3]) * f, g + MARGEN, min(g / max(para, 0.3), 2.4 * g) + MARGEN, e[3], ANILLO, 0, tope(min((NARIZ + 0.2 - s) / 0.9, (s + NARIZ + 0.3) / 0.8))); }
   };
   /** Los golpes que ya dio y todavía se ven. `en(t)`, dónde iba entonces. */

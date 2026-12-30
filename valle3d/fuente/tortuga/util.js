@@ -17,6 +17,8 @@ export class Modelo extends Comun {
     return r;
   }
   piel(geo, m, p, c, de = this.de) {
+    const L = geo.attributes.lamina?.array; // (844) una hoja que sabe por dónde le corre el nervio (nervios.js)
+    if (L) { const s = new Uint8Array((L.length / 3) * 4); for (let i = 0, j = 0; i < s.length; i += 4, j += 3) { s[i] = CAPAS.hoja; s[i + 1] = L[j]; s[i + 2] = L[j + 1]; s[i + 3] = L[j + 2]; } return s; }
     if (!A_LO_LARGO.includes(de)) return super.piel(geo, m, p, c, de);
     const s = super.piel(geo, m, p, c, 'madera');
     for (let i = 0; i < s.length; i += 4) s[i] = CAPAS[de];

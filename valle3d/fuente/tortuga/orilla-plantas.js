@@ -2,8 +2,9 @@
 // Cada planta sigue el trato de plantas.js: `(modelo, x, y, z, tamaño, azar, tono, c)`; `c`, si viene, da el alto del suelo en cada punto para lo que se arrastra. Nada de bolas verdes: las copas son hojas, puestas una por una.
 import * as T from 'three';
 import { roca } from '../camino.js';
+import { conNervio, enManta } from './nervios.js';
+import { manta, MAR } from './piezas-mar.js';
 import { mezcla, Modelo, semilla } from './util.js';
-import { MAR } from './piezas-mar.js';
 
 const { PI, sin, cos, abs, hypot, max, min, floor } = Math, ARO = PI * 2, C1 = new T.Color(), V1 = new T.Vector3(), hechas = new Map();
 const una = (k, haz) => { let g = hechas.get(k); if (!g) hechas.set(k, (g = haz())); return g; };
@@ -13,18 +14,19 @@ const pega = (m, g, o) => { m.pon(g, new Float32Array(g.attributes.color.array),
 const toca = (l, az) => l[(az() * l.length) | 0];
 /** Triángulos sueltos con su color; la luz les da como si fueran de una copa redonda alrededor de `centro`. */
 function hojas(m, l, centro) {
-  const P = [], K = [], N = [];
+  const P = [], K = [], N = [], L = [];
   const X = new T.Vector3(), Y = new T.Vector3();
-  for (const [a, b0, c0, t] of l) { // cada hoja, con su cara de frente hacia donde mira la copa: así no sale oscura
-    X.set(b0[0] - a[0], b0[1] - a[1], b0[2] - a[2]).cross(Y.set(c0[0] - a[0], c0[1] - a[1], c0[2] - a[2])); const al = X.x * (a[0] - centro[0]) + X.y * ((a[1] - centro[1]) * 1.5 + 0.35) + X.z * (a[2] - centro[2]) < 0, [b, c] = al ? [c0, b0] : [b0, c0];
+  for (const [a, b0, c0, t, en] of l) { // cada hoja, con su cara de frente hacia donde mira la copa: así no sale oscura
+    X.set(b0[0] - a[0], b0[1] - a[1], b0[2] - a[2]).cross(Y.set(c0[0] - a[0], c0[1] - a[1], c0[2] - a[2])); const al = X.x * (a[0] - centro[0]) + X.y * ((a[1] - centro[1]) * 1.5 + 0.35) + X.z * (a[2] - centro[2]) < 0, [b, c] = al ? [c0, b0] : [b0, c0]; if (en) L.push(en[0], ...(al ? [en[2], en[1]] : [en[1], en[2]])); else L.push([0.5, 0.5], [0.5, 0.5], [0.5, 0.5]);
     for (const p of [a, b, c]) { P.push(...p); C1.set(t).toArray(K, K.length); V1.set(p[0] - centro[0], (p[1] - centro[1]) * 1.5 + 0.35, p[2] - centro[2]).normalize().toArray(N, N.length); }
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.pon(g, new Float32Array(K));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.pon(conNervio(g, 'hoja', (i) => L[i]), new Float32Array(K));
 }
 /** Una hoja gruesa de mangle, doblada por su nervio: nace en `p`, va hacia `d` y mide `L`. */
 function hojaDeMangle(l, p, d, L, w, t, t2) {
   const la = V1.set(-d[2], 0, d[0]).normalize().toArray(), q = (k, a, y = 0) => [p[0] + d[0] * L * k + la[0] * a * w, p[1] + d[1] * L * k + y, p[2] + d[2] * L * k + la[2] * a * w], A = q(0, 0), B = q(1, 0, -0.03), M = q(0.52, 0, -0.045), I = q(0.5, 1, 0.03), D = q(0.5, -1, 0.03);
-  l.push([A, M, I, t], [M, B, I, t], [A, D, M, t2], [M, D, B, t2]);
+  const a = [0.5, 0], b = [0.5, 1], n = [0.5, 0.52], i = [1, 0.5], e = [0, 0.5];
+  l.push([A, M, I, t, [a, n, i]], [M, B, I, t, [n, b, i]], [A, D, M, t2, [a, e, n]], [M, D, B, t2, [n, e, b]]);
 }
 const MANGLE = ['#358a5a', '#4ea063', '#74b566', '#a3c964'], RAIZ = ['#6d4636', '#a2705a'];
 /** El mangle rojo: raíces de zancos que salen del tronco y se clavan en el agua, y una copa ancha hecha de rosetas de hojas. Mide unos 3.6 m. */
@@ -36,7 +38,7 @@ function mangle(k) {
   const cojines = [[0, 0.62, 0, 0.98], [0.95, 0.24, 0.15, 0.8], [-0.95, 0.3, 0.1, 0.84], [0.35, 0.14, 0.72, 0.72], [-0.35, 0.1, -0.7, 0.72], [0.5, 0.4, -0.55, 0.7]], l = [];
   for (const [i, [cx, cy, cz, r]] of cojines.entries()) {
     const x = cx + tuerce, y = alto + cy, z = cz; if (i) m.tubo([[tuerce * 0.8, alto - 0.35, 0], [tuerce + cx * 0.55, alto - 0.05, cz * 0.5], [x, y - 0.05, z]], 0.055, RAIZ[1], { n: 4, tramos: 3, tapas: false });
-    m.pon(new T.IcosahedronGeometry(1, 1), ['#286b4a', '#4a9a5c'], { x, y: y + 0.02, z, sx: r * 0.86, sy: r * 0.4, sz: r * 0.8 });
+    m.pon(conNervio(new T.IcosahedronGeometry(1, 1), 'bulto'), ['#286b4a', '#4a9a5c'], { x, y: y + 0.02, z, sx: r * 0.86, sy: r * 0.4, sz: r * 0.8 });
     const n = Math.round(r * 13); for (let j = 0; j < n; j++) {
       const b = (j + 0.5) / n, el = Math.acos(1 - 1.12 * b), a = j * 2.4 + i, px = x + sin(el) * cos(a) * r * 0.8, py = y + 0.03 + cos(el) * r * 0.42, pz = z + sin(el) * sin(a) * r * 0.76, amarilla = az() < 0.07;
       for (let q = 0; q < 6; q++) { const w = (q / 6) * ARO + j, sale = 0.62, dx = cos(w) + sin(el) * cos(a) * sale, dz = sin(w) + sin(el) * sin(a) * sale, dy = 0.42 + cos(el) * 0.25 - 0.3 * sin(el), L = hypot(dx, dy, dz), t = amarilla && q < 2 ? '#e3bf4a' : MANGLE[min(3, floor((0.35 + 0.65 * cos(el)) * 3 + az() * 1.3))]; hojaDeMangle(l, [px, py, pz], [dx / L, dy / L, dz / L], 0.34 + az() * 0.08, 0.1, t, `#${C1.set(t).multiplyScalar(0.8).getHexString()}`); }
@@ -48,24 +50,26 @@ function mangle(k) {
   return m.geometria();
 }
 /** Una hoja redonda de uva de playa: plato apenas hondo, con el nervio rojizo. */
-function hojaDeUva(l, p, d, r, t) { const N = new T.Vector3(...d).normalize(), A = new T.Vector3(0.3, 1, 0.2).cross(N).normalize(), B = N.clone().cross(A), n = 7, en = (i) => { const a = (i / n) * ARO; return p.map((v, k) => v + (A.getComponent(k) * cos(a) + B.getComponent(k) * sin(a)) * r + N.getComponent(k) * r * 0.16); }, t2 = `#${C1.set(t).multiplyScalar(0.84).getHexString()}`; for (let i = 0; i < n; i++) l.push([p, en(i), en(i + 1), i % 2 ? t : t2]); }
+function hojaDeUva(l, p, d, r, t) { const N = new T.Vector3(...d).normalize(), A = new T.Vector3(0.3, 1, 0.2).cross(N).normalize(), B = N.clone().cross(A), n = 7, en = (i) => { const a = (i / n) * ARO; return p.map((v, k) => v + (A.getComponent(k) * cos(a) + B.getComponent(k) * sin(a)) * r + N.getComponent(k) * r * 0.16); }, t2 = `#${C1.set(t).multiplyScalar(0.84).getHexString()}`; const de = (i) => { const a = (i / n) * ARO; return [0.5 + 0.5 * sin(a), 0.5 + 0.5 * cos(a)]; }; for (let i = 0; i < n; i++) l.push([p, en(i), en(i + 1), i % 2 ? t : t2, [[0.5, 0.5], de(i), de(i + 1)]]); }
 /** La uva de playa: mata baja y ancha, hojas redondas como platitos y un racimo morado. */
 const uva = (k) => forma((m) => {
   const az = semilla(k * 37 + 5), l = [], ramas = []; for (let i = 0; i < 6; i++) { const a = i * 1.05 + az(), r = 0.5 + az() * 0.25, h = 0.5 + (i % 3) * 0.17, P = [cos(a) * r, h, sin(a) * r * 0.85]; const pts = [[0, -0.1, 0], [P[0] * 0.45, h * 0.7, P[2] * 0.45], P], cr = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))); ramas.push(cr); m.tubo(pts, 0.035, ['#8a5a48', '#b98068'], { n: 4, tramos: 4, tapas: false }); for (let j = 0; j < 6; j++) { const w = j * 2.2 + i, n = cr.getPoint(min(1, 0.4 + j * 0.13)).toArray(), q = [n[0] + cos(w) * 0.16, n[1] + 0.07, n[2] + sin(w) * 0.16]; m.tubo([n, q], 0.012, '#b98068', { n: 3, tramos: 1, tapas: false }); /* el rabito: ninguna hoja va suelta */ hojaDeUva(l, q, [cos(w) * 0.5 + P[0] * 0.6, 0.9, sin(w) * 0.5 + P[2] * 0.6 + 0.25], 0.17 + az() * 0.05, az() < 0.12 ? '#d9764c' : toca(['#4f9a62', '#6bb06c', '#86bd6c', '#3f8a5c'], az)); } }
   hojas(m, l, [0, 0.1, 0]);
   for (const g of [1, 3]) { const p = ramas[g].getPoint(0.86); m.tubo([[p.x, p.y, p.z], [p.x, p.y - 0.34, p.z]], 0.012, '#7a4a5a', { n: 3, tramos: 1, tapas: false }); for (let i = 0; i < 6; i++) m.pon(new T.IcosahedronGeometry(0.05, 0), i % 3 ? '#7a4a8a' : '#a872a8', { x: p.x + (i % 2 ? 0.035 : -0.02), y: p.y - 0.1 - i * 0.048, z: p.z + (i % 3) * 0.02 }); }
 });
+/** La flor de la riñonina: un embudo de cinco lóbulos, con su estrella. Mide 0.48 de boca. */
+let embudoG; const embudo = () => { if (embudoG) return embudoG; const [g, c] = manta(3, 10, (i, j) => { const a = (j / 10) * ARO, r = [0.03, 0.07, 0.16, 0.25][i] * (i === 3 && j % 2 ? 0.88 : 1); return [sin(a) * r, [0, 0.12, 0.2, 0.21][i], cos(a) * r, ['#a83a86', '#c25aa4', '#e58cc6', '#f3b3dc'][i]]; }, false); return (embudoG = [enManta(g, 'flor', 3, 10), c]); };
 /** La riñonina: guías que se arrastran por la arena, hojas en forma de casco de caballo y flores moradas de embudo. */
 function rinonina(m, x, y, z, s, az, _t, c) {
   const l = [], en = (a, b) => (c ? c.y(a, b) : y), dir = az() * ARO, F = [];
   for (let g = 0; g < 3; g++) {
     const p = []; let a = dir + g * 2.1 + az() * 0.6, px = x, pz = z; for (let i = 0; i <= 6; i++) { p.push([px, en(px, pz) + 0.035, pz]); a += (az() - 0.5) * 0.7; px += cos(a) * 0.3 * s; pz += sin(a) * 0.26 * s; }
     m.tubo(p, 0.022, '#9a7a4a', { n: 3, tramos: 8, tapas: false });
-    for (let i = 1; i <= 6; i++) for (const k of i % 2 ? [1] : [1, -1]) { const [ax, , az0] = p[i], w = a + k * 1.3 + az() * 0.5, hx = ax + cos(w) * 0.035, hz = az0 + sin(w) * 0.035, R = (0.13 + az() * 0.05) * s, t = toca(['#5da364', '#7fbb68', '#4a9060'], az), N = 9, q = (j) => { const b = (j / N) * ARO, r = R * (1 - 0.42 * max(0, cos(b)) ** 8) * (1.05 + 0.12 * abs(sin(b))), u = cos(b) * r + R * 0.7, e = sin(b) * r; const X = hx + cos(w) * u - sin(w) * e, Z = hz + sin(w) * u + cos(w) * e; return [X, en(X, Z) + 0.058 + 0.05 * abs(e) / R, Z]; }, X0 = hx + cos(w) * R * 0.7, Z0 = hz + sin(w) * R * 0.7, M = [X0, en(X0, Z0) + 0.045, Z0]; for (let j = 0; j < N; j++) l.push([M, q(j), q(j + 1), j % 2 ? t : `#${C1.set(t).multiplyScalar(0.86).getHexString()}`]); }
+    for (let i = 1; i <= 6; i++) for (const k of i % 2 ? [1] : [1, -1]) { const [ax, , az0] = p[i], w = a + k * 1.3 + az() * 0.5, hx = ax + cos(w) * 0.035, hz = az0 + sin(w) * 0.035, R = (0.13 + az() * 0.05) * s, t = toca(['#5da364', '#7fbb68', '#4a9060'], az), N = 9, q = (j) => { const b = (j / N) * ARO, r = R * (1 - 0.42 * max(0, cos(b)) ** 8) * (1.05 + 0.12 * abs(sin(b))), u = cos(b) * r + R * 0.7, e = sin(b) * r; const X = hx + cos(w) * u - sin(w) * e, Z = hz + sin(w) * u + cos(w) * e; return [X, en(X, Z) + 0.058 + 0.05 * abs(e) / R, Z]; }, X0 = hx + cos(w) * R * 0.7, Z0 = hz + sin(w) * R * 0.7, M = [X0, en(X0, Z0) + 0.045, Z0]; const de = (j) => { const b = (j / N) * ARO; return [0.5 + 0.5 * sin(b), 0.5 + 0.5 * cos(b)]; }; for (let j = 0; j < N; j++) l.push([M, q(j), q(j + 1), j % 2 ? t : `#${C1.set(t).multiplyScalar(0.94).getHexString()}`, [[0.5, 0.5], de(j), de(j + 1)]]); }
     F.push(p[2 + (g % 3)], ...(g ? [] : [p[5]]));
   }
   hojas(m, l, [x, y - 1.2, z]);
-  for (const [i, [ax, ay, az1]] of F.entries()) { const w = i * 1.9, X = ax, Z = az1; m.pon(new T.ConeGeometry(0.135 * s, 0.17 * s, 8, 1, true).rotateX(PI), '#e58cc6', { x: X, y: ay + 0.09 * s, z: Z, rx: 0.4, ry: w }).pon(new T.CircleGeometry(0.128 * s, 8).rotateX(-PI / 2), (a, _b, d) => (hypot(a, d) < 0.03 ? '#a83a86' : '#f3b3dc'), { x: X + 0.02 * s * sin(w), y: ay + 0.145 * s, z: Z + 0.02 * s * cos(w), rx: 0.4, ry: w }); }
+  for (const [i, [ax, ay, az1]] of F.entries()) { const w = i * 1.9, X = ax, Z = az1; const [g, C] = embudo(); m.pon(g, C, { x: X, y: ay + 0.02 * s, z: Z, rx: 0.4, ry: w, s: s * 0.66 }); }
 }
 /** Las raicillas del istatén: lápices que asoman del lodo, en grupitos. */
 const raicillas = (k) => forma((m) => { const az = semilla(k * 19 + 3); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.13 * i ** 0.62, h = 0.18 + az() * 0.2; m.pon(new T.ConeGeometry(0.045, h + 0.6, 5, 1), RAIZ, { x: cos(a) * r, y: h / 2 - 0.3, z: sin(a) * r, rx: (az() - 0.5) * 0.2, rz: (az() - 0.5) * 0.2 }); } });

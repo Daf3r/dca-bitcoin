@@ -11,6 +11,26 @@ const CAPAS = {
     const m = nube(3, 3, 3), g = celdas(17, 17, (a, _, k) => (1 - paso(0.1, 0.62, a)) * (0.55 + 0.45 * k[0]), 0.7), p = nube(4, 11, 2);
     return [de((i) => 0.5 + (m[i] - 0.5) * 0.75 + (g[i] - 0.4) * 0.3), de((i) => g[i] * 0.4 + p[i] * 0.3 + m[i] * 0.3)];
   } },
+  /** (844) La piel sin escamas, la de abajo: cojincitos entre arrugas que se cruzan, y poros. Las arrugas son hondas pero de orilla suave. */
+  arruga: { lado: 3.4, color: 0.7, relieve: 1, haz: ({ nube, celdas, de }) => {
+    const m = nube(3, 3, 3), g = celdas(7, 11, (a, b) => paso(0.02, 0.3, b - a), 1.6), f = celdas(19, 25, (a, b) => paso(0.0, 0.34, b - a), 1.1), v = nube(5, 5, 2), p = celdas(37, 37, (a, _, k) => (k[0] < 0.45 ? 1 - paso(0.1, 0.34, a) : 0), 0.5), F = de((i) => f[i] * paso(0.35, 0.62, v[i]) + 1 - paso(0.35, 0.62, v[i]));
+    return [de((i) => 0.4 + (m[i] - 0.5) * 0.5 + g[i] * 0.16 + F[i] * 0.12 - p[i] * 0.2), de((i) => g[i] * 0.42 + F[i] * 0.24 + m[i] * 0.3 - p[i] * 0.14)];
+  } },
+  /** (844) El agua quieta de una poza: la red de luz del fondo, clara y de hilos que se juntan, y encima unas olitas. */
+  charca: { lado: 2.6, color: 1, relieve: 0.55, haz: ({ nube, celdas, de }) => {
+    const m = nube(3, 3, 3), a = celdas(5, 5, (x, y) => 1 - paso(0.0, 0.2, y - x), 1.9), b = celdas(8, 8, (x, y) => 1 - paso(0.0, 0.16, y - x), 1.7), o = nube(7, 13, 3), f = nube(16, 16, 2);
+    return [de((i) => 0.36 + (m[i] - 0.5) * 0.4 + a[i] * 0.4 * paso(0.3, 0.6, m[i]) + b[i] * 0.26 * paso(0.6, 0.35, m[i]) - paso(0.6, 0.75, f[i]) * 0.1), de((i) => o[i] * 0.8)];
+  } },
+  /** (844) La tela de un traje de buzo: hoyitos parejos sobre una esponja que hace ondas. */
+  neopreno: { lado: 22, color: 0.8, relieve: 0.9, haz: ({ nube, celdas, de }) => {
+    const m = nube(4, 4, 4), w = nube(6, 3, 2), h = celdas(24, 28, (a) => 1 - paso(0.12, 0.46, a), 0.12);
+    return [de((i) => 0.5 + (m[i] - 0.5) * 0.34 + (w[i] - 0.5) * 0.2 - h[i] * 0.2), de((i) => 0.6 - h[i] * 0.42 + w[i] * 0.22)];
+  } },
+  /** (844) Hule de aleta: granitos en relieve, y rayones claros. */
+  hule: { lado: 20, color: 0.8, relieve: 1, haz: ({ nube, celdas, ruido, de }) => {
+    const m = nube(3, 3, 4), g = celdas(15, 15, (a) => 1 - paso(0.1, 0.4, a), 0.1), r = ruido(6, 90), v = nube(5, 5, 2);
+    return [de((i) => 0.48 + (m[i] - 0.5) * 0.9 - g[i] * 0.3 + paso(0.66, 0.86, r[i]) * paso(0.45, 0.6, v[i]) * 0.35), de((i) => g[i] * 0.9 + m[i] * 0.3)];
+  } },
   /** El carey: llamas de miel, largas y de orilla suave. */
   carey: { lado: 3.6, color: 1, relieve: 0.55, haz: ({ nube, de }) => {
     const a = nube(5, 2, 4), b = nube(9, 4, 3);

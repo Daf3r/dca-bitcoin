@@ -12,6 +12,8 @@ const enLaFrente = (_anima, _quien, b, art) => {
 };
 
 const { PI, abs, cos, max, min, sin } = Math, ARO = PI * 2;
+/** (844) De qué es una tela que se reconoce por su color: [material, cuánto se le nota]. El traje de buzo de «Tú» y sus aletas (tu-traje.js). */
+export const TELAS = { '#ffc21c': ['neopreno', 150], '#ffd23a': ['neopreno', 150], '#33233f': ['neopreno', 110], '#ff8a2a': ['neopreno', 150] };
 /** Con qué se cose viene de osos.js (COSE y lo demás que presta); devuelve los trajes de los nueve. */
 export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, correa, boton, sabana, enRopa, enTorso, anchoTorso, linea, reparte, pano, ala, visera, saco, tela, rayada, peto, FONDO, CUERPO, CABEZA, PIE_I, PIE_D, PATA_I, PATA_D, SUELTO, ROJO, ORO, TELA, VESTIR }, PIEZAS) {
   const suyos = {}, laAbuela = VESTIR.abuela;

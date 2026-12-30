@@ -56,7 +56,7 @@ export function oficiosGente({ quien, brazos, zurdo, diestro, art, base, su, cad
       cu.rotation.x += 0.09 * f * k; cu.rotation.y -= 0.05 * f * k; cu.position.z += 1.2 * f * k; cu.updateMatrix(); IN.copy(cu.matrix).invert();
       HP.set(33 + x, y * UY + n * c - 27 * s, (lejos - d) * UM - n * s - 27 * c).applyMatrix4(IN).add(base[1]); HQ.copy(cu.quaternion).invert().multiply(en(PI / 2 - a, 0, 0));
       C.va(f * k, HP.toArray(), HQ, { polo: [50, 26, -2] });
-      return [(0.1 + 0.1 * toca) * f * k, (0.2 * toca - 0.25 * (1 - toca)) * f * k, 0.05 * sin(d * 4) * f * k];
+      return [(0.03 * toca - 0.03) * f * k, (0.2 * toca - 0.25 * (1 - toca)) * f * k, 0.05 * sin(d * 4) * f * k];
     };
     haz.cuidadora = (t, k) => { // le cepilla las placas, a brazo entero de arriba abajo; después se agacha y le rasca la aleta, con pasadas cortas y rápidas
       const F = b[0].userData.friega; if (F?.k > 0.001) { const r = friega(F, k); if (F.k > 0.999) return r; }

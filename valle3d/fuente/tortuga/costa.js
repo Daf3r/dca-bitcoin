@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { MAR, manta } from './piezas-mar.js';
 import { abanico, ronda, sombra } from './casas.js';
+import { conNervio, enManta, LAMINA } from './nervios.js';
 import { hecho, mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
 
 const { PI, sin, cos, abs, max, min, hypot, floor } = Math, ARO = PI * 2;
@@ -10,11 +11,11 @@ const { PI, sin, cos, abs, max, min, hypot, floor } = Math, ARO = PI * 2;
 const redondas = new Map();
 function redonda(n = 8, muesca = 0) {
   const k = `${n},${muesca}`; if (redondas.has(k)) return redondas.get(k);
-  const p = [0, 0.05, 0.42], ix = []; for (let i = 0; i <= n; i++) { const a = -PI + (i / n) * ARO, r = 0.5 * (1 - muesca * max(0, cos(a - PI)) ** 6); p.push(sin(a) * r * 1.06, 0.1 - 0.14 * cos(a) - 0.06 * cos(a * 2), 0.48 + cos(a) * r); if (i < n) ix.push(0, i + 1, i + 2); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); redondas.set(k, g); return g;
+  const p = [0, 0.05, 0.42], ix = []; for (let i = 0; i <= n; i++) { const a = -PI + (i / n) * ARO, r = 0.5 * (1 - muesca * max(0, cos(a)) ** 14); p.push(sin(a) * r * 1.06, 0.1 - 0.14 * cos(a) - 0.06 * cos(a * 2), 0.48 + cos(a) * r); if (i < n) ix.push(0, i + 1, i + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); redondas.set(k, conNervio(g, 'hoja', (i) => [0.5 + p[i * 3] / 1.08, min(1, max(0, p[i * 3 + 2] / 0.98))])); return g;
 }
 /** Lo de adentro de una copa, sin caras: la luz de cada punto es la de una bola. */
-function bulto(r) { const g = new T.IcosahedronGeometry(r, 0), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i) / r, p.getY(i) / r, p.getZ(i) / r); return g; }
+function bulto(r) { const g = new T.IcosahedronGeometry(r, 1), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, k = 1 + 0.09 * sin(x * 7.1 + 1) * sin(z * 6.3 + y * 5.7); n.setXYZ(i, x, y, z); p.setXYZ(i, x * r * k, y * r * k, z * r * k); } return conNervio(g, 'bulto'); }
 /** Un color para el nervio y otro para la orilla de la hoja. */
 const nervio = (a, b) => (_x, _y, _z, i) => (i ? b : a);
 /** La riñonina: guías que corren por la arena, hojas redondas partidas en dos y campanas lilas. Mide unos 2.6 m de punta a punta; 330 triángulos. En claro: la instancia le da su verde. */
@@ -23,20 +24,20 @@ export function rinonina() {
   for (let g = 0; g < G; g++) {
     const a = (g / G) * ARO + az() * 0.5, L = 0.95 + az() * 0.5, dobla = (az() - 0.5) * 1.1, en = (t) => { const b = a + dobla * t; return [sin(b) * L * t, 0.0 + 0.02 * sin(t * 9), cos(b) * L * t]; };
     m.tubo([en(0), en(0.5), en(1)], 0.022, '#c9c08a', { n: 3, tramos: 2, tapas: false });
-    for (let i = 0; i < 4; i++) { const t = 0.2 + i * 0.25, [x, y, z] = en(t), l = i % 2 ? 1 : -1; m.pon(redonda(6, 0.5), nervio('#fffbe0', i % 3 ? '#ffffff' : '#dfe8d2'), { de: 'hoja', x, y: y - 0.01 + az() * 0.02, z, ry: a + dobla * t + l * (1.0 + az() * 0.5), rx: -0.25 - az() * 0.35, s: 0.5 + az() * 0.15 }); }
+    for (let i = 0; i < 4; i++) { const t = 0.2 + i * 0.25, [x, y, z] = en(t), l = i % 2 ? 1 : -1; m.pon(redonda(8, 0.2), nervio('#fffbe0', i % 3 ? '#ffffff' : '#dfe8d2'), { de: 'hoja', x, y: y - 0.01 + az() * 0.02, z, ry: a + dobla * t + l * (1.0 + az() * 0.5), rx: -0.25 - az() * 0.35, s: 0.5 + az() * 0.15 }); }
   }
-  for (let i = 0; i < 3; i++) { const a = i * 1.7 + 0.5, r = 0.35 + 0.22 * i; m.en({ x: sin(a) * r, y: 0.03, z: cos(a) * r, rx: 0.35, rz: (i - 1.5) * 0.15, s: 1.25 }, () => campana(m)); }
+  for (let i = 0; i < 3; i++) { const a = i * 1.7 + 0.5, r = 0.35 + 0.22 * i; m.en({ x: sin(a) * r, y: 0.13, z: cos(a) * r, rx: 0.35, rz: (i - 1.5) * 0.15, s: 1.25 }, () => campana(m)); }
   return m.geometria();
 }
 /** La campana de la riñonina: un embudo lila de cinco lóbulos. 30 triángulos. La instancia tiñe de verde, así que el lila va pasado de rosa. */
-function campana(m, C = ['#7a2f9a', '#ff9cff', '#ffd0ff']) { const [g] = manta(2, 8, (i, j) => { const a = (j / 8) * ARO, r = [0.025, 0.09, 0.22][i] * (i === 2 && j % 2 ? 0.9 : 1); return [sin(a) * r, [0, 0.13, 0.2][i], cos(a) * r, '#fff']; }, false); const c = new Float32Array(27 * 3), q = new T.Color(); for (let i = 0; i < 27; i++) { q.set(C[floor(i / 9)]); if (i > 8) q.multiply(LILA); q.toArray(c, i * 3); } m.pon(g, c); }
+function campana(m, C = ['#7a2f9a', '#ff9cff', '#ffd0ff']) { const [g] = manta(3, 10, (i, j) => { const a = (j / 10) * ARO, r = [0.025, 0.06, 0.15, 0.24][i] * (i === 3 && j % 2 ? 0.88 : 1); return [sin(a) * r, [0, 0.12, 0.19, 0.2][i], cos(a) * r, '#fff']; }, false); const c = new Float32Array(44 * 3), q = new T.Color(); for (let i = 0; i < 44; i++) { q.set(C[[0, 0, 1, 2][floor(i / 11)]]); if (i > 10) q.multiply(LILA); q.toArray(c, i * 3); } m.pon(enManta(g, 'flor', 3, 10), c); }
 const LILA = new T.Color(1.9, 1.0, 2.6); // deshace el verde que pone la instancia
 /** El mismo color, visto a través del verde de la instancia: para tallos y raíces. */
 const VER = new T.Color('#86ad66'), palo = new Map(), leno = (c) => { if (!palo.has(c)) { const q = new T.Color(c); q.r = min(3, q.r / VER.r); q.g = min(3, q.g / VER.g); q.b = min(3, q.b / VER.b); palo.set(c, q); } return palo.get(c); };
 /** Un tubo de madera de color parejo. */
-const rama = (m, l, r, c, o) => { const antes = m.partes.length; m.tubo(l, r, '#ffffff', o); const q = leno(c); for (const g of m.partes.slice(antes)) { const a = g.attributes.color.array; for (let i = 0; i < a.length; i += 3) { a[i] = q.r; a[i + 1] = q.g; a[i + 2] = q.b; } } };
+const rama = (m, l, r, c, o) => { const antes = m.partes.length; m.tubo(l, r, '#ffffff', o); const q = leno(c); for (const g of m.partes.slice(antes)) { const a = g.attributes.color.array, p = g.attributes.piel.array; for (let i = 1; i < p.length; i += 4) p[i] = LAMINA.tronco; for (let i = 0; i < a.length; i += 3) { a[i] = q.r; a[i + 1] = q.g; a[i + 2] = q.b; } } };
 /** La uva de playa: mata baja y ancha, varios tallos claros y hojas redondas y grandes, unas rojizas; sus racimos morados. Mide 3 × 1.35 m con s = 1; unos 430 triángulos. */
-export function uvaBaja(semi = 1, { hojas = 28, ancho = 1.35, alto = 0.98, lados = 7 } = {}) {
+export function uvaBaja(semi = 1, { hojas = 28, ancho = 1.35, alto = 0.98, lados = 9 } = {}) {
   const m = new Modelo(), az = semilla(semi * 7 + 3); for (let i = 0; i < 4; i++) { const a = i * 1.6 + az(); rama(m, [[sin(a) * 0.12, -0.15, cos(a) * 0.12], [sin(a) * 0.4, 0.35, cos(a) * 0.4], [sin(a) * 0.8, 0.72, cos(a) * 0.8]], (t) => 0.075 - 0.035 * t, '#c9ab8c', { n: 4, tramos: 2, tapas: false }); }
   m.pon(bulto(1), ['#55654c', '#93a083'], { de: 'hoja', y: 0.36, sx: ancho * 0.9, sy: alto * 0.76, sz: ancho * 0.85 });
   // Las hojas: en espiral sobre un domo achatado, cada una mirando hacia afuera; adentro se ve la sombra.
@@ -50,13 +51,13 @@ export function mangle(semi = 2) {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * ARO + az() * 0.4, r = 0.72 + az() * 0.45, h = 0.75 + (i % 3) * 0.24; rama(m, [[sin(a) * 0.06, h, cos(a) * 0.06], [sin(a) * r * 0.55, h * 0.92, cos(a) * r * 0.55], [sin(a) * r * 0.93, h * 0.4, cos(a) * r * 0.93], [sin(a) * r, -0.7, cos(a) * r]], (t) => 0.062 - 0.02 * t, i % 2 ? R : '#8f7264', { n: 4, tramos: 5, tapas: false }); }
   rama(m, [[0, 0.7, 0], [0.06, 1.25, 0.02], [-0.05, 1.8, 0]], (t) => 0.13 - 0.05 * t, R, { n: 6, tramos: 3, tapas: false });
   const P = [[0, 2.15, 0, 0.62], [0.72, 1.78, 0.2, 0.52], [-0.7, 1.86, 0.25, 0.54], [0.12, 1.78, 0.68, 0.5], [-0.1, 1.9, -0.66, 0.52]];
-  for (const [k, [x, y, z, r]] of P.entries()) { if (k) rama(m, [[0, 1.3, 0], [x * 0.55, y - 0.26, z * 0.55], [x, y, z]], 0.045, R, { n: 4, tramos: 2, tapas: false }); m.pon(bulto(r * 1.1), ['#55664c', '#9fae90'], { de: 'hoja', x, y, z, sy: 0.55 }); for (let i = 0; i < 13; i++) { const u = (i + 0.4) / 13, a = i * 2.4 + k, b = 1.5 * u ** 0.6; m.en({ x: x + sin(a) * sin(b) * r * 0.86, y: y + cos(b) * r * 0.5, z: z + cos(a) * sin(b) * r * 0.86, ry: a }, () => m.pon(lanza(), i % 3 ? '#ffffff' : '#e2ecc8', { de: 'hoja', rx: b * 0.62 - 0.5, s: 0.46 + az() * 0.12 })); } }
+  for (const [k, [x, y, z, r]] of P.entries()) { if (k) rama(m, [[0, 1.3, 0], [x * 0.55, y - 0.26, z * 0.55], [x, y, z]], 0.045, R, { n: 4, tramos: 2, tapas: false }); m.pon(bulto(r * 0.98), ['#3c4a3a', '#6f8068'], { de: 'hoja', x, y: y - 0.03, z, sy: 0.5 }); const n = 27; for (let i = 0; i < n; i++) { const u = (i + 0.4) / n, a = i * 2.4 + k, b = 1.72 * u ** 0.62; m.en({ x: x + sin(a) * sin(b) * r * 0.74, y: y + cos(b) * r * 0.47, z: z + cos(a) * sin(b) * r * 0.74, ry: a + (az() - 0.5) * 0.9 }, () => m.pon(lanza(), ['#ffffff', '#e2ecc8', '#cfe0c4', '#f6f6d2'][i % 4], { de: 'hoja', rx: b * 0.66 - 0.42 + (az() - 0.5) * 0.3, rz: (az() - 0.5) * 0.5, s: 0.5 + az() * 0.13 })); } }
   // Las vainas que cuelgan, y con las que se siembra.
   for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4; m.pon(new T.CylinderGeometry(0.018, 0.034, 0.46, 4, 1), '#c9b27a', { x: sin(a) * 0.75, y: 1.45, z: cos(a) * 0.72 }); }
   return m.geometria();
 }
-/** Una hoja de mangle: lanza ancha de 4 triángulos, doblada en el nervio. */
-let lanzaG; const lanza = () => (lanzaG ??= manta(2, 2, (i, j) => { const w = [0.02, 0.24, 0.02][i], s = j - 1; return [s * w, 0.07 * abs(s) + 0.05 * sin((i / 2) * PI), i * 0.5, '#fff']; })[0]);
+/** Una hoja de mangle: lanza ancha de 12 triángulos, doblada en el nervio. */
+let lanzaG; const lanza = () => (lanzaG ??= enManta(manta(3, 2, (i, j) => { const w = [0.03, 0.22, 0.2, 0.012][i], s = j - 1, t = [0, 0.32, 0.68, 1][i]; return [s * w, 0.07 * abs(s) + 0.05 * sin(t * PI), t, '#fff']; })[0], 'hoja', 3, 2));
 /** Zacate de duna: seis hojas largas que se doblan con el viento. 36 triángulos. */
 export function zacate(brizna) { const m = new Modelo(), az = semilla(4); for (let i = 0; i < 6; i++) m.pon(brizna(0.045, 0.62 + az() * 0.42, 0.3 + az() * 0.24), ['#d8c98a', i % 2 ? '#f2e8b0' : '#e8e2a4'], { ry: 0.9 + (i - 2.5) * 0.5 + (i % 2) * 2.4, rx: 0.1 + az() * 0.24, x: (az() - 0.5) * 0.3, z: (az() - 0.5) * 0.3 }); return m.geometria(); }
 /** Una concha tirada en la arena, de 28 triángulos. La instancia le da el color. */
@@ -66,21 +67,21 @@ export function piedraDeCoral(semi = 1, fina = false) {
   const g = new T.IcosahedronGeometry(1, fina ? 2 : 1), p = g.attributes.position, c = [], q = new T.Color(), m = new Modelo(), f = (x, y, z) => sin(x * 5.1 + semi * 2) * sin(y * 4.7 + semi) * sin(z * 5.3 - semi);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = f(x, y, z), k = 0.92 + 0.13 * sin(x * 2.2 + semi) * cos(z * 1.9) - 0.1 * max(0, h); p.setXYZ(i, x * k, max(y * k * 0.74, -0.5), z * k); q.set(h > 0.12 ? '#c9a593' : y > 0.4 ? '#ffffff' : '#f0e2d6').toArray(c, i * 3); }
   // Normales de bola: que se vea gastada por el mar y no facetada.
-  const n = g.attributes.normal, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i) * 1.25, p.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); } m.pon(g, new Float32Array(c)); return m.geometria();
+  const n = g.attributes.normal, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i) * 1.25, p.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); } m.pon(g, new Float32Array(c), { de: 'estrella' }); return m.geometria();
 }
 /** El maguey de playa, de hojas gordas y redondas: 13 hojas de 48 triángulos. */
 export function magueyGordo() {
-  const m = new Modelo(), az = semilla(14), H = manta(5, 4, (i, j) => { const t = i / 5, a = (j / 4) * PI, w = 0.17 * sin(PI * (0.2 + 0.74 * t)) ** 0.8 * (i === 5 ? 0.1 : 1); return [cos(a) * w, t * 1.2 * (1 - 0.1 * t), t * t * 0.42 - sin(a) * 0.09 * (1 - t * 0.7), '#fff']; })[0];
-  const dorso = manta(5, 2, (i, j) => { const t = i / 5, s = 1 - j, w = 0.17 * sin(PI * (0.2 + 0.74 * t)) ** 0.8 * (i === 5 ? 0.1 : 1); return [s * w, t * 1.2 * (1 - 0.1 * t), t * t * 0.42 + 0.035 * (1 - abs(s)) * -1 + 0.012, '#fff']; }, true)[0];
+  const m = new Modelo(), az = semilla(14), H = manta(5, 4, (i, j) => { const t = i / 5, a = (j / 4) * PI, w = 0.17 * sin(PI * (0.2 + 0.74 * t)) ** 0.8 * (i === 5 ? 0.1 : 1); return [cos(a) * w, t * 1.2 * (1 - 0.1 * t), t * t * 0.42 - sin(a) * 0.09 * (1 - t * 0.7), '#fff']; })[0]; enManta(H, 'penca', 5, 4);
+  const dorso = manta(5, 2, (i, j) => { const t = i / 5, s = 1 - j, w = 0.17 * sin(PI * (0.2 + 0.74 * t)) ** 0.8 * (i === 5 ? 0.1 : 1); return [s * w, t * 1.2 * (1 - 0.1 * t), t * t * 0.42 + 0.035 * (1 - abs(s)) * -1 + 0.012, '#fff']; }, true)[0]; enManta(dorso, 'penca', 5, 2);
   for (let i = 0; i < 13; i++) { const o = { ry: i * 2.4, rx: 0.1 + (i / 13) * 0.92, sx: 1.1, sy: 1.12 - (i / 13) * 0.2 + az() * 0.12, sz: 0.85 }, C = i % 3 ? ['#5f9a84', '#8fc3a4'] : ['#6fa890', '#b4d8b4']; m.pon(H, C, o).pon(dorso, C, o); }
   return m.geometria();
 }
 /** El maquilishuat de la playa: el viento de mar lo peinó hacia la derecha. Copas sueltas, con las ramas a la vista. */
 export function peinado() {
-  const m = new Modelo(), C = ['#b9aab4', '#ffffff'], az = semilla(12); m.tubo([[0, -0.2, 0], [0.02, 0.6, 0], [0.3, 1.25, 0], [0.8, 1.75, 0.05]], (t) => 0.19 - 0.08 * t, '#b09c86', { n: 7, tramos: 7 });
+  const m = new Modelo(), az = semilla(12); rama(m, [[0, -0.2, 0], [0.02, 0.6, 0], [0.3, 1.25, 0], [0.8, 1.75, 0.05]], (t) => 0.19 - 0.08 * t, '#b09c86', { n: 7, tramos: 7 });
   for (const [k, [x, y, z, r]] of [[0.35, 2.15, 0.1, 0.5], [1.0, 2.42, 0.22, 0.55], [1.72, 2.2, 0.12, 0.52], [1.3, 2.05, 0.68, 0.46], [1.25, 2.12, -0.55, 0.48], [2.2, 1.88, 0.0, 0.36]].entries()) {
-    m.tubo([[0.3 + 0.06 * k, 1.25 + 0.06 * k, 0], [mezcla(0.4, x, 0.6), y - 0.32, z * 0.6], [x, y - 0.06, z]], (t) => 0.075 - 0.035 * t, '#b09c86', { n: 5, tramos: 3, tapas: false });
-    m.pon(new T.IcosahedronGeometry(r, 1), ['#c3b2bf', '#f4ecf2'], { x, y, z, sy: 0.6 }); for (let i = 0; i < 20; i++) { const u = (i + 0.4) / 20, a = i * 2.4 + k, b = 1.7 * u ** 0.62; m.en({ x: x + sin(a) * sin(b) * r * 0.98, y: y + cos(b) * r * 0.62, z: z + cos(a) * sin(b) * r * 0.98, ry: a }, () => m.pon(redonda(6), i % 3 ? '#ffffff' : C[0], { rx: b * 0.66 - 0.4, z: -0.05, s: 0.3 + az() * 0.1 })); }
+    rama(m, [[0.3 + 0.06 * k, 1.25 + 0.06 * k, 0], [mezcla(0.4, x, 0.6), y - 0.32, z * 0.6], [x, y - 0.06, z]], (t) => 0.075 - 0.035 * t, '#b09c86', { n: 5, tramos: 3, tapas: false });
+    m.pon(bulto(r * 0.94), ['#4c5648', '#93a08c'], { x, y: y - 0.02, z, sy: 0.55 }); const n = 34; for (let i = 0; i < n; i++) { const u = (i + 0.4) / n, a = i * 2.4 + k, b = 1.7 * u ** 0.62; m.en({ x: x + sin(a) * sin(b) * r * 0.98, y: y + cos(b) * r * 0.62, z: z + cos(a) * sin(b) * r * 0.98, ry: a }, () => m.pon(redonda(7), nervio('#fff6d6', ['#ffffff', '#dfe6d6', '#f2f6dc'][i % 3]), { rx: b * 0.66 - 0.36 + (az() - 0.5) * 0.4, rz: (az() - 0.5) * 0.5, z: -0.08, s: 0.3 + az() * 0.1 })); }
   }
   return m.geometria();
 }

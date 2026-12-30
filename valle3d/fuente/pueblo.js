@@ -506,22 +506,23 @@ function bici(m, x, z, ry) {
 }
 /** Hojas: se mecen con el viento y llevan pinceladas claras y oscuras. `seco`, de 0 a 1: cuánto se dora esta planta en la época seca (epoca.js); en negativo, cada hoja
  * según su color, para lo que va junto en una sola malla: el pasto claro se seca y los pinos no. */
-export function hojasMate({ seco = 0, luna = false, ...op } = {}) {
+/** `mas`: lo que un mapa le suma a sus hojas ({ cabezaV, vertice, cabeza, color }). */
+export function hojasMate({ seco = 0, luna = false, mas = {}, ...op } = {}) {
   return mate({ ...op, uniforms: { uSeco: { value: seco } } }, {
     // (873) De noche, un filo de luna en el borde de las copas: así no se vuelven una sola mancha.
     ...(luna && { brillo: `if (uNoche > .01) { vec3 nw = normalize((vec4(normal, 0.)*viewMatrix).xyz); outgoingLight += uNieblaSol*uNoche*.42*smoothstep(.25, .95, dot(nw, uLuzDe))*pow(1. - abs(dot(nw, normalize(cameraPosition - vMundo))), 1.6); }` }),
     liso: true,
-    cabezaV: '', cabeza: `uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
+    cabezaV: mas.cabezaV ?? '', cabeza: `uniform float uPaseo;${luna ? 'uniform vec3 uLuzDe;' : ''}${RUIDO}\n${EPOCA}\nuniform float uSeco;${mas.cabeza ?? ''}`, lumbre: '.62', // las hojas no brillan junto a un farol como una pared
     vertice: `
       #ifdef USE_INSTANCING
       float fz = instanceMatrix[3].x*.31 + instanceMatrix[3].z*.23;
       #else
       float fz = position.x*.22 + position.z*.17;
       #endif
-      float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;`,
+      float me = max(position.y, 0.)*.011; transformed.x += sin(uTiempo*1.15 + fz)*me + sin(uTiempo*2.3 + fz*2.1)*me*.35; transformed.z += cos(uTiempo*.9 + fz)*me*.6;${mas.vertice ?? ''}`,
     color: `vec3 vh = vMundo - vec3(uPaseo*step(200., vMundo.z), 0., 0.); float ho = ruido(vh.xz*2.6 + vh.y*2.1)*.6 + ruido(vh.xy*4.7 + vh.z*1.7)*.4; vec3 co = diffuseColor.rgb; diffuseColor.rgb *= .80 + .5*smoothstep(.34, .70, ho);
       float se = uSeco < 0. ? -uSeco*smoothstep(.04, .34, (co.r - co.b)/co.g)*step(co.r, co.g) : uSeco;
-      if (se*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vh.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), se)*(1. + .3*uSeca*se*se);`,
+      if (se*uSeca > .004) diffuseColor.rgb = secado(diffuseColor.rgb, clamp(ruido(vh.xz*.085 + 3.)*.7 + ho*.3, 0., 1.), se)*(1. + .3*uSeca*se*se);${mas.color ? `\n${mas.color}` : ''}`,
   });
 }
 /** Une geometrías que solo llevan posición y uv. */

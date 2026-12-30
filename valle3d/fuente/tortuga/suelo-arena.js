@@ -1,6 +1,7 @@
 // El piso de la plaza: arena apisonada con caracoles de piedritas oscuras, coral y concha, incrustados a mano. El dibujo se hace en el sombreador, así que no pesa ni se repite:
 // un caracol grande que nace de la fuente y otros siete, cada uno con su tamaño, su giro y su paso. Alrededor, un filo de piedra de coral.
 import * as T from 'three';
+import { ARENA_FINA } from './arena-fina.js';
 import { MAR } from './piezas-mar.js';
 import { mate, RUIDO } from './materiales.js';
 import { semilla } from './util.js';
@@ -13,30 +14,9 @@ const col = (c) => { const q = new T.Color(c); return `vec3(${f(q.r)}, ${f(q.g)}
 export function arenaDePlaza() {
   return mate({ vertexColors: false, color: '#ffffff' }, {
     cabezaV: 'varying vec2 vPl;', vertice: 'vPl = vec2(uv.x*6.4, -uv.y*5.6);',
-    cabeza: `varying vec2 vPl; ${RUIDO}
-      float da(float n){ return fract(sin(n*12.9898)*43758.5453); }
+    cabeza: `varying vec2 vPl; ${RUIDO} ${ARENA_FINA}
       // Una piedrita: mancha redonda, con su lomo claro y su sombrita al pie. La posición local va en metros.
       void piedrita(inout vec3 c, vec2 q, float r, vec3 t, float fino){ float d = length(q*vec2(1., 1.12)); c *= 1. - .34*smoothstep(r*1.42, r*.9, length(q - vec2(.02, .045))); float m = smoothstep(r + fino, r - fino, d); vec3 l = t*(.80 + .42*smoothstep(r, -r*.8, q.y + q.x*.4)); c = mix(c, l, m); }
-      // (844) La arena de cerca: el grano, el rizo que deja la escoba de palma, las pisadas y las conchitas quebradas. Todo bajito, para que los osos se lean encima, y se apaga donde un punto de la pantalla ya no lo alcanza.
-      float grano2(vec2 p){ return ruido(mat2(.8, -.6, .6, .8)*p*8.7)*.5 + ruido(mat2(.34, .94, -.94, .34)*p*19.3 + 4.)*.5; }
-      vec3 arena(vec3 c, vec2 p, float fino){
-        float lejos = smoothstep(.16, .035, fino), mz = ruido(p*.27 + 11.), g = grano2(p), g2 = grano2(p + vec2(.035, .05));
-        c *= 1. + (.13*(g - .5) + .72*(g - g2))*lejos*(.65 + .5*mz);
-        float peina = smoothstep(.46, .72, ruido(p*.21 + 50.)), o = p.x*.42 + p.y + .9*ruido(p*.5), s = sin(o*15. + 1.6*ruido(p*1.7));
-        c *= 1. + .075*s*(.6 + .4*g)*peina*smoothstep(.12, .03, fino);
-        // El charquito de quien salpica: arena mojada alrededor de la fuente, con la orilla desigual.
-        float ru = length(p - vec2(-45.6, 104.2)) + 1.1*(ruido(p*.9 + 3.) - .5) + .22*(ruido(p*4.6) - .5), moja = smoothstep(4.7, 4.15, ru);
-        c = mix(c, c*vec3(.60, .56, .58), moja*.9); c *= 1. - .12*smoothstep(.16, 0., abs(ru - 4.55))*smoothstep(.2, .05, fino);
-        // Las pisadas: la palma y tres deditos, de dos en dos, cada trozo de plaza con su rumbo.
-        vec2 zona = floor(p/6.1); float rumbo = 6.2832*da(zona.x*4.1 + zona.y*9.7), cs = cos(rumbo), sn = sin(rumbo); vec2 q = mat2(cs, -sn, sn, cs)*(p - zona*6.1)*vec2(1., 1.45), cq = floor(q), lq = fract(q) - .5; float az = da(cq.x*3.7 + cq.y*19.3 + zona.x);
-        vec2 corre = vec2(mod(cq.y, 2.) < 1. ? -.2 : .2, .08*(az - .5)), pc = ((cq + .5 + corre)/vec2(1., 1.45))*mat2(cs, -sn, sn, cs), bz = min(pc, 6.1 - pc);
-        if (da(cq.x*7.7 + zona.x*3.1 + zona.y*1.9) > .5 && az > .22 && min(bz.x, bz.y) > .27 && fino < .12) { vec2 e = (lq - corre)*vec2(1., .69); float h = length(e*vec2(1.2, 1.)) - .135; for (int k = -1; k <= 1; k++) h = min(h, length(e - vec2(float(k)*.095, -.185 + .03*abs(float(k)))) - .046);
-          float hondo = smoothstep(.028 + fino*.5, -.02, h); c *= 1. - .27*hondo*(1. - moja*.5); c *= 1. + .16*smoothstep(.045, .012, abs(h - .03))*(1. - moja*.5); }
-        // Conchitas quebradas: medias lunas y astillas.
-        vec2 k2 = p*2.9, c2 = floor(k2), l2 = (fract(k2) - .5)/2.9; float z = da(c2.x*5.1 + c2.y*23.9);
-        if (z > .80) { float a = z*311., r = .022 + .024*da(z*71.); vec2 e = l2 - (vec2(da(z*13.), da(z*29.)) - .5)*.22, w = vec2(cos(a), sin(a)); float m = smoothstep(fino*.6, -fino*.6, max(max(length(e) - r, dot(e, w) - r*.25), dot(e, vec2(-w.y, w.x)*.8 + w*.3) - r*.5)); c = mix(c, c*.72, .5*smoothstep(r*1.6, r*.8, length(e - vec2(.008, .014)))); c = mix(c, z > .93 ? ${col(MAR.rosa2)} : z > .87 ? ${col('#fff1dc')} : ${col('#a9927f')}, m*.9); }
-        return c;
-      }
       void caracol(inout vec3 c, vec2 p, vec2 en, float r0, float r1, float paso, float gira, float giro, float fino){
         vec2 d = p - en; float r = length(d); if (r > r1 + .5) return; float a = mod(atan(d.y, d.x)*gira + giro, 6.2832), v = r/paso - a/6.2832, k = floor(v + .5), th = k*6.2832 + a, R = paso*th/6.2832;
         // La vuelta, abombada como la de una concha: clara en el lomo y honda en la junta.
@@ -50,7 +30,10 @@ export function arenaDePlaza() {
       }`,
     color: `vec2 P = vPl; float fino = max(.02, length(fwidth(P))*.7), n1 = ruido(P*.32), n2 = ruido(P*1.3 + 7.), n3 = ruido(P*5.1);
       vec3 ar = mix(${col('#c69a6c')}, ${col('#d9b184')}, n1*.6 + n2*.4); ar *= .93 + .12*n3; ar = mix(ar, ar*vec3(.86,.82,.80), smoothstep(.62, .82, ruido(P*.62 + 31.)));
-      ar = arena(ar, P, fino);
+      // El charquito de quien salpica: arena mojada alrededor de la fuente, con la orilla desigual.
+      float ru = length(P - vec2(-45.6, 104.2)) + 1.1*(ruido(P*.9 + 3.) - .5) + .22*(ruido(P*4.6) - .5), moja = smoothstep(4.7, 4.15, ru);
+      ar = mix(ar, ar*vec3(.60, .56, .58), moja*.9); ar *= 1. - .12*smoothstep(.16, 0., abs(ru - 4.55))*smoothstep(.2, .05, fino);
+      ar = arena(ar, P, fino, moja);
       // Pedacitos de concha sueltos.
       vec2 ce = floor(P*1.15), lo = (fract(P*1.15) - .5)/1.15; float su = da(ce.x*7.3 + ce.y*13.7); if (su > .80) piedrita(ar, lo - (vec2(da(su*91.), da(su*47.)) - .5)*.5, .05 + .045*da(su*17.), su > .92 ? ${col('#f3dcc0')} : su > .87 ? ${col(MAR.rosa2)} : ${col('#6d6462')}, fino);
       ${CARACOLES.map(([x, z, r0, r1, p, g, a]) => `caracol(ar, P, vec2(${f(x)}, ${f(z)}), ${f(r0)}, ${f(r1)}, ${f(p)}, ${f(g)}, ${f(a)}, fino);`).join('\n')}

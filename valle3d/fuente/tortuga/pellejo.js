@@ -35,6 +35,8 @@ export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, 
   // De lo que sobresale la piel salen las luces y las sombras de cada escama (`normal`, abajo). `relieve`, lo menudo, en metros. `cuesta`, lo de filo marcado: su pendiente se saca punto por punto. Restando un punto y el de al lado,
   // que el aparato calcula de cuatro en cuatro, un surco de dos o tres puntos de ancho salía como costura a dientes.
   color: `vec2 q = vPiel.xy/${escama.toFixed(2)}; vec3 ce = celda(q), base = diffuseColor.rgb; float relieve = 0.; vec2 cuesta = vec2(0.); float brilla = 0., propia = 0., hay = smoothstep(.35, .75, vPiel.z)*step(vPiel.z, 2.5), chica = clamp(vPiel.z - 1., 0., 1.)*step(vPiel.z, 2.5), fina = (fwidth(q.x) + fwidth(q.y))*(1. + 1.3*chica), cara = smoothstep(33., 36.5, vMundo.z)*step(-1., vMundo.x)*step(vMundo.x, 18.);
+    // (844) En el canto de una aleta la piel va estirada y las escamas salían a rayas: ahí sigue la piel sin escamas.
+    { vec2 ax = dFdx(vPiel.xy), ay = dFdy(vPiel.xy); hay *= smoothstep(.30, .72, abs(ax.x*ay.y - ax.y*ay.x)/max(length(cross(dFdx(vMundo), dFdy(vMundo))), 1e-7)); }
     if (chica > .01) ce = mix(ce, celda(q*2.3 + 3.1), chica);
     float orilla = fwidth(ce.y), cerca = smoothstep(1., .35, fina), dentro = smoothstep(.03 - orilla*.5, .26 + orilla*1.2, ce.y), junta = smoothstep(.11 + fina*.5 + orilla*.8, .02 - orilla*.8, ce.y)*(1. - smoothstep(.5, 1.1, fina))*smoothstep(.34, .12, orilla), mancha = mix(ruido(vPiel.xy*.31 + 3.), ruido(vSuyo.xy*.21 + vSuyo.z*.17), cara), poro = (ruido(vSuyo.xy*vec2(4.6, 5.2) + vSuyo.z*3.7) + ruido(vSuyo.zy*vec2(5.4, 4.4) - vSuyo.x*4.1))*.5 - .5;
     // Cada escama con su tono, clara al medio y más honda en la orilla; la piel de entre escama y escama, pálida.
@@ -51,12 +53,18 @@ export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, 
       float ver = smoothstep(.56, .74, fbm(vPiel.xy*.19 + 9.)*1.25)*smoothstep(.15, .8, nm.y)*(1. - cara); base = mix(base, mix(vec3(.045,.125,.085), vec3(.11,.24,.12), poro + .5), ver*.55*hay);
       float are = smoothstep(2.6, .3, vMundo.y + 1.5*ruido(vMundo.xz*.9 + vMundo.y*.4) - .5)*step(14., vMundo.z); base = mix(base, vec3(.60,.42,.21), are*(.34 + .42*(1. - dentro))*hay);
     }
+    // (844) Lo claro y sin escamas —la panza, el cuello por abajo, los bordes de las aletas, el hocico—: poros, granitos y arrugas finas que se cruzan. En la cara, apenas.
+    if (vPiel.z > -.5 && hay < .95) {
+      vec3 gP, gQ; float li = (1. - hay)*step(vPiel.z, 2.6)*(1. - .66*cara); vec2 tP = grano(vSuyo, nm, CAPA_ARRUGA, 0., gP), tQ = grano(vSuyo*2.7 + 3., nm, CAPA_ARRUGA, 0., gQ);
+      base *= 1. + uTrama.x*li*(tP.x + .55*tQ.x); base = mix(base, base*vec3(1.05,.95,.86), li*.6*smoothstep(.45, .7, ruido(vSuyo.xy*.6 + vSuyo.z*.45)));
+      vec3 gT = (gP + gQ*.6)*li*uTrama.y*1.7; cuesta += vec2(dot(gT, dFdx(vSuyo)), dot(gT, dFdy(vSuyo)));
+    }
     // El carey, escudo por escudo. En el filo (-2), todo sale del rincón de adentro de cada pétalo.
     if (vPiel.z < -.5) {
       float id = floor(vPiel.x/10. + .5), miel = vPiel.z > -.9 ? 0. : 1.; vec2 e = vec2(vPiel.x - id*10., vPiel.y); bool ala = vPiel.z < -1.5; vec2 v = ala ? vec2(e.x*1.9, e.y) : e; float k = ala ? e.y : length(e); vec2 di = v/max(length(v), .02);
       // Los anillos con que fue creciendo: finos, cada uno con su surco.
-      float on = k*mix(7.5, 11., miel) + (ruido(di*2.1 + id*3.1) - .5)*.8, an = fract(on), paso1 = fwidth(on), ancho = max(.13, 2.2*paso1), ve2 = smoothstep(.45, .16, paso1), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), den = smoothstep(.10, .24, k);
-      cuesta = .040*mix(.6, .10, miel)*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on)); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
+      float on = k*mix(7.5, 11., miel) + (ruido(di*2.1 + id*3.1) - .5)*mix(.8, .42, miel), an = fract(on), paso1 = fwidth(on), ancho = max(.13, 2.2*paso1), ve2 = smoothstep(.45, .16, paso1), surco = smoothstep(0., ancho, an)*smoothstep(1., 1. - ancho, an), den = smoothstep(.10, .24, k);
+      cuesta = .040*mix(.6, .30, miel)*den*smoothstep(.24, .07, paso1)*(rampa(0., ancho, an) - rampa(1. - ancho, 1., an))*vec2(dFdx(on), dFdy(on)); relieve = .014*(ruido(e*26. + id) - .5)*smoothstep(.12, .03, fina);
       float g = ruido(vMundo.xz*1.1 + vMundo.y*.8);
       if (miel > .5) {
         // Los rayos: nacen delgados en el centro, se abren hacia la orilla y cada uno llega hasta donde llega. Ámbar, y dentro del ámbar, miel.
@@ -68,7 +76,11 @@ export const pielDeTortuga = (ojos, B, escama = 1.6) => { const m = mueve(ojos, 
         float mo = fbm(e*2.6 + id*1.7)*1.25, gota = smoothstep(.60, .72, mo)*smoothstep(.18, .42, k), cuela = smoothstep(.36, .24, mo)*smoothstep(.2, .5, k)*smoothstep(1., .8, k);
         base = mix(vec3(.150,.042,.020)*(.75 + .6*a3), vec3(.330,.100,.030), clamp(rojo*.8 + cuela*.7, 0., 1.)); base = mix(base, mix(vec3(.66,.270,.050), vec3(.76,.360,.070), suyo)*(.84 + .36*a2), ray*(1. - .72*gota)); base = mix(base, mix(vec3(.96,.62,.20), vec3(1.,.74,.30), suyo), claro*.9*(1. - .55*gota));
         base = mix(base, vec3(.88,.50,.13), .55*smoothstep(.32, .10, k)); { float bo = smoothstep(.115, .095, k + (a2 - .5)*.03); base = mix(base, vec3(.66,.33,.075)*(.78 + .5*ruido(e*46. + id)), bo*.9); relieve += .05*bo*(ruido(e*46. + id) - .3)*smoothstep(.12, .03, fina); } // el centro: el botón con que nació, granulado
-        
+        // (844) De cerca, lo que la placa ha vivido: cada anillo con su tono y su surco, rayitas que salen del centro, poros y vetas menudas. Lo claro casi no lleva surco: es más liso, como el cuerno.
+        { float pe = length(fwidth(e)), cer = smoothstep(.022, .004, pe), ni = ruido(vec2(floor(on)*7.3 + id, id)), lin = ruido(di*46. + id + k*1.4), li2 = ruido(di*97. - id + k*2.6), po1 = smoothstep(.70, .82, ruido(e*41. + id*3.)), po2 = ruido(e*83. - id);
+          base *= mix(1., (.80 + .24*surco)*(.93 + .17*ni), den*ve2); base *= 1. + ((lin - .5)*.40*smoothstep(.05, .012, mide) + (li2 - .5)*.36*smoothstep(.026, .006, mide))*smoothstep(.12, .3, k)*(1. - .35*claro);
+          base *= 1. + (.16*(po2 - .5) - .16*po1*smoothstep(.5, .62, ruido(e*3.7 + id)))*cer; relieve += (.016*(lin - .5)*smoothstep(.05, .012, mide) + .007*(po2 - .5))*cer; }
+        { float bk = k + (g - .5)*.02 + (ruido(e*9. + id) - .5)*.018, lab = smoothstep(.022, .006, abs(bk - .865)); base = mix(base, base*1.45 + vec3(.07,.035,.01), lab*.55*smoothstep(.03, .008, length(fwidth(e)))); } // el canto, gastado: un filo más claro
         base = mix(base, vec3(.085,.028,.014), .80*smoothstep(.80, .95, k + (g - .5)*.05)); // la orilla, más honda: ahí se junta con el otro
       } else {
         base *= mix(1., .92*(.84 + .24*surco)*(.90 + .20*azar1(vec2(floor(on), id))), ve2*den);

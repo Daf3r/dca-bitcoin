@@ -11,7 +11,7 @@ import { vistenAeronauta } from './ropa-aeronauta.js';
 import { vistenForasteros } from './ropa-forasteros.js';
 import { vistenCuento } from './ropa-cuento.js';
 import { sueltosMundo } from './gestos-mundo.js';
-import { vistenMundo } from './ropa-mundo.js';
+import { TELAS, vistenMundo } from './ropa-mundo.js';
 import { vistenPatria } from './ropa-patria.js';
 import { mochila } from './tu-comun.js';
 import { deCamino, encimaTu, vistenTu } from './tu-mapa.js';
@@ -937,6 +937,7 @@ export const deQueEs = (c, de, enCara, hueso) => {
   if (hueso === 2 && PALMA.has(c)) return [CAPAS.paja, 190];
   if (LISO.has(c) || (enCara && !PIEL_OSO.has(c))) return [0, 0];
   if (PIEL_OSO.has(c)) return [255, 0];
+  if (TELAS[c]) return [CAPAS[TELAS[c][0]], TELAS[c][1]];
   const { h, s, l } = CC.set(c).getHSL(HS, T.SRGBColorSpace), g = h * 360;
   if (l < 0.13) return [0, 0];
   if (hueso === 2 && ((s < 0.3 && l > 0.5 && l < 0.86) || (g > 8 && g < 38 && l < 0.42))) return [255, 0]; // la barba, el moño y el bigote

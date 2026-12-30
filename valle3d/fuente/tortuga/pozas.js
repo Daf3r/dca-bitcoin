@@ -17,7 +17,9 @@ export const ANEMONA = [19.05, 1.2, 97.72], ASIENTO = [22.72, 0.84, 99.62];
 export const poza = hecho('estrella', function poza(m) {
   const az = semilla(832), { x, y, z, agua: w, borde: h } = POZA;
   const F = [[1.34, -0.4, 1], [1.27, 0.1, 1], [1.2, h - 0.1, 0], [1.12, h, 2], [1.02, h - 0.02, 2], [0.97, w + 0.02, 3], [0.955, w, '#eafaf0'], [0.9, w, '#8fe3d6'], [0.72, w, '#4fcabd'], [0.42, w, '#2aa9a6'], [0.001, w, '#1d959c']];
-  m.pon(...manta(F.length - 1, 40, (i, j) => { const t = (j / 40) * ARO, [k, dy, c] = F[i], r = k * onda(t), y1 = i > 1 && i < 5 ? 0.05 * sin(t * 5) : 0; return [x + cos(t) * POZA.a * r, y + dy + y1, z + sin(t) * POZA.b * r, typeof c === 'number' ? PIEDRA[(c + Math.floor(j / 3)) % 4] : c]; }));
+  /** La piedra, hasta la orilla; y de la orilla al centro, el agua. */
+  const franja = (de, a) => manta(a - de, 40, (i0, j) => { const i = i0 + de, t = (j / 40) * ARO, [k, dy, c] = F[i], r = k * onda(t), y1 = i > 1 && i < 5 ? 0.05 * sin(t * 5) : 0; return [x + cos(t) * POZA.a * r, y + dy + y1, z + sin(t) * POZA.b * r, typeof c === 'number' ? PIEDRA[(c + Math.floor(j / 3)) % 4] : c]; });
+  m.pon(...franja(0, 6)); m.es('charca', () => m.pon(...franja(6, F.length - 1)));
   // Piedras a la redonda; donde pasa el cangrejo, la orilla queda libre.
   for (let i = 0; i < 15; i++) { const t = i * 0.44 + az() * 0.2, [a, , b] = enLaOrilla(t, 1.32), s = 0.24 + az() * 0.24; m.esfera(1, PIEDRA[i % 4], { x: a, y: y + s * 0.2, z: b, sx: s * 1.25, sy: s * 0.8, sz: s, ry: az() * 6, n: 8, m: 6 }); }
   // La piedra de la anémona y el asiento del chiquitín, de piedra lisa.

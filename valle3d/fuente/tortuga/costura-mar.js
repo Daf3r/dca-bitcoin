@@ -71,12 +71,13 @@ export function piezas(K) {
     m.esfera(2.5, canto, { y: cintura + 1, z: -25.8, sz: 0.8, n: 9 });
   };
   /** Un sombrero de palma: la copa que se diga y un ala con la caída que se diga. La trama, en vueltas de dos tonos. */
-  P.dePalma = (m, { r1, alto, punta = 0.8, alza, cinta, y = 85.8, c = GT.palma3, c2 = GT.palma, sz = 0.94, rx = -0.07, grueso = 2, n = 40 }) => {
+  P.dePalma = (m, { r1, alto, punta = 0.8, alza, cinta, y = 85.8, c = GT.palma3, c2 = GT.palma, sz = 0.94, rx = -0.07, grueso = 2, n = 40, z = -1, faja = -5 }) => {
     m.hueso = CABEZA;
-    m.en({ y, z: -1, rx }, () => {
+    m.en({ y, z, rx }, () => {
+      const deAntes = m.de; m.de = 'paja'; // (844) la palma tejida
       ala(m, (x, _y, z) => (Math.floor(Math.hypot(x, z) / 4.6) % 2 ? c : c2), { r0: 15, r1, alza, sz, grueso, n });
-      m.torno([[24.6, -0.4], [24.9, 1], [mezcla(24, 22 * punta, 0.35), alto * 0.5], [22 * punta, alto * 0.86], [22 * punta - 3.5, alto], [5, alto * 0.965], [0, alto * 0.95]], c, { sz, n: 28 });
-      m.torno([[24.8, -5], [27.2, -4], [26.8, 0.6], [mezcla(24.4, 22 * punta, 0.22) + 1, 7], [mezcla(24.4, 22 * punta, 0.24), 7.6]], cinta, { sz, n: 28 });
+      m.torno([[24.6, -0.4], [24.9, 1], [mezcla(24, 22 * punta, 0.35), alto * 0.5], [22 * punta, alto * 0.86], [22 * punta - 3.5, alto], [5, alto * 0.965], [0, alto * 0.95]], c, { sz, n: 28 }); m.de = deAntes;
+      m.torno([[24.8, faja], [27.2, faja + 1], [26.8, 0.6], [mezcla(24.4, 22 * punta, 0.22) + 1, 7], [mezcla(24.4, 22 * punta, 0.24), 7.6]], cinta, { sz, n: 28 });
     });
   };
   /** Una conchita de abanico: barata, de cinco rayos. Mira a +z y nace en (0, 0, 0). */

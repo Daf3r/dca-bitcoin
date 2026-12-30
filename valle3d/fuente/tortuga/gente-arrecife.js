@@ -41,8 +41,8 @@ export const vistenGente = (K) => {
         m.hueso = CABEZA;
         for (const l of [-1, 1]) P.trenza(m, [[27.6 * l, 68.4, 8, 5.6], [27.6 * l, 60.8, 11.6, 5.6], [27.4 * l, 53.8, 14.2, 5.2], [27.4 * l, 47, 16.4, 4.7], [27 * l, 41, 18, 4.1]], GT.pelo2, '#7d5238', GT.sol);
         P.pelo(m, GT.pelo2, { frente: 0.74, lado: 1.62, nuca: 2.2, g: 1.045, n: 28, filas: 7 });
-        P.dePalma(m, { r1: 51, alto: 19, punta: 0.86, cinta: GT.melon2, y: 86.6, rx: -0.1, n: 42, alza: (a, v) => { const at = 0.5 - 0.5 * cos(a); return -(v ** 1.7) * (3 + 15 * at ** 0.7) + 1.1 * v * sin(a * 7); } });
-        m.hueso = CABEZA; m.en({ x: 13, y: 87.4, z: 24, ry: 0.5, rx: -0.2, rz: -0.25 }, () => P.conchita(m, 11, GT.melon));
+        P.dePalma(m, { r1: 51, alto: 19, punta: 0.86, cinta: GT.melon2, y: 88.4, z: -0.6, faja: -2.4, rx: -0.16, n: 42, alza: (a, v) => { const at = 0.5 - 0.5 * cos(a); return -(v ** 1.7) * (3 + 15 * at ** 0.7) + 13 * v ** 2.4 * Math.max(0, cos(a)) ** 1.6 + 1.1 * v * sin(a * 7); } }); // echado para atrás y con el ala alzada al frente: agachada, se le ven los dos ojos
+        m.hueso = CABEZA; m.en({ x: 12, y: 93.5, z: 23.4, ry: 0.5, rx: -0.3, rz: -0.25 }, () => P.conchita(m, 11, GT.melon));
         { // lo que lleva
           // El cepillo: grande como escoba, mango lavado por el mar y la cabeza ancha, con las cerdas al frente.
           m.hueso = m.enMano[1]; m.en({ x: 32.6, y: 37, z: 19, rx: 0.1, rz: -0.4 }, () => {

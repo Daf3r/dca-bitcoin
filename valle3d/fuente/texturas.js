@@ -240,11 +240,11 @@ export const conTrama = (capa, { k = 1, bulto = k, veta = 0, donde = '1.', escal
 /** Lo que \`mate()\` le pone a toda pieza de \`Modelo\`: \`piel\` es (material, veta, canto, altura sobre su base). */
 export const PIEL_V = 'attribute vec4 piel; varying vec3 vTexto, vLugar;';
 export const PIEL_F = 'varying vec3 vTexto, vLugar; uniform mat4 modelViewMatrix;';
-export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*32.), piel.zw); vLugar = position;';
+export const PONE_V = 'vTexto = vec3(255.*(piel.x + piel.y*64.), piel.zw); vLugar = position;';
 export const PONE_F = /* glsl */ `
 float cualP = floor(vTexto.x + .5);
 if (cualP > .5 && uTrama.x > 0.) {
-  float vetaP = floor(cualP/32.), capaP = cualP - vetaP*32.; vec3 xP = dFdx(vLugar), yP = dFdy(vLugar), gP; vec2 tP = granoDe(vLugar, xP, yP, cross(xP, yP), capaP, vetaP, gP), mP = manchas(vLugar);
+  float vetaP = floor(cualP/64.), capaP = cualP - vetaP*64.; vec3 xP = dFdx(vLugar), yP = dFdy(vLugar), gP; vec2 tP = granoDe(vLugar, xP, yP, cross(xP, yP), capaP, vetaP, gP), mP = manchas(vLugar);
   vec3 cP = diffuseColor.rgb; float kP = MODO[int(capaP)].y;
   cP *= 1. + uTrama.x*(tP.x*1.05 + mP.x*.34*kP);
   // Un tono más cálido o más frío, no solo más claro o más oscuro.

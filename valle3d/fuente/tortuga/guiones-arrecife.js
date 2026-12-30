@@ -288,7 +288,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
         abuela: [-37.2, 103.0, 0.1, f.con('abuela', brinda(0.5))], panadera: [-34.75, 102.7, 0.02, f.con('panadera', brinda(0.2))], cartero: [-32.3, 103.0, -0.08, f.con('cartero', brinda(0))],
         cuidadora: [-40.2, 104.9, 0.85, brinda(0.7)], maestra: [-29.3, 104.9, -0.85, brinda(0.35)], musico: [-46.4, 100.7, 0.35, toca(2.6)], lanchero: [-25.4, 103.0, -0.6, platica(1, -0.1)], coquera: enSuPuesto('coquera', -0.1),
       };
-      return { ...g, estan, fuera: [...fuera(estan), 'pescador'], saca: () => [...g.saca(), suya('coquera')], lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'cuidadora'), ...f.manos] };
+      return { ...g, estan, fuera: [...fuera(estan), 'pescador'], aparta: { lanchero: [-45.8, 109.3] }, saca: () => [...g.saca(), suya('coquera')], lleva: () => [...copas('abuela', 'panadera', 'cartero', 'maestra', 'cuidadora'), ...f.manos] };
     },
     // La misa del gallo: con el portón a la vista.
     misamar: () => {
