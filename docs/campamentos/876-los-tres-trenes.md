@@ -50,9 +50,45 @@ Lo que pesa la portada de la tele a las 10:00 con el tren a la vista:
 - **Las dovelas del viaducto** son cuñas que se tocan y siguen la curva, apenas salidas del muro.
 - **La vista desde la cola**: la loma del valle y la del reino llevan zacate alto, veredas, matas y piedras (`ladera-oeste.js`); la del remendado, su colcha; y el verde de la peña del reino, matas en vez de manchas.
 - **La cabina del reino** lleva un lucero entre dos ramas de laurel, tallados.
+- **Al acercarse la cámara** salía un cuadro con las bielas en el suelo y el maquinista sin saludar: la forma de cerca aparecía antes de que la pusieran en su sitio. Ya entra como iba.
 
 ## Lo que pesa
-Cada tren va en su propio archivo, que se baja después de abrir: 9 KB el del valle, 11 el del reino y 13 el del remendado. El archivo principal del reino sube a 158.3 KB (tope, 168) y el del remendado a 117.2 (tope, 120).
+Cada tren va en su propio archivo, que se baja después de abrir: 13 KB el del valle, 15 el del reino y 18 el del remendado. El archivo principal del reino sube a 158.3 KB (tope, 168) y el del remendado a 117.2 (tope, 120).
+
+## Lo que se comprobó con ellos montados
+- **La parada en el andén**: frena, se queda quieto y vuelve a salir. Los visitantes se levantan detrás de la cortina de junto a la puerta, bajan con su maleta y saludan. Antes nacían a la vista, encima de un pasajero: se corrieron dos pasajeros y la cortina también está cuando la puerta se abre. `movimiento.mjs` mide que nadie quede a menos de 44 cm de otro.
+- **El ramal de la playa**: llega, se detiene y se va. De cerca se quedaba con la forma de lejos, porque se medía antes de ponerlo en la vía. El equipaje del techo ya no es liso: salvavidas con cuerda, hielera de madera, sombrilla y canasta.
+- **La sombrilla de la playa del remendado** le cortaba la gorra al cartero cuando jugaba a la pelota. Ya venía así en `main`; se corrió a la cuesta, con su mesa y su farol.
+- **La mañana de la chimenea torcida**: la mano llega al borde, la llave aprieta el collar y el humo sale blanco cuando queda derecha.
+- **El cambio de mapa** con el tren a media vía: el otro mapa se abre bajo las nubes y su tren ya está vestido. Si el archivo tarda más que el valle, espera a la vuelta siguiente; nunca aparece en medio del puente.
+
+La fiesta más pesada de cada mapa, en la tele y con el tren pasando (`EN=4 node peso-mundo.mjs`), con el pueblo lleno: dieciséis vecinos y las seis obras.
+
+| | Dibujos (tope, 320) | Triángulos | En `main` |
+|---|---|---|---|
+| El valle | 263, las uvas | 3.78 M, agosto | 293 y 4.12 M |
+| El reino | 281, las uvas | 4.11 M, agosto | 303 y 4.36 M |
+| El remendado | 301, las uvas | 4.42 M, las uvas | 305 y 4.43 M |
+
+El tope de 3.6 M es el de la portada de un día cualquiera, y ahí caben los tres. Con el pueblo lleno en fiesta se pasa, igual que en `main`.
+
+El tiempo por cuadro, sin tarjeta gráfica, en milisegundos (mediana de tres vueltas intercaladas):
+
+| | Antes de los trenes | Con ellos |
+|---|---|---|
+| El valle | 1962 | 1926 |
+| El reino | 2308 | 2368 |
+| El remendado | 2110 | 2065 |
+
+Es lo mismo: la diferencia es más chica que la que hay entre una vuelta y otra.
+
+`tests/los_tres_trenes.mjs` cuida lo que pesa de lejos, el cambio de cerca a lejos, los asientos y que ninguno aparezca a media vía.
+
+![Rodando, frenando y entrando al túnel](876/tiras.webp)
+
+![Los que se bajan en el andén del remendado, el ramal de la playa y la chimenea torcida](876/paradas.webp)
+
+![La portada de la tele con el tren, a las 10:00 y a las 20:00](876/tele.webp)
 
 ## Falta
-Revisar la parada en el andén, la bajada de los visitantes, el ramal de la playa y la mañana de la chimenea torcida; las fotos que enseñan el tren; las fiestas, dentro de los topes; y el tiempo por cuadro.
+Las fotos que enseñan el tren, que se hacen una sola vez, al final, con todo el paisaje; y los tiempos en el PC y el iPhone del dueño.

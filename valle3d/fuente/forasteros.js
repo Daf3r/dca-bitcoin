@@ -48,7 +48,8 @@ export function cajas() {
 const PASEA = 0.98;
 /** La puerta del vagón y dónde espera cada quien, en medidas del andén. */
 // Adentro esperan a un lado de la puerta, donde no se ven.
-const PUERTA = [0, 0.95], ADENTRO = [[1.32, 0.02], [0.45, 0.04], [0, 0.42]], ESPERA = { forastera: [1.75, 3.05, 0.28], sombrerero: [-1.35, 3.0, 0.12] };
+/** Se levantan detrás de la cortina corrida que hay junto a la puerta (en `COCHES`, tren-vestido.js): ahí no va nadie más, y nadie los ve aparecer. */
+const PUERTA = [0, 0.95], ADENTRO = [[1.02, -0.04], [0.45, 0.04], [0, 0.42]], ESPERA = { forastera: [1.75, 3.05, 0.28], sombrerero: [-1.35, 3.0, 0.12] };
 const ABRE = ALTO.llega + 1.6, SUBEN = ALTO.sale - 46, SEVAN = ALTO.sale + 17;
 /** Cuánto tarda en salir cada uno tras el otro. */
 const TURNO = { forastera: 0, sombrerero: 3.4 };

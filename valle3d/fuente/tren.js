@@ -3,7 +3,6 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baranda } from './aldea.js';
 import { anden } from './anden.js';
-import { hay } from './aparte.js';
 import { brillo } from './camino.js';
 import { humareda, luzDeVia } from './humareda.js';
 import { mate, U } from './materiales.js';
@@ -108,8 +107,8 @@ const viene = (y) => {
 const cabeceo = (w) => (w > 0 && w < 3 ? Math.exp(-w * 1.9) * Math.sin(w * 5.2) : 0);
 /** (876) Desde cuántos puntos de pantalla por metro se arma con todo, y con cuántos vuelve a lo sencillo: en la portada son diez. */
 const CERCA = 18, LEJOS = 15;
-/** (876) El tren y su humo. La forma de cada mapa llega en su archivo (`tren-vestido.js`, por aparte.js); mientras no está, el tren no sale. `mueve(t)` lo lleva por la vía. */
-export function tren() {
+/** (876) El tren y su humo. `forma`: la de cada mapa, que llega en su archivo (`tren-vestido.js`, por aparte.js); mientras no está, el tren no sale. Se la da quien lo llama: si la pidiera aquí, en las pruebas este archivo y los de los hermanos se esperarían uno al otro. `mueve(t)` lo lleva por la vía. */
+export function tren(forma = null) {
   const G = new T.Group(), mv = brillo({ vertexColors: true }), D = [0, 4.725, 9.475, 14.225], piezas = D.map((d) => [new T.Group(), d]);
   let mm = null, F = null, giran = [], bielas = [], asoman = [], luz = null;
   // Cada pieza lleva su caja y sus luces de cerca, lo demás de cerca, y la versión de lejos, que es la única que se ve en la portada.
@@ -155,6 +154,7 @@ export function tren() {
     piezas[0][0].add(luz = luzDeVia(F.MAQUINA.farol)); luz.layers.mask = hg.layers.mask;
     Object.assign(G.userData.vagon.userData, { abierto: F.abierto, hoja: F.hoja, alumbra: forma1, hazla: () => deCerca(1) });
   }
+  const ult = { s: 0, t: 0, corre: 0 };
   const deCerca = (i) => { if (!piezas[i][0].userData.hecha) haz(i, false); };
   let falta = 40;
   /**
@@ -172,6 +172,8 @@ export function tren() {
       if (si) deCerca(i);
       cuerpo.visible = luces.visible = fino.visible = si; van.visible = !si; otra = true;
     }
+    // La que acaba de aparecer, como iba: si no, salía un cuadro con las bielas en el suelo y el maquinista sin saludar.
+    if (otra) { rueda(ult.s); viva(ult.t, ult.corre); }
     return otra;
   };
   // (876) El humo: cada bocanada nace chica y densa, se abre, se rompe por los bordes y se deshace. Es un cuadro que mira a quien mira, con el bulto y la sombra de abajo calculados en el sombreador.
@@ -206,6 +208,7 @@ export function tren() {
   };
   /** Las ruedas dan lo que el tren avanza, y las bielas van con ellas. */
   const rueda = (s) => {
+    ult.s = s;
     for (const [o, r] of giran) o.rotation.z = -s / r;
     if (!bielas.length) return;
     const { r, xs, brazo, larga: L = 1.22 } = F.MAQUINA.motriz, a = -s / r;
@@ -217,7 +220,7 @@ export function tren() {
     }
   };
   /** Lo que hace la gente que va asomada. */
-  const viva = (t, corre) => { asoman.forEach((o, i) => { if (o.obj.parent.visible && o.obj.parent.parent.visible) o.anima(t, F.gestos[i](t, corre)); }); };
+  const viva = (t, corre) => { Object.assign(ult, { t, corre }); asoman.forEach((o, i) => { if (o.obj.parent.visible && o.obj.parent.parent.visible) o.anima(t, F.gestos[i](t, corre)); }); };
   G.userData.taller = { piezas, humo: hg, /** Todo el tren con su forma fina, para retratarlo. */ fino() { piezas.forEach(([g], i) => { deCerca(i); g.children.slice(0, 4).forEach((o, j) => { o.visible = j < 3; }); }); }, tt: (t) => (t + 14) % CICLO, rueda, viva, chimenea: () => F?.MAQUINA.chimenea }; // (554) para el ramal de la playa
   G.userData.va = (t) => {
     const tt = (t + 14) % CICLO, asoma = (ASOMA - INI) / VEL, { s, y } = va(t), k = (s - ASOMA) / (BOCA - ASOMA);
@@ -232,11 +235,14 @@ export function tren() {
     return x - hoy;
   };
   G.userData.vagon = Object.assign(piezas[1][0], { userData: {} }); // de donde se bajan
-  const forma = hay('tren-vestido');
-  if (forma) vestir(forma); else G.userData.vestir = (f) => { if (!F) vestir(f); };
+  let tarde = false; // llegó con el valle ya a la vista: espera a que le toque entrar, para no aparecer a media vía
+  if (forma) vestir(forma); else G.userData.vestir = (f) => { if (!F) { vestir(f); tarde = true; } };
   G.userData.mueve = (t) => {
     if (!F) return;
-    const { s, antes, desde, f } = va(t), v = (s - antes(0.4)) / 0.4, corre = paso(0, 3, v), [cx, cy] = F.MAQUINA.chimenea;
+    const { s, antes, desde, f } = va(t);
+    if (tarde && s > ASOMA - 8 && s < BOCA + DENTRO + 15) return;
+    tarde = false;
+    const v = (s - antes(0.4)) / 0.4, corre = paso(0, 3, v), [cx, cy] = F.MAQUINA.chimenea;
     // Lo que se inclina al frenar y al arrancar: el tirón de ahora y los de hace un momento.
     let tiron = 0;
     for (let e = 0; e < 2.6; e += 0.2) tiron += (antes(e) - 2 * antes(e + 0.2) + antes(e + 0.4)) * 25 * cabeceo(e + 0.1) * 0.2;
@@ -256,14 +262,14 @@ export function tren() {
       const k = Math.floor(desde / PASO) - i, edad = desde - k * PASO, vida = edad / (N * PASO), [, tu, da, gris] = f ? f(edad) : [0, 0, 0, 1], sale = antes(edad), sc = sale + cx + 0.95 * Math.sin(tu), a = Math.sin(k * 12.9) * 0.5 + 0.5, b = Math.sin(k * 7.7 + 1.3) * 0.5 + 0.5;
       const brio = f ? da : paso(0, 2.2, sale - antes(edad + 0.4)), tanda = k % 4, golpe = f || brio < 0.3 ? 0.8 : [1, 0.94, 0.74, 0][tanda];
       if (k < 0 || sc < 10 || !golpe || sc > BOCA + 10) { hg.userData.pon(i, 0, 0, 0, 0); continue; }
-      const nace = 0.16 + 0.06 * a, r = (nace + (0.62 + 0.36 * a) * vida ** 0.62) * golpe * (f ? 0.08 + 0.92 * brio : 0.45 + 0.55 * brio), alza = 0.7 * (1 - Math.exp(-vida * 6)) + 1.15 * vida;
+      const nace = 0.16 + 0.06 * a, r = (nace + (0.62 + 0.36 * a) * vida ** 0.62) * golpe * (f ? 0.32 + 0.68 * brio : 0.45 + 0.55 * brio), alza = 0.7 * (1 - Math.exp(-vida * 6)) + 1.15 * vida;
       if (sc > BOCA - 0.7) { // lo que echa ya adentro sale por la boca, cada vez menos
         const p = en(BOCA - 0.3), g = rumbo(BOCA - 0.3), u = vida * (1.6 + a), lejos = (sc - BOCA) / 10;
         hg.userData.pon(i, p.x - Math.cos(g) * u + (b - 0.5) * 1.1, VIA + 2.35 + 1.9 * vida + 0.3 * a, p.z + Math.sin(g) * u + (a - 0.5) * 0.8, r * 0.62 * paso(0.04, 0.2, vida), vida, a, 0.7 * (1 - lejos), gris);
         continue;
       }
       const p = en(sc);
-      hg.userData.pon(i, p.x - vida * (f ? 3.4 : 1.3) - (f ? 0.95 * Math.sqrt(vida) : 0) + (a - 0.5) * 0.8 * vida, VIA + cy + 0.05 - 0.95 * (1 - Math.cos(tu)) + alza + (b - 0.5) * 0.5 * vida, p.z + (b - 0.5) * 0.9 * vida, r, vida, a, mezcla(0.96, 0.8, vida), gris);
+      hg.userData.pon(i, p.x - vida * (f ? 3.4 : 1.3) - (f ? 0.95 * Math.sqrt(vida) : 0) + (a - 0.5) * 0.8 * vida, VIA + cy + 0.05 - 0.95 * (1 - Math.cos(tu)) + alza + (b - 0.5) * 0.5 * vida, p.z + (b - 0.5) * 0.9 * vida, r, vida, a, mezcla(0.96, 0.8, vida) * (f ? 0.3 + 0.7 * brio : 1), gris);
     }
     hg.instanceMatrix.needsUpdate = true;
   };

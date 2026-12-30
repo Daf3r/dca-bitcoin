@@ -89,6 +89,8 @@ export function maquina(suelta = false) {
   return [m, v, c];
 }
 
+/** Las ventanas del primer vagón con la cortina corrida: la de junto a la puerta tapa a quien se levanta para bajar (forasteros.js). */
+const CORRIDAS = [[1.02, 1], [1.59, -1]];
 /** Tablas de pie, cada una de su tono, con la rendija oscura entre una y otra. */
 const tablas = (a, b, az) => (m, x, y, w, h, z, l, W) => {
   if (!l) { m.caja(w, h, W, a, { x, y: y + h / 2, de: 'madera' }); return; }
@@ -156,7 +158,7 @@ function hojaDe(m, v, color, oscuro, l = 1, z = 0.685) {
   m.cil(0.02, 0.02, 0.16, LATON, { x: 0.5, y: 1.4, z: (z + 0.06) * l, n: 5, de: 'metal' });
 }
 export function hoja() { const m = pieza(), v = pieza(); hojaDe(m, v, '#c24a34', '#8f2f2a', 1, 0.735); return [m, v]; }
-export const abierto = () => { const { m, v } = coche('#c24a34', '#8f2f2a', { abierto: true }); return [m, v]; };
+export const abierto = () => { const { m, v } = coche('#c24a34', '#8f2f2a', { abierto: true, corridas: CORRIDAS }); return [m, v]; };
 
 /** El de paseo: tablas bajas, bancas, seis postes y el toldo a rayas con su fleco; atrás, el farol de cola. */
 function dePaseo() {
@@ -186,7 +188,7 @@ const RUEDA = [0.31, { n: 8, rayo: '#9c3a29' }], EJES = [[-1.35, ...RUEDA], [1.3
 const enVentana = (como, x, l, ropa, ry = 0) => ({ como, ropa, hacia: Math.abs(x) > 1.4 ? Math.sign(x * l) : 0, x: Math.abs(x) > 1.4 ? x * 0.965 : x, y: 1.18, z: 0.36 * l, ry: (l > 0 ? 0 : PI) + ry, alto: 0.86, corta: 30 });
 /** Los tres vagones, del primero al último: en el primero está la puerta y encima del segundo va el equipaje. `gente`, la que va quieta adentro; `saluda`, uno de verdad. */
 export const COCHES = [
-  { arma: () => coche('#c24a34', '#8f2f2a', { corridas: [[-1.02, 1], [1.59, -1]] }), ejes: EJES, gente: [
+  { arma: () => coche('#c24a34', '#8f2f2a', { corridas: CORRIDAS }), ejes: EJES, gente: [
     enVentana('saluda', -1.59, 1, [['paja', '#ecd7a4', '#b83a2e'], ['capita', '#e9b93c', '#fff1dc']], 0.08), enVentana('lee', 1.59, 1, [['capita', '#3f78c4', '#dfe9f6'], ['libro', '#8a2f45']], -0.1), enVentana('mira', -1.02, -1, [['bufanda', '#2f8f5b', '#fff1dc']])] },
   { arma: () => coche('#2b8a7e', '#155f58', { equipaje: true, corridas: [[1.59, 1], [-1.59, -1]] }), ejes: EJES, gente: [
     enVentana('duerme', -1.02, 1, [['punto', '#d9382f', '#fff1dc'], ['bufanda', '#d9382f', '#fff1dc']], 0.12), enVentana('mira', 1.02, 1, [['capita', '#c0563f', '#f6d9a0', '#2f8f5b']], 0.1), enVentana('saluda', 1.02, -1, [['paja', '#dcc48c', '#2b6f86']])] },

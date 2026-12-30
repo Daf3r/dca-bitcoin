@@ -152,7 +152,7 @@ export async function montar(lienzo, op) {
   const aula = letrasDeEscuela(), cofre = cofreEnterrado(PISO);
   e.add(pue, aula.malla, cofre.grupo);
   await espera();
-  const via = viaducto(), tr = tren();
+  const via = viaducto(), tr = tren(hay('tren-vestido'));
   if (tr.userData.vestir) elTren.then((f) => f && !destruido && tr.userData.vestir(f));
   const lag = vidaDelAgua(), osos = vida(), gente = familia(osos, pue.userData.casas);
   const pla = playa(tr), enPlaya = gentePlaya(osos, pla); // (554) la playa, detrás del puente
@@ -1683,9 +1683,9 @@ export async function montar(lienzo, op) {
       if (gua.nuevo) { gua.nuevo = false; revisa = true; if (!FOTO) compila([gua.grupo]); }
     }
     tr.userData.mueve(reloj);
-    if (tr.userData.mira(cam.position, (al * r.getPixelRatio()) / (2 * Math.tan((cam.fov * Math.PI) / 360)), !FOTO) && !FOTO) compila([tr]); // (876) de lejos o de cerca
     pla.mueve(reloj);
     if (est.mueve(reloj, y, dia.visita?.anden === 'sale', tr.userData.vagon)) { sinEspejo(est.grupo); revisa = true; }
+    if (tr.userData.mira(cam.position, (al * r.getPixelRatio()) / (2 * Math.tan((cam.fov * Math.PI) / 360)), !FOTO) && !FOTO) compila([tr]); // (876) de lejos o de cerca; ya puesto en su sitio, también en la playa
     nadan += (Number(Boolean(mom?.nada)) - nadan) * (FOTO || !cuadro ? 1 : Math.min(1, dt * 0.35));
     lag.userData.mueve(reloj, nadan, !/^(charcos|barquitos)$/.test(momentoDe(dia)));
     const seg = ult.mira(reloj, !FOTO && op.doce ? ((op.doce() % 86400) + 86400) % 86400 : null, { hoy: dia.cabinas, anda: dia.teleferico !== false, alguien: cabi.fase !== 'no' });

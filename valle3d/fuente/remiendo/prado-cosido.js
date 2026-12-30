@@ -17,7 +17,7 @@ export const PRADO = {
           float lu = dot(prado, vec3(.35, .55, .1)); vec3 t = prado*mix(vec3(.66,.84,.80), vec3(1.34,1.22,.92), az);
           vec2 pa = mod(floor(c1), 2.); bool esp = pa.x + pa.y < .5 && a > .30 && a < .52; // el espliego, bordado y nunca dos juntos: liso y gris parecía losa
           if (a > .74 && (a < .81 || a > .87)) t = mix(t, lu*(a < .81 ? vec3(2.05,1.52,.46) : a < .94 ? vec3(.44,1.12,1.10) : vec3(1.85,.92,.62)), .62);
-          if (esp) t = mix(t, lu*vec3(1.42,.90,2.35), .86);
+          if (esp) t = mix(t, lu*mix(vec3(1.42,.90,2.35), vec3(1.15,.95,1.38), smoothstep(.12, .7, uNoche)), .86); // de noche se apaga con el resto: el azul de esa luz lo ponía violeta vivo
           float te = esp ? .7 : fract(a*7.31);
           if (te < .24) t *= 1. + (.24*sin(l.x*12.) - .02)*cer; // pana
           else if (te < .42) { vec2 k = step(.5, fract(l*.95)); t *= .80 + .19*(k.x + k.y); } // cuadros

@@ -52,3 +52,10 @@ El 15 de septiembre pasaba el tope (3.64) y el del reino iba justo. Salió de la
 - **La mancha amarilla en la loma de la escuela** era el farol del espantapájaros, que seguía alumbrando sin milpa ni espantapájaros. Ahora se apaga con él (`remiendo/espantajo.js: enPie`).
 - **La raya entre las nubes y el agua** era la espuma del borde vista de lejos. Desde ahí el agua y el pie de las nubes se pierden en la misma bruma (`algodon.js: vaho`).
 - De paso, en las fiestas la lava y las ventanas de las islas ya no cambian de color con el hilo.
+
+## Tres cosas más, vistas a las ocho de la noche
+![Antes y ahora, a las 20:00](875/luna.webp)
+
+- **La luna salía delante del monte.** El pie de esas sierras se deshace para que no se les vea el corte, y se deshacía tan arriba que la punta de la luna se transparentaba. Ahora solo se deshace debajo del horizonte, y ahí el cielo ya no pinta ningún astro (`cielo.js`). Se miró la luna llena y el sol en los tres mapas, al salir y al ponerse: siempre detrás.
+- **El espliego de noche** se ponía violeta vivo con la luz azul. Se apaga con el resto del pasto.
+- **La gota de lava suelta** del volcán que flota: la lava bajaba más allá del cono y una nube la partía. Va pegada a la piel del cono y se adelgaza antes del pie.

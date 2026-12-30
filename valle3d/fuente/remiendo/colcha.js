@@ -63,7 +63,7 @@ const PIEL = {
     c = mix(c, vec3(.88,.80,.60), hilo*mix(.34, .85, otro)*min(1., an*1.4/px));
     c *= mix(.70, 1.08, smoothstep(.10, .62, e));
     diffuseColor.rgb = mix(c, vec3(.42,.56,.62), mix(.34, .16, cerca));
-    diffuseColor.a *= smoothstep(-1., 26., vMundo.y - max(cameraPosition.y - 26., 0.)*1.1); // sin mar debajo se les vería el pie
+    diffuseColor.a *= smoothstep(-1., 12., vMundo.y - max(cameraPosition.y - 26., 0.)*1.1); // sin mar debajo se les vería el pie; y más arriba, la luna que sale detrás se les transparentaba (876)
     ${TINTE}`,
   brillo: /* glsl */ `
     float roza = max(dot(normalize((vec4(normal, 0.)*viewMatrix).xyz), normalize(uLuzDe)), 0.), alto = smoothstep(.72, 1., vLoma.x);
