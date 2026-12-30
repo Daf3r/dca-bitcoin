@@ -16,9 +16,9 @@ const PENCA = `if (vFibra.y > .5) {
       diffuseColor.rgb *= mix(vec3(1.), vec3(1.22, 1.04, .56), smoothstep(.70, 1., an + .3*cual)*.6);
     }
     ${DE_NOCHE}`;
-/** En la época seca la palma también se dora, a medias. */
+/** En la época seca la palma sigue verde y solo se le tuestan las puntas. A medias, a una se le doraba media copa y a su vecina no (854). */
 export function deHojas(seco) {
-  const m = hojasMate({ seco: seco || 0.62 });
+  const m = hojasMate({ seco: seco || 0.14 });
   if (seco) return m;
   const antes = m.onBeforeCompile, clave = m.customProgramCacheKey();
   m.onBeforeCompile = (s, r) => {
