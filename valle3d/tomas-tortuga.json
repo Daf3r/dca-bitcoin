@@ -86,5 +86,6 @@
   "firma-planetario-dia": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
   "firma-planetario-noche": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
   "firma-sol-dia": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
-  "firma-sol-noche": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}}
+  "firma-sol-noche": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}},
+  "fecha-botas": {"reparto": {"borra": [[17.8, 115.7, 1.7, 0.9, 1]]}}
 }
