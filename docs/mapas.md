@@ -46,7 +46,7 @@ Sirve de lista para darlo por terminado. Lo que no exista en un mapa, se escribe
 1. **El boceto**: la montaña, en dos o tres versiones, y el dueño escoge. Después el pueblo, la gente y las fiestas, también en imagen. Sin tocar la app.
 2. **En pie dentro de la app**, con `obra: true` en `app/static/mapa.js: MAPAS`: solo se ve con `/?mundo=<nombre>`. Lo suyo va en `valle3d/fuente/<nombre>/`; lo que sirva a dos mapas pasa a `fuente/`.
 3. **Se viste por partes**, con una entrega por parte: el paisaje; la gente y su día; la tele, los paseos y las vistas; las fiestas, el tiempo, los sonidos y las fotos.
-4. **Un barrido antes de cerrar**: qué sigue liso, qué se repite del valle y qué se mueve raro. Con foto de cada cosa, no de memoria.
+4. **Un barrido antes de cerrar**: qué sigue liso, qué se repite del valle y qué se mueve raro. Con foto de cada cosa, no de memoria. Para lo liso, `node valle3d/lisos.mjs <carpeta de fotos>`: pinta en rojo lo que no tiene grano. El cielo, las nubes y la piel de los osos salen siempre en rojo.
 5. **Se enciende** cuando el dueño lo aprueba completo: se quita `obra`, y entra su foto y su novedad.
 
 Un mapa no pide archivos de otro. Lo que ya sirve a todos:
@@ -93,7 +93,7 @@ Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | Faltan sus colores |
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | Falta |
 | Tren propio | Falta | Falta: es el del valle con otro color | Falta: es el del valle con otro color | Falta proponerlo |
-| Barrido de lo liso | Falta | Falta | Falta | Falta |
+| Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
 
