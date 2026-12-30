@@ -10,8 +10,8 @@ import { llanoDeMarea } from './marea.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { AGUA, altura, camino, rellanos, rioAlto } from './terreno.js';
 import { esDe } from './texturas.js';
-import { tortuga } from './tortuga.js';
-import { mezcla, Modelo, paso, semilla, tope } from './util.js';
+import { sobreElFilo, tortuga } from './tortuga.js';
+import { mezcla, paso, semilla, tope } from './util.js';
 
 const { en: enCarey } = FORMA.suyo;
 /** El arroyo entero: nace de lo que le escurre a ella, junto a la cabeza, llena una poza, pasa por la cueva y baja a la laguna en gradas. */
@@ -30,7 +30,7 @@ export function rio() {
       material = m; pozasEnGradas(pi, pon, bajo, altura); nacimiento(pi, pon); alaCueva(pon);
     },
   });
-  G.add(delfines(), escurre(), siempreCae(), conchaDeLluvia(), tortuga(), llanoDeMarea(altura));
+  G.add(escurre(), siempreCae(), conchaDeLluvia(), tortuga(), llanoDeMarea(altura));
   unSoloRio(G, material);
   return G;
 }
@@ -55,37 +55,17 @@ function nacimiento(m, agua) {
   agua(charco(X, y, Z, NACE.ancho, NACE.hondo));
   for (let i = 0; i < 15; i++) { const a = (i / 15) * Math.PI * 2 + az() * 0.12; if (Math.cos(a - hacia) > 0.82) continue; const x = X + Math.cos(a) * (NACE.ancho + 0.16), z = Z + Math.sin(a) * (NACE.hondo + 0.16), s = 0.36 + az() * 0.26; m.pon(new T.IcosahedronGeometry(1, 1), (_x, h) => (h > 0.25 ? '#f3dcc4' : i % 2 ? '#e2b9a0' : '#d2a78f'), { x, y: Math.max(altura(x, z), y - 0.2) + 0.02, z, sx: s * 1.25, sy: s * 0.8, sz: s, ry: az() * 6 }); }
 }
-/** (841) Cuando la cría se para frente al pueblo, los delfines terminan su salto y la dejan: si no, le pasan por delante de la cara. */
-export const DEJAN = { ver: false };
-function delfines() {
-  const m = new Modelo(); m.detalle = 1; const gris = '#5f86a6', panza = '#e6eef2';
-  m.esfera(0.5, (_x, y) => (y < -0.28 ? panza : gris), { sx: 1.05, sy: 1.12, sz: 2.9, n: 20 }); m.esfera(0.36, (_x, y) => (y < -0.3 ? panza : gris), { y: 0.03, z: 1.12, sz: 1.2, n: 14 });
-  m.esfera(0.15, (_x, y) => (y < -0.1 ? panza : gris), { y: -0.09, z: 1.68, sx: 0.95, sy: 0.62, sz: 1.9, n: 10 });
-  m.esfera(0.24, gris, { y: 0.05, z: -1.5, sy: 0.9, sz: 2.2, n: 10 });
-  m.esfera(0.42, gris, { y: 0.66, z: -0.12, sx: 0.16, sy: 0.95, sz: 0.62, rx: -0.55, n: 10 });
-  for (const l of [-1, 1]) { m.esfera(0.045, '#16222c', { x: 0.31 * l, y: 0.09, z: 1.34, n: 6 }); m.esfera(0.36, gris, { x: 0.58 * l, y: -0.3, z: 0.5, sx: 1.1, sy: 0.16, sz: 0.5, ry: 0.5 * l, rz: -0.45 * l, n: 10 }); m.esfera(0.36, gris, { x: 0.32 * l, y: 0.1, z: -2.12, sx: 1.15, sy: 0.15, sz: 0.55, ry: -0.5 * l, n: 10 }); }
-  const N = 4, o = new T.InstancedMesh(m.geometria(), mate(), N), q = new T.Object3D(); o.layers.set(1); o.frustumCulled = true; o.boundingSphere = new T.Sphere(new T.Vector3(76, 2, -62), 40); let quiere = true, visto = -1; const saltan = [];
-  // Van de un lado al otro y vuelven a empezar lejos, donde no se nota; con lluvia o de noche se quedan abajo.
-  const pon = () => {
-    const t = U.uTiempo.value; if (t === visto) return; visto = t;
-    for (let i = 0; i < N; i++) { const ciclo = (t * 0.34 + i * 0.23 + 0.12) % 1, u = ciclo / 0.62, x0 = 46 + ((Math.floor(t * 0.34 + i * 0.23 + 0.12) * 11 + i * 6.5) % 38), x = x0 + u * 9, y = u < 1 && saltan[i] !== false ? AGUA - 1.9 + Math.sin(Math.PI * u) * 5.2 : -9; if (u >= 1 || saltan[i] === undefined) saltan[i] = !DEJAN.ver; q.position.set(x, y, -60 - (i % 2) * 5); q.rotation.set(-Math.cos(Math.PI * Math.min(u, 1)) * 0.95, Math.PI / 2, 0, 'YXZ'); q.scale.setScalar(2.15 - (i % 3) * 0.2); q.updateMatrix(); o.setMatrixAt(i, q.matrix); }
-    o.instanceMatrix.needsUpdate = true;
-  };
-  Object.defineProperty(o, 'visible', { get: () => { const si = quiere && U.uLluvia.value < 0.05 && U.uNoche.value < 0.6; if (si) pon(); return si; }, set: (v) => { quiere = v; } });
-  return o;
-}
-
 // ── La lluvia sobre la tortuga ── Se cose al final de camino.js. El agua junta por las juntas de las placas, baja al borde y cae en hilos entre los pétalos del filo. Se corta antes de llegar al
 // sendero y vuelve a salir del otro lado: por el camino no corre ni gotea. Una sola llamada, menos de tres mil triángulos, y no se dibuja si no está mojado.
-/** Un punto de su lomo: `a`, por dónde de la vuelta; `r`, cuánto afuera. Del filo en adelante, encima de los pétalos. */
-const enElLomo = (a, r) => { const [x, y, z] = enCarey(a, Math.min(r, 0.95)); if (r <= 0.95) return [x, Math.max(y, altura(x, z)) + 0.42, z]; const [X, , Z] = enCarey(a, r); return [X, 14.95 + 0.75 * Math.sin(Math.PI * tope((r - 0.95) / 0.16)), Z]; };
+/** Un punto de su lomo: `a`, por dónde de la vuelta; `r`, cuánto afuera. Del filo en adelante, encima de los pétalos y pegado a ellos. */
+const enElLomo = (a, r) => { if (r > 0.95) { const [x, y, z] = sobreElFilo(a, (r - 0.94) / 0.18); return [x, y + 0.07, z]; } const [x, y, z] = enCarey(a, r); return [x, Math.max(y, altura(x, z)) + 0.42, z]; };
 /** Cintas de agua que corren o caen, y el ruedo de espuma donde pegan. `pinta(llena)`: la malla; `llena`, en el sombreador, cuánta agua lleva. */
 function hilos() {
   const pos = [], uv = [], tipo = [], ix = [];
   /** Una cinta por esos puntos: `w`, su medio ancho; `t`, 0 si corre, 1 si cae. */
   const cinta = (l, w, t, lado) => {
     if (l.length < 2) return; let s = 0; const b = pos.length / 3;
-    l.forEach((p, i) => { const q = l[Math.min(l.length - 1, i + 1)], o = l[Math.max(0, i - 1)]; if (i) s += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]); const d = [q[0] - o[0], 0, q[2] - o[2]], L = Math.hypot(d[0], d[2]) || 1, n = lado ?? [-d[2] / L, 0, d[0] / L], W = w(i / (l.length - 1)); for (const k of [-1, 1]) { pos.push(p[0] + n[0] * W * k, p[1], p[2] + n[2] * W * k); uv.push(k, s); tipo.push(t, i / (l.length - 1)); } if (i) { const a = b + i * 2; ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } });
+    l.forEach((p, i) => { const q = l[Math.min(l.length - 1, i + 1)], o = l[Math.max(0, i - 1)]; if (i) s += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]); const d = [q[0] - o[0], 0, q[2] - o[2]], L = Math.hypot(d[0], d[2]) || 1, n = (Array.isArray(lado?.[0]) ? lado[i] : lado) ?? [-d[2] / L, 0, d[0] / L], W = w(i / (l.length - 1)); for (const k of [-1, 1]) { pos.push(p[0] + n[0] * W * k, p[1] + n[1] * W * k, p[2] + n[2] * W * k); uv.push(k, s); tipo.push(t, i / (l.length - 1)); } if (i) { const a = b + i * 2; ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } });
   };
   const ruedo = (x, y, z, r) => { const b = pos.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { pos.push(x + u * r, y + 0.05, z + v * r); uv.push(u, v); tipo.push(2, 0); } ix.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); };
   const pinta = (llena) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('tipo', new T.Float32BufferAttribute(tipo, 2)); g.setIndex(ix); const m = new T.Mesh(g, deHilos(llena)); m.renderOrder = 7; m.layers.set(1); return m; };
@@ -112,10 +92,11 @@ const deHilos = (llena) => new T.ShaderMaterial({
 function siempreCae() {
   const { cinta, ruedo, pinta } = hilos();
   for (const [a, w, en] of [[NACE.a, 0.95, NACE.en], [8, 1.15], [-14, 0.95], [-62, 1.05], [186, 1.05], [203, 0.8]]) {
-    const g = (a * Math.PI) / 180, [x, , z] = enCarey(a, 1.125), [X, Z] = en ?? [x + Math.cos(g) * 1.5, z + Math.sin(g) * 1.5], y1 = en ? altura(X, Z) + 0.16 : Math.max(AGUA, altura(X, Z)) + 0.1, n = 14, lado = [-Math.sin(g), 0, Math.cos(g)];
-    // Primero corre por el pétalo; después cae, cada vez más aprisa.
-    cinta([0.97, 1.03, 1.08, 1.12].map((r) => enElLomo(a, r)).map((p) => [p[0], p[1] + 0.02, p[2]]), (t) => w * (0.35 + 0.65 * t), 0, lado);
-    for (const [corre, k, atras] of [[0, 1, 0], [0.22, 0.55, -0.28], [-0.3, 0.4, -0.2]]) cinta(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = 1 - (1 - t) ** 2.4; return [mezcla(x, X, h) + lado[0] * corre * w * 2 + Math.cos(g) * atras, mezcla(NACE.y + 0.55, y1, t ** 1.6), mezcla(z, Z, h) + lado[2] * corre * w * 2 + Math.sin(g) * atras]; }), (t) => w * k * mezcla(1, 1.18, t), 1, lado);
+    const g = (a * Math.PI) / 180, [x, y0, z] = enElLomo(a, 1.12), [X, Z] = en ?? [x + Math.cos(g) * 1.5, z + Math.sin(g) * 1.5], y1 = en ? altura(X, Z) + 0.16 : Math.max(AGUA, altura(X, Z)) + 0.1, n = 14;
+    // Primero corre por el pétalo, pegada a él y ladeada como él; después cae, cada vez más aprisa.
+    const corre = [0.985, 1.01, 1.03, 1.05, 1.075, 1.1, 1.12], sesgo = (r) => { const p = enElLomo(a - 1.2, r), q = enElLomo(a + 1.2, r), L = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1; return q.map((v, k) => (v - p[k]) / L); }, punta = sesgo(1.12);
+    cinta(corre.map((r) => enElLomo(a, r)), (t) => w * (0.35 + 0.65 * t), 0, corre.map(sesgo));
+    for (const [de, k, atras] of [[0, 1, 0], [0.22, 0.55, -0.12], [-0.3, 0.4, -0.08]]) cinta(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = 1 - (1 - t) ** 2.4, q = de * w * 2; return [mezcla(x, X, h) + punta[0] * q + Math.cos(g) * atras, mezcla(y0 + punta[1] * q * (1 - t), y1, t ** 1.6), mezcla(z, Z, h) + punta[2] * q + Math.sin(g) * atras]; }), (t) => w * k * mezcla(1, 1.18, t), 1, Array.from({ length: n + 1 }, (_, i) => [punta[0], punta[1] * tope(1 - (i / n) * 3), punta[2]]));
     ruedo(X, y1, Z, w * 1.9);
   }
   // (842) Por la pared de atrás: tres chorritos que bajan de grada en grada, pegados a la roca, y un hilo que escurre a cada lado.
@@ -138,8 +119,8 @@ function escurre() {
   // El borde: un hilo entre pétalo y pétalo, menos sobre la cabeza y donde pasa el sendero.
   const caen = [];
   for (let i = 0; i < N; i++) {
-    const a = i * 15 + 7.75, p = P(a, 1.12), [x, , z] = p, g = (a * Math.PI) / 180, X = x + Math.cos(g) * 0.5, Z = z + Math.sin(g) * 0.5; if ((a > 62 && a < 108) || camino.some((c) => c.p.y < 15.5 && Math.hypot(c.p.x - X, c.p.z - Z) < 3.4)) continue;
-    const y1 = Math.max(AGUA, altura(X, Z)) + 0.12; if (y1 > 13) continue; const n = 7, l = Array.from({ length: n + 1 }, (_, j) => { const t = j / n; return [mezcla(x, X, Math.min(1, t * 2.4) ** 0.6), mezcla(14.7, y1, t ** 1.25), mezcla(z, Z, Math.min(1, t * 2.4) ** 0.6)]; }), k = 0.62 + 0.42 * ((i * 7) % 5) / 4;
+    const a = i * 15 + 7.75, p = P(a, 1.12), [x, y0, z] = p, g = (a * Math.PI) / 180, X = x + Math.cos(g) * 0.5, Z = z + Math.sin(g) * 0.5; if ((a > 62 && a < 108) || camino.some((c) => c.p.y < 15.5 && Math.hypot(c.p.x - X, c.p.z - Z) < 3.4)) continue;
+    const y1 = Math.max(AGUA, altura(X, Z)) + 0.12; if (y1 > 13) continue; const n = 7, l = Array.from({ length: n + 1 }, (_, j) => { const t = j / n; return [mezcla(x, X, Math.min(1, t * 2.4) ** 0.6), mezcla(y0, y1, t ** 1.25), mezcla(z, Z, Math.min(1, t * 2.4) ** 0.6)]; }), k = 0.62 + 0.42 * ((i * 7) % 5) / 4;
     cinta(l, (t) => k * (1 - 0.34 * t), 1, [-Math.sin(g), 0, Math.cos(g)]); caen.push([X, y1, Z, k]);
   }
   for (const [x, y, z, k] of caen) ruedo(x, y, z, 1.5 * k + 0.5);

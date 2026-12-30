@@ -21,7 +21,7 @@ export function ruta(P, trozos = 24) {
  * Los dos rincones de la portada en que se la ve: a la derecha, entre la aleta de su mamá y la estación del cable; a la izquierda, entre las palmeras, por detrás de la isla del faro. `son`, los puntos en que se para, unos más lejos que
  * otros, y hacia dónde da la cara; el primero es por donde llega y se va. `c` y `r`, el óvalo por el que nada.
  */
-export const DERECHA = { c: [98, -132], r: [26, 46], son: [[84, -92, 0.12], [78, -118, 0.05], [104, -138, -0.15], [108, -176, -0.2]] };
+export const DERECHA = { c: [98, -132], r: [26, 46], son: [[84, -92, 0.12], [92, -119, 0.0], [104, -138, -0.15], [108, -176, -0.2]] };
 export const IZQUIERDA = { c: [-122, -170], r: [46, 24], son: [[-89.5, -154, 0.3], [-115, -162, 0.45], [-98, -186, 0.3], [-162, -150, 0.7]] };
 const LADOS = [DERECHA, IZQUIERDA];
 /** Las vueltas del día: la primera; la que se va a la playa; la primera después de la playa, y la última. De dos en dos horas: doce a la derecha, una para cruzarse, diez a la izquierda y otra para volver. */

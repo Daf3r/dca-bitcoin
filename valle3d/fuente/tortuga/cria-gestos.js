@@ -1,5 +1,7 @@
 // (844) Lo que hace la cría cuando se para frente al pueblo. Cada gesto dice cuántos segundos dura (`para`), cuánto se mueve mientras tanto por la ruta que la lleva al siguiente punto (`anda`) y cómo pone el cuerpo en cada
 // segundo (`va`); `luego`, lo que sigue haciendo mientras nada. Sin dibujar nada: lo leen también las pruebas y los avisos de la tele. Todo entra y sale suave.
+import { enElAire, GRANDE, SALTO } from './brincos.js';
+
 const { PI, sin, cos, hypot, max, min, floor } = Math;
 const tope = (v, a = 0, b = 1) => min(b, max(a, v)), paso = (a, b, v) => { const t = tope((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mezcla = (a, b, t) => a + (b - a) * t;
 /** Entra de `a` a `b` y sale de `c` a `d`. */
@@ -13,7 +15,7 @@ export const SALTOS = [[13, 16], [35, 26], [53, 36], [72, 30]], SALTA = 1.9;
 /** El estornudo: dos, el segundo más chiquito. */
 const ACHIS = [[34.3, 1], [45.2, 0.6]];
 /** Cuánto la acompaña el delfín, desde que llega. */
-export const DELFIN = { llega: 11, saluda: [15, 40], sigue: 66, seVa: 208, cada: 9.5, brinca: 1.9 };
+export const DELFIN = { llega: 11, saluda: [15, 40], sigue: 66, seVa: 208, cada: 9.5 };
 export const GAVIOTA = { llega: [7, 20], seVa: [98, 112] };
 
 /** @type {Record<string, { para: number, anda: (w: number) => number[], sigue?: (w: number) => number, va: (w: number, n: number) => any, luego?: (w: number) => any }>} */
@@ -64,13 +66,15 @@ export function elPez(w, R, agua) {
 }
 /** Y el delfín: [x, y, z, rumbo, cabeceo, cuánto se arquea]. `m`, a cuántos metros de la ruta va ella; `q`, dónde está. */
 export function elDelfin(w, R, q, m, agua) {
-  const { llega, saluda: [a, b], sigue, seVa, cada, brinca } = DELFIN, l = R.l ? -1 : 1; if (w < llega || w > seVa + 4) return null;
+  const { llega, saluda: [a, b], sigue, seVa } = DELFIN, l = R.l ? -1 : 1; if (w < llega || w > seVa + 4) return null;
   // Saca la cabeza a su lado, se yergue y le dice que sí.
-  if (w < sigue - 8) { const h = q.ry + l * 0.72, D = 12.4, s = rato(w, a - 2, a + 1.5, b, b + 3.5); if (s < 0.001) return null; return [q.x + sin(h) * D, agua - 3.4 + 2.9 * s + 0.12 * sin(w * 1.9), q.z + cos(h) * D, h + PI, 1.12 + 0.14 * sin(w * 3.1) * rato(w, a + 3, a + 5, b - 3, b), -0.25 * s]; }
-  // Luego van juntos: entre brinco y brinco va por debajo y la espera.
-  const e = w - sigue - 4, i = floor(e / cada), c = e - i * cada, u = c / brinca; if (e < 0 || u > 1.05) return null;
-  const fin = w > seVa - cada, L = fin ? 10 : 7.5, alto = fin ? 4.6 : 2.7, k = u - 0.5, h = R.v.hacia(m), [x, z] = R.v.en(m), s = L * k + 1.2; return [x + cos(h) * 12.4 * l + sin(h) * s, agua - 1.2 + (alto + 1.2) * (1 - 4 * k * k), z - sin(h) * 12.4 * l + cos(h) * s, h, Math.atan2(-8 * k * (alto + 1.2), L), 0.42 * (1 - 4 * k * k) + 0.1];
+  if (w < sigue - 8) { const h = q.ry + l * 0.72, D = 13.6, s = rato(w, a - 2, a + 1.5, b, b + 3.5); if (s < 0.001) return null; return [q.x + sin(h) * D, agua - 5.4 + 5.5 * s + 0.12 * sin(w * 1.9), q.z + cos(h) * D, h + PI, 1.12 + 0.14 * sin(w * 3.1) * rato(w, a + 3, a + 5, b - 3, b), -0.16 * s]; }
+  // Luego van juntos: entre brinco y brinco va por debajo y la espera. El último es más alto.
+  const e = brincoDe(w); if (!e) return null;
+  const h = R.v.hacia(m), [x, z] = R.v.en(m), [s, y, p, arq] = enElAire(e.S, e.u); return [x + cos(h) * 14.5 * l + sin(h) * (s + 5), agua + y, z - sin(h) * 14.5 * l + cos(h) * (s + 5), h, p, arq];
 }
+/** En qué salto va: cuál es y a cuánto de él. */
+export function brincoDe(w) { const { sigue, seVa, cada } = DELFIN, e = w - sigue - 4, i = floor(e / cada), S = w > seVa - cada ? GRANDE : SALTO, u = (e - i * cada) / S.T; return e < 0 || u > 1 || w > seVa + 4 ? null : { S, u, t: sigue + 4 + i * cada }; }
 /** La gaviota: baja del cielo, se queda en el lomo y se va. `[p, vuela, w]`: `p`, 0 en el lomo y 1 en el cielo; `vuela`, si lleva las alas abiertas. */
 export function laGaviota(w) { const { llega: [a, b], seVa: [c, d] } = GAVIOTA; if (w < a || w > d) return null; const viene = w < (b + c) / 2, p = viene ? 1 - paso(a, b, w) * (2 - paso(a, b, w)) : paso(c, d, w) ** 1.3; return { p, viene, vuela: viene ? paso(b + 0.7, b - 0.4, w) : paso(c - 0.5, c + 0.3, w), w }; }
 export { hypot, mezcla, paso, tope };

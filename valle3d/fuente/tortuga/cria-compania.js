@@ -3,14 +3,17 @@
 import * as T from 'three';
 import { UA } from './agua.js';
 import { haceLaCria } from './cria-dia.js';
-import { DELFIN, elDelfin, elPez, GAVIOTA, laGaviota, SALTA, SALTOS } from './cria-gestos.js';
+import { corta, enManada, enSuCuerpo, MANADA, NARIZ, pasada, rompe, SALTO, TALLA } from './brincos.js';
+import { ANILLO, CHORRO, espumas, MARGEN, RUEDO } from './cria-espuma.js';
+import { brincoDe, DELFIN, elDelfin, elPez, GAVIOTA, laGaviota, SALTA, SALTOS } from './cria-gestos.js';
 import { Cuerpo, tinte } from './cuerpo.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { alDerecho, ARO, cose, manta } from './pellejo.js';
+import { VELA } from './pasan.js';
 import { AGUA } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { atan2, cos, floor, max, min, PI, sin, sqrt } = Math, V = (...a) => new T.Vector3(...a);
+const { abs, atan2, cos, floor, max, min, PI, sin, sqrt } = Math, V = (...a) => new T.Vector3(...a);
 
 // ── Con qué se arman ── `cuero`: [a lo largo, a la vuelta, de qué es (1, delfín; 2, escama; 3, pluma; 4, ala; 5, pulido), a quién obedece (1 a 2, la cabeza; 10 y 20, las alas; 30, las patas; 40 y 41, lo pulido del delfín y del pez)].
 /** Un cuerpo por anillos: `F`, filas de [z, alto del eje, medio ancho, cuánto sube, cuánto baja]; `tinta(s, z, a)`, el color, con `s` de -1 abajo a 1 arriba. */
@@ -31,9 +34,9 @@ const pulido = (manda = 0) => ({ piel: () => [0, 0, 5, manda] });
 /** Un ojo: la bola oscura, su brillo y el aro de alrededor. */
 function mira(c, x, y, z, r, aro, manda = 0) { for (const l of [-1, 1]) { c.esfera(r, aro, { x: (x - r * 0.42) * l, y, z, sx: 0.8, sy: 1.25, sz: 1.35 }, { n: 12, ...pulido(manda) }); c.esfera(r, '#12161f', { x: x * l, y, z, sx: 0.8 }, { n: 12, ...pulido(manda) }); c.esfera(r * 0.34, '#ffffff', { x: (x + r * 0.62) * l, y: y + r * 0.42, z: z + r * 0.4 }, { n: 8, ...pulido(manda) }); } }
 
-/** El delfín: cinco metros y medio, gris azul por arriba, claro por los lados y la panza casi blanca. Mira hacia +z. */
+/** El delfín: gris azul por arriba, claro por los lados y la panza casi blanca. Mira hacia +z. */
 function delfin(material) {
-  const c = new Cuerpo(), LOMO = '#46688a', LADO = '#7fa2bf', PANZA = '#f0f3f0', K = 1.36;
+  const c = new Cuerpo(), LOMO = '#46688a', LADO = '#7fa2bf', PANZA = '#f0f3f0', K = TALLA;
   const capa = (s, z) => { const sube = 0.18 * sin(z * 1.1 + 0.6) + (z > 1.5 ? -0.25 : 0); return tinte(tinte(PANZA, LADO, paso(-0.42 + sube, -0.12 + sube, s)), LOMO, paso(0.10 + sube, 0.62 + sube, s)); };
   c.en({ s: K }, () => {
     const lado = tronco(c, [[2.62, -0.1, 0.01, 0.01, 0.01], [2.56, -0.1, 0.1, 0.06, 0.07], [2.3, -0.09, 0.14, 0.08, 0.09], [2.08, -0.06, 0.19, 0.13, 0.12], [1.92, -0.02, 0.31, 0.32, 0.2], [1.66, 0.02, 0.42, 0.44, 0.31], [1.2, 0.03, 0.52, 0.53, 0.44], [0.55, 0.02, 0.58, 0.58, 0.53], [-0.2, 0.0, 0.54, 0.55, 0.5], [-0.95, 0.0, 0.41, 0.45, 0.4], [-1.65, 0.02, 0.24, 0.32, 0.27], [-2.2, 0.03, 0.12, 0.2, 0.17], [-2.6, 0.03, 0.05, 0.09, 0.08], [-2.72, 0.03, 0.01, 0.02, 0.02]], capa, { N: 40, Q: 26 });
@@ -100,7 +103,7 @@ const bicho = (P) => mate({ side: T.DoubleSide, uniforms: { ...P, uBrillo: UA.uB
   cabezaV: 'attribute vec4 cuero; varying vec3 vPiel, vSuyo; uniform vec4 uVivo; uniform vec2 uCuello; uniform float uPunta; void rota(inout vec2 p, inout vec2 n, float a){ float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p = m*p; n = m*n; }',
   vertice: `vPiel = cuero.xyz; vSuyo = position; { vec3 n = objectNormal; float w = cuero.w, z = transformed.z;
     // El que nada: se arquea y menea la cola. Sus ojos y su boca van con él.
-    if (cuero.z < 1.5 || abs(w - 40.) < .5) { float c = max(-z - .4, 0.); transformed.y -= uVivo.x*z*z*.16 + uVivo.y*c*c*.10; n.z += (uVivo.x*z*.32 - uVivo.y*c*.20)*n.y; } else if (cuero.z < 2.5 || abs(w - 41.) < .5) { float c = max(.3 - z, 0.); transformed.x += uVivo.y*c*c*.22; n.z += uVivo.y*c*.44*n.x; }
+    if (cuero.z < 1.5 || abs(w - 40.) < .5) { float c = max(-z - .5, 0.), k = .32*uVivo.x, f = k*z; transformed.y -= uVivo.y*c*c*.065; n.z -= uVivo.y*c*.13*n.y; vec2 e = abs(k) < .001 ? vec2(z, 0.) : vec2(sin(f), cos(f) - 1.)/k; transformed.zy = e + transformed.y*vec2(sin(f), cos(f)); n.zy = vec2(n.z*cos(f) + n.y*sin(f), n.y*cos(f) - n.z*sin(f)); } else if (cuero.z < 2.5 || abs(w - 41.) < .5) { float c = max(.3 - z, 0.); transformed.x += uVivo.y*c*c*.22; n.z += uVivo.y*c*.44*n.x; }
     if (w > .99 && w < 2.01) { vec3 q = transformed - ${CUELLO}; float k = w - 1.; rota(q.zy, n.zy, uCuello.y*k); rota(q.xz, n.xz, -uCuello.x*k); transformed = q + ${CUELLO}; }
     if (w > 29. && w < 31.) { transformed.y = mix(transformed.y, max(transformed.y, ${g1(0.6)}), uVivo.z); transformed.z -= uVivo.z*(${g1(0.62)} - min(position.y, ${g1(0.62)}))*.9; }
     if (w > 9.9 && w < 29.) {
@@ -124,41 +127,70 @@ const bicho = (P) => mate({ side: T.DoubleSide, uniforms: { ...P, uBrillo: UA.uB
     outgoingLight = mix(outgoingLight, outgoingLight*.7 + diffuseColor.rgb*(vec3(.03,.05,.09) + vec3(.20,.30,.52)*borde), uNoche*.8);`,
 });
 
-/** Lo que salpica cada quien: los segundos del gesto en que rompe el agua. */
+/** Cuándo rompe el agua cada quien, en los segundos de su gesto: [cuándo, qué parte del cuerpo, qué tan recio]. La espuma empieza cuando la toca, no cuando ya se hundió. */
+const GOLPES = (S, t = 0) => { const r = rompe(S); return [[t + r.sale[0] * S.T, NARIZ, 0.75], [t + r.entra[0] * S.T, NARIZ, 1.15], [t + r.acaba[0] * S.T, -NARIZ, 0.7]]; };
 const ROMPE = {
-  pez: SALTOS.flatMap(([t], i) => [[t + 0.12, i === 3 ? 1 : 0.8], [t + SALTA - 0.12, i === 3 ? 1.25 : 1]]),
-  delfin: [[DELFIN.saluda[0] - 1.1, 1], [DELFIN.saluda[1] + 1.7, 0.8], ...Array.from({ length: 15 }, (_, i) => { const t = DELFIN.sigue + 4 + i * DELFIN.cada; return [[t + 0.2, 1.1], [t + DELFIN.brinca - 0.1, 1.5]]; }).flat().filter(([t]) => t < DELFIN.seVa + 2)],
-};
+  pez: SALTOS.flatMap(([t], i) => [[t + 0.12, 0, i === 3 ? 0.5 : 0.4], [t + SALTA - 0.12, 0, i === 3 ? 0.62 : 0.5]]),
+  delfin: [[DELFIN.saluda[0] - 0.85, NARIZ, 0.7], [DELFIN.saluda[1] + 2.3, NARIZ, 0.6], ...Array.from({ length: 16 }, (_, i) => brincoDe(DELFIN.sigue + 4.01 + i * DELFIN.cada)).flatMap((b) => (b ? GOLPES(b.S, b.t) : []))],
+}, DE_PASO = GOLPES(SALTO);
+/** El medio ancho de un delfín a `s` metros de su centro. */
+const GORDO = [[-4.7, 0.25], [-3.9, 0.3], [-3, 0.5], [-1.7, 0.8], [-0.3, 1.02], [1, 1.06], [2.2, 0.98], [3, 0.8], [3.5, 0.55], [3.8, 0.32], [4.6, 0.18]];
+const gordo = (s) => { let i = 0; while (i < GORDO.length - 2 && GORDO[i + 1][0] < s) i++; const [a, u] = GORDO[i], [b, w] = GORDO[i + 1]; return mezcla(u, w, tope((s - a) / (b - a))); };
 /** Dónde se le para: cerca de lo más alto del lomo, un poco de lado. En las medidas de la cría. */
 const LOMO = [0.5, 3.27, 0.15];
 /** `E`, el cuerpo de la cría; `talla`, su tamaño. */
 export function compania(E) {
-  const G = new T.Group(), quien = {}, v = V(), salpica = [[0, 0, 99, 0], [0, 0, 99, 0]], memoria = new Map(), ultimo = {};
-  // Cada quien se arma la primera vez que viene.
-  const trae = (k) => { if (!quien[k]) { const P = vivo(), o = { delfin, pez: dorado, gaviota }[k](bicho(P)); o.castShadow = o.receiveShadow = true; o.rotation.order = 'YXZ'; o.layers.set(1); o.userData.P = P; G.add(o); quien[k] = o; } return quien[k]; };
+  const G = new T.Group(), quien = {}, v = V(), espuma = espumas(), memoria = new Map(), ultimo = {}; G.add(espuma);
+  const nuevo = (hace) => { const P = vivo(), o = hace(bicho(P)); o.castShadow = o.receiveShadow = true; o.rotation.order = 'YXZ'; o.layers.set(1); o.visible = false; o.userData.P = P; G.add(o); return o; };
+  // Los delfines son uno solo, repetido: el amigo de la cría es el primero de la manada. El pez y la gaviota se arman la primera vez que vienen.
+  const manada = [nuevo(delfin)]; while (manada.length < MANADA.son) manada.push(nuevo((m) => new T.Mesh(manada[0].geometry, m)));
+  const trae = (k) => (quien[k] ??= k === 'delfin' ? manada[0] : nuevo({ pez: dorado, gaviota }[k]));
+  /** Lo pone en su lugar, con el anillo de espuma donde lo corta el agua. */
+  const ponDelfin = (o, e, w) => {
+    o.visible = true; o.position.set(e[0], e[1], e[2]); o.rotation.set(-e[4], e[3], 0.06 * sin(w * 1.7)); o.userData.P.uVivo.value.set(e[5], 0.7 * sin(w * 5.2), 0, 0);
+    for (const [f, s, para] of corta(e[1] - AGUA, e[4], e[5])) { const g = gordo(s); espuma.userData.pon(e[0] + sin(e[3]) * f, e[2] + cos(e[3]) * f, g + MARGEN, min(g / max(para, 0.3), 2.4 * g) + MARGEN, e[3], ANILLO, 0, tope(min((NARIZ + 0.2 - s) / 0.9, (s + NARIZ + 0.3) / 0.8))); }
+  };
+  /** Los golpes que ya dio y todavía se ven. `en(t)`, dónde iba entonces. */
+  const golpea = (golpes, w, llave, en) => { let ultimo = null; for (const [t, s, f] of golpes) { const e = w - t; if (e < 0 || e > 4.4) continue; const k = `${llave} ${t.toFixed(2)}`; if (!memoria.has(k)) { if (memoria.size > 80) memoria.clear(); const p = en(t); if (p) { const [d] = enSuCuerpo(s, p[4], p[5] ?? 0); memoria.set(k, [p[0] + sin(p[3]) * d, p[2] + cos(p[3]) * d, p[3]]); } else memoria.set(k, null); } const p = memoria.get(k); if (!p) continue; espuma.userData.pon(p[0], p[1], 5.2 * f, 5.2 * f, p[2], RUEDO, e / 4.4, 1); if (e < 1.25) espuma.userData.pon(p[0], p[1], 2.7 * f, 4.2 * f, p[2], CHORRO, e / 1.25, 0.95); ultimo = [t, p, f]; } return ultimo; };
+  /** Los que pasan de largo. Con lluvia o de noche no empiezan otro salto. */
+  const paseo = new Map();
+  /** Y si el velero anda por ahí, esa vez no vienen. */
+  const sola = ({ n, por }) => { if (paseo.has(n)) return paseo.get(n); const si = !(VELA.hay && abs(VELA.z - por.z) < 26 && VELA.x > por.x - 45 && VELA.x < por.x + 143); if (paseo.size > 60) paseo.clear(); paseo.set(n, si); return si; };
+  const pasan = (doce) => {
+    const A = pasada(doce, haceLaCria); if (!A || !sola(A)) return;
+    for (let j = 0; j < MANADA.son; j++) {
+      const t0 = MANADA.tras[j], i = floor((A.w - t0) / MANADA.ciclo), e = enManada(A, j, A.w), sale = (n) => { const k = `${A.n} ${j} ${n}`; if (!paseo.has(k)) { if (paseo.size > 60) paseo.clear(); paseo.set(k, U.uLluvia.value < 0.3 && U.uNoche.value < 0.6); } return paseo.get(k); };
+      if (e && sale(e.i)) { e.e[1] += AGUA; ponDelfin(manada[j], e.e, A.w + j * 0.7); }
+      for (const n of [i - 1, i]) if (n >= 0 && n < 4 && sale(n)) golpea(DE_PASO.map(([t, s, f]) => [t0 + n * MANADA.ciclo + t, s, f]), A.w, `${A.n} ${j}`, (t) => enManada(A, j, t)?.e);
+    }
+  };
   const enSuSitio = (q) => (q.visita === 'pez' ? elPez(q.w, q.R, AGUA) : q.visita === 'delfin' ? elDelfin(q.w, q.R, q, q.m, AGUA) : null);
   /** Del cielo al lomo y del lomo al cielo. */
   const ave = (q, w) => { const g = laGaviota(w); if (!g) return null; E.updateMatrix(); const de = q.R.l ? 1 : -1; v.set(LOMO[0] * de, LOMO[1], LOMO[2]).applyMatrix4(E.matrix); const a = 2.3 * de, l = g.viene ? 1 : -1, p = g.p, b = a - (g.viene ? 0 : 1.1) * de, lado = sin(p * PI) * 7 * l; return { g, p: [v.x + sin(b) * 52 * p + cos(b) * lado, v.y + 24 * p ** 1.25 + 0.5 * paso(0, 0.05, p) * paso(0.2, 0.05, p), v.z + cos(b) * 52 * p - sin(b) * lado] }; };
   return {
-    grupo: G, salpica,
+    grupo: G,
     /** Dónde está quien vino a verla: lo que ella mira. A la gaviota ya posada la tiene detrás: la mira por encima del hombro. */
     donde: (q) => { if (q.visita === 'gaviota') { const a = ave(q, tope(q.w, GAVIOTA.llega[0] + 0.01, GAVIOTA.seVa[1] - 0.01)); if (!a) return null; const k = paso(0.04, 0.22, a.g.p), h = q.ry + (q.R.l ? 1.12 : -1.12), cx = q.x + sin(q.ry) * 7.6, cz = q.z + cos(q.ry) * 7.6; return [mezcla(cx + sin(h) * 9, a.p[0], k), mezcla(AGUA + 6.6, a.p[1] + 1.2, k), mezcla(cz + cos(h) * 9, a.p[2], k)]; } const e = enSuSitio(q); if (e) { ultimo[q.visita] = e; return [e[0], e[1] + (q.visita === 'delfin' ? 1.2 : 0), e[2]]; } const u = ultimo[q.visita]; return u ? [u[0], AGUA, u[2]] : [q.x + sin(q.ry) * 12, AGUA, q.z + cos(q.ry) * 12]; },
     mueve(q, doce) {
       for (const k in quien) quien[k].visible = false;
-      salpica[0][2] = salpica[1][2] = 99; if (!q.visita) return;
-      const { w } = q, n0 = doce - w;
-      if (q.visita === 'gaviota') {
-        const a = ave(q, w); if (!a || U.uLluvia.value > 0.3) return; const o = trae('gaviota'), { P } = o.userData, { g } = a, b = ave(q, w + (g.viene && g.p > 0.002 ? 0.08 : g.viene ? 0 : 0.08)) ?? a, vuela = g.vuela; o.visible = true; o.position.set(...a.p);
-        const casa = q.ry + (q.R.l ? 1 : -1) * (0.55 + 0.9 * paso(60, 61.2, w)), dx = b.p[0] - a.p[0], dz = b.p[2] - a.p[2], va = paso(0.0, 0.05, g.p), rumbo = atan2(dx, dz), gira = casa + atan2(sin(rumbo - casa), cos(rumbo - casa)) * va;
-        // Aletea al llegar y al irse; en medio, planea. Ya parada, estira las alas una vez.
-        const recio = max(paso(0.16, 0.02, g.p), g.viene ? 0 : paso(1, 0.5, g.p)), estira = paso(82, 83.4, w) * paso(88, 86.6, w), f = w * 15.7; o.rotation.set(-0.42 * paso(0.12, 0.02, g.p) * vuela + 0.05 * sin(w * 0.9) * (1 - vuela) * 0.3, gira, 0.25 * sin(g.p * PI) * (g.viene ? 1 : -1) * va);
-        P.uVivo.value.set(0, 0, max(vuela, 0.72 * estira), mezcla(0.16 + 0.05 * sin(w * 1.3), 0.12 + 0.62 * sin(f), recio) * vuela + 0.5 * estira); P.uPunta.value = mezcla(-0.18, -0.12 + 0.5 * sin(f - 1.1), recio) * vuela - 0.2 * estira;
-        // Voltea a un lado y al otro, y dos veces picotea el carey.
-        const pica = max(...[47, 48.4, 73].map((t) => paso(t, t + 0.35, w) * paso(t + 0.95, t + 0.5, w))), ve = (c) => { const i = floor(w / c), k = paso(0, 0.35, w - i * c), z = (j) => (sin(j * 91.7) * 43758.5) % 1; return mezcla(z(i - 1), z(i), k); }; P.uCuello.value.set(0.95 * ve(2.7) * (1 - vuela) * (1 - pica), -1.25 * pica + 0.12 * ve(3.9) * (1 - vuela)); return;
-      }
-      const e = enSuSitio(q), L = ROMPE[q.visita].filter(([t]) => t <= w).slice(-2);
-      L.forEach(([t, f], i) => { const k = `${n0.toFixed(0)}${t}`; if (!memoria.has(k)) { if (memoria.size > 40) memoria.clear(); const h = haceLaCria(n0 + t), p = enSuSitio({ ...h, w: t }) ?? enSuSitio({ ...h, w: t - 0.3 }) ?? enSuSitio({ ...h, w: t + 0.3 }); memoria.set(k, p); } const p = memoria.get(k); if (!p) return; const s = salpica[i]; s[0] = p[0]; s[1] = p[2]; s[2] = w - t; s[3] = f; if (i === L.length - 1 && w - t < 3) q.rocio = [n0 + t, 0, p[0], p[2], p[3], 3.4 * f]; });
-      if (!e) return; const o = trae(q.visita), { P } = o.userData; o.visible = true; o.position.set(e[0], e[1], e[2]); o.rotation.set(-e[4], e[3], q.visita === 'pez' ? 0.18 * sin(w * 5) : 0.06 * sin(w * 1.7)); P.uVivo.value.set(e[5] ?? 0, q.visita === 'pez' ? 0.55 * sin(w * 21) : 0.7 * sin(w * 5.2), 0, 0);
+      for (const o of manada) o.visible = false;
+      espuma.userData.vacia(); pasan(doce); if (q.visita) visita(q, doce); espuma.userData.lista();
     },
   };
+  function visita(q, doce) {
+    const { w } = q, n0 = doce - w;
+    if (q.visita === 'gaviota') {
+      const a = ave(q, w); if (!a || U.uLluvia.value > 0.3) return; const o = trae('gaviota'), { P } = o.userData, { g } = a, b = ave(q, w + (g.viene && g.p > 0.002 ? 0.08 : g.viene ? 0 : 0.08)) ?? a, vuela = g.vuela; o.visible = true; o.position.set(...a.p);
+      const casa = q.ry + (q.R.l ? 1 : -1) * (0.55 + 0.9 * paso(60, 61.2, w)), dx = b.p[0] - a.p[0], dz = b.p[2] - a.p[2], va = paso(0.0, 0.05, g.p), rumbo = atan2(dx, dz), gira = casa + atan2(sin(rumbo - casa), cos(rumbo - casa)) * va;
+      // Aletea al llegar y al irse; en medio, planea. Ya parada, estira las alas una vez.
+      const recio = max(paso(0.16, 0.02, g.p), g.viene ? 0 : paso(1, 0.5, g.p)), estira = paso(82, 83.4, w) * paso(88, 86.6, w), f = w * 15.7; o.rotation.set(-0.42 * paso(0.12, 0.02, g.p) * vuela + 0.05 * sin(w * 0.9) * (1 - vuela) * 0.3, gira, 0.25 * sin(g.p * PI) * (g.viene ? 1 : -1) * va);
+      P.uVivo.value.set(0, 0, max(vuela, 0.72 * estira), mezcla(0.16 + 0.05 * sin(w * 1.3), 0.12 + 0.62 * sin(f), recio) * vuela + 0.5 * estira); P.uPunta.value = mezcla(-0.18, -0.12 + 0.5 * sin(f - 1.1), recio) * vuela - 0.2 * estira;
+      // Voltea a un lado y al otro, y dos veces picotea el carey.
+      const pica = max(...[47, 48.4, 73].map((t) => paso(t, t + 0.35, w) * paso(t + 0.95, t + 0.5, w))), ve = (c) => { const i = floor(w / c), k = paso(0, 0.35, w - i * c), z = (j) => (sin(j * 91.7) * 43758.5) % 1; return mezcla(z(i - 1), z(i), k); }; P.uCuello.value.set(0.95 * ve(2.7) * (1 - vuela) * (1 - pica), -1.25 * pica + 0.12 * ve(3.9) * (1 - vuela)); return;
+    }
+    const e = enSuSitio(q), g = golpea(ROMPE[q.visita], w, n0.toFixed(0), (t) => { const h = haceLaCria(n0 + t); return enSuSitio({ ...h, w: t }) ?? enSuSitio({ ...h, w: t - 0.3 }) ?? enSuSitio({ ...h, w: t + 0.3 }); });
+    if (g && w - g[0] < 3) q.rocio = [n0 + g[0], 0, g[1][0], g[1][1], g[1][2], (q.visita === 'pez' ? 6.8 : 5) * g[2]];
+    if (!e) return; const o = trae(q.visita); if (q.visita === 'delfin') { ponDelfin(o, e, w); return; }
+    o.visible = true; o.position.set(e[0], e[1], e[2]); o.rotation.set(-e[4], e[3], 0.18 * sin(w * 5)); o.userData.P.uVivo.value.set(0, 0.55 * sin(w * 21), 0, 0);
+  }
 }

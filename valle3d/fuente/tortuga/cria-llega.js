@@ -2,7 +2,6 @@
 import * as T from 'three';
 import { BRUMA, tocaABruma } from './bruma.js';
 import { CABEZA, caraViva, enLaCabeza, tocaLaCara } from './cara-viva.js';
-import { DEJAN } from './cascada.js';
 import { TORTUGAS } from './nombres.js';
 
 const PIEZA = 'cria-tortuga', V = new T.Vector3();
@@ -14,7 +13,7 @@ export function criaQueLlega({ hay, trae, compila, vive, pide }) {
   if (ya) pon(ya, true);
   return {
     grupo: G,
-    mueve(s, doce, tu) { caraViva(doce, tu); if (!ella) return; ella.userData.mueve(s, doce); const q = ella.userData.donde(doce); DEJAN.ver = ella.visible && q.x > 0 && (q.mira > 0 || q.hunde > 0); },
+    mueve(s, doce, tu) { caraViva(doce, tu); if (!ella) return; ella.userData.mueve(s, doce); },
     /** El dedo en (x, y): si cae en una, contesta. `cerca(p, r)`: si ese punto del valle queda a menos de `r` metros del dedo. */
     toca(cerca, s) {
       if (cerca(V.fromArray(enLaCabeza(CABEZA)), 7)) { tocaLaCara(); return TORTUGAS.mama; }

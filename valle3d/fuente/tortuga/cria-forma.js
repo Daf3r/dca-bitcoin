@@ -93,7 +93,8 @@ export const ALETAS = { frente: { hombro: [1.7, -0.24, 1.75], L: 5.9, W: 1.02, a
 /** Cuánto se ha ido hacia atrás el eje de una aleta a `t` de su largo. En el sombreador, igual. */
 export const curva = (atras, t) => atras * t * t;
 function aleta(c, { hombro, L, W, atras, de }, l, { placas = 7, N = 26, Q = 20 } = {}) {
-  const X = (t) => L * t * (1 - 0.1 * t), ancho = (t) => W * (0.62 + 0.62 * sin(PI * min(1, 0.1 + t * 0.62)) - 0.34 * t ** 3) * sqrt(tope(t / 0.02 + 0.3) * tope((1 - t) / 0.13 + 0.0005)), grueso = (t) => mezcla(0.36, 0.1, t ** 0.7) * paso(1.02, 0.8, t) + 0.02, pon = (x, y, z) => [hombro[0] * l + x * l, hombro[1] + y, hombro[2] + z], quien = de + (l > 0 ? 0 : 2), uv = [];
+  // El hombro: gordito donde sale del cuerpo; si no, de espaldas la aleta parecía una tabla pegada al peto.
+  const hombro3 = de === 3 ? 0.36 : 0.16, X = (t) => L * t * (1 - 0.1 * t), ancho = (t) => W * (0.62 + 0.62 * sin(PI * min(1, 0.1 + t * 0.62)) - 0.34 * t ** 3 + hombro3 * 0.9 * paso(0.36, 0.05, t)) * sqrt(tope(t / 0.02 + 0.3) * tope((1 - t) / 0.13 + 0.0005)), grueso = (t) => mezcla(0.36, 0.1, t ** 0.7) * paso(1.02, 0.8, t) + 0.02 + hombro3 * paso(0.36, 0.05, t), pon = (x, y, z) => [hombro[0] * l + x * l, hombro[1] + y, hombro[2] + z], quien = de + (l > 0 ? 0 : 2), uv = [];
   const g = manta(Q + 1, N, (i, j) => {
     const t = i / N, a = (j / Q) * ARO, u = cos(a), v = sin(a), w = ancho(t), z = -curva(atras, t) + u * w, y = v * grueso(t) * (0.75 + 0.35 * u); uv.push([t * L, u * w, 1, quien + min(0.998, t)]);
     // Arriba, celeste; abajo, más clara; el filo de atrás y la punta, crema: así nacen.

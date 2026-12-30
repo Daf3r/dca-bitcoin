@@ -52,6 +52,18 @@ function lapas(c, M4, sem, n = 5) {
   c.m = m;
 }
 const asiento = (p, n) => { const x = new T.Vector3(0.3, 0.1, 1).cross(n).normalize(); return new T.Matrix4().makeBasis(x, n.clone(), new T.Vector3().crossVectors(x, n)).setPosition(p); };
+/** Los pétalos del borde: de qué grado a cuál, y hacia qué lado monta cada uno. Sus filas, de adentro a la punta y de vuelta por debajo: [qué tan afuera, qué tan alto, de qué color]. */
+const PETALOS = []; for (let i = 0; i < 24; i++) { const a0 = (i / 24) * 360 + 8; if (i < 2 || i > 7) PETALOS.push([a0, a0 + 14, 0]); else for (const q of [0, 7.5]) PETALOS.push([a0 + q - 1.5, a0 + q + 7.7, a0 + q + 3.5 < 86 ? 1 : -1]); }
+const FILAS = [[[0.94, 0.6, 1], [0.985, 1.5, 2], [1.04, 1.4, 3], [1.09, 0.4, 2], [1.12, -0.9, 0], [1.09, -2.1, 5], [0.94, -4.8, 5]], [[0.94, 1.3, 1], [0.98, 1.75, 2], [1.025, 1.3, 3], [1.06, 0.2, 2], [1.08, -1.2, 0], [1.05, -2.1, 5], [0.94, -3.6, 5]]];
+/** Un punto de un pétalo: en qué fila y a cuánto de un lado al otro. */
+function enPetalo([a0, a1, monta], l, u) { const [r, h] = FILAS[monta ? 1 : 0][l], a = mezcla(a0, a1, u), b = Math.sin(Math.PI * u) ** (monta ? 0.6 : 0.7), teja = monta * (u - 0.5) * 1.5, [x, , z] = enCarey(a, l > 1 && l < 6 ? r + 0.035 * b : r), nuca = 3 * Math.exp(-(((((a % 360) - 86) / 17)) ** 2)) * paso(0.94, 1.06, r), y = 14.6 + h * (0.55 + 0.45 * b) + teja - (monta ? (1 - b) * 0.7 : 0) + nuca + (r < 0.96 ? 1.4 : 0); return { x, y, z, a, d: l > 5 ? 1 : DESPEJA(x, y, z, 1.4, 2.8) }; }
+/** Donde pasa el sendero, el pétalo se agacha. */
+const bajoElCamino = (x, y, z, d) => (d < 0.98 ? Math.min(y, altura(x, z) - 0.4 + d * 1.8) : y);
+/** Por encima del filo, para el agua que le corre: a `a` grados y a `k` de su camino, de adentro (0) a la punta (1). Entre dos pétalos, por la orilla del más cercano. */
+export function sobreElFilo(a, k) {
+  const g = ((a % 360) + 360) % 360, lejos = ([a0, a1]) => Math.min(...[0, 360].map((v) => Math.max(a0 - g - v, g + v - a1))); let P = PETALOS[0]; for (const q of PETALOS) if (lejos(q) < lejos(P) - 0.01) P = q;
+  const u = tope((g + (g < P[0] - 1 ? 360 : 0) - P[0]) / (P[1] - P[0])), t = tope(k) * 4, i = Math.min(3, Math.floor(t)), [p, q] = [i, i + 1].map((l) => { const e = enPetalo(P, l, u); return [e.x, bajoElCamino(e.x, e.y, e.z, e.d), e.z]; }); return p.map((v, j) => mezcla(v, q[j], t - i));
+}
 export const PLACAS_T = [], ALA_T = []; // para las fiestas: cada placa y la orilla de los pétalos
 export function carey(cu) {
   PLACAS_T.length = ALA_T.length = 0;
@@ -69,10 +81,11 @@ export function carey(cu) {
   pon(3.6, 25, [15, 0.7], [[0.945, 0.56, 1.9], [0.53, 0.3, 1.4]]);
   for (const [a0, a1] of [[178.4, 215.3], [216.7, 253.6], [255, 285], [286.4, 323.3], [324.7, 362.2]]) pon(a0, a1, [(a0 + a1) / 2, 0.72, 0.955, 0.42], [[0.945, 0.43, 2.3]]);
   // El borde: placas en punta, como los pétalos de una flor; más grandes atrás. Sobre el cuello van a la mitad de anchas y más cortas, y cada una monta sobre la de afuera, como tejas: así siguen la curva y no parecen tablas.
-  const C = new T.Color(), PETALOS = []; for (let i = 0; i < 24; i++) { const a0 = (i / 24) * 360 + 8; if (i < 2 || i > 7) PETALOS.push([a0, a0 + 14, 0]); else for (const q of [0, 7.5]) PETALOS.push([a0 + q - 1.5, a0 + q + 7.7, a0 + q + 3.5 < 86 ? 1 : -1]); }
-  for (const [i, [a0, a1, monta]] of PETALOS.entries()) {
-    const K = CAREY[(i + 1) % 3].map((t) => new T.Color(t)), F = monta ? [[0.94, 1.3, 1], [0.98, 1.75, 2], [1.025, 1.3, 3], [1.06, 0.2, 2], [1.08, -1.2, 0], [1.05, -2.1, 5], [0.94, -3.6, 5]] : [[0.94, 0.6, 1], [0.985, 1.5, 2], [1.04, 1.4, 3], [1.09, 0.4, 2], [1.12, -0.9, 0], [1.09, -2.1, 5], [0.94, -4.8, 5]], S = 8;
-    const g = manta(F.length, S, (j, l) => { const u = j / S, a = mezcla(a0, a1, u), [r, h, t] = F[l], b = Math.sin(Math.PI * u) ** (monta ? 0.6 : 0.7), teja = monta * (u - 0.5) * 1.5, [x, , z] = enCarey(a, l > 1 && l < 6 ? r + 0.035 * b : r), nuca = 3 * Math.exp(-(((((a % 360) - 86) / 17)) ** 2)) * paso(0.94, 1.06, r), y = 14.6 + h * (0.55 + 0.45 * b) + teja - (monta ? (1 - b) * 0.7 : 0) + nuca + (r < 0.96 ? 1.4 : 0), d = l > 5 ? 1 : DESPEJA(x, y, z, 1.4, 2.8); C.copy(t === 5 ? K[1] : t ? K[Math.min(t, 2)] : K[0]); if (l === 4) ALA_T.push({ x, y, z, a: a % 360 > 220 ? (a % 360) - 360 : a % 360 }); if (t === 5) C.lerp(K[0], 0.78).multiplyScalar(0.86); else if (!t) C.multiplyScalar(0.86); return [x, d < 0.98 ? Math.min(y, altura(x, z) - 0.4 + d * 1.8) : y, z, `#${C.getHexString()}`]; });
+  const C = new T.Color();
+  for (const [i, petalo] of PETALOS.entries()) {
+    const [a0, a1, monta] = petalo, F = FILAS[monta ? 1 : 0], S = 8;
+    const K = CAREY[(i + 1) % 3].map((t) => new T.Color(t));
+    const g = manta(F.length, S, (j, l) => { const t = F[l][2], { x, y, z, d, a } = enPetalo(petalo, l, j / S); C.copy(t === 5 ? K[1] : t ? K[Math.min(t, 2)] : K[0]); if (l === 4) ALA_T.push({ x, y, z, a: a % 360 > 220 ? (a % 360) - 360 : a % 360 }); if (t === 5) C.lerp(K[0], 0.78).multiplyScalar(0.86); else if (!t) C.multiplyScalar(0.86); return [x, bajoElCamino(x, y, z, d), z, `#${C.getHexString()}`]; });
     const am = ((a0 + a1) / 2) * (Math.PI / 180); alDerecho(g[0], (q) => (q % F.length < 1 || q % F.length > 3 ? null : { x: Math.cos(am), y: 1, z: Math.sin(am) })); cu.pon(...g, { piel: (q) => [400 + i * 10 + (Math.floor(q / F.length) / S - 0.5), [0.3, 0.5, 0.72, 0.86, 0.97, 1, 1][q % F.length], q % F.length > 4 ? 0 : -2] });
   }
   // En las juntas, percebes: conitos con su boca, en familia.
