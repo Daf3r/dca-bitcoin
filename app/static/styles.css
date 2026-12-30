@@ -18075,4 +18075,8 @@ html:not([data-epoca="lluviosa"]) .flor-lluvia { display: none; }
     & #h-via > i::after { transition: transform var(--m-medio) var(--m-cambia); }
   }
 }
+/* (854) La baranda del muelle de la tortuga es más alta que la del puente: postes y sogas (valle3d/fotos.py). */
+html[data-mundo="tortuga"] :is(.red-tren, #red-muelle)::after { height: calc(1.45 * var(--m)); }
+html[data-mundo="tortuga"] #red-muelle::after { top: calc(4.25 * var(--m)); }
+
 :root { --fin-estilos: 1; }

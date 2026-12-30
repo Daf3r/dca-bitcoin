@@ -90,13 +90,15 @@ Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Fiestas | Sí | Sí [654] | Sí [669] | En rama, con sus diez vecinos [847 a 849] |
 | Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835, 844] |
 | Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844, 870] |
-| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840] |
+| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840, 854] |
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | En rama [840, 842, 844] |
 | Animales propios del lugar | Los de siempre | Los suyos | Los suyos | En rama: Fluffy, los delfines, las cuatro que anidan, las noches de luna, la garza, el pelícano y el punche [841, 844 a 846, 851] |
 | Sonidos propios | Los de siempre | Los de siempre | Los de siempre | En rama [850] |
-| Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
+| Tren propio | En rama [876] | En rama [876] | En rama [876] | El de siempre, vestido de mar [830]. Falta proponer el suyo |
 | Barrido de lo liso | En rama [878] | En rama [878] | En rama [878] | Corregido, en rama [844] |
-| El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
+| El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Hecho; entra cuando esté en `main` lo de los otros tres |
+| Se escoge en Apariencia, con su foto fija y sus fotos de la app | Sí | Sí [656] | Sí [692] | En rama [852, 854]; se enciende cuando el dueño diga que sí |
+| El cuaderno de campo, para mirar | En rama [853] | En rama [853] | En rama [853] | En rama, con sus tortugas [853] |
 | Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
 
 **En boceto, sin construir**: la ola que se heló, el volcán y su pueblo cafetalero, la ceiba, las islas del cielo y los pinares. No se empiezan en la app hasta que el dueño diga; cuando se retomen, pasan por esta misma lista.

@@ -64,7 +64,7 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | Parte | Está | Falta |
 |---|---|---|
 | La montaña, los campamentos y la cumbre | Sí [830]: se abren al llegar «Tú» y las cinco caras se ven con lluvia | Nada |
-| Las paradas | Sí [834]: seis y dos hitos | Las fotos de cada una (entrega 4) |
+| Las paradas | Sí [834]: seis y dos hitos, con sus fotos [854] | Nada |
 | «Tú» | Sí: traje de buceo | Nada |
 | El pueblo y la gente | Sí [830, 831]: diez vecinos con dos gestos y su día | Más ratos de noche, después de las siete (entrega 4) |
 | Los hermanos y Puppy | Sí [832, 833]: la hamaca y el surf son solo de aquí, y Puppy cocina en la playa | Nada |
@@ -75,11 +75,11 @@ Renglón por renglón con `docs/mapas.md`. La entrega 4 es la de las fiestas, lo
 | Lo que queda lejos | Sí: la montaña que ya se subió y la tortuga que sigue | Nada |
 | La cueva, la playa y la otra orilla | Sí [834] | Nada |
 | Las fiestas | Sí [847 a 849]: con sus diez vecinos, la de la meta y las fechas | Nada |
-| El tiempo | Lluvia, apagón y las dos estaciones, mirados. Tormenta, luna llena y eclipse son los comunes | Mirarlos en una tira (entrega 4) |
-| La luz | Día, tarde, noche, amanecer y lluvia | Las diez del día: la tabla de arriba, cuando se mezcle el 872 |
+| El tiempo | Lluvia, apagón y las dos estaciones, mirados. Las noches sin luna, las de nacimiento y la arribada, propias [846]. La tormenta que se acerca y el eclipse son los comunes, mirados en una tira | Nada |
+| La luz | Las diez del día, con sus colores [840, 872] | Nada |
 | El modo TV | Encuadre, letrero, paseos y «Un rato con…» | El recuerdo y «Cuesta abajo», hechos: entran con el lote 29 |
 | El Modo ambiental | Las vistas de siempre y los sonidos de la costa [850] | Sus vistas (entrega 4) |
-| La interfaz | Su nombre y su letrero | Sus fotos, la de Apariencia y la fija (entrega 4) |
+| La interfaz | Su nombre, su letrero, la tarjeta de Apariencia, su foto fija y sus fotos [852, 854] | Nada |
 
 ## Lo que pesa
 Medido el 29 de diciembre, a 1920 × 1080, con `peso-mundo.mjs tortuga`. «De una vez» es una foto: sombras, espejo y escena en el mismo cuadro, lo más caro que puede salir.

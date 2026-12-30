@@ -291,11 +291,27 @@ if os.path.exists(os.path.join(sys.argv[1], 'foto-via-dia.png')) and all(map(os.
     def barrote(x):
         r, g, b = (sum(v) / 12 for v in zip(*(dia.getpixel((x, y)) for y in range(637, 649))))
         return max(0, min(255, round((r + g - 268) * 5)))
-    mascara = Image.new('L', (1254, 45), 255)
-    for x in range(1254):
-        mascara.paste(barrote(x), (x, 7, x + 1, 31))
+    alta = 627
+    if os.environ.get('MUNDO') == 'tortuga':  # (854) aquí es un muelle: postes y dos sogas, que caen a un paso fijo, con tres boyas. Lo que asoma arriba lleva una franja más alta (styles.css: `.red-tren::after`)
+        alta, k = 612, 4
+        postes = [-24, 54.7, 126, 204.7, 283.3, 355, 433.5, 512, 584.2, 663.3, 742.5, 815, 894.5, 974.5, 1048, 1128.5, 1208, 1288]
+        mascara = Image.new('L', (1254 * k, (672 - alta) * k), 0)
+        lapiz, en = ImageDraw.Draw(mascara), lambda x, y: (x * k, (y - alta + 0.0033 * (x - 75)) * k)
+        lapiz.polygon([en(0, 651), en(1254, 651), (1254 * k, 60 * k), (0, 60 * k)], fill=255)
+        for i, x in enumerate(postes):
+            lapiz.rectangle((*en(x - 4, 616.5), *en(x + 4, 652)), fill=255)
+            if x in (742.5, 815, 1128.5):
+                lapiz.ellipse((*en(x - 7, 624), *en(x + 7, 641)), fill=255)
+            q = (postes[i + 1] - x) / 3 if i + 1 < len(postes) else 0
+            for arriba, baja, grueso in ((620.2, 624.2, 2.8), (633, 636, 2.6)):
+                lapiz.line([en(x, arriba), en(x + q, baja), en(x + 2 * q, baja), en(x + 3 * q, arriba)], fill=255, width=round(grueso * k), joint='curve')
+        mascara = mascara.resize((1254, 672 - alta), Image.LANCZOS)
+    else:
+        mascara = Image.new('L', (1254, 45), 255)
+        for x in range(1254):
+            mascara.paste(barrote(x), (x, 7, x + 1, 31))
     for ruta in VIA:
-        tira = Image.open(ruta).convert('RGB').crop((0, 627, 1254, 672))
+        tira = Image.open(ruta).convert('RGB').crop((0, alta, 1254, 672))
         tira.putalpha(mascara)
         tira.save(ruta.replace('.webp', '-baranda.webp'), quality=80, alpha_quality=90, method=6)
     print('baranda')
