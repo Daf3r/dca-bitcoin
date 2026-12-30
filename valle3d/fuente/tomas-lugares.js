@@ -6,6 +6,8 @@ export const CASAS = [{ de: [-77.1, 2.4, 77.9], hace: 'sale' }, { de: [-72, 2, 8
 export const LLEGAN = [-39, 3.4, 101];
 /** Y dónde acaba: la plaza entera, con los techos de atrás y el humo de sus cocinas. */
 export const TECHOS = [-36, 5.4, 97];
+/** «El valle sale de la neblina»: las casas de atrás, con ella metida entre una y otra. */
+export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
 /** «La luna en el lago»: desde dónde se ven, sin nada en medio, ella y su reflejo. */

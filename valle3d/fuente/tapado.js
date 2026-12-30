@@ -2,12 +2,15 @@
 // treinta centímetros, dónde empieza y dónde acaba lo que hay encima del suelo. Se mira lo que hay hoy: la carpa, el nacimiento o lo que se añada mañana entra sin apuntarlo en ningún lado.
 import * as T from 'three';
 import { altura, enLargo, largos } from './terreno.js';
+import { paso } from './util.js';
 
 const { hypot, max, min, sin, PI, tan } = Math;
 /** Lo que abarca: de aquí a allá, en metros, y en cuántos cuadritos. */
 const X0 = -96, X1 = 84, Z0 = -34, Z1 = 146, N = 576, PASO = (X1 - X0) / N;
 /** Lo más bajo que esto no estorba: una banca, unas flores, la tarima. */
 const BAJO = 1.15;
+/** Y hasta dónde se busca lo bajo que hay que pasar por encima (816). */
+const LEJOS_BAJO = 3.6;
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
 const CADA = 900, PARTES = 4;
 
@@ -144,10 +147,18 @@ function delAire(/** @type {any} */ v) {
     const b = (j * N + i) * 2;
     return y > sitio[b] - aire && y < sitio[b + 1] + aire;
   }
-  /** (816) A qué altura acaba lo que haya ahí, si es bajo y se puede pasar por encima (una mata, unos cristales); si no hay nada, `-Infinity`. */
-  function cima(/** @type {number} */ x, /** @type {number} */ z, bajo = 3.4) {
-    const i = Math.floor((x - X0) / PASO), j = Math.floor((z - Z0) / PASO), y = sitio && i >= 0 && j >= 0 && i < N && j < N ? sitio[(j * N + i) * 2 + 1] : NaN;
-    return medido && y < llano(x, z, suelo) + bajo ? y : -Infinity;
+  /** (816) A qué altura hay que pasar por ahí para no rozar lo bajo que haya alrededor (una mata, unos cristales); si no hay nada, `-Infinity`. Lo de más lejos cuenta cada vez menos: se empieza a subir antes de llegar. */
+  function encimaDe(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 1.5, bajo = 3.6) {
+    let sube = 0;
+    if (!medido || !sitio) return sube;
+    const i0 = Math.floor((x - X0) / PASO), j0 = Math.floor((z - Z0) / PASO), n = Math.ceil(LEJOS_BAJO / PASO);
+    for (let j = max(0, j0 - n); j <= min(N - 1, j0 + n); j++) for (let i = max(0, i0 - n); i <= min(N - 1, i0 + n); i++) {
+      const alto = sitio[(j * N + i) * 2 + 1], falta = alto + aire - y;
+      if (!(falta > sube)) continue;
+      const a = X0 + (i + 0.5) * PASO, b = Z0 + (j + 0.5) * PASO, d = hypot(a - x, b - z);
+      if (d < LEJOS_BAJO && alto < llano(a, b, suelo) + bajo) sube = max(sube, falta * (1 - paso(1.8, LEJOS_BAJO, d)));
+    }
+    return sube;
   }
   const VUELTA = Array.from({ length: 8 }, (_, i) => [sin((i * PI) / 4), Math.cos((i * PI) / 4)]);
   /** ¿Cabe la cámara ahí, con ese aire alrededor? */
@@ -180,7 +191,7 @@ function delAire(/** @type {any} */ v) {
       }
       return n / 90;
     },
-    cima,
+    encimaDe,
     /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. */
     arco(/** @type {any} */ a, /** @type {any} */ b, /** @type {(q: T.Vector3, u: number) => boolean} */ topa = () => false) {
       const n = Math.ceil(min(60, max(12, a.distanceTo(b) / 1.6))), q = new T.Vector3();

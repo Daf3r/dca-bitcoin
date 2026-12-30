@@ -54,6 +54,7 @@ export function roces() {
     escena,
     /** Le pone a tapado.js su mapa, si lo acaba de rehacer. */
     estorbos(/** @type {any} */ v) {
+      if (!v.tele.mirones?.gente.length) return; // la tele todavía no ha pedido lo que mira a la gente
       for (const o of piezas(escena(v), false)) { const m = o.matrixWorld.elements, l = visto.get(o); if (!l) visto.set(o, [m[12], m[13], m[14]]); else if (Math.hypot(m[12] - l[0], m[13] - l[1], m[14] - l[2]) > 0.3) andan.add(o); }
       const q = v.tele.mirones?.tapa.mapa;
       if (!q || q.l === hecho.puesto) return;

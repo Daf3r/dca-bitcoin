@@ -23,7 +23,7 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 ![Los tres mapas en una ventana de 1697 × 781 y otra de 1697 × 905](../pulido-visual/tele-en-vivo/entrega-5/letrero-1697.jpg)
 
 ## 3. La cámara no se mete en nada y mira a la cara
-- **Un metro de aire**, como poco, con todo: osos, casas, árboles, postes y también las matas y los cristales del suelo. Lo bajo lo pasa por encima y empieza a subir antes (`tapado.js: cima`).
+- **Un metro de aire**, como poco, con todo: osos, casas, árboles, postes y también las matas y los cristales del suelo. Lo bajo lo pasa por encima y empieza a subir antes (`tapado.js: encimaDe`).
 - **El vuelo de ida y el de vuelta** también cuentan: pasan por encima de la gente donde va a estar, no donde está (`actos.js: elArco`, `alVolar`).
 - **La cara se ve al menos dos de cada tres segundos**, y nunca pasan más de cuatro seguidos de espaldas, tapado o fuera del cuadro. Si de ningún lado se le va a ver, la cámara se va con otro antes de que pase.
 - **Quien no hace nada en nueve segundos** se cambia por otro que sí.

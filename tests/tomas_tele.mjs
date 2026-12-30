@@ -51,10 +51,10 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await p.evaluate(async () => { const w = /** @type {any} */ (window), de = (/** @type {string} */ x) => performance.getEntriesByType('resource').map((r) => r.name).find((y) => y.includes(x)); w.__tele = (await import(/** @type {string} */ (de('/tresd.js')))).tele; w.__R = (await import(/** @type {string} */ (de('/estado.js')))).R; });
   await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(async () => { throw new Error(`${nombre}: la tele no abrió (${JSON.stringify(await p.evaluate(() => { const w = /** @type {any} */ (window), v = w.__valle; return [Boolean(w.__tele.toma), w.__R.items?.length, v?.vista, v?.tele.va, performance.now()]; }))}${errores.length ? `; ${errores}` : ''})`); });
   // Hasta que el valle sabe qué estorba y la gente se asentó.
-  await pasan(p, 6);
+  await Promise.race([pasan(p, 6), falla]);
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
-  await pasan(p, 8);
+  await Promise.race([pasan(p, 8), falla]);
   for (const corta of [false, true]) {
     await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; if (c.startsWith('rato:')) w.__tele.rato(c.slice(5)); else w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));
     await p.waitForFunction(() => /** @type {any} */ (window).__valle.vista === 'acto').catch(async () => { throw new Error(`${nombre}: no salió${corta ? ', la segunda vez' : ''} (${JSON.stringify(await p.evaluate(() => { const v = /** @type {any} */ (window).__valle; return [v.vista, v.enPortada, v.tele.va, v.tele.mirones.tomada, v.apagado, document.documentElement.dataset.tvPasea]; }))})`); });

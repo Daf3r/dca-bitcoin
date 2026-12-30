@@ -100,7 +100,7 @@ vec3 conNiebla(vec3 c, vec3 p){
   if (uNeblina > .01) {
     // (669) De la plaza hacia la cámara es un velo a ras del suelo: con la de las casas, a los osos no se les veía el cuerpo.
     float aqui = smoothstep(91.5, 95., p.z), h = max(p.y - mix(1.5*uNeblina + 3.6*uManto, .4 + .8*uManto, aqui), 0.), o = sin(p.x*.11 + uTiempo*.10 + sin(p.z*.17)*1.3)*.5 + sin(p.z*.16 - uTiempo*.07 + p.x*.05)*.5;
-    f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60 + .3*uManto, .46 + .12*uManto, aqui)*smoothstep(8., 60., d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
+    f = max(f, uNeblina*exp(-h*mix(.34, .85, aqui))*(mix(.60 + .3*uManto, .46 + .14*uManto, aqui)*smoothstep(8. - 5.*uManto, 60. - 26.*uManto, d) + .10*smoothstep(90., 170., d))*(1. + .22*o));
   }
   vec3 n = mix(uNiebla, uNieblaSol, pow(max(dot(v, uSolVista), 0.), 6.)*.75);
   return mix(c, n, f);

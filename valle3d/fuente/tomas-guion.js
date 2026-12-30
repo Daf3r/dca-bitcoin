@@ -6,7 +6,7 @@ import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { llegaDesde } from './cede.js';
 import { TOMA } from './gestos.js';
-import { CANCION, CASAS, DUERME, LLEGAN, LUNA, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
+import { CANCION, CASAS, DUERME, HILERA, LLEGAN, LUNA, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
@@ -124,19 +124,25 @@ export const GUION = {
       propia: { s, como: { abarca: 5.8, lente: 38, sur: 2, evita: () => (sale() ? v.escondido : null) }, q: () => { const { ry, v: va } = g.va, p = donde(), k = sale() ? 0 : va; return { s, quien: 'gato', x: p.x, y: p.y, z: p.z, alto: 1.75, g: ry, anda: k, mueve: 0.3, vivo: 1, rumbo: rumbo.set(sin(ry) * k, 0, cos(ry) * k), en: (/** @type {number} */ w) => { const [x, z] = sale() ? BOCA : g.ira(w); return [x, max(z, BOCA[1])]; } }; } },
     };
   },
-  /** El valle sale de la neblina: primero la torre, después los techos, la gente de la plaza y, al final, el valle entero, limpio. Mientras, se levanta lo que se iba a levantar en el rato que sigue. */
+  /** El valle sale de la neblina: la torre, que asoma sola; los techos de las casas, con ella entre una y otra; la plaza, donde la gente anda con ella por las rodillas, y al final el valle entero, limpio. Mientras, se levanta lo que se iba a levantar en el rato que sigue. */
   neblina({ v }) {
     const hay = v.neblina;
     if (!(hay > 0.35)) return null;
+    const [X, Y, Z] = TECHOS;
     return {
-      dura: 46, con: [],
-      // Mientras se vuela hasta aquí sube hasta los aleros; después se levanta delante de uno.
-      cada: (t) => v.adelanta({ neblina: hay * (1 - 0.6 * paso(20, 42, t)), manto: 1 - paso(9, 36, t) }),
+      dura: 50, con: [],
+      // Mientras se vuela hasta aquí sube hasta los aleros; y no se levanta hasta que se ve a la gente.
+      cada: (t) => v.adelanta({ neblina: hay * (1 - 0.6 * paso(36, 48, t)), manto: 1 - 0.3 * paso(20, 30, t) - 0.7 * paso(34, 46, t) }),
       pasos: [
         { t: 0, a: fijo(V(...TORRE)), alto: 15, giro: 0.5, alza: 0.07, corre: -0.16, pega: 3.5 },
-        { t: 12, a: fijo(V(mezcla(TORRE[0], -34, 0.5), 6.4, 88)), alto: 18, giro: 0.3, alza: 0.15, libre: true, firme: true },
-        { t: 24, a: fijo(V(-37, 3.4, 98)), alto: 14.5, giro: 0.12, alza: 0.12, libre: true },
-        { t: 46, a: fijo(V(-12, 13, 66)), alto: 52, giro: 0.06, alza: 0.1, fov: 38, libre: true, firme: true },
+        { t: 9, a: fijo(V(TORRE[0] + 2, TORRE[1] - 0.6, TORRE[2])), alto: 16, giro: 0.42, alza: 0.1, corre: -0.12, libre: true, firme: true },
+        { t: 16, a: fijo(V(...HILERA)), alto: 13, giro: -0.42, alza: 0.2, libre: true, firme: true },
+        { t: 20.5, a: fijo(V(HILERA[0] + 2.5, HILERA[1], HILERA[2])), alto: 13.5, giro: -0.38, alza: 0.2, libre: true, firme: true },
+        // De ahí a la plaza, despacio y por arriba de la iglesia.
+        { t: 26, a: fijo(V(mezcla(HILERA[0], X, 0.45), 5.6, 86)), alto: 19, giro: -0.16, alza: 0.32, fov: 36, libre: true, firme: true },
+        { t: 32, a: fijo(V(X - 2, Y, Z)), alto: 23, giro: 0.04, alza: 0.24, fov: 36, libre: true },
+        { t: 39, a: fijo(V(X + 2, Y, Z)), alto: 24, giro: 0.02, alza: 0.22, fov: 36, libre: true },
+        { t: 50, a: fijo(V(-12, 13, 66)), alto: 52, giro: 0.06, alza: 0.1, fov: 38, libre: true, firme: true },
       ],
     };
   },
