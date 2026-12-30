@@ -1,0 +1,111 @@
+// El mueble, el corte de la montaña y el giro siguen siendo los de la maqueta del Libro.
+// Se añade el frasco sólo al abrir la mesa. Las dos pinceladas de luz son opacas.
+import * as T from 'three';
+import { maqueta as mesa } from '../maqueta.js';
+import { U, mate, RUIDO } from './materiales.js';
+import { Modelo } from './util.js';
+import { CY, CZ, molde, puntoDelFrasco } from './maqueta-corte.js';
+import { verdeLejano } from './verde-lejano.js';
+export * from '../maqueta.js';
+
+function botella() {
+  const puntos = [], caras = [], pasos = 64;
+  for (let i = 0; i < molde.length; i++) {
+    for (let j = 0; j < pasos; j++) {
+      const a = j * Math.PI * 2 / pasos;
+      puntos.push(...puntoDelFrasco(molde[i], a));
+      if (!i) continue;
+      const u = pasos * (i - 1) + j, v = pasos * (i - 1) + (j + 1) % pasos;
+      caras.push(u, v, u + pasos, v, v + pasos, u + pasos);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(puntos, 3));
+  g.setIndex(caras);
+  g.computeVertexNormals();
+  const cristal = new T.Mesh(g, new T.ShaderMaterial({
+    uniforms: { uNoche: U.uNoche },
+    vertexShader: `
+      varying vec3 vN, vP;
+      void main(){
+        vP = position;
+        vN = normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec3 vP, vN;
+      uniform float uNoche;
+      void main() {
+        vec3 V = normalize(cameraPosition - vP), N = normalize(vN);
+        float cara = dot(N, V);
+        // Dos pinceladas paralelas a la botella, que se afinan en los extremos.
+        float x = vP.x;
+        float trazo = min(length(vec2((x + 65.) / 20., (N.y - .8) * 35.)),
+                          length(vec2((x + 33.) / 5., (N.y - .8) * 32.)));
+        bool brillo = trazo < 1. && cara > .3 && N.z > .1;
+        bool pie = abs(x + 114.) < .9 && N.x > -.6 && N.y < .17;
+        float borde = .237 + .072 * smoothstep(107., 150., x);
+        if (cara > borde && !brillo && !pie) discard;
+        vec3 agua = mix(vec3(.035,.32,.36),vec3(.47,.9,.8),smoothstep(.01,.83,cara / borde));
+        vec3 tinte = mix(agua,vec3(.94,1.,.98),brillo ? .87 : .12);
+        gl_FragColor = vec4(tinte * (1. - .56 * uNoche), 1.);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  cristal.name = 'Botella · borde de aguamarina y dos trazos de esmalte';
+  cristal.userData.entera = true;
+  // Se descarta el centro del frasco antes de dibujar el borde. Sin refracción ni otra cámara.
+  cristal.renderOrder = 4;
+  const m = new Modelo(), x = 163;
+  const aro = (u, r, d, c) => m.pon(new T.TorusGeometry(r, d, 7, 42), c, { x: u, y: CY, z: CZ, ry: Math.PI / 2 });
+  aro(145, 20, 1.6, ['#1a7574', '#95d8be']);
+  aro(159, 20, 1, '#67b5a1');
+  aro(166, 21, 3, ['#196d68', '#80d9be']);
+  aro(171, 21, 2.6, ['#3b978c', '#d3f9e7']);
+  aro(168.2, 22.4, 1.45, ['#96541b', '#ffe594']);
+  m.cil(17.8, 19, 22, ['#a46233', '#eab77a'], { x: x + 14, y: CY, z: CZ, rz: -Math.PI / 2, n: 42 });
+  m.cil(19, 18.1, 1.6, '#e8bb81', { x: x + 25.8, y: CY, z: CZ, rz: -Math.PI / 2, n: 42 });
+  // Una rosa de los vientos, grabada en el corte del corcho.
+  aro(189.5, 13.9, .4, '#8f502e');
+  for (let j = 0; j < 8; j++) {
+    const a = Math.PI * j / 4, h = j % 2 ? 6.4 : 12;
+    m.pon(new T.ConeGeometry(1.85, h, 4), j % 2 ? '#a46839' : '#814322',
+      { x: 189.54, y: CY + h * .5 * Math.cos(a), z: CZ + h * .5 * Math.sin(a), rx: a });
+  }
+  const tapon = new T.Mesh(m.geometria(), mate({}, {
+    cabeza: RUIDO,
+    color: `
+      float p = ruido(vMundo.yz * vec2(.72,1.34) + vMundo.x * vec2(1.31,.56));
+      float h = ruido(vMundo.xz * .32 + vMundo.y * .25);
+      if (vMundo.x > 173.) diffuseColor.rgb *= (.78 + .24*h + .29*p) * (1. - .59 * smoothstep(.72,.83,p));
+      else diffuseColor.rgb *= .9 + .22*h;`,
+    brillo: 'if (vMundo.x < 173.) outgoingLight += .33 * pow(max(0., dot(normalize(vViewPosition), normal)), 20.);',
+    seco: true,
+  }));
+  tapon.name = 'Corcho con rosa de los vientos y aro de latón';
+  tapon.castShadow = tapon.receiveShadow = true;
+  tapon.userData.entera = true;
+  return [cristal, tapon];
+}
+
+export function maqueta(op) {
+  const v = mesa(op), { ve, alista } = v, recoge = verdeLejano(op);
+  let puesta = false;
+  function pon() {
+    if (puesta) return;
+    v.grupo.add(...botella());
+    puesta = true;
+  }
+  v.ve = si => {
+    if (si) pon();
+    ve(si);
+    if (si) recoge(v.grupo);
+  };
+  v.alista = compila => {
+    pon();
+    const lista = alista(compila);
+    lista.then(() => recoge(v.grupo), () => {});
+    return lista;
+  };
+  return v;
+}
