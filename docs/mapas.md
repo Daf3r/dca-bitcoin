@@ -92,6 +92,7 @@ Al 30 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`
 | Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | En rama, con telas propias [844] |
 | La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | En rama, con sus colores [840] |
 | El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | En rama [840, 842, 844] |
+| Animales propios del lugar | Los de siempre | Los suyos | Los suyos | En rama: Fluffy, los delfines y las cuatro que anidan [841, 844, 845] |
 | Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
 | Barrido de lo liso | Hecho; queda corregir | Hecho; queda corregir | Hecho; queda corregir | Corregido, en rama [844] |
 | El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |

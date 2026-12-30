@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { carga } from './medidas_3d.mjs';
 
-const { temporada, visitas, visita, donde, PASO, tallaDe, cuerpoDe, posturaSuave, haceLaCria, esElDia, TORTUGAS } = await carga('tortuga', "export { temporada, visitas, visita, donde, PASO } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js'; export { cuerpoDe, posturaSuave } from './anidan.js'; export { haceLaCria } from './cria-dia.js'; export { esElDia } from './cria-rutas.js'; export { TORTUGAS } from './nombres.js';");
+const { temporada, visitas, visita, donde, PASO, quienViene, tallaDe, cuerpoDe, posturaSuave, haceLaCria, esElDia, TORTUGAS } = await carga('tortuga', "export { temporada, visitas, visita, donde, PASO, quienViene } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js'; export { cuerpoDe, posturaSuave } from './anidan.js'; export { haceLaCria } from './cria-dia.js'; export { esElDia } from './cria-rutas.js'; export { TORTUGAS } from './nombres.js';");
 const { PI, abs, cos, hypot, max, min, sin } = Math, ESPECIES = ['golfina', 'prieta', 'carey', 'baule'];
 const vuelta = (/** @type {number} */ a, /** @type {number} */ b) => abs((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI) - PI);
 
@@ -24,6 +24,9 @@ const en = (/** @type {string} */ k) => [...meses[k]].sort((a, b) => a - b).join
 console.log(ESPECIES.map((k) => `${TORTUGAS[k]}: ${en(k)}`).join(' · '), `· la baule, ${noches} noches al año`);
 assert.equal(en('golfina'), '1 2 3 4 5 6 7 8 9 10 11 12'); assert.equal(en('carey'), '4 5 6 7 8 9 10'); assert.equal(en('prieta'), '1 2 3 11 12'); assert.equal(en('baule'), '1 2 11 12');
 assert.ok(noches > 12 && noches < 34, 'la baule viene muy de vez en cuando');
+
+// De mediodía en adelante la app da los segundos en negativo: a esa hora también tienen que salir.
+for (const s of [69400, 69400 - 86400]) assert.equal(quienViene('2027-06-10', 'frente', s, tallaDe)?.k, 'golfina', `a los ${s} s no sale nadie`);
 
 // ── Cómo camina ──
 /** Dónde toca la arena la aleta de adelante: lo mismo que hace el sombreador (piel-de-tortuga.js), en el punto donde se apoya. */

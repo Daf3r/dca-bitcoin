@@ -36,19 +36,21 @@ export function visitas(hoy) {
 
 // ── Por dónde ──
 const senda = (P) => { const c = new T.CatmullRomCurve3(P.map(([x, z]) => new T.Vector3(x, 0, z))), L = c.getLength(), p = new T.Vector3(), t = new T.Vector3(); return { L, en: (d) => { const u = tope(d / L); c.getPointAt(u, p); c.getTangentAt(u, t); return [p.x, p.z, atan2(t.x, t.z)]; } }; };
-/** Sube del mar al nido y vuelve por otro lado. La baule, que es enorme, anida más abajo, lejos de las matas. */
+/** Sube del mar al nido y vuelve por otro lado. Adelante sale por la poza de enfrente y anida donde se la ve en la portada y en la tele: ni el letrero ni el menú le caen encima. La baule, que es enorme, anida más abajo, lejos de las matas. Lo sembrado se aparta de ahí (costa.js: SUBEN). */
 const PLAYAS = {
-  frente: (k) => { const n = { golfina: [24.8, 124], carey: [24.2, 124.4], prieta: [25.2, 124.8], baule: [26.2, 126.6] }[k]; return { nido: n, sube: [[44.5, 152], [39.4, 149.2], [35, 146], [31.4, 141.6], [28.8, 135.6], [mezcla(n[0], 27.6, 0.5), mezcla(n[1], 131.5, 0.55)], n], baja: [n, ...(k === 'baule' ? [[n[0] - 1.3, n[1] + 4.8], [n[0] - 0.7, n[1] + 10]] : [[n[0] - 1.5, n[1] + 3.4], [n[0] - 0.4, n[1] + 9]]), [28.4, 142.4], [33, 148], [38.4, 151.6], [44.5, 154]] }; },
+  frente: (k) => (k === 'baule'
+    ? { nido: [18.2, 128.4], sube: [[5.4, 152], [8.2, 146.6], [11.8, 141.6], [15.6, 136], [18.2, 128.4]], baja: [[18.2, 128.4], [14.9, 131.2], [12.2, 135.8], [9.2, 141.4], [6, 151]] }
+    : { nido: [14.4, 115.6], sube: [[5.4, 151], [8.2, 145.5], [11.4, 141], [15, 136.8], [18.4, 131.5], [20.4, 126], [20.2, 121], [18.2, 117.9], [14.4, 115.6]], baja: [[14.4, 115.6], [16, 118.4], [16.2, 122.5], [16.2, 127.5], [14.2, 133], [11.4, 138], [8.6, 143], [6, 150]] }),
   atras: (k) => ({ nido: [-72.6, -47.6], sube: [[-68.4, -32], [-69, -37.4], [-70.4, -41], [-71.4, -44.4], [-72.6, -47.6]], baja: k === 'baule' ? [[-72.6, -47.6], [-75, -43.4], [-75.4, -38.6], [-73.8, -32]] : [[-72.6, -47.6], [-74.4, -45.2], [-75, -42], [-73.8, -38], [-72.6, -32]] }),
 };
 
 // ── Cómo camina ── La golfina y la carey mueven una aleta y después la otra; la prieta y la baule, las dos a la vez. Por eso cada una deja su huella.
 /** `juntas`: las dos a la vez. `avanza`, metros por paso; `dura`, segundos; descansa `pausa` segundos cada `cada` pasos. `jala`: qué parte del paso empuja. */
 export const PASO = {
-  golfina: { juntas: false, avanza: 0.58, dura: 2.3, cada: 8, pausa: 2.8, jala: 1 },
-  carey: { juntas: false, avanza: 0.68, dura: 2.5, cada: 8, pausa: 3, jala: 1 },
-  prieta: { juntas: true, avanza: 0.90, dura: 3.2, cada: 5, pausa: 3.6, jala: 0.58 },
-  baule: { juntas: true, avanza: 1.42, dura: 4.4, cada: 4, pausa: 4.8, jala: 0.58 },
+  golfina: { juntas: false, avanza: 0.74, dura: 2.3, cada: 8, pausa: 2.8, jala: 1 },
+  carey: { juntas: false, avanza: 0.86, dura: 2.5, cada: 8, pausa: 3, jala: 1 },
+  prieta: { juntas: true, avanza: 1.12, dura: 3.2, cada: 5, pausa: 3.6, jala: 0.58 },
+  baule: { juntas: true, avanza: 1.70, dura: 4.4, cada: 4, pausa: 4.8, jala: 0.58 },
 };
 /** Un paso empieza y acaba parado, y a la mitad va más rápido. */
 const suave = (u) => u - sin(TAU * u) / TAU;
@@ -86,7 +88,9 @@ export function donde(v, t) {
 }
 /** La visita que hay a esa hora en una playa, o la que está por venir en menos de `antes` segundos; con lo que lleva de empezada. Se queda un rato más (`despues`), mientras se borra la huella. */
 export function quienViene(hoy, playa, doce, talla, { antes = 45, despues = 90 } = {}) {
-  for (const q of visitas(hoy)) { if (q.playa !== playa) continue; const v = visita(playa, q.k, talla(q.k)), t = doce - q.de; if (t >= -antes && t < v.T[6] + despues) return { v, t, k: q.k, de: q.de }; }
+  // De mediodía en adelante, la app cuenta los segundos hacia la medianoche que viene: en negativo (dia-3d.js: desdeLasDoce).
+  const seg = ((doce % 86400) + 86400) % 86400;
+  for (const q of visitas(hoy)) { if (q.playa !== playa) continue; const v = visita(playa, q.k, talla(q.k)), t = seg - q.de; if (t >= -antes && t < v.T[6] + despues) return { v, t, k: q.k, de: q.de }; }
   return null;
 }
 export { abs, cos, floor, hypot, max, mezcla, min, paso, PI, round, sin, TAU, tope };

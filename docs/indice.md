@@ -370,6 +370,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [842 · Los corales y la pared de atrás](campamentos/842-los-corales-y-la-pared-de-atras.md): los corales con poros, quién se asoma, **lo que solo se dibuja desde atrás** y las dos cosas raras.
 - [843 · Las caras vivas](campamentos/843-las-caras-vivas.md): **cuándo bosteza y a dónde mira la montaña**, la boca de las dos, Bruma contesta el saludo y qué pasa al tocarlas.
 - [844 · Fluffy con más gestos, y nada liso en la tortuga](campamentos/844-nada-liso-en-la-tortuga.md): el plan del día de Fluffy, los delfines, las seis correcciones de la plaza y **de qué está hecha cada cosa**; cómo dar textura a una pieza de varios colores.
+- [845 · Las cuatro que anidan](campamentos/845-las-cuatro-que-anidan.md): golfina, carey, prieta y baule, **cada una en su temporada y de dónde sale esa fecha**, qué hacen en la playa y cómo se les clava la aleta.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

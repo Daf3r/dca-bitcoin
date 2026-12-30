@@ -35,7 +35,7 @@ function lomoDeCuero(c) {
 
 /** Lo que mide de largo el lomo de cada una, en metros: las tallas de verdad, a la medida de los osos. */
 export const LARGO = { golfina: 0.65, prieta: 0.85, carey: 0.82, baule: 1.58 };
-const AL_VALLE = 3.7;
+const AL_VALLE = 4.74;
 /** A qué tamaño va cada una en el valle. */
 export const tallaDe = (k) => (LARGO[k] * AL_VALLE) / (1.95 * S);
 

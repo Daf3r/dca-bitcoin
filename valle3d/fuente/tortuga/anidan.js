@@ -25,6 +25,8 @@ function cuerpoDe(k) {
 
 // ── Cómo se mueve ── Una postura son veintidós números: las dos aletas de adelante (alza, dobla, gira, sigue), lo que se tuercen, las de atrás, la colita, la cabeza (4) y el cuerpo (cabeceo, ladeo, alto, giro), los párpados, la boca y los ojos (2).
 const NUM = 24;
+/** De noche la luna le da en el lomo y le dibuja la orilla: la playa es grande y oscura, y sin esto no se la encuentra. */
+const DE_LUNA = ' if (uNoche > .01) { float cae = smoothstep(-.15, .95, nw.y); outgoingLight += (diffuseColor.rgb*vec3(.13,.17,.25)*cae + (diffuseColor.rgb*.7 + .10)*vec3(.34,.48,.74)*borde*cae)*uNoche*(1. - brilla); }';
 /** Las de atrás, apoyadas en la arena, y cuando el cuerpo está hundido en su cama. */
 const ATRAS_BAJA = -0.17, ATRAS_CAMA = -0.10;
 /** El peto es abombado: se asienta un poco en la arena, que si no toca solo en el centro y parece que flota. En la medida de su cuerpo. */
@@ -72,15 +74,15 @@ function postura(h, C, k, s, V1) {
   } else if (va === 'hoyo') {
     // El hoyo lo abren las de atrás, por turnos: una entra, saca y tira la arena; después la otra. El cuerpo se ladea hacia la que trabaja.
     const w = q / 3.4, a = Math.floor(w) % 2, v = w - Math.floor(w), baja = rampa(v, 0.02, 0.28, 0.42, 0.6), saca = rampa(v, 0.45, 0.66, 0.72, 0.98), fin = rampa(q, 0, 1.6, NIDO.hoyo - 2, NIDO.hoyo);
-    for (const l of [0, 1]) pon(l, aleta(1.1, larga)); P[10 + a] = ATRAS_CAMA + (-0.24 * baja + 0.46 * saca) * fin; P[11 - a] = ATRAS_CAMA + 0.03 * fin; P[17] = (a ? 1 : -1) * 0.06 * rampa(v, 0, 0.3, 0.6, 1) * fin; P[16] = -0.035 * fin; P[14] = 0.02; P[18] = -HUNDE; P[13] = -0.02; P[20] = 0.22 * fin; P[23] = -0.05 * fin;
+    for (const l of [0, 1]) pon(l, aleta(1.1, larga)); P[10 + a] = ATRAS_CAMA + (-0.24 * baja + 0.46 * saca) * fin; P[11 - a] = ATRAS_CAMA + 0.03 * fin; P[17] = (a ? 1 : -1) * 0.06 * rampa(v, 0, 0.3, 0.6, 1) * fin; P[16] = -0.035 * fin; P[14] = 0.02; P[18] = -HUNDE; P[13] = -0.02; P[23] = -0.05 * fin;
   } else if (va === 'pone') {
-    // Se queda quieta, como dormida con los ojos abiertos: respira hondo, y cada tanto encoge las de atrás.
+    // Se queda quieta, con los ojos cerrados y sonriendo: respira hondo y cada tanto encoge las de atrás. De rato en rato los abre y ve.
     const v = (q % 6.2) / 6.2, ap = rampa(v, 0.1, 0.24, 0.36, 0.6), fin = rampa(q, 0, 3, NIDO.pone - 3, NIDO.pone);
-    for (const l of [0, 1]) pon(l, aleta(1.1, larga)); P[10] = P[11] = ATRAS_CAMA + 0.14 * ap * fin; P[18] = -HUNDE + 0.012 * resp; P[16] = -0.035 + 0.012 * resp; P[13] = -0.02 + (0.10 * rampa(v, 0.62, 0.72, 0.8, 0.94) - 0.05 * ap) * fin; P[20] = 0.22 + 0.24 * fin; P[21] = 0.22 * rampa(v, 0.64, 0.72, 0.78, 0.92) * fin; P[23] = -0.05;
+    for (const l of [0, 1]) pon(l, aleta(1.1, larga)); P[10] = P[11] = ATRAS_CAMA + 0.14 * ap * fin; P[18] = -HUNDE + 0.012 * resp; P[16] = -0.035 + 0.012 * resp; P[13] = -0.02 + (0.10 * rampa(v, 0.62, 0.72, 0.8, 0.94) - 0.05 * ap) * fin; P[20] = rampa(q, 2, 3.2, NIDO.pone - 4, NIDO.pone - 3) * (1 - rampa(q % 19, 13, 13.7, 17, 17.9)); P[21] = 0.22 * rampa(v, 0.64, 0.72, 0.78, 0.92) * fin; P[23] = -0.05;
   } else {
     // Tapa: las de atrás apisonan. La golfina baila, meciéndose de un lado al otro para apretar la arena; las demás la borran tirando arena con las de adelante.
     const fin = rampa(q, 0, 1.6, NIDO.tapa - 2.4, NIDO.tapa), w = q / 1.9;
-    { const b = mezcla(ATRAS_CAMA, ATRAS_BAJA, paso(6, NIDO.tapa - 1, q)); P[10] = b + 0.13 * (1 + sin(w * TAU)) * fin; P[11] = b + 0.13 * (1 - sin(w * TAU)) * fin; } P[18] = -HUNDE * (1 - paso(6, NIDO.tapa - 1, q)); P[20] = 0.22 * (1 - paso(0, 5, q)); P[13] = 0.02;
+    { const b = mezcla(ATRAS_CAMA, ATRAS_BAJA, paso(6, NIDO.tapa - 1, q)); P[10] = b + 0.13 * (1 + sin(w * TAU)) * fin; P[11] = b + 0.13 * (1 - sin(w * TAU)) * fin; } P[18] = -HUNDE * (1 - paso(6, NIDO.tapa - 1, q)); P[13] = 0.02;
     if (k === 'golfina') { const b = q * TAU * 0.62; P[17] = 0.115 * sin(b) * fin; P[18] += 0.10 * abs(cos(b)) * fin * 0.7; P[12] = -0.09 * sin(b) * fin; for (const l of [0, 1]) { const a = aleta(0.9, larga); a[0] += (l ? -1 : 1) * -0.10 * sin(b) * fin; pon(l, a); } } else {
       const c = max(0, q - 9) / 3, v = c - Math.floor(c), jala = tope(v / 0.4), al = sin(PI * tope((v - 0.4) / 0.6)), z = v < 0.4 ? mezcla(1.9, -1.5, paso(0, 1, jala)) : mezcla(-1.5, 1.9, paso(0, 1, (v - 0.4) / 0.6)), k1 = q > 9 ? paso(9, 9.6, q) * paso(NIDO.tapa, NIDO.tapa - 1, q) : 0;
       for (const l of [0, 1]) pon(l, aleta(mezcla(1.1, z, k1), larga, al * k1), 0.4 * al * k1); P[19] = 0.07 * sin(q * 0.5) * fin; P[17] = 0.03 * sin(q * 0.5 + 1) * fin;
@@ -152,8 +154,8 @@ function cama(v, C, suelo) {
     cabezaV: 'attribute vec2 alza; attribute vec3 loma; attribute float lejos; uniform vec3 uCama; varying float vLejos;',
     vertice: 'transformed.y += alza.x*uCama.x + alza.y*uCama.y; vLejos = lejos; vNormal = normalize(normalMatrix*(objectNormal*uCama.x + loma*uCama.y + vec3(0., .05, 0.)));', cabeza: `uniform vec3 uCama; varying float vLejos; ${RUIDO}`,
     // La arena de abajo sale más oscura y fresca; conforme se seca, se pone como la de siempre. Va en terrones, como queda la que se escarba.
-    color: `float te = ruido(vMundo.xz*4.3) + .5*ruido(vMundo.xz*9.7 + 3.), hasta = smoothstep(1., .72, vLejos + .16*(ruido(vMundo.xz*2.7) - .5)), fuerza = clamp(uCama.x + uCama.y, 0., 1.);
-      diffuseColor.rgb *= mix(vec3(.97,.86,.58), vec3(.72,.56,.34), uCama.z*smoothstep(.95, .15, vLejos))*(.80 + .24*te); diffuseColor.a = hasta*fuerza; float alto = .060*te*hasta*fuerza;`,
+    color: `float te = ruido(vMundo.xz*4.3) + .5*ruido(vMundo.xz*9.7 + 3.), hasta = smoothstep(1., .58, vLejos + .20*(ruido(vMundo.xz*2.7) - .5)), fuerza = clamp(uCama.x + uCama.y, 0., 1.);
+      diffuseColor.rgb *= mix(${v.playa === 'atras' ? 'vec3(.86,.72,.43)' : 'vec3(.97,.86,.58)'}, vec3(.72,.56,.34), uCama.z*smoothstep(.95, .15, vLejos))*(.80 + .24*te); diffuseColor.a = hasta*fuerza; float alto = .060*te*hasta*fuerza;`,
     normal: '{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); nm = normalize(nm*max(abs(de), 1e-7) - sign(de)*(dFdx(alto)*r1 + dFdy(alto)*r2)); }',
   }));
   o.receiveShadow = true; o.renderOrder = 2; o.frustumCulled = false; const [t1, , , t4, t5] = v.T, fin = v.T[6];
@@ -183,12 +185,16 @@ export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
   const G = new T.Group(), sitios = [['frente', piso, () => true], ['atras', arena, () => ATRAS.libre()]].map(([playa, suelo, sale]) => ({ playa, suelo, sale, hay: null, toque: -99, G: new T.Group() }));
   for (const q of sitios) { G.add(q.G); if (q.playa === 'atras') q.G.userData.capa = 1; }
   const suelta = (q) => { for (const o of [q.hay.huella.o, q.hay.cama.o, q.hay.tira.o]) { o.geometry.dispose(); o.material.dispose(); o.dispose?.(); } for (const o of [q.hay.ella, q.hay.abajo, q.hay.agua]) o.material.dispose(); q.hay.agua.geometry.dispose(); q.G.clear(); q.hay = null; };
+  /** La arma por partes, una en cada cuadro, para que la pantalla no se detenga: su cuerpo, la huella, la cama y lo demás. */
   const arma = (q, v, k, deUna) => {
-    const C = cuerpoDe(k), P = pose(), ella = new T.Mesh(C.g, pielDe(C.E, P)), hu = huella(v, C, q.suelo), ca = cama(v, C, q.suelo), ti = tirada(v, C, q.suelo), abajo = new T.Mesh(C.g, pielBajoElAgua(C.E, P)), agua = ruedo();
+    if (q.va?.v !== v) q.va = { v, l: [], hace: [() => cuerpoDe(k), ([C]) => huella(v, C, q.suelo), ([C]) => cama(v, C, q.suelo), ([C]) => tirada(v, C, q.suelo)] };
+    do q.va.l.push(q.va.hace[q.va.l.length](q.va.l)); while (deUna && q.va.l.length < 4);
+    if (q.va.l.length < 4) { pide(); return; }
+    const [C, hu, ca, ti] = q.va.l, P = pose(), ella = new T.Mesh(C.g, pielDe(C.E, P, DE_LUNA)), abajo = new T.Mesh(C.g, pielBajoElAgua(C.E, P)), agua = ruedo();
     abajo.renderOrder = 6; abajo.frustumCulled = false; ella.add(abajo); agua.scale.set(C.talla, 1, C.talla);
     ella.castShadow = ella.receiveShadow = true; ella.frustumCulled = false; ella.rotation.order = 'YXZ'; ella.scale.setScalar(C.talla);
     q.G.add(ella, hu.o, ca.o, ti.o, agua); if (q.G.userData.capa) q.G.traverse((o) => o.layers.set(1)); else { abajo.layers.set(1); agua.layers.set(1); }
-    q.hay = { v, k, C, P, ella, abajo, agua, huella: hu, cama: ca, tira: ti }; q.toque = -99;
+    q.hay = { v, k, C, P, ella, abajo, agua, huella: hu, cama: ca, tira: ti }; q.toque = -99; q.va = null;
     if (!deUna) { q.G.visible = false; q.espera = true; compila(q.G.children).then(() => { q.espera = false; pide(); }); }
   };
   const mueve = (s, doce, hoy, deUna = false) => {

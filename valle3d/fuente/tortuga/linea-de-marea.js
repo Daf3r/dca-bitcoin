@@ -1,7 +1,7 @@
 // (830) Hasta dónde subió el mar anoche: dos líneas de sargazo que dan vueltas por la arena de enfrente, con conchas, vidrios de mar, algún madero y una estrella. La arena que queda del lado del agua va mojada (mundo.js: SUELO).
 // Todo es bajito, de menos de un palmo: por aquí se camina, se juega y brota el letrero de la tele.
 import * as T from 'three';
-import { conchaTirada } from './costa.js';
+import { conchaTirada, SUBEN } from './costa.js';
 import { manta, MAR, tronco } from './piezas-mar.js';
 import { NIDO } from './pozas.js';
 import { lejosDelCamino } from './terreno.js';
@@ -28,7 +28,7 @@ function sargazo(m, az, s) {
 }
 /** `suelo(x, z)`, lo alto de la arena; `m`, un modelo que ya sabe qué le toca (vida-playa.js). */
 export function lineaDeMarea(m, suelo) {
-  const az = semilla(818), concha = conchaTirada(), en = (x, z, o, f) => { const y = suelo(x, z); if (y > 0.24 && y < 1.4 && lejosDelCamino(x, z) > 2 && !(Math.abs(x - NIDO[0]) < 3.4 && Math.abs(z - NIDO[1]) < 2.4)) m.en({ x, z, ...o, y: y + (o.y ?? 0) }, f); };
+  const az = semilla(818), concha = conchaTirada(), en = (x, z, o, f) => { const y = suelo(x, z); if (SUBEN.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) return; if (y > 0.24 && y < 1.4 && lejosDelCamino(x, z) > 2 && !(Math.abs(x - NIDO[0]) < 3.4 && Math.abs(z - NIDO[1]) < 2.4)) m.en({ x, z, ...o, y: y + (o.y ?? 0) }, f); };
   LINEAS.forEach((por, k) => {
     for (let x = k ? -7 : -78; x < 72; x += k ? 1.7 + az() * 1.8 : 0.95 + az() * 1.0) {
       // Va en montoncitos con huecos entre uno y otro; la de arriba está más rota: a trechos ya se la llevó el viento.
@@ -39,6 +39,6 @@ export function lineaDeMarea(m, suelo) {
     }
   });
   // Los maderos que trajo, y dos estrellas.
-  for (const [x, dz, ry, L, r, sem] of [[27.6, -0.7, 0.18, 2.4, 0.24, 3], [-19.4, 0.5, -0.25, 1.9, 0.2, 7], [57.4, -0.4, 0.3, 2.1, 0.22, 5], [-62.4, 0.2, 0.12, 1.7, 0.18, 9], [16.8, 0.9, -0.5, 1, 0.11, 6]]) en(x, LINEAS[0](x) + dz, { y: r * 0.5, ry }, () => tronco(m, [[-L, 0.02, 0], [-L * 0.3, r * 0.4, 0.12], [L * 0.4, r * 0.25, -0.08], [L, r, 0.1]], r, { n: 7, nudos: 2, sem, c: ['#8f7a63', '#c9b394'] }));
+  for (const [x, dz, ry, L, r, sem] of [[27.6, -0.7, 0.18, 2.4, 0.24, 3], [-19.4, 0.5, -0.25, 1.9, 0.2, 7], [57.4, -0.4, 0.3, 2.1, 0.22, 5], [-62.4, 0.2, 0.12, 1.7, 0.18, 9]]) en(x, LINEAS[0](x) + dz, { y: r * 0.5, ry }, () => tronco(m, [[-L, 0.02, 0], [-L * 0.3, r * 0.4, 0.12], [L * 0.4, r * 0.25, -0.08], [L, r, 0.1]], r, { n: 7, nudos: 2, sem, c: ['#8f7a63', '#c9b394'] }));
   for (const [x, dz, s, c] of [[7.6, 1.2, 0.34, '#ff8a4c'], [33.4, 1.4, 0.3, '#e8607a']]) en(x, LINEAS[0](x) + dz, { y: 0.02, ry: x, s }, () => estrella(m, c));
 }
