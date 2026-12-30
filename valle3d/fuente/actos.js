@@ -361,7 +361,7 @@ export function actos(v) {
         // El rato del cachorrito es suyo hasta el final. (816)
         const suyo = quien === de && de === 'peluche';
         const luego = quieto && !suyo ? deAlLado(s, clase).filter((w) => w.anda < 0.4).sort((x, z) => z.mueve - x.mueve)[0] : null;
-        const sigue = acompana(v, { tapa, nota, camara, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo, seVa: v.seVa, otros: (/** @type {any} */ s1) => (suyo ? [] : deAlLado(s1, clase, v.seVa(s1) < 30 ? 4 * AL_LADO : AL_LADO)).filter((w) => w.mueve > 0.2 || w.anda > 0.3) }, s, { luego: luego?.s, quieto, vuela, lleva });
+        const sigue = acompana(v, { tapa, nota, camara, deFaroles, pantalla: enPantalla, mira, gente: () => gente, suyos: (/** @type {any} */ x, /** @type {any} */ z) => (c.get(x) ?? '') === (c.get(z) ?? ''), globo, seVa: v.seVa, otros: (/** @type {any} */ s1) => (suyo ? [] : deAlLado(s1, clase, v.seVa(s1) < 30 ? 4 * AL_LADO : AL_LADO)).filter((w) => w.mueve > 0.2 || w.anda > 0.3) }, s, { luego: luego?.s, quieto, vuela, lleva });
         const mal = await aRatos(sigue.elige(), v);
         probados.push([quien, mal]);
         if (mal < 2.8) return { id: `rato:${quien}`, clase, viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, quienes: [s], con: [quien], sigue, dura: lleva ? /** @type {any} */ (carta).va - 2 - v.reloj : quieto ? (luego ? DURA_DOS : suyo ? DURA_SUYO : DURA_UNO) : DURA, en: () => (vuela ? max(0, v.despega - 5) : empieza(s)) };

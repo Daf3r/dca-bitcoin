@@ -140,7 +140,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       n += encima(p, van, 1.6) * 5 + tapan(p, C, van) * (1.4 + min(1, sinCara * 0.4)) + espalda(p, x, z, vuelto(q, w)) * (1 + min(1, sinCara * 0.4));
       if (w > ANTES) break; // de más lejos, solo la gente
       // De alguien bajito, lo que le queda por encima también estorba: a ras de suelo no se sabe qué hay.
-      n += (tapa.libre(p, 1.6) ? 0 : 6) + (1 - min(tapa.ve(p, { ...q, x, z }), tapa.ve(p, { ...q, x, y: q.y + q.alto * 0.4, z }))) * 5 + (tapa.bajoTecho(p) ? 3 : 0) + tapa.cerca(F, as, min(13, p.distanceTo(C) - 1.2)) * 6; // la cara también; lo de atrás no estorba
+      n += (tapa.libre(p, 1.6) ? 0 : 6) + (1 - min(tapa.ve(p, { ...q, x, z }), tapa.ve(p, { ...q, x, y: q.y + q.alto * 0.4, z }))) * 5 + (tapa.bajoTecho(p) ? 3 : 0) + tapa.cerca(F, as, min(13, p.distanceTo(C) - 1.2)) * 6 + m.deFaroles(F, as, p.distanceTo(C)) * 1.2; // la cara también; lo de atrás no estorba
       if (!w) {
         n += nota(F, as, [q]);
         // De qué lado se le ha visto la cara más rato, a él y, algo menos, a los que juegan con él.
@@ -213,7 +213,7 @@ export function acompana(v, m, s, { luego = null, quieto = false, vuela = false,
       }
       if (q && dt && !abre0 && !vuela && !lleva) {
         const { p } = toma(c, giro, alza);
-        sinCara = espalda(p, q.x, q.z, q.g) < 0.75 && tapa.ve(p, { ...q, y: q.y + q.alto * 0.4 }) > 0.4 && tapan(p, aqui(), m.gente()) < 0.5 ? max(0, sinCara - 3 * dt) : sinCara + dt;
+        sinCara = espalda(p, q.x, q.z, q.g) < 0.4 && tapa.ve(p, { ...q, y: q.y + q.alto * 0.4 }) > 0.4 && tapan(p, aqui(), m.gente()) < 0.5 ? max(0, sinCara - 3 * dt) : sinCara + dt;
         sinHacer = q.mueve > 0.2 || q.anda > 0.3 ? 0 : sinHacer + dt;
         // A cada uno se le mira de varios lados: se va uno al que se le vea la cara, y de una vez a ese lado.
         const l = m.otros(s), i = turno++ % (max(1, l.length) * DE_LADO.length), w = l[(i / DE_LADO.length) | 0];

@@ -104,7 +104,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
               const deEl = todos.filter((/** @type {any} */ k) => ahora.includes(k.g.quien)).map((/** @type {any} */ k) => {
                 const f = caja(k.g, 0.62, 0.98, 0.2), x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
                 if (f.x0 < -1 || f.x1 > 1 || f.y0 < -1 || f.y1 > 1) return 'f';
-                if (Math.cos(k.g.g - Math.atan2(c[0] - k.g.x, c[2] - k.g.z)) < -0.17) return 'e';
+                if (Math.cos(k.g.g - Math.atan2(c[0] - k.g.x, c[2] - k.g.z)) < 0) return 'e';
                 if (todos.some((/** @type {any} */ o1) => o1.g !== k.g && o1.q.l < f.l - 0.5 && x > o1.q.x0 && x < o1.q.x1 && y > o1.q.y0 && y < o1.q.y1)) return 't';
                 return v.tele.mirones.tapa.ve(w.__cam.position, { ...k.g, y: k.g.y + k.g.alto * 0.4 }) > 0.4 ? '#' : 'c';
               }), se = deEl.includes('#') ? '#' : (deEl[0] ?? '-');

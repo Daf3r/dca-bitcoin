@@ -21,7 +21,7 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 - Mientras la cámara pasea, se hunde: pasaría pegada a él.
 - Cuando la montaña crece, el valle nuevo lo pone en el mismo claro que el viejo. En el fundido se ven los dos a la vez, y serían dos letreros.
 
-![Los tres mapas en una ventana de 1697 × 781 y otra de 1697 × 905](../pulido-visual/tele-en-vivo/entrega-5/letrero-1697.jpg)
+![Los tres mapas en una ventana de 1697 × 781 y otra de 1697 × 905](../pulido-visual/tele-en-vivo/entrega-5/letrero-1697.webp)
 
 ## 3. La cámara no se mete en nada y mira a la cara
 - **Un metro de aire**, como poco, con todo: osos, casas, árboles, postes y también las matas y los cristales del suelo. Lo bajo lo pasa por encima y empieza a subir antes (`tapado.js: encimaDe`).
