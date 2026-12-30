@@ -75,7 +75,8 @@ try {
           const l = document.createElement('canvas'); // uno por vez: al irse, el valle suelta su tarjeta
           document.body.append(l);
           const v = await V.montar(l, { caja: () => [320, 180], hora, vista: 'portada', t: 0, foto: true, fijo: true, dia: { ...otroDia(f, h), deUna: true } });
-          for (const t of [6, 7]) { v.cuadro({ t }); n++; }
+          // (856) También desde la cumbre y desde el agua, que tienen piezas suyas: las dunas de la tortuga no se pintaban y nadie miraba hacia allá.
+          for (const q of [{ t: 6 }, { t: 7 }, { t: 8, arriba: 1 }, { t: 9, arriba: 1 }, { t: 10, p: [-94, 5.6, -25], o: [-42, 10.4, -62], fov: 55 }, { t: 11, p: [40, 30, -150], o: [10, 20, 0], fov: 50 }]) { v.cuadro(q); n++; }
           v.destruye(); l.remove();
         }
         return n;

@@ -26,5 +26,9 @@ La cabaña de troncos con techo rojo de tres postales por fecha y del libro de f
 ## Las pruebas
 Con `MAPA=tortuga` o `MUNDO=tortuga` corren y pasan `plaza_sin_taparse`, `los_rotulos`, `los_cinco_se_ven`, `los_paseos`, `pelicula_3d`, `tele_3d` y `valle_3d`. A cuatro les faltaba saber algo de este mapa: el portal es una concha redonda y no un techo de dos aguas, aquí no hay guardianes que esperar, las salinas ocupan el lugar de la milpa y hay unos letreros más.
 
+`arrancan_los_mapas` pinta ahora los cuatro mapas también desde la cumbre y desde el agua: con la versión de antes falla por las dunas, y con esta pasa.
+
+Y una regla para filmar a saltos: quien se muda de sitio camina con el tiempo que pasa, no con la hora. Si la filmadora brinca dos minutos sin vivirlos, los del pueblo salen encimados aunque en la app no lo estén. Antes de cada cuadro hay que dejarlos llegar.
+
 ## Se queda como está
 - En el correo, el cartero saca una botella con mensaje y el de la camisita recibe un sobre. Dura un instante.
