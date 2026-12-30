@@ -43,7 +43,7 @@ export const malecon = hecho('estrella', function malecon(m, x0, x1, alto, z) {
 export function maquinaDeMar(m) {
   m.en({ x: 1.99, y: 0.98, ry: PI / 2 }, () => abanico(m, 0.82, [MAR.coral, MAR.cal], { ancho: 1.15 }));
   for (const l of [-1, 1]) {
-    salvavidas(m, -1.3, 1.28, 0.74 * l, 0.3); for (let i = 0; i < 6; i++) m.en({ x: -0.42 + i * 0.4, y: 0.86, z: 0.6 * l, rz: PI, ry: l > 0 ? 0 : PI }, () => m.pon(...conchita(i % 2 ? MAR.rosa2 : MAR.cal), { s: 0.36 }));
+    salvavidas(m, -0.92, 1.24, 0.72 * l, 0.27);
   }
 }
 export const salvavidas = (m, x, y, z, r) => { for (let i = 0; i < 8; i++) m.pon(new T.TorusGeometry(r, r * 0.27, 6, 4, ARO / 8), i % 2 ? MAR.cal : MAR.coral, { x, y, z, rz: (i / 8) * ARO }); };

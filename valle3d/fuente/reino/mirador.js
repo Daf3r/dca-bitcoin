@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { oso } from './osos.js';
 import { mate } from './materiales.js';
+import { PROPIOS } from './lumbres.js';
 import { paso } from './util.js';
 import { balcon } from './balcon.js';
 import { ACTOS } from './actos-mirador.js';
@@ -153,6 +154,10 @@ export function mirador() {
     return nuevo;
   }
   function ubica(aspecto) {
+    situa(aspecto);
+    PROPIOS.uTarima.value.set(centro.x, centro.y, centro.z, grupo.rotation.y); // sus faroles alumbran a quien actúa (lumbres.js)
+  }
+  function situa(aspecto) {
     // (792) A lo ancho flota a la derecha del castillo: a la izquierda va el
     // saldo, y con más cifras llegaría hasta ella. En vertical el saldo queda
     // arriba y su sitio es el de siempre. Los vuelos hasta «Tú» le pasan a

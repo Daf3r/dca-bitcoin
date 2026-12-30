@@ -2,7 +2,8 @@
 // (mundos.mjs); las piezas comunes están en camino.js.
 import { esDe } from './texturas.js';
 import * as T from 'three';
-import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, puente, repisa } from './camino.js';
+import { baranda, puente } from './mirador-alto.js';
+import { banderas, barrido, brillo, cabana, NARANJA, NEVADA, repisa } from './camino.js';
 import { mate, NIEBLA, U } from './materiales.js';
 import { camino, rellanos } from './terreno.js';
 import { Modelo, paso } from './util.js';
@@ -114,6 +115,7 @@ export function refugios() {
   repisa(m, mi, 3.1, 2.75);
   const sale = camino.reduce((a, q) => { const d = Math.hypot(q.p.x - mi.x, q.p.z - mi.z) + Math.abs(q.p.y - mi.y) * 1.5; return d < a[0] ? [d, q] : a; }, [1e9])[1], hacia = new T.Vector3(mi.x - sale.p.x, 0, mi.z - sale.p.z).normalize();
   puente(m, sale.p.clone().addScaledVector(hacia, 1.35).setY(sale.p.y + 0.15), new T.Vector3(mi.x, mi.y + 0.2, mi.z).addScaledVector(hacia, -2.7));
+  baranda(m, mi, hacia);
   const malla = new T.Mesh(m.geometria(), mate()), vidrio = new T.Mesh(v.geometria(), brillo({ vertexColors: true }));
   malla.castShadow = malla.receiveShadow = true;
   return { malla, vidrio, halos: ha, banderas: banderas(b) };

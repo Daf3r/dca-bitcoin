@@ -1,5 +1,6 @@
 // (830) Lo sembrado de la montaña tortuga: lo que crece en la arena. Los pinos son palmeras; los árboles redondos, uvas de playa; las matas, bejuco que corre por el suelo; los juncos, mangles con sus zancos;
 // y entre el zacate de duna hay conchas en vez de flores. Toma el lugar de ../flora-suya.js: dónde cae cada cosa lo sigue diciendo vegetacion.js. Las formas están en costa.js y matas-mar.js.
+import './aparte.js'; // (876) primero: el tren lo pide mientras se arman los lugares de los tres, y si no, se dan la vuelta sin haber empezado
 import * as T from 'three';
 import { ARBOLES } from './arboles-suyos.js';
 import { conchaTirada, GRADAS, magueyGordo, mangle, mataDeLirios, monteDeUva, peinado, piedraCerebro, piedraDeCoral, pilotes, rinonina, uvaBaja, zacate } from './costa.js';

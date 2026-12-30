@@ -5,3 +5,5 @@ export const CAMISA = '#c8513c', MANGAS = ['#c8513c', '#c8513c'];
 export const gala = (_m) => {};
 /** Lo que se enciende de noche, puesto donde está él: aquí, nada. */
 export const luzDelEspantajo = () => null;
+/** Si está puesto: con él se va también lo que alumbra. */
+export const enPie = (_si) => {};

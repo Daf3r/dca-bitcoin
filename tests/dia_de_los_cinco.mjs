@@ -33,7 +33,7 @@ const piezas = async mundo => {
   const { outputFiles } = await build({
     stdin: {
       contents:
-        "export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { HOLA,MIRAS,RATOS,TABLADO } from './tres-lugares.js';export { Modelo } from './util.js';export { CLAROS } from './visitas.js';export { paloSeco } from './prado.js';",
+        "import './aparte.js';export * as T from 'three';export { tres } from './tres.js';export { planDelDia } from './tres-plan.js';export { compania, visten } from './peluche.js';export { llegan } from './osos.js'; export { juegos } from './los-juegos.js';export { SILLA,SUELO } from './peluche-paso.js';export { HOLA,MIRAS,RATOS,TABLADO } from './tres-lugares.js';export { Modelo } from './util.js';export { CLAROS } from './visitas.js';export { paloSeco } from './prado.js';",
       resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)),
     },
     write: false,

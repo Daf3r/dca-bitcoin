@@ -4,6 +4,7 @@ import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { siembra } from './borde-del-prado.js';
 import { mate } from './materiales.js';
+import { SE_QUEDA } from './pasto-bajo.js';
 import { Modelo, semilla } from './util.js';
 
 // (792) El letrero de la tele se planta en medio del jardín. Mientras está
@@ -23,9 +24,11 @@ export const GUARDA = `uniform vec2 uGuarda; uniform vec3 uTramos;
 function cortes(g, ideales) {
   const p = g.attributes.position,
     ix = g.index.array,
+    raiz = g.attributes.raiz,
     hay = new Int32Array(1202);
   const casilla = (x) => Math.min(1200, Math.max(0, Math.floor((x + 60) * 10)));
   for (let i = 0; i < ix.length; i += 3) {
+    if (raiz.getX(ix[i]) > SE_QUEDA) continue; // lo bajito no se guarda: no cuenta
     const [a, b, c] = [p.getX(ix[i]), p.getX(ix[i + 1]), p.getX(ix[i + 2])];
     hay[casilla(Math.min(a, b, c))]++;
     hay[casilla(Math.max(a, b, c)) + 1]--;
@@ -160,11 +163,12 @@ export function bordeDelPrado(piso, raices) {
       {
         cabezaV: `attribute float raiz; varying float vEncanto; ${GUARDA}`,
         vertice: `vEncanto = raiz > 5. ? 0. : raiz;
+      bool queda = raiz > ${SE_QUEDA.toFixed(1)}; // el pasto bajo (pasto-bajo.js)
       if (raiz > 5.) {
-        float h = max(0.,transformed.y - (raiz-10.));
+        float h = max(0.,transformed.y - (queda ? raiz-${(SE_QUEDA + 10).toFixed(1)} : raiz-10.));
         transformed.x += .066*h*h*sin(uTiempo*1.28+transformed.z*.37+transformed.x*.67);
       }
-      transformed.y -= ${HONDO.toFixed(1)}*guardado(position.x);`,
+      transformed.y -= queda ? 0. : ${HONDO.toFixed(1)}*guardado(position.x);`,
         cabeza: 'varying float vEncanto;',
         brillo: `if (vEncanto > .1) {
       float paso = .5+.5*sin(vMundo.x*.41 - uTiempo*1.36);

@@ -21,7 +21,7 @@ const rubor = (m, x, y, z, giro, r = 3.6) => m.sin(() => bola(m, RUBOR, x, y, z,
 const linea = (m, l, r, c = TINTA) => m.sin(() => m.tubo(l, r, c, { n: 6, tramos: l.length * 4 }));
 /** Una hoja plana y con cuerpo: plumas, alas, orejas. `perfil` da el medio ancho a lo largo, de 0 a 1. */
 export function hoja(m, largo, perfil, grueso, color, o = {}) {
-  const n = o.n ?? 12, k = 10, p = [], ix = [], w = tabla(perfil);
+  const n = o.n ?? 12, k = o.k ?? 10, p = [], ix = [], w = tabla(perfil);
   for (let i = 0; i <= n; i++) for (let j = 0; j < k; j++) {
     const v = i / n, a = (j / k) * 6.2832, r = Math.max(0.02, w(v));
     p.push(Math.cos(a) * r, v * largo, Math.sin(a) * grueso * Math.sqrt(Math.min(1, r / (o.lleno ?? 5))) + (o.dobla ?? 0) * v * v * largo);

@@ -3,6 +3,7 @@
 // Son trozos de sombreador para suelo.js (`SUELO`): solo color, ni un triángulo.
 import { GRIETA } from './arroyo-alto.js';
 import { CUMBRE_VIVA } from './cumbre-viva.js';
+import { OESTE } from './ladera-oeste.js';
 import { SUELO_VIVO } from './laguna-viva.js';
 
 export const SUELO_LADERA = {
@@ -65,6 +66,7 @@ export const SUELO_LADERA = {
         vec2 f = P.xz*2.6, id = floor(f), r = azar2(id); float cu = (1. - smoothstep(.09, .24, max(fwidth(f.x), fwidth(f.y))))*smoothstep(.53, .60, fbm(P.xz*.30 + 60.))*smoothstep(12., 7., P.y);
         if (cu > .01) c = mix(c, r.y > .72 ? vec3(.95,.80,.25) : vec3(.94,.94,.88), cu*en*(1. - al)*step(.72, r.x)*smoothstep(.13, .08, length(fract(f) - .5 - (r - .5)*.6))*(1. - .8*uSeca));
       }
+${OESTE}
       ${SUELO_VIVO.encima.replace('float mojada = 0.;', '')}`,
   capa: 'if (roca <= .5 && nieve <= .5 && max(pedrero, pisada) > .5) capaS = CAPA_TIERRA;',
 };

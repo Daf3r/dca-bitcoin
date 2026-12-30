@@ -11,7 +11,7 @@ import { alMolino } from './orilla-mundo.js';
 import { follaje, hojasMate, mata, puerta } from './pueblo.js';
 import { cabina, estacion, torre } from './teleferico.js';
 import { tela, viste } from './tinta.js';
-import { maquina, vagon } from './tren.js';
+import { tren as elTren } from './tren.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tope } from './util.js';
 import { pino, redondo } from './vegetacion.js';
 
@@ -343,14 +343,14 @@ function tren(m, v, G) {
   luces(m, v, Array.from({ length: 12 }, (_, i) => [X - 5.9 + i * 1.07, H + 0.02, Z + 0.93]), 0.24, 0.3);
   let a = X + 2.6;
   const E = 0.64;
-  for (const [i, [pm, pv, l]] of [maquina(), vagon('#e0563a', '#8f2f2a'), vagon('#1f8f8c', '#155f66')].entries()) {
-    const g = new T.Group();
-    g.add(malla(pm), malla(pv, true));
+  const { taller } = elTren().userData; taller.fino();
+  for (const [i, [g]] of taller.piezas.slice(0, 3).entries()) { // (876) el de este mapa, tal como anda por el puente
+    g.visible = true; g.traverse((o) => { o.layers.set(0); }); g.remove(g.children[3]);
     g.scale.setScalar(E);
     g.position.set(a, H + 0.37, Z);
     g.userData.actor = 'tren';
     G.add(g);
-    a -= i ? l * E : 4.72 * E;
+    a -= (i ? 4.75 : 4.72) * E;
   }
   // El humo, hacia atrás.
   const h = new Modelo();

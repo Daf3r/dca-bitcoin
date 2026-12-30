@@ -21,7 +21,7 @@ const mazorca = (m, o, seca) => m.en(o, () => {
 /** Una mata de maíz en la etapa que toca, de unos 3 m cuando ya jilotea. */
 export function maiz(etapa) {
   const m = new Modelo(), seca = etapa === 'doblada' || etapa === 'tapisca', verde = ['#4b8f3a', '#86bf4e'], paja = ['#b98f4d', '#e2c27c'];
-  const hojas = (n, y0, y1, largo, color) => { for (let i = 0; i < n; i++) hoja(m, largo * (1 - i * 0.05), HOJA, 0.02, color, { x: 0, y: y0 + ((y1 - y0) * i) / Math.max(1, n - 1), z: 0, ry: i * 2.5 + 0.4, rx: 0.62, dobla: 0.95, lleno: 0.1, n: 8 }); };
+  const hojas = (n, y0, y1, largo, color) => { for (let i = 0; i < n; i++) hoja(m, largo * (1 - i * 0.05), HOJA, 0.02, color, { x: 0, y: y0 + ((y1 - y0) * i) / Math.max(1, n - 1), z: 0, ry: i * 2.5 + 0.4, rx: 0.62, dobla: 0.95, lleno: 0.1, n: 7, k: 6 }); };
   if (etapa === 'siembra') {
     m.tubo([[0, -0.1, 0], [0.01, 0.2, 0], [0, 0.42, 0.01]], 0.045, '#7fb94c', { n: 6, tramos: 4 });
     hojas(4, 0.12, 0.4, 0.62, verde);
@@ -29,7 +29,7 @@ export function maiz(etapa) {
     m.tubo([[0, -0.1, 0], [0.03, 1.2, 0], [0, 2.5, 0.02]], 0.06, '#6da545', { n: 7, tramos: 6 });
     hojas(8, 0.35, 2.25, 1.1, verde);
     // La espiga, arriba, y dos jilotes.
-    for (let i = 0; i < 5; i++) m.tubo([[0, 2.45, 0], [Math.cos(i * 1.257) * 0.07, 2.75, Math.sin(i * 1.257) * 0.07], [Math.cos(i * 1.257) * 0.22, 2.98, Math.sin(i * 1.257) * 0.22]], 0.024, '#f0c65a', { n: 5, tramos: 5 });
+    for (let i = 0; i < 5; i++) m.tubo([[0, 2.45, 0], [Math.cos(i * 1.257) * 0.07, 2.75, Math.sin(i * 1.257) * 0.07], [Math.cos(i * 1.257) * 0.22, 2.98, Math.sin(i * 1.257) * 0.22]], 0.024, '#f0c65a', { n: 4, tramos: 3 });
     m.tubo([[0, 2.45, 0], [0, 3.12, 0]], 0.026, '#f0c65a', { n: 5, tramos: 2 });
     mazorca(m, { x: 0.05, y: 1.25, z: 0.04, rz: -0.38, ry: 0.4 });
     mazorca(m, { x: -0.05, y: 1.62, z: 0.02, rz: 0.4, ry: -0.5 });
@@ -37,7 +37,7 @@ export function maiz(etapa) {
     // Doblada: la caña se quiebra a media altura y la mazorca queda boca abajo, para que no le entre el agua.
     m.tubo([[0, -0.1, 0], [0.02, 0.8, 0], [0, 1.52, 0]], 0.058, '#c39a55', { n: 7, tramos: 5 }).tubo([[0, 1.5, 0], [0.2, 1.62, 0.02], [0.44, 1.3, 0.04], [0.52, 0.86, 0.05]], 0.045, '#cda664', { n: 7, tramos: 8 });
     hojas(4, 0.3, 1.25, 0.85, paja);
-    for (const [x, y, a] of [[0.3, 1.55, 2.2], [0.46, 1.2, 2.7]]) hoja(m, 0.72, HOJA, 0.02, paja, { x, y, z: 0.04, rz: -a, dobla: 0.2, lleno: 0.1, n: 8 });
+    for (const [x, y, a] of [[0.3, 1.55, 2.2], [0.46, 1.2, 2.7]]) hoja(m, 0.72, HOJA, 0.02, paja, { x, y, z: 0.04, rz: -a, dobla: 0.2, lleno: 0.1, n: 6, k: 6 });
     mazorca(m, { x: 0.4, y: 1.36, z: 0.09, rz: -2.85 }, etapa === 'tapisca');
     if (etapa === 'doblada') mazorca(m, { x: 0.04, y: 1.05, z: 0.06, rz: -2.6, ry: 1.2 }, true);
   }
@@ -61,7 +61,7 @@ export function tierra(etapa, tonos) {
   // El zacate se mete por la orilla.
   for (let i = 0; i < 46; i++) {
     const a = i * 0.1366 + az() * 0.1, c = Math.cos(a), n = Math.sin(a), r = (Math.abs(c / (an / 2 + 0.4)) ** 5 + Math.abs(n / (al / 2 + 0.3)) ** 5) ** -0.2;
-    pon(c * r, n * r, () => { for (let k = 0; k < 4; k++) hoja(m, 0.34 + az() * 0.3, [[0, 0.03], [0.4, 0.05], [1, 0]], 0.015, k % 2 ? '#5fa84e' : '#7cba57', { x: (az() - 0.5) * 0.34, y: -0.04, z: (az() - 0.5) * 0.2, ry: az() * 6.28, rx: 0.25 + az() * 0.3, dobla: 0.25, lleno: 0.1, n: 5 }); });
+    pon(c * r, n * r, () => { for (let k = 0; k < 4; k++) hoja(m, 0.34 + az() * 0.3, [[0, 0.03], [0.4, 0.05], [1, 0]], 0.015, k % 2 ? '#5fa84e' : '#7cba57', { x: (az() - 0.5) * 0.34, y: -0.04, z: (az() - 0.5) * 0.2, ry: az() * 6.28, rx: 0.25 + az() * 0.3, dobla: 0.25, lleno: 0.1, n: 4, k: 5 }); });
   }
   // El ayote crece entre el maíz: guía, hojas anchas y su fruto cuando la milpa ya está doblada.
   if (etapa !== 'siembra' && etapa !== 'rastrojo') for (const [u, v, k, gi] of [[-3.6, 2.35, 1, 0.3], [0.9, 2.5, 1.15, 1.2], [3.7, 2.3, 0.9, 2.2]]) pon(u, v, () => {

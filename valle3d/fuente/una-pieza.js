@@ -36,7 +36,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
     return o.isMesh && !o.isInstancedMesh && (!o.isSkinnedMesh || o.bindMode === T.AttachedBindMode) && m?.isMaterial && !m.isShaderMaterial && !m.transparent && g?.attributes?.position && o.layers.mask & CAPAS && !o.renderOrder && !o.customDepthMaterial
       && o.onBeforeRender === T.Object3D.prototype.onBeforeRender && (cambia.get(o) ?? 0) < 4 && !g.groups.length && !g.drawRange.start && caras(forma(o)) <= (o.isSkinnedMesh && !bicho ? PRENDA : GRANDE) && (!bicho || o.isSkinnedMesh);
   };
-  const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${firma(forma(o))}`;
+  const clave = (o, bicho) => `${bicho ? 'bicho ' : ''}${o.material.id} ${Boolean(o.isSkinnedMesh)} ${o.layers.mask & CAPAS} ${o.castShadow} ${o.receiveShadow} ${o.userData.tanda ?? ''} ${firma(forma(o))}`; // (876) `tanda`: lo de cerca y lo de lejos de una misma cosa no se juntan
   /** Las que podrían ir juntas, por montones. */
   const montones = () => {
     const l = new Map();

@@ -236,20 +236,6 @@ export function repisa(m, p, rx, rz, [tapa, a1, a2] = PIEDRA) {
     m.bloque((6.283 * rx) / n + 0.02, 0.55 + az() * 0.12, 0.6, az() < 0.5 ? a1 : a2, { x: p.x + Math.cos(a) * rx, y: p.y - 0.1 + az() * 0.05, z: p.z + Math.sin(a) * rz, ry: -a + Math.PI / 2, r: 0.09 });
   }
 }
-/** Puente de `a` a `b`: un arco suave de tablas que se apoya en la ladera donde ella sube más, con sus postes y sus cuerdas. */
-export function puente(m, a, b) {
-  const largo = a.distanceTo(b), n = Math.max(6, Math.round(largo / 0.42)), dir = b.clone().sub(a), ry = Math.atan2(dir.x, dir.z), w = new T.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(0.62);
-  const en = (t, alto = 0, l = 0) => { const p = a.clone().addScaledVector(dir, t); p.y = Math.max(p.y + Math.sin(t * Math.PI) * 0.75, altura(p.x, p.z) + 0.2) + alto; return p.addScaledVector(w, l); };
-  for (let i = 0; i <= n; i++) {
-    const p = en(i / n);
-    m.bloque(1.36, 0.1, 0.33, i % 3 ? '#c98f52' : '#b47a40', { x: p.x, y: p.y, z: p.z, ry, rx: -Math.atan2(en(Math.min(1, (i + 0.5) / n)).y - en(Math.max(0, (i - 0.5) / n)).y, Math.hypot(dir.x, dir.z) / n), r: 0.03 });
-  }
-  for (const l of [-1, 1]) {
-    for (const [t, y] of [[0, 1.15], [1, 1.15]]) { const p = en(t, 0, l); m.cil(0.12, 0.1, 1.9, '#7a4526', { x: p.x, y: p.y + y - 0.75, z: p.z, n: 7 }).esfera(0.13, '#ffce5a', { x: p.x, y: p.y + y + 0.22, z: p.z, n: 8 }); }
-    m.tubo(Array.from({ length: 9 }, (_, i) => en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()), 0.05, '#e6cf9c', { n: 5, tramos: 20 });
-    for (let i = 1; i < 8; i++) m.tubo([en(i / 8, 0, l).toArray(), en(i / 8, 1.05 - Math.sin((i / 8) * Math.PI) * 0.28, l).toArray()], 0.028, '#e6cf9c', { n: 4, tramos: 1, tapas: false });
-  }
-}
 /** Prisma triangular: el hastial de un tejado a dos aguas. */
 export function prisma(w, h, d) {
   const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]);

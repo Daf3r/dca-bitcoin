@@ -1,6 +1,7 @@
 // (873) Cómo son los cerros del otro lado del lago en este mapa: sus crestas, sus árboles y el color de la tierra. Cómo se arman, en lomas.js.
 import { LEJOS } from './geometria.js';
-import { cuchilla, lado } from './lomas.js';
+import { lado } from './lomas.js';
+import { cuchilla } from './lomas-forma.js';
 import { fbm, mezcla, paso, tabla } from './util.js';
 
 /** Cuántos se intentan sembrar, qué tan altos, qué parte es de copa redonda (en la orilla y adentro) y sus verdes. */
