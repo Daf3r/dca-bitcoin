@@ -51,6 +51,7 @@ Todas las fotos y los retratos se repiten una sola vez, con los mapas ya termina
 - **Una baranda, un poste o una flor delante de alguien.** La lista de `borra` recoge lo que va fundido con lo demás; con un quinto número, `1`, también lo que no hace sombra. El astrónomo del mirador quedaba detrás de la cuerda nueva.
 - **De noche, los osos de «El pueblo» salían partidos por la mitad**, y también la estación. Ya pasaba antes del pulido: cada capa trae tres luces apiladas y la de noche se leía a medio camino (84 % en vez de 100 %). `duodecima_plaza` lo comprueba.
 - **Dos láminas del libro que se abre.** En «bosque» se colaba media escuela: en el valle mira ahora a los pinos de la ladera; los otros dos mapas siguen con su vista. En «tren», la estación tapaba la locomotora, y el tren va siete metros antes.
+- **Los tres pericos.** Bajaron de lugar a comer hace unos lotes y la foto seguía mirando al anterior: en el remendado salía vacía. Al buscarlos apareció algo del mapa: un alfiletero del rincón (862) crecía justo donde comen, y dos quedaban metidos en él. Ya no nace ninguno ahí (`remiendo/rincon.js: dondeComen`), y la foto los ve de cerca en los tres mapas.
 - **El peso.** Con textura, una foto pesa más. Las grandes (la de espera, los fondos, el mirador y la sala) bajan un poco de calidad, sin que se note a su tamaño: la de espera, que es lo primero que se ve, casi vuelve a lo que pesaba.
 - **El reino tiene su propia ropa.** Las demás piezas sueltas (la luna, los recuerdos, los sellos, los pinos) son las del valle en los tres mapas, y no se repiten.
 
