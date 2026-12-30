@@ -6,7 +6,7 @@ import { TOMA as V } from './gestos.js';
 import { capas, entre } from './tres-lugares.js';
 import { paso } from './util.js';
 
-const { abs, sin, cos, PI, max } = Math;
+const { sin, cos, PI, max } = Math;
 const Y = new T.Vector3(0, 1, 0), X = new T.Vector3(1, 0, 0), Z = new T.Vector3(0, 0, 1);
 const C = new T.Vector3(), Q = new T.Quaternion(), F = new T.Vector3(), N = new T.Vector3();
 const RECTO = new T.Quaternion();
@@ -32,12 +32,12 @@ export function sobre(s, apoyo = s.ancla) {
 
 // p marca el contacto de las almohadillas. El motor resuelve el codo y
 // el límite de extensión. Para un apoyo vivo nunca se cachea el giro.
-export function toca(s, i, p, dedos, palma, k, sale = 5.8) {
+export function toca(s, i, p, dedos, palma, k, sale = 5.8, largo = 4.6) {
   if (!k) return;
   const b = s.anima.brazos[i], torso = s.huesos[1], e = s.obj.scale.x;
   F.fromArray(dedos).normalize();
   N.fromArray(palma).normalize();
-  C.copy(p).addScaledVector(F, -4.6 * e).addScaledVector(N, -sale * e);
+  C.copy(p).addScaledVector(F, -largo * e).addScaledVector(N, -sale * e);
   torso.worldToLocal(C);
   C.y += 12;
   b.meta.lerp(C, k);
@@ -47,22 +47,24 @@ export function toca(s, i, p, dedos, palma, k, sale = 5.8) {
 }
 
 function timonel(s, t, { rueda }, { contesta, mira }) {
-  s.obj.translateZ(.13);
+  rueda?.userData.gira?.(rueda, t);
   const a = rueda?.rotation.z ?? 0;
   s.anima(t, {
     gira: .19 * sin(t * .41) + .25 * contesta, baja: .16 * mira, ladea: -.033 * sin(a),
-    inclina: .076, manos: [V.vara, ESPERA],
+    manos: [V.vara, ESPERA],
   });
   if (!rueda) return;
   // Ocho mangos. La izquierda cambia de mango en mitad del recorrido
   // de la derecha. El pulgar se retira antes de buscar el siguiente.
   for (let i = 0; i < 2; i++) {
-    const l = i ? 1 : -1, centro = i ? .869 : .43;
-    const fase = (l * a - centro) * 4 / PI, pasoHoy = fase - Math.round(fase);
-    const r = centro + pasoHoy * PI / 4, k = 1 - paso(.3, .493, abs(pasoHoy));
-    const p = C.set(l * 1.16 * cos(r), 1.16 * sin(r), i ? -.10 : -.106).applyAxisAngle(Z, -a);
+    const l = i ? 1 : -1, fase = l * a * 4 / PI - .75;
+    const u = fase - Math.floor(fase), cambia = paso(.27, .73, u);
+    const r = (.75 + u - cambia) * PI / 4;
+    // La palma cae oblicua sobre la empuñadura. El pulgar se queda
+    // detrás del aro en vez de atravesarlo al volver a agarrar.
+    const p = C.set(l * 1.12 * cos(r), 1.12 * sin(r), -.204 - .264 * sin(PI * cambia)).applyAxisAngle(Z, -a);
     rueda.localToWorld(p);
-    toca(s, i, p, [-l * sin(r), cos(r), 0], [0, 0, 1], k);
+    toca(s, i, p, [-l * sin(r), cos(r), 0], [-.531 * l * cos(r), -.531 * sin(r), .847], 1);
   }
 }
 
@@ -90,15 +92,26 @@ function cocina(s, t, proa, { c, contesta }) {
     [.36, .08, .91], [0, 1, -.13], presenta);
 }
 
-function lectura(s, t, { hoja }, { contesta, mira }) {
-  const r = hoja?.rotation.z ?? 0, lee = paso(.22, 1.12, r), miraLibro = mira * (1 - contesta);
+function lectura(s, t, { hoja }, { c, contesta, mira }) {
+  // Ambas patas coinciden un instante al alcanzar la vertical. Una
+  // levanta la esquina, la otra guía el pliego hasta la página opuesta.
+  const u = c < 9 ? c : 18 - c, lee = paso(1.65, 4.05, u), miraLibro = mira * (1 - contesta);
   s.anima(t, {
     asienta: 1, patalea: .16 * miraLibro, baja: .27 * miraLibro, gira: .18 * (1 - 2 * lee) * miraLibro + .52 * contesta,
     ladea: -.045 * sin(.84 * t), manos: [capas([DESCANSA, .84]), capas([PAGINA, .65 + .35 * mira])],
   });
-  if (hoja) {
-    const k = entre(.22, .73, 1.55, 2.2, r) * miraLibro;
-    toca(s, 1, hoja.localToWorld(C.set(.431, -.06, -.565)), [-.28, .23, .93], [-.85, -.27, -.36], k, 8.6);
+  if (!hoja) return;
+  const r = hoja.rotation.z = .114 + (PI - .228) * lee;
+  const alza = sin(r);
+  s.huesos[1].rotation.x -= .19 * alza;
+  for (let i = 0; i < 2; i++) {
+    const l = i ? 1 : -1, sale = max(0, -l * cos(r));
+    hoja.localToWorld(C.set(.492, 0, i ? -.03 + .018 * alza : .265));
+    C.x += l * .96 * sale;
+    C.y += sale * (.097 - .39 * alza - l * .043);
+    C.z -= l * .211 * sale;
+    const x = .57 + .27 * alza, y = Math.sqrt(1 - x*x);
+    toca(s, i, C, [-.976*l*x, -.98*y+.043*l*x, .199*y+.214*l*x], [.218,.195,.956], 1, 4.12, 12.12);
   }
 }
 
@@ -115,14 +128,28 @@ function huerto(s, t, proa, { c, contesta, mira }) {
   toca(s, 1, C.set(37, 41.16, 5.66), [.9, -.3, 0], [-.26, -.75, -.43], baja);
 }
 
-function ejercicios(s, t, proa, { c, contesta, mira }) {
-  const serie = entre(.6, 1.6, 12.4, 13.4, c), n = .5 + .5 * cos(c * 2.36);
-  const sube = serie * n * mira, flexiona = serie * (1 - n) * mira, saludo = contesta * (1 - serie);
-  const brazo = capas([POSA, flexiona], [LEVANTA, sube], [V.junta, saludo]);
+function ejercicios(s, t, { pesas }, { c, contesta }) {
+  // Cierra las patas antes del primer tirón. Entre repeticiones baja
+  // hasta las rodillas y solo al final deja los barriles sobre la tabla.
+  const serie = entre(.3, 1.5, 13.3, 14.5, c), saludo = contesta * (1 - serie);
+  const recoge = entre(1.85, 3.14, 11.66, 12.95, c) * paso(.9, 1, s.k);
+  const sube = recoge * (.51 + .49 * cos((c - 3.14) * PI / 1.42));
+  const flexiona = serie - recoge;
+  const brazo = capas([POSA, serie], [V.junta, saludo]);
   s.anima(t, {
-    mece: .12 * sin(t * 1.2), prepara: .86 * flexiona, baja: .13 * flexiona + .2 * saludo, cielo: .1 * sube,
+    prepara: flexiona, baja: .33 * flexiona + .2 * saludo, cielo: .18 * sube,
     manos: [brazo, brazo],
   });
+  if (!serie || !pesas) return;
+  s.huesos[1].rotation.x += .37 * flexiona;
+  s.huesos[1].position.y -= 3 * flexiona;
+  for (let i = 0; i < 2; i++) {
+    const pesa = pesas[i], l = i ? 1 : -1;
+    if (!pesa) continue;
+    pesa.position.y += .48 * recoge + 1.04 * sube;
+    const a = pesa.rotation.y - PI / 2;
+    toca(s, i, pesa.getWorldPosition(C), [cos(a)*l, 0, -sin(a)*l], [0,-1,0], serie, 4.8);
+  }
 }
 
 // El mástil de la guitarra gira con el torso. La otra mano recorre las
@@ -145,9 +172,10 @@ function hamaca(s, t, proa, { c, contesta, noche, ritmo }) {
   rasguea(s, canta, ritmo);
 }
 
-function cofa(s, t, { tubo }, { c, contesta, mira }) {
-  const busca = entre(.4, 1.7, 10.1, 11.6, c) * mira, canta = max(contesta, entre(12.6, 13.4, 15, 16, c));
-  const a = -(tubo?.rotation.y ?? 0);
+function cofa(s, t, { tubo }, { c, contesta }) {
+  const busca = entre(.4, 1.7, 10.1, 11.6, c) * paso(.7, 1, s.k);
+  const canta = max(contesta, entre(12.6, 13.4, 15, 16, c)) * (1 - busca);
+  const a = .58 + .43 * busca * sin(t * .67);
   s.obj.rotateY((.65 - a * .43) * busca);
   s.anima(t, {
     gira: -.28 * canta, cielo: .11 * canta, baja: .48 * busca, mece: .11 * sin(t * .77),
@@ -156,17 +184,28 @@ function cofa(s, t, { tubo }, { c, contesta, mira }) {
   if (!tubo || !busca) return;
   // Sigue el ocular con el ojo derecho sin arrastrar las botas.
   const torso = s.huesos[1], cabeza = s.huesos[2];
+  tubo.rotation.set(0, -a, .11 + .065 * busca * sin(t * .83));
   cabeza.rotation.y += (.18 - .57 * a - cabeza.rotation.y) * busca;
   cabeza.localToWorld(C.set(11.2, 24.2, 26.7));
-  tubo.localToWorld(F.set(-.63, 0, 0));
+  tubo.localToWorld(F.set(-.54, 0, 0));
   const desde = s.obj.worldToLocal(C).sub(torso.position).normalize();
   const hasta = s.obj.worldToLocal(F).sub(torso.position).normalize();
   Q.setFromUnitVectors(desde, hasta);
   torso.quaternion.premultiply(Q.slerp(RECTO, 1 - busca));
-  toca(s, 1, tubo.localToWorld(C.set(-.36, -.209, 0)), [0, .18, .9], [.36, .88, 0], busca);
+  // La abrazadera admite que el tubo deslice por ella. Su eje pasa
+  // siempre por el pie y la goma queda tangente a la pupila.
+  cabeza.localToWorld(C.set(11.2, 24.2, 24.654));
+  F.subVectors(tubo.position, C).normalize();
+  // Radio de la pupila elipsoidal proyectado sobre el eje del tubo.
+  N.copy(F).applyQuaternion(cabeza.getWorldQuaternion(Q).invert()).applyAxisAngle(X, .06).applyAxisAngle(Y, -.4);
+  const ojo = Math.hypot(N.x * 4.25, N.y * 5.3, N.z * 1.9) * s.obj.scale.x;
+  tubo.quaternion.slerp(Q.setFromUnitVectors(X, F), busca);
+  tubo.position.addScaledVector(F.copy(X).applyQuaternion(tubo.quaternion), (.462 + ojo - tubo.position.distanceTo(C)) * busca);
+  toca(s, 1, tubo.localToWorld(C.set(-.36, -.152, 0)), F.copy(Z).applyQuaternion(tubo.quaternion).toArray(),
+    N.copy(Y).applyQuaternion(tubo.quaternion).toArray(), busca, 6.9, 6.35);
 }
 
-function taller(s, t, { semana }, { c, contesta, mira }) {
+function taller(s, t, { semana, mazo }, { c, contesta, mira }) {
   const revisa = entre(.5, 1.6, 7.6, 8.5, c) * mira, aprieta = entre(2, 3.1, 6.5, 7.4, c) * revisa;
   const cuenta = entre(10, 11, 14, 15, c), golpe = .5 + .5 * cos(t * 7.8);
   s.anima(t, {
@@ -174,11 +213,17 @@ function taller(s, t, { semana }, { c, contesta, mira }) {
     manos: semana === 0 ? [0, 1].map(() => capas([V.caja, revisa], [V.abre, aprieta * (.69 + .31 * sin(2 * t))])) :
       [capas([DESCANSA, revisa], [LEVANTA, contesta * (1 - revisa)]), capas([POSA, revisa], [ALETA, cuenta])],
   });
-  // Primero mide la eslora con las dos manos. Después asienta las
-  // cuadernas y, desde la tercera semana, repasa la borda.
-  if (semana === 0) return;
-  const x = semana === 1 ? 16.91 : 17.15;
-  toca(s, 1, C.set(x, 11.043 + .2 * golpe, semana === 1 ? 29.2 : 29.14), [.41, -.15, .82], [-.3, -.82, -.15], aprieta);
+  // La quinta cuaderna y luego la borda. Al golpear baja la cabeza
+  // del mazo justo hasta la madera sin que la pata suelte el mango.
+  if (semana === 0 || !mazo) return;
+  const arco = 1 - aprieta * (1 - golpe), angulo = -.61 * arco;
+  const z = semana === 1 ? 29.19 : 29.14;
+  mazo.rotation.set(angulo, 0, 0);
+  mazo.position.set(17.5233, 11.174 + .14 * arco, z - .55 - .08 * arco);
+  toca(s, 1, mazo.getWorldPosition(C), [0,-cos(angulo),-sin(angulo)], [1,0,0], 1, 4.8);
+  const mano = s.mazo ??= s.da(1, new T.Object3D(), POSA);
+  mano.getWorldPosition(mazo.position);
+  mazo.scale.setScalar(s.k);
 }
 
 function capitan(s, t, proa, { c, contesta, mira }) {

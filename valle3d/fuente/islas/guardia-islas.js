@@ -48,21 +48,45 @@ function referencias(escena, ellos) {
     if (base) anclas.set(p, base);
   }
   for (const s of ellos) s.ancla = anclas.get(s.puesto);
-  return { anclas, semana: barco?.semana, columpio: pieza('columpio'), rueda: pieza('rueda'), tubo: pieza('catalejo'), hoja: pieza('página del cuento') };
+  const mazo = pieza('mazo'), pesas = [pieza('pesa de babor'), pieza('pesa de estribor')];
+  const tubo = pieza('catalejo'), hoja = pieza('página del cuento');
+  // Vuelven al banco y a la tarima cuando la tripulación está en tierra,
+  // comiendo o de relevo. No dejamos una pesa suspendida al cambiar la hora.
+  const utiles = [[mazo, 'ferran'], [pesas[0], 'zeno'], [pesas[1], 'zeno'], [tubo, 'ulises'], [hoja, 'runa']];
+  const deja = utiles.filter(([o]) => o).map(([o, quien]) => {
+    const s = ellos.find(a => a.quien === quien);
+    const p = o.position.clone(), q = o.quaternion.clone();
+    return ausentes => {
+      if (ausentes && enSuPuesto(s)) return;
+      o.position.copy(p);
+      o.quaternion.copy(q);
+      o.scale.setScalar(1);
+    };
+  });
+  return { anclas, semana: barco?.semana ?? mazo?.userData.semana, columpio: pieza('columpio'),
+    rueda: pieza('rueda'), tubo, hoja, mazo, pesas, descansa(ausentes) { for (const baja of deja) baja(ausentes); } };
 }
 
 // El mismo dibujo de piel, contorno y sombra para todos los de una talla.
 // El grosor de la línea se conserva también al acercar la cámara. El grupo
 // solo reúne mallas. Cada brazo, cara y objeto sigue con sus propios huesos.
 function porTalla(grupo, gente) {
-  const tallas = new Map();
-  for (const s of gente) {
-    if (!tallas.has(s.alto)) tallas.set(s.alto, { lote: juntos(grupo, s.alto / 100), actores: [] });
-    tallas.get(s.alto).actores.push(s);
+  // Mantener juntas las figuras próximas permite dejar fuera del encuadre
+  // un rincón entero. Cada índice cabe en dos bytes hasta los 65 535 vértices.
+  const tallas=[];
+  for(const s of [...gente].sort((a,b)=>(a.puesto?.x??0)-(b.puesto?.x??0))) {
+    const n=s.obj.children.find(o=>o.isSkinnedMesh).geometry.attributes.position.count;
+    let grupoDePie=tallas.find(g=>g.alto===s.alto && g.puntos+n<=65535);
+    if(!grupoDePie) {
+      grupoDePie={alto:s.alto,puntos:0,lote:juntos(grupo,s.alto/100),actores:[]};
+      tallas.push(grupoDePie);
+    }
+    grupoDePie.actores.push(s);
+    grupoDePie.puntos+=n;
   }
-  for (const { lote, actores } of tallas.values()) lote.arma(actores);
+  for (const { lote, actores } of tallas) lote.arma(actores);
   return ojo => {
-    for (const { lote, actores } of tallas.values()) {
+    for (const { lote, actores } of tallas) {
       for (const s of actores) if (s.obj.visible) s.talla.copy(s.obj.scale);
       lote.pon(actores, ojo);
     }
@@ -79,7 +103,12 @@ export function guardianes() {
   let proa, anterior, desfase, compra = -99, hoy, fecha;
   const visitas = reciben(grupo), cambio = () => { guardia.nuevo = true; };
   const descanso = relevos(grupo, cambio);
-  const visita = lecciones(grupo, ellos, cambio, coloca);
+  const visita = lecciones(grupo, ellos, cambio, ojo => {
+    // La familia mueve al invitado después de los oficios. En una foto
+    // de la lección tampoco puede quedar en el aire lo que llevaba.
+    proa?.descansa(true);
+    coloca(ojo);
+  });
   const guardia = {
     grupo, ellos, visita, monte: monte.ellos, visitantes: visitas.gente,
     retratos: () => ellos.filter(enSuPuesto).map(s => ({ id: s.quien, nombre: s.nombre, oficio: s.puesto.oficio })),
@@ -108,6 +137,7 @@ export function guardianes() {
         anterior = h;
       }
       const seg = t + desfase, lluvia = dia.tiempo?.lluvia || 0;
+      guardia.segundo = seg;
       const noche = h < 6 || h >= 18, aviso = seg % 39, ritmo = Math.sin(seg * 7.2);
       const saludo = Math.max(entre(.1, .7, 2.7, 3.5, t - compra), dia.meta ? entre(.2, .9, 3.1, 3.8, seg % 7) : 0);
       if (monte.mueve(t, op, saludo)) guardia.nuevo = true;
@@ -120,6 +150,7 @@ export function guardianes() {
       const vecino = visitas.deDia(t, dia, ahora, cambio);
       ahora.visita = vecino?.quien;
       descanso.prepara();
+      proa?.descansa();
       visita.prepara(ahora, vecino);
       for (const s of ellos) {
         if (enTierra(s, ahora)) continue;

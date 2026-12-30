@@ -87,11 +87,10 @@ function sillon(t,m) {
       m.caja([0,.037,.243],[.365,.004,.019],CORAL,M.papel);
     });
   }
-  t.pieza('página del cuento',p => {
+  const hoja = t.pieza('página del cuento',p => {
     p.paño(5,3,(u,v) => [.492*u,.048*Math.sin(Math.PI*u),.628*(v-.5),u,v],CREMA,M.papel);
-  },[45.78,44.614,-8.49],(g,reloj) => {
-    g.rotation.set(-.2,.22,.114+1.205*(1-Math.cos(reloj*.84)));
-  });
+  },[45.78,44.614,-8.49],()=>{});
+  hoja.rotation.set(-.2,.22,.114);
 }
 export function biblioteca(t) {
   t.pieza('biblioteca de duelas',m => {

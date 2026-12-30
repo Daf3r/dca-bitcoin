@@ -5,7 +5,7 @@ function puesto(rincon,x,y,z,ry,postura,talla,mano,oficio,pivote) {
 /** @type {{rincon:string,x:number,y:number,z:number,ry:number,postura:'pie'|'sentado'|'acostado'|'agachado',talla:number,mano?:string,oficio?:string,pivote?:string}[]} */
 export const PUESTOS = [
   puesto('proa',58.98,42.03,-6.32,.41,'pie',2.85,'mirador','capitán'),
-  puesto('timon',36.73,47.47,-10.14,.08,'pie',3.5,'rueda','timonel'),
+  puesto('timon',36.8,47.47,-10.31,0,'pie',3.5,'rueda','timonel'),
   puesto('timon',35.93,44.9,-13.56,1.19,'pie',2.85,'mapa','navegante'),
   puesto('cocina',49.18,41.8,-3.82,.22,'pie',2.85,'mostrador','cocinero'),
   puesto('cocina',51.57,41.8,-3.69,-.42,'pie',2.85,'horno'),

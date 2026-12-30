@@ -63,8 +63,6 @@ function herramientas(m) {
     else m.talla([x,12.227,26.112],[[-.079,-.097],[.079,-.097],[.196,.321],[-.196,.321]],.054,BRONCE,M.laton,null,.008);
     m.cilindro([x,12.35,26.053],.043,.202,LATON,M.laton,6,deZ);
   }
-  m.palo([15.731,11.193,26.296],[16.533,11.193,26.643],.065,MIEL);
-  m.cilindro([15.771,11.277,26.319],.137,.506,HIERRO,M.hierro,9,deZ);
   for (let i = 0; i < 3; i++) {
     m.cilindro([17.136+.231*i,11.343,26.269],.127,.423,[CORAL,CREMA,MAR][i],M.pintura,9);
     m.aro([17.136+.231*i,11.551,26.269],.122,.016,BRONCE,M.laton,deZ,9,4);
@@ -79,6 +77,14 @@ function herramientas(m) {
   }
 }
 export function taller(t,semana) {
+  // El mismo mazo está en el banco al acabar el turno. La guardia
+  // maneja su hueso a la vez que la pata, también en una foto.
+  const mazo = t.pieza('mazo', m => {
+    m.palo([0,0,-.3],[0,0,.55],.065,MIEL);
+    m.cilindro([0,0,.55],.137,.506,HIERRO,M.hierro,10);
+  },[16.3,11.269,26.41],()=>{});
+  mazo.rotation.set(0,-Math.PI/2,Math.PI/2);
+  mazo.userData.semana=semana;
   t.pieza('taller del muelle',m => {
     m.caja([17,9.735,28.2],[7,.33,5],TRIGO,M.tablas);
     for (const s of ambos) {

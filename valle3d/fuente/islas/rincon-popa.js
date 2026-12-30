@@ -15,6 +15,13 @@ export function hamaca(m,l,d,h,c) {
     m.curva(Array.from({length:19},(_,i) => punto(i/18,v).slice(0,3)),.046,SOGA,M.cuerda,4,18);
   }
 }
+function mancuerna(m,s) {
+  m.palo([-s*1.886,0,0],[s*1.886,0,0],s*.124,HIERRO,M.hierro,7);
+  for (const a of ambos) {
+    barril(m,[s*.878*a,0,0],s,false,[0,0,-a*Math.PI/2]);
+    m.aro([a*.761*s,0,0],.126*s,.038,BRONCE,M.laton,[0,Math.PI/2,0],9,4);
+  }
+}
 function pesas(m) {
   tarima(m,PISOS.pesas);
   let anterior;
@@ -25,15 +32,7 @@ function pesas(m) {
     if (anterior) soga(m,anterior,q,.196,.059);
     anterior = q;
   }
-  for (const [x,y,z,s] of [[15.5,40.377,-19.78,.72],[13.572,40.228,-17.783,.431],[17.381,40.228,-17.825,.431]]) {
-    m.en([x,y,z],[0,s<.5 ? 1.54 : 0,0],() => {
-    m.palo([-s*1.886,0,0],[s*1.886,0,0],s*.124,HIERRO,M.hierro,7);
-    for (const a of ambos) {
-      barril(m,[s*.878*a,0,0],s,false,[0,0,-a*Math.PI/2]);
-      m.aro([a*.761*s,0,0],.126*s,.038,BRONCE,M.laton,[0,Math.PI/2,0],9,4);
-    }
-    });
-  }
+  m.en([15.5,40.377,-19.78],null,() => mancuerna(m,.72));
 }
 function detras(x,y) {
   let a = -9, b = -30;
@@ -81,6 +80,11 @@ function trasera(t,m) {
   for (const s of ambos) m.palo([38+.464*s,37.19,a],[38+.464*s,37.61,a+1.18],.086,NOGAL);
 }
 export function popa(t) {
+  for (const l of ambos) {
+    const pesa=t.pieza(l<0?'pesa de babor':'pesa de estribor',m=>mancuerna(m,.431),
+      [15.44 + 1.57*l,40.228,-17.82 - .419*l],()=>{});
+    pesa.rotation.y=Math.PI/2+(l<0 ? .84 : .38);
+  }
   t.pieza('pesas y timón de cola',m => {
     pesas(m);
     trasera(t,m);

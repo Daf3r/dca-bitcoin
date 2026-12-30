@@ -62,12 +62,15 @@ export function Ferran(m,sentado){
       });
       m.hueso=l<0?9:10;
       m.en({x:28.6*l,y:29,z:13.6,rz:-.19*l,rx:-.98},()=>{
-        m.torno([[0,-8.8],[9.4,-8.8],[10.2,-7.7],[11,4.5],[10.2,7],[9,8],[0,8]],['#2a94bb','#73dcee'],{n:24});
+        m.torno([[0,-9.8],[9.4,-9.8],[10.2,-7.7],[11,4.5],[10.2,7],[9,8],[0,8]],['#2a94bb','#73dcee'],{n:24});
         m.cil(10.83,10.66,1.12,'#d1f3fc',{n:24,y:6});
         m.cil(10.67,10.56,1.17,'#195079',{n:24,y:-5.91});
         for(const j of [-2,-1,0,1,2])redondo(m,sal,Math.sin(j*.93)*10.68,-5.9,Math.cos(j*.93)*10.68,.68,.66,.71,{n:8});
         estrella(m,5,6.4,.53,'#164482',{z:10.61,rz:l*.17,rx:.27});
       });
+      // La junta gira con el guante y entra en el brazalete al flexionar.
+      m.hueso=l<0?11:12;
+      redondo(m,'#c52935',28*l,24,19,5.49,5.49,5.49,{n:12});
     }
   });
 }
@@ -82,7 +85,10 @@ function lentes(m,marco,vidrio,cy,cz,rx=-.56){
   });
 }
 export function Runa(m,sentado){
-  hacer(m,{sentado,boca:'sonrisa',pestanas:true,pantalon:'#de536e',bota:'#6e4231',brazos:[reposo(-1,azul,{mano:[-14,26,28],dedos:[1,-.23,.11],palma:[0,.12,-1],largo:.47}),reposo(1,azul,{largo:.47})]},()=>{
+  // Al enseñar las palmas en el paso de página, el pelo tapaba el
+  // centro de la almohadilla. Se remata a la altura de las yemas.
+  const enPalma=()=>m.sin(()=>m.esfera(1,'#f0a58c',{y:2.2,z:4.9,sx:4.14,sy:3.1,sz:1.46,n:14}));
+  hacer(m,{sentado,boca:'sonrisa',pestanas:true,pantalon:'#de536e',bota:'#6e4231',brazos:[reposo(-1,azul,{mano:[-14,26,28],dedos:[1,-.23,.11],palma:[0,.12,-1],largo:.47,enPalma}),reposo(1,azul,{largo:.47,enPalma})]},()=>{
     prenda(m,'#213c7b',16,{borde:'#162549'});
     cinta(m,14,7,'#f96380',1.45);cinta(m,18,3.5,'#f58691',2.81);
     galon(m,[[0,22],[0,33],[0,41]],.66,'#b9cbda');
@@ -162,7 +168,7 @@ function manto(m) {
 
 export function Jiro(m,sentado){
   const dorado='#ef942f',mora='#83529b';
-  hacer(m,{sentado,pantalon:dorado,bota:'#703b26',brazos:lados.map(l=>reposo(l,dorado,{puno:'#d26b21',codo:[28*l,33,5],mano:[24*l,23,12],grueso:1.11}))},()=>{
+  hacer(m,{sentado,pantalon:dorado,bota:'#703b26',brazos:lados.map(l=>reposo(l,dorado,{puno:'#d26b21',codo:[28*l,33,5],mano:[24*l,23,17],grueso:1.11}))},()=>{
     prenda(m,dorado,10,{borde:'#ca7024'});
     for(const l of lados){
       galon(m,[[13*l,45],[3*l,38],[-8*l,29],[-12*l,26]],2.8,'#ce6527');
@@ -206,7 +212,7 @@ export function Jiro(m,sentado){
 }
 export function Ulises(m,sentado){
   const miel='#f5b333',canela='#945530';
-  hacer(m,{sentado,boca:'abierta',cejas:carbon,pantalon:miel,bota:'#654130',brazos:[reposo(-1,sal,{boca:sal,agarra:{p:[-26,27,26.6],eje:[-.15,1,0]},dedos:[1,0,.45],palma:[.1,.1,-1]}),reposo(1,sal,{puno:'#31559a',largo:.53,mano:[19,25,17],cierra:.45})]},()=>{
+  hacer(m,{sentado,boca:'abierta',cejas:carbon,pantalon:miel,bota:'#654130',brazos:[reposo(-1,sal,{boca:sal,agarra:{p:[-26,27,26.6],eje:[-.15,1,0]},dedos:[1,0,.45],palma:[.1,.1,-1]}),reposo(1,sal,{puno:'#31559a',largo:.53,mano:[19,25,18.5],cierra:.45})]},()=>{
     prenda(m,sal,14);cinta(m,13,14,miel,1.31);
     for (const l of lados) dorso(m,[[11*l,46],[9*l,39],[3*l,33],[0,30]],2.03,'#bd4231',1.8);
     dorso(m,[[-13,43],[-7,38],[6,28],[17,20]],1.73,'#c88148',2.64);

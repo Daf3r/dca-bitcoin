@@ -27,10 +27,11 @@ export function cofa(t) {
     escala(m,[x-.86,46,-12.98],[x-.86,53.88,-12.19]);
     m.palo([31.01,55.24,-12.36],[31.01,55.99,-12.36],.079,BRONCE,M.laton);
   });
-  t.pieza('catalejo',m => {
+  const tubo=t.pieza('catalejo',m => {
     for (const [p,r,d,c] of [[.163,.14,1.234,BRONCE],[.45,.177,.74,LATON],[.82,.23,.24,BRONCE],[-.39,.152,.13,ROBLE]]) {
       m.cilindro([p,0,0],r,d,c,M.laton,12,deX);
     }
     m.cilindro([.949,0,0],.179,.021,MAR,M.ventana,10,deX);
-  },[31.01,55.93,-12.36],(obj,t) => obj.rotation.set(0,-.58-.43*Math.sin(t*.67),.11+.065*Math.sin(t*.83)));
+  },[31.01,55.93,-12.36],()=>{});
+  tubo.rotation.set(0,-.58,.11);
 }

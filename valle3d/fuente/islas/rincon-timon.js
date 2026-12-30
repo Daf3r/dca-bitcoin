@@ -82,8 +82,9 @@ export function timon(t) {
     brujula(m);
     cartas(t,m);
   });
-  t.pieza('rueda',rueda,[36.8,48.54,-8.7],(p,reloj) => {
+  const gira = (p,reloj) => {
     const k = reloj%18;
     p.rotation.z = Math.PI*(paso(1,7,k)-paso(10,16,k));
-  });
+  };
+  t.pieza('rueda',rueda,[36.8,48.54,-8.7],gira).userData.gira = gira;
 }
