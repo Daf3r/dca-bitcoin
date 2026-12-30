@@ -20,14 +20,19 @@ export function temporada(hoy) {
   return { son: l, rara: (q >= MES(11, 1) || q < MES(3, 1)) && [2, 7].includes((a * 372 + m * 31 + d) % 11) ? 'baule' : null, suerte: (a * 372 + m * 31 + d) % 2 };
 }
 const HORA = (h, m = 0) => h * 3600 + m * 60, CADA = 1200;
+/** Los días que la carpa está en el prado (en-el-pueblo.js: CIRCO). */
+const deCirco = (hoy) => { const d = `${hoy ?? ''}`.slice(5); return d >= '01-08' && d <= '01-14'; };
 let guardadas = ['', null];
 /** Las visitas de esa fecha: en cuál playa, quién, y a qué segundo del día empieza a salir del agua. */
 export function visitas(hoy) {
   if (guardadas[0] === hoy && guardadas[1]) return guardadas[1];
   const { son, rara, suerte } = temporada(hoy), n = son.length, l = [];
   // Adelante, de noche: a las 7:12, a las 9:12 y antes de que amanezca. La baule, su noche, a las 8:12.
-  l.push({ playa: 'frente', k: son[0], de: HORA(19, 12) }, { playa: 'frente', k: son[1 % n], de: HORA(21, 12) }, { playa: 'frente', k: son[suerte % n], de: HORA(4, 32) });
-  if (rara) l.push({ playa: 'frente', k: rara, de: HORA(20, 12) });
+  // La semana del circo, con la carpa, su luz y el público ahí mismo, van todas a la de atrás.
+  if (!deCirco(hoy)) {
+    l.push({ playa: 'frente', k: son[0], de: HORA(19, 12) }, { playa: 'frente', k: son[1 % n], de: HORA(21, 12) }, { playa: 'frente', k: son[suerte % n], de: HORA(4, 32) });
+    if (rara) l.push({ playa: 'frente', k: rara, de: HORA(20, 12) });
+  }
   // Atrás, una cada veinte minutos, turnándose; la noche de la baule, ella va también ahí.
   for (let i = 0; i < 72; i++) l.push({ playa: 'atras', k: rara && i % 12 === 5 ? rara : son[(i + suerte) % 3 === 2 ? 1 % n : 0], de: i * CADA + 100 });
   guardadas = [hoy, l.sort((a, b) => a.de - b.de)];
@@ -36,7 +41,7 @@ export function visitas(hoy) {
 
 // ── Por dónde ──
 const senda = (P) => { const c = new T.CatmullRomCurve3(P.map(([x, z]) => new T.Vector3(x, 0, z))), L = c.getLength(), p = new T.Vector3(), t = new T.Vector3(); return { L, en: (d) => { const u = tope(d / L); c.getPointAt(u, p); c.getTangentAt(u, t); return [p.x, p.z, atan2(t.x, t.z)]; } }; };
-/** Sube del mar al nido y vuelve por otro lado. Adelante sale por la poza de enfrente y anida donde se la ve en la portada y en la tele: ni el letrero ni el menú le caen encima. La baule, que es enorme, anida más abajo, lejos de las matas. Lo sembrado se aparta de ahí (costa.js: SUBEN). */
+/** Sube del mar al nido y vuelve por otro lado. Adelante sale por la poza de enfrente y anida donde se la ve en la portada y en la tele: ni el letrero ni el menú le caen encima. La baule, que es enorme, anida más abajo, lejos de las matas. Lo sembrado se aparta de ahí (costa.js: DONDE_SUBEN). */
 const PLAYAS = {
   frente: (k) => (k === 'baule'
     ? { nido: [18.2, 128.4], sube: [[5.4, 152], [8.2, 146.6], [11.8, 141.6], [15.6, 136], [18.2, 128.4]], baja: [[18.2, 128.4], [14.9, 131.2], [12.2, 135.8], [9.2, 141.4], [6, 151]] }

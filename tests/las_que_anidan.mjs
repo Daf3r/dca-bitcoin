@@ -1,9 +1,10 @@
 // (845) Las cuatro tortugas que anidan: vienen en su temporada y de noche a la playa de adelante, sin encimarse; caminan sin que la aleta apoyada resbale; nada brinca; su camino queda libre y la cría nunca pasa por ahí.
 // Sin navegador; necesita npm ci --prefix valle3d.
 import assert from 'node:assert/strict';
+import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 import { carga } from './medidas_3d.mjs';
 
-const { temporada, visitas, visita, donde, PASO, quienViene, tallaDe, cuerpoDe, posturaSuave, haceLaCria, esElDia, TORTUGAS } = await carga('tortuga', "export { temporada, visitas, visita, donde, PASO, quienViene } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js'; export { cuerpoDe, posturaSuave } from './anidan.js'; export { haceLaCria } from './cria-dia.js'; export { esElDia } from './cria-rutas.js'; export { TORTUGAS } from './nombres.js';");
+const { temporada, visitas, visita, donde, PASO, quienViene, tallaDe, ASIENTA, cuerpoDe, posturaSuave, haceLaCria, esElDia, TORTUGAS } = await carga('tortuga', "export { temporada, visitas, visita, donde, PASO, quienViene } from './anidan-dia.js'; export { tallaDe } from './anidan-especies.js'; export { ASIENTA, cuerpoDe, posturaSuave } from './anidan.js'; export { haceLaCria } from './cria-dia.js'; export { esElDia } from './cria-rutas.js'; export { TORTUGAS } from './nombres.js';");
 const { PI, abs, cos, hypot, max, min, sin } = Math, ESPECIES = ['golfina', 'prieta', 'carey', 'baule'];
 const vuelta = (/** @type {number} */ a, /** @type {number} */ b) => abs((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI) - PI);
 
@@ -13,7 +14,8 @@ const meses = Object.fromEntries(ESPECIES.map((k) => [k, new Set()])); let noche
 for (let i = 0; i < 365; i++) {
   const hoy = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10), mes = +hoy.slice(5, 7), l = visitas(hoy), q = temporada(hoy);
   for (const v of l) meses[v.k].add(mes);
-  if (q.rara) noches++;
+  if (semanaDelCirco(hoy)) assert.ok(l.every((/** @type {any} */ v) => v.playa === 'atras'), `${hoy} · con el circo en el prado, nadie anida ahí`);
+  if (q.rara && !semanaDelCirco(hoy)) noches++;
   for (const playa of ['frente', 'atras']) {
     const suyas = l.filter((/** @type {any} */ v) => v.playa === playa); let acaba = 0;
     for (const v of suyas) { const dura = visita(playa, v.k, tallaDe(v.k)).T[6] + 90; assert.ok(v.de - 45 >= acaba, `${hoy} · ${playa}: ${v.k} llega antes de que se borre la huella de la otra`); acaba = v.de + dura; if (playa === 'frente') { const h = v.de / 3600; assert.ok(h < 5 || h > 18.8, `${hoy} · ${v.k} sube a la playa de adelante de día`); } }
@@ -39,11 +41,12 @@ function apoyo(/** @type {any} */ h, /** @type {number[]} */ P, /** @type {any} 
 }
 const PASITO = 1 / 60;
 for (const playa of ['frente', 'atras']) for (const k of ESPECIES) {
-  const C = cuerpoDe(k), v = visita(playa, k, C.talla), F = PASO[k]; let corre = 0, voltea = 0, gesto = 0, cual = '', resbala = 0, donde1 = ''; /** @type {any} */ let antes = null;
+  const C = cuerpoDe(k), v = visita(playa, k, C.talla), F = PASO[k]; let corre = 0, hundida = [9, -9], voltea = 0, gesto = 0, cual = '', resbala = 0, donde1 = ''; /** @type {any} */ let antes = null;
   for (let t = 0; t < v.T[6] - 0.02; t += PASITO) {
     const [h, P] = posturaSuave(v, t, C, k, t); assert.ok([h.x, h.z, h.ry, ...P].every(Number.isFinite), `${k} a los ${t} s: un número que no es`);
     // Una aleta apoyada: la que empuja, a la mitad de su jalón, que es cuando el cuerpo va más rápido.
     const camina = h.va === 'sube' || h.va === 'baja', firme = camina && h.q > 1.5 && h.u > 0.02 && h.u < F.jala * 0.98, lados = F.juntas ? [0, 1] : [h.i % 2], ap = firme ? lados.map((l) => apoyo(h, P, C, l)) : null;
+    if (ap) for (const p of ap) { const d = p[2] - (C.baja + ASIENTA) * C.talla; hundida = [min(hundida[0], d), max(hundida[1], d)]; }
     if (antes) {
       const w = hypot(h.x - antes.h.x, h.z - antes.h.z) / PASITO, g = vuelta(antes.h.ry, h.ry) / PASITO; corre = max(corre, w); voltea = max(voltea, g);
       P.forEach((/** @type {number} */ p, /** @type {number} */ i) => { if (i === 20 || i === 22) return; const d = abs(p - antes.P[i]) / PASITO; if (d > gesto) { gesto = d; cual = `el número ${i} en «${h.va}» a los ${h.q.toFixed(1)} s`; } });
@@ -52,6 +55,8 @@ for (const playa of ['frente', 'atras']) for (const k of ESPECIES) {
     antes = { h, P, ap };
   }
   console.log(`${playa} · ${k}: ${corre.toFixed(2)} m/s, gira ${voltea.toFixed(2)} rad/s, resbala ${(resbala * 100).toFixed(0)} cm/s (${donde1}), lo más rápido ${gesto.toFixed(1)}/s: ${cual}`);
+  console.log(`   la aleta apoyada queda de ${hundida.map((d) => (d * 100).toFixed(0)).join(' a ')} cm sobre la arena`);
+  assert.ok(hundida[0] > -0.12 && hundida[1] < 0.03, `a ${k} la aleta apoyada le queda en el aire o enterrada`);
   assert.ok(corre < 1.6 && voltea < 0.7, `${k} corre o gira de golpe`); assert.ok(resbala < corre * 0.42, `a ${k} le resbala la aleta apoyada`); assert.ok(gesto < 6, `${k} da un tirón: ${cual}`);
 }
 

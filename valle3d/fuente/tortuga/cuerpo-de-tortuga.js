@@ -89,11 +89,13 @@ export function cuerpoDe(E) {
   }
 
   // ── Las aletas ── Salen hacia un lado, planas; el sombreador las dobla desde el hombro.
-  function aleta(c, { hombro, L, W, atras, de }, l, { placas = 7, N = 26, Q = 20, punta = 1 } = {}) {
+  function aleta(c, { hombro, L, W, atras, de, nace = 0 }, l, { placas = 7, N = 26, Q = 20, punta = 1 } = {}) {
     // El hombro: gordito donde sale del cuerpo; si no, de espaldas la aleta parecía una tabla pegada al peto.
-    const hombro3 = de === 3 ? 0.36 : 0.16, X = (t) => L * t * (1 - 0.1 * t), ancho = (t) => W * (0.62 + 0.62 * sin(PI * min(1, 0.1 + t * 0.62)) - 0.34 * t ** 3 + hombro3 * 0.9 * paso(0.36, 0.05, t)) * sqrt(tope(t / 0.02 + 0.3) * tope((1 - t) / 0.13 + 0.0005)), grueso = (t) => mezcla(0.36, 0.1, t ** 0.7) * paso(1.02, 0.8, t) + 0.02 + hombro3 * paso(0.36, 0.05, t), pon = (x, y, z) => [hombro[0] * l + x * l, hombro[1] + y, hombro[2] + z], quien = de + (l > 0 ? 0 : 2), uv = [];
+    // `nace`: hasta qué parte de su largo la raíz va redonda, como un muslo que sale del cuerpo. En la baule, que es angosta por delante y por detrás, la raíz asomaba con el canto recto.
+    const redonda = (t) => (nace ? sqrt(1 - (1 - tope(t / nace)) ** 2 * 0.998) : 1), hombro3 = de === 3 ? 0.36 : 0.16, X = (t) => L * t * (1 - 0.1 * t), ancho = (t) => W * (0.62 + 0.62 * sin(PI * min(1, 0.1 + t * 0.62)) - 0.34 * t ** 3 + hombro3 * 0.9 * paso(0.36, 0.05, t)) * sqrt(tope(t / 0.02 + 0.3) * tope((1 - t) / 0.13 + 0.0005)) * redonda(t), grueso = (t) => mezcla(0.36, 0.1, t ** 0.7) * paso(1.02, 0.8, t) + 0.02 + (hombro3 + nace * 0.9) * paso(0.36, 0.05, t) * redonda(t), pon = (x, y, z) => [hombro[0] * l + x * l, hombro[1] + y, hombro[2] + z], quien = de + (l > 0 ? 0 : 2), uv = [];
+    const pasoDe = (u) => (nace && u < 0.3 ? nace * (1 - cos((u / 0.3) * PI * 0.5)) : nace ? nace + (1 - nace) * (1 - (1 - (u - 0.3) / 0.7) ** punta) : punta > 1 ? 1 - (1 - u) ** punta : u);
     const g = manta(Q + 1, N, (i, j) => {
-      const t = punta > 1 ? 1 - (1 - i / N) ** punta : i / N, a = (j / Q) * ARO, u = cos(a), v = sin(a), w = ancho(t), z = -curva(atras, t) + u * w, y = v * grueso(t) * (0.75 + 0.35 * u); uv.push([t * L, u * w, 1, quien + min(0.998, t)]);
+      const t = pasoDe(i / N), a = (j / Q) * ARO, u = cos(a), v = sin(a), w = ancho(t), z = -curva(atras, t) + u * w, y = v * grueso(t) * (0.75 + 0.35 * u); uv.push([t * L, u * w, 1, quien + min(0.998, t)]);
       // Arriba, celeste; abajo, más clara; el filo de atrás y la punta, crema: así nacen.
       const filo = max(paso(-0.72, -0.93, u), paso(0.9, 0.985, t)); return [...pon(X(t), y, z), tinte(tinte(v > 0 ? tinte(PIEL[0], PIEL[1], v * 0.7) : tinte(PIEL[1], E.enves, -v * 1.1), HONDO, 0.35 * paso(0.7, 0.98, u)), CREMA, filo)];
     });
@@ -105,7 +107,8 @@ export function cuerpoDe(E) {
       for (const o of p.g) { const a = o.attributes.cuero.array; for (let j = 3; j < a.length; j += 4) a[j] = quien + t; c.g.push(o); }
     }
   }
-  const colita = (c) => { const K = new T.CatmullRomCurve3([V(0, 0.0, -3.5), V(0, -0.08, -4.2), V(0, -0.24, -4.9)]), N = 8, Q = 12, uv = [], g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), a = (j / Q) * ARO, r = mezcla(0.42, 0.05, t) * (i === N ? 0.1 : 1); uv.push([t * 2, a * 0.4, 1, 11 + t * 0.99]); return [q.x + cos(a) * r, q.y + sin(a) * r, q.z, PIEL[0]]; }); alDerecho(g[0], (i) => ({ x: cos(((i % (Q + 1)) / Q) * ARO), y: sin(((i % (Q + 1)) / Q) * ARO), z: 0 })); cose(g[0], Q + 1); c.pon(...g, { piel: (i) => uv[i] }); };
+  // `cola`: de dónde sale y qué tan gruesa. En la baule, que acaba en punta, la raíz gruesa asomaba por los lados.
+  const colita = (c) => { const [z0, y0, gorda] = E.cola ?? [-3.5, 0, 0.42], K = new T.CatmullRomCurve3([V(0, y0, z0), V(0, y0 * 0.7 - 0.08, mezcla(z0, -4.9, 0.5)), V(0, -0.24, -4.9)]), N = 8, Q = 12, uv = [], g = manta(Q + 1, N, (i, j) => { const t = i / N, q = K.getPoint(t), a = (j / Q) * ARO, r = mezcla(gorda, 0.05, t) * (i === N ? 0.1 : 1); uv.push([t * 2, a * 0.4, 1, 11 + t * 0.99]); return [q.x + cos(a) * r, q.y + sin(a) * r, q.z, PIEL[0]]; }); alDerecho(g[0], (i) => ({ x: cos(((i % (Q + 1)) / Q) * ARO), y: sin(((i % (Q + 1)) / Q) * ARO), z: 0 })); cose(g[0], Q + 1); c.pon(...g, { piel: (i) => uv[i] }); };
 
   /** Toda ella, en una sola malla. Obedece a la cabeza (de 1 a 2) lo que va del cuello para adelante. */
   function arma(material) {

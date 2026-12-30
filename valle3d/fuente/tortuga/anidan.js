@@ -20,7 +20,9 @@ function cuerpoDe(k) {
   if (cuerpos.has(k)) return cuerpos.get(k);
   const E = especie(k), g = E.arma(new T.MeshBasicMaterial()).geometry, w = g.attributes.cuero.array, p = g.attributes.position.array; let baja = 0;
   for (let i = 0; i < p.length / 3; i++) if (w[i * 4 + 3] === 0) baja = min(baja, p[i * 3 + 1]);
-  const c = { E, g, baja, talla: tallaDe(k), larga: E.ALETAS.frente.L / 5.9, h: E.ALETAS.frente.hombro }; cuerpos.set(k, c); return c;
+  // A qué ángulo se apoya la de adelante: la baule las tiene más largas, y con el de las demás se le enterraban.
+  const { hombro, L } = E.ALETAS.frente, apoya = Math.asin((baja + ASIENTA - 0.05 - hombro[1]) / (L * 0.8 * 0.92)) - DOBLA * 0.8;
+  const c = { E, g, baja, apoya, talla: tallaDe(k), larga: E.ALETAS.frente.L / 5.9, h: E.ALETAS.frente.hombro }; cuerpos.set(k, c); return c;
 }
 
 // ── Cómo se mueve ── Una postura son veintidós números: las dos aletas de adelante (alza, dobla, gira, sigue), lo que se tuercen, las de atrás, la colita, la cabeza (4) y el cuerpo (cabeceo, ladeo, alto, giro), los párpados, la boca y los ojos (2).
@@ -28,12 +30,12 @@ const NUM = 24;
 /** De noche la luna le da en el lomo y le dibuja la orilla: la playa es grande y oscura, y sin esto no se la encuentra. */
 const DE_LUNA = ' if (uNoche > .01) { float cae = smoothstep(-.15, .95, nw.y); outgoingLight += (diffuseColor.rgb*vec3(.13,.17,.25)*cae + (diffuseColor.rgb*.7 + .10)*vec3(.34,.48,.74)*borde*cae)*uNoche*(1. - brilla); }';
 /** Las de atrás, apoyadas en la arena, y cuando el cuerpo está hundido en su cama. */
-const ATRAS_BAJA = -0.17, ATRAS_CAMA = -0.10;
-/** El peto es abombado: se asienta un poco en la arena, que si no toca solo en el centro y parece que flota. En la medida de su cuerpo. */
-const ASIENTA = 0.30, HUNDE = 0.12;
-const aleta = (z, larga, alza = 0) => [-0.065 + 0.31 * alza, -0.105 + 0.12 * alza, giroPara(z, larga), 0.05 * alza];
+const ATRAS_BAJA = -0.085, ATRAS_CAMA = 0.02;
+/** El peto es abombado: se asienta en la arena casi hasta la orilla, y al andar la arrastra; tocando solo en el centro, parece que flota. En la medida de su cuerpo. */
+const ASIENTA = 0.54, HUNDE = 0.20, DOBLA = -0.105;
+const aleta = (z, larga, alza = 0) => [0.31 * alza, DOBLA + 0.12 * alza, giroPara(z, larga), 0.05 * alza];
 /** La aleta girada a `g`, tal cual. */
-const girada = (g, alza = 0) => [-0.065 + 0.31 * alza, -0.105 + 0.12 * alza, g, 0.05 * alza];
+const girada = (g, alza = 0) => [0.31 * alza, DOBLA + 0.12 * alza, g, 0.05 * alza];
 /** El cuerpo en su paso `j`, cuando lleva avanzada la parte `e` (0 a 1). */
 const enPaso = (v, va, j, e) => (va === 'vuelta' ? [...v.nido, v.llega + v.gira * (j + e)] : va === 'sube' ? v.sube.en(v.a.p * (j + e)) : v.baja.en(v.b.p * (j + e)));
 /** Cuánto gira la aleta del lado `l` (0, la derecha) para no soltar el punto de la arena donde se apoyó en el paso `j`: ese punto queda frente a su hombro a la mitad del paso. */
@@ -47,7 +49,7 @@ function clavada(v, va, C, j, e, l) {
 function postura(h, C, k, s, V1) {
   const { larga } = C, F = PASO[k], P = new Array(NUM).fill(0), { va, i, u, q } = h, resp = sin(q * 1.15);
   P[12] = 0.03; P[17] = -0.05; P[14] = 0.05 * sin(q * 0.31);
-  const pon = (l, a, tuerce = 0) => { for (let j = 0; j < 4; j++) P[l * 4 + j] = a[j]; P[8 + l] = tuerce; };
+  const pon = (l, a, tuerce = 0) => { for (let j = 0; j < 4; j++) P[l * 4 + j] = a[j]; P[l * 4] += C.apoya; P[8 + l] = tuerce; };
   if (va === 'sube' || va === 'baja') {
     const jala = tope(u / F.jala), E = jala - sin(TAU * jala) / TAU, f = (j, e, l) => clavada(V1, va, C, max(0, j), e, l);
     if (F.juntas) {
@@ -88,6 +90,7 @@ function postura(h, C, k, s, V1) {
       for (const l of [0, 1]) pon(l, aleta(mezcla(1.1, z, k1), larga, al * k1), 0.4 * al * k1); P[19] = 0.07 * sin(q * 0.5) * fin; P[17] = 0.03 * sin(q * 0.5 + 1) * fin;
     }
   }
+  if (h.va !== 'sube' && h.va !== 'baja' && h.va !== 'vuelta') P[0] -= P[18] * 0.14, P[4] -= P[18] * 0.14; // en su cama está más abajo: las de adelante no se le entierran
   const fp = (s + k.length * 0.7) % 5.3; P[20] = max(P[20], paso(0, 0.13, fp) * paso(0.5, 0.24, fp));
   return P;
 }
@@ -102,10 +105,10 @@ function posturaSuave(v, t, C, k, s) {
 /** Lo que va dejando: las marcas de las aletas, donde de verdad se apoyó, y el surco de la panza. Una marca sale cuando ella ya le pasó por encima y se borra después, del mar para arriba. */
 function huella(v, C, suelo) {
   const m = new Modelo(), hay = [], tono = [], por2 = [], P = [], I = [], { talla, h: hombro } = C, F = PASO[v.k], fin = v.T[6];
-  /** Un hueco peinado sobre la arena: hondo en medio, con su orilla levantada y clara. */
+  /** Un hueco de verdad: hondo en medio, con la arena que empujó amontonada atrás, hacia la cola. */
   const hueco = (x, z, ry, sx, sz, cuando, borra, curva = 0) => {
-    const S = 16, A = [0, 0.55, 0.9, 1.45], c0 = P.length / 3;
-    for (let i = 0; i < 4; i++) for (let j = 0; j <= S; j++) { const t = (j / S) * TAU, a = cos(t) * A[i] * sx, b = sin(t) * A[i] * sz + curva * (a / sx) ** 2, X = x + a * cos(ry) + b * sin(ry), Z = z - a * sin(ry) + b * cos(ry); P.push(X, suelo(X, Z) + 0.03, Z); por2.push(a, b + 7 * hay.length); tono.push(i / 3); hay.push(cuando, borra); if (i && j) { const q = c0 + i * (S + 1) + j; I.push(q - S - 2, q - S - 1, q - 1, q - S - 1, q, q - 1); } }
+    const S = 13, A = [0, 0.5, 0.8, 1.04, 1.5], T1 = [0, 0.22, 0.5, 0.72, 1], Y = [0, 0, 0.02, 0.075, 0], c0 = P.length / 3;
+    for (let i = 0; i < 5; i++) for (let j = 0; j <= S; j++) { const t = (j / S) * TAU, a = cos(t) * A[i] * sx, b = sin(t) * A[i] * sz + curva * (a / sx) ** 2, X = x + a * cos(ry) + b * sin(ry), Z = z - a * sin(ry) + b * cos(ry); P.push(X, suelo(X, Z) + 0.026 + Y[i] * (0.45 - 0.9 * min(0, sin(t))) * (0.5 + talla), Z); por2.push(a, b + 7 * hay.length); tono.push(T1[i]); hay.push(cuando, borra); if (i && j) { const q = c0 + i * (S + 1) + j; I.push(q - S - 2, q - S - 1, q - 1, q - S - 1, q, q - 1); } }
   };
   const borraA = (x, z) => fin + 6 + 70 * tope((suelo(x, z) - AGUA) / 1.4);
   for (const [por, st, de] of [[v.sube, v.a, 0], [v.baja, v.b, v.T[5]]]) {
@@ -118,9 +121,9 @@ function huella(v, C, suelo) {
       for (const l of F.juntas ? [1, -1] : [i % 2 ? 1 : -1]) { const a = 2.7 * l * talla, b = -3.4 * talla, X = x + a * cos(ry) + b * sin(ry), Z = z - a * sin(ry) + b * cos(ry); hueco(X, Z, ry - 0.5 * l, 0.8 * talla, 0.42 * talla, cuando, borraA(X, Z)); }
     }
     // El surco del peto, y en medio la rayita de la cola en las que la arrastran.
-    const N = round(por.L / 0.45), W = [[-2.0, 1], [-1.6, 0.68], [-1.2, 0.36], [-0.4, 0.2], [0, F.juntas ? 0 : 0.2], [0.4, 0.2], [1.2, 0.36], [1.6, 0.68], [2.0, 1]], c0 = P.length / 3;
+    const N = round(por.L / 0.45), W = [[-2.9, 1, 0], [-2.35, 0.72, 0.07], [-1.95, 0.45, 0.02], [-0.5, 0.2, 0], [0, F.juntas ? 0 : 0.2, 0], [0.5, 0.2, 0], [1.95, 0.45, 0.02], [2.35, 0.72, 0.07], [2.9, 1, 0]], c0 = P.length / 3;
     for (let i = 0; i <= N; i++) { const d = (i / N) * por.L, [x, z, ry] = por.en(d); let t = de; { let a = 0, b = st.tarda; for (let j = 0; j < 18; j++) { const c = (a + b) / 2; if (st.en(c).d < d - 2.6 * talla) a = c; else b = c; } t += b; }
-      const seco = suelo(x, z) > AGUA + 0.06; W.forEach(([w, to], j) => { const a = w * talla * (1 + 0.05 * sin(d * 3.1 + j)), X = x + a * cos(ry), Z = z - a * sin(ry); P.push(X, suelo(X, Z) + 0.026, Z); por2.push(a, d); tono.push(seco ? to : 1); hay.push(t, borraA(x, z)); if (i && j) { const q = c0 + i * W.length + j, n = W.length; I.push(q - n - 1, q - 1, q - n, q - n, q - 1, q); } }); }
+      const seco = suelo(x, z) > AGUA + 0.06; W.forEach(([w, to, y], j) => { const a = w * talla * (1 + 0.05 * sin(d * 3.1 + j)), X = x + a * cos(ry), Z = z - a * sin(ry); P.push(X, suelo(X, Z) + 0.026 + (seco ? y * (0.5 + talla) * (0.75 + 0.25 * sin(d * 2.3 + j)) : 0), Z); por2.push(a, d); tono.push(seco ? to : 1); hay.push(t, borraA(x, z)); if (i && j) { const q = c0 + i * W.length + j, n = W.length; I.push(q - n - 1, q - 1, q - n, q - n, q - 1, q); } }); }
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); }
   hecho('seca', () => m.pon(g, '#ffffff'))(m);
@@ -129,11 +132,15 @@ function huella(v, C, suelo) {
     cabezaV: 'attribute vec2 hay, por; attribute float tono; uniform float uVa; varying vec4 vHay;',
     vertice: 'vHay = vec4(smoothstep(hay.x, hay.x + .9, uVa)*(1. - smoothstep(hay.y, hay.y + 12., uVa)), tono, por);',
     cabeza: `varying vec4 vHay; ${RUIDO}`,
-    // De adentro para afuera: hondo, la orilla levantada, y nada. Con las rayitas que deja lo que se arrastra y la orilla desmoronada: es arena removida, no pintura.
-    color: `float t = vHay.y + .20*(ruido(vHay.zw*vec2(3.4, 3.4)) - .5) + .10*(ruido(vMundo.xz*11.) - .5), raya = ruido(vec2(vHay.z*15., vHay.w*.9)), filo = smoothstep(.36, .62, t)*smoothstep(1., .72, t), adentro = smoothstep(.60, .30, t);
-      diffuseColor.rgb *= mix(vec3(.60,.46,.27), vec3(1.05,.95,.68), filo)*(.90 + .20*raya*adentro); diffuseColor.a = vHay.x*(adentro*(.40 + .14*raya) + filo*.50);
-      float alto = .055*smoothstep(.30, .68, vHay.y)*smoothstep(1., .66, vHay.y) - .03*smoothstep(.55, .2, vHay.y);`,
-    normal: '{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); nm = normalize(nm*max(abs(de), 1e-7) - sign(de)*(dFdx(alto)*r1 + dFdy(alto)*r2)); }',
+    // Es arena hundida, no pintura: la pared que da al sol sale clara, la otra en sombra, y el fondo un poco más húmedo. Con las rayitas que deja lo que se arrastra y la orilla desmoronada.
+    color: `float t = vHay.y + .16*(ruido(vHay.zw*vec2(3.4, 3.4)) - .5) + .08*(ruido(vMundo.xz*11.) - .5), raya = ruido(vec2(vHay.z*15., vHay.w*.9)), adentro = smoothstep(.66, .34, t), aqui = smoothstep(1., .78, t);
+      diffuseColor.rgb *= mix(vec3(1.02,.94,.70), vec3(.70,.57,.36), adentro)*(.92 + .16*raya*adentro); diffuseColor.a = vHay.x*aqui*(.42 + .44*adentro);
+      float alto = .17*smoothstep(.18, .70, vHay.y) - .05*smoothstep(.72, 1., vHay.y);`,
+    normal: `{ vec3 dx = dFdx(vMundo), dy = dFdy(vMundo), r1 = cross(dy, nm), r2 = cross(nm, dx); float de = dot(dx, r1); vec3 gr = (dFdx(alto)*r1 + dFdy(alto)*r2)*sign(de)/max(abs(de), 1e-7)*aqui;
+      #if NUM_DIR_LIGHTS > 0
+      vec3 sol = (vec4(directionalLights[0].direction, 0.)*viewMatrix).xyz; float da = clamp(-dot(gr.xz, normalize(sol.xz + 1e-4)), -1., 1.); diffuseColor.rgb *= 1. + da*(da > 0. ? .22 : .62);
+      #endif
+      nm = normalize(nm - gr); }`,
   }));
   o.receiveShadow = true; o.renderOrder = 1; o.frustumCulled = false; return { o, pon: (t) => { va.value = t; } };
 }
@@ -179,7 +186,7 @@ function tirada(v, C, suelo) {
   } };
 }
 
-export { cuerpoDe, posturaSuave };
+export { ASIENTA, cuerpoDe, posturaSuave };
 /** Las dos playas. `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
   const G = new T.Group(), sitios = [['frente', piso, () => true], ['atras', arena, () => ATRAS.libre()]].map(([playa, suelo, sale]) => ({ playa, suelo, sale, hay: null, toque: -99, G: new T.Group() }));

@@ -13,7 +13,7 @@ const dosLados = (l) => [...l, ...l.map(([x, z]) => [-x, z])];
 /** Una cabeza por anillos (cabeza-forma.js), más angosta o más ancha y con el pico más largo o más corto que la de la cría. */
 const cabezaCon = ({ ancha = 1, alta = 1, pico = 0, cae = 0 } = {}) => [[-0.6, -8.6, 3.0, 2.2, 2.4], [-0.3, -6.6, 4.7, 3.6, 3.6], [0.4, -3.6, 6.7, 5.4, 5.0], [0.8, -0.4, 7.4, 6.0, 5.7], [0.4, 2.5, 7.1, 5.4, 5.5], [-0.3, 4.7, 6.0, 4.1, 4.7], [-0.9, 6.4, 4.6, 2.65, 3.5], [-1.3, 7.6, 3.0, 1.7, 2.2], [-1.45, 8.12, 1.6, 0.9, 1.1], [-1.5, 8.28, 0.004, 0.004, 0.004]].map(([y, z, w, a, b]) => { const k = paso(3.6, 8.2, z); return [y - cae * k, z + pico * k, w * ancha * mezcla(1, 0.86, pico ? k : 0), a * mezcla(alta, 1, k), b]; });
 const OJO = { x: 4.3, y: 1.3, z: 2.75, ry: 0.52, rx: -0.06, r: 2.45, abre: [0.92, 0.80, 0.80], punta: 1, cae: -0.05, cierra: 0.56, canto: 0.1, funde: 1.5, pliegues: 1.4, liso: true, centro: [-0.27, 0], vueltas: 34 };
-const ALETAS = ({ x = 1.7, L = 5.9, W = 1.02, atras = 2.3, z = 1.75, x2 = 1.5, z2 = -2.7, L2 = 2.6 } = {}) => ({ frente: { hombro: [x, -0.24, z], L, W, atras, de: 3 }, timon: { hombro: [x2, -0.42, z2], L: L2, W: 0.82, atras: 1.5, de: 7 } });
+const ALETAS = ({ x = 1.7, L = 5.9, W = 1.02, atras = 2.3, z = 1.75, x2 = 1.5, z2 = -2.7, L2 = 2.6, nace } = {}) => ({ frente: { hombro: [x, -0.24, z], L, W, atras, de: 3, nace }, timon: { hombro: [x2, -0.42, z2], L: L2, W: 0.82, atras: 1.5, de: 7, nace } });
 /** Lo que comparten. En tierra la cabeza va baja: el cuello sale casi derecho. */
 const COMUN = { S, forma: lomoDe(), quilla: 0, fino: false, rayos: 12, anillos: [[1, -0.004, 0], [0.95, 0.02, 0.2], [0.8, 0.026, 0.4], [0.45, 0.036, 0.75], [0.002, 0.041, 1]], OJO: { ...OJO, linea: '#1c2320' }, SONRISA: BOCAS.cria, nuca: [3.2, 4.8], CAB: { x: 0, y: 0.98, z: 5.0, rx: -0.03, s: 0.25 }, cuello: [[0, 0.02, 1.6], [0, 0.2, 3.0], [0, 0.55, 3.8], [0, 0.88, 4.6]], gordo: [1.45, 1.1] };
 
@@ -27,7 +27,7 @@ const bordeB = (a) => { const q = ((a % (PI * 2)) + PI * 2) % (PI * 2), n = VUEL
 function lomoDeCuero(c) {
   const F = 27, C = 48, piel = [];
   const g = manta(F, C, (i, j) => {
-    const w = (j / (F - 1)) ** 0.9, t = (i / C) * 2 - 1, q = t * 3, cerca = abs(q - Math.round(q)), z = largoB(w), alza = max(0, sin(PI * min(1, w * 0.86 + 0.1))) ** 0.62, filo = max(0, 1 - cerca / 0.34) ** 1.6 * (0.8 + 0.2 * sin(z * 46 + Math.round(q) * 2)) * paso(0, 0.12, w) * paso(1, 0.9, w);
+    const w = (j / (F - 1)) ** 0.9, t = (i / C) * 2 - 1, q = t * 3, cerca = abs(q - Math.round(q)), z = largoB(w), alza = max(0, sin(PI * min(1, w * 0.86 + 0.1))) ** 0.62 * mezcla(0.12, 1, paso(1.02, 0.7, w)), filo = max(0, 1 - cerca / 0.34) ** 1.6 * (0.8 + 0.2 * sin(z * 46 + Math.round(q) * 2)) * paso(0, 0.12, w) * paso(1, 0.9, w);
     piel.push([q, z, -1]); const bajo = i === 0 || i === C; return [mitad(w) * t * (bajo ? 0.985 : 1 + 0.02 * filo), (bajo ? 0.07 : 0.115) + ALTO_B * alza * max(0, 1 - abs(t) ** 2.3) ** 0.74 + 0.036 * filo, z, '#262d38'];
   });
   const P = g[0].attributes.position.array; alDerecho(g[0], (i) => ({ x: P[i * 3], y: 0.6, z: P[i * 3 + 2] * 0.3 })); c.en({ s: S }, () => c.pon(...g, { piel: (i) => piel[i] }));
@@ -85,7 +85,7 @@ const ESPECIES = {
     ...COMUN, H: ALTO_B, forma: lomoDe({ ancho: ANCHO_B, largo: 1, borde: bordeB, placas: [[0, 0]] }), suLomo: lomoDeCuero, MARGEN: 1,
     CAREY: { junta: '#262d38' }, PIEL: ['#232a35', '#2f3845', '#434e5d'], PANZA: '#dfe2e4', HONDO: '#171c25', CREMA: '#2b3340', enves: '#a8b0b8', canto: ['#262d38', '#cfd4d8'],
     CAB: { ...COMUN.CAB, s: 0.262, y: 0.95, z: 4.95 }, ANILLOS: cabezaCon({ ancha: 1.02, alta: 1.04 }), pico: '#59636f', rubor: ['#e39aa0', 0.5], nariz: '#10141b', pliegue: '#8d959d', frente: [], escudos: ['#2f3845', '#2f3845', '#2f3845'], tira: ['#2f3845', '#2f3845', '#2f3845'], tiras: 0,
-    gordo: [1.45, 1.2], ALETAS: ALETAS({ x: 1.3, L: 7.4, W: 1.12, atras: 2.7, x2: 1.1, z2: -2.5, L2: 2.9 }),
+    gordo: [1.45, 1.2], ALETAS: ALETAS({ x: 1.3, L: 7.4, W: 1.12, atras: 2.7, x2: 1.1, z2: -2.5, L2: 2.9, nace: 0.22 }), cola: [-3.7, -0.02, 0.2],
     pinta: {
       escama: '.80', mota: '.0006',
       // Sin escamas: cuero liso y mojado, arrugas finas y pecas blancas que se juntan hacia abajo. En la coronilla, la mancha rosada que cada una lleva distinta.

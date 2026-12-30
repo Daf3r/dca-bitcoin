@@ -19,7 +19,7 @@ function bulto(r) { const g = new T.IcosahedronGeometry(r, 1), p = g.attributes.
 /** Un color para el nervio y otro para la orilla de la hoja. */
 const nervio = (a, b) => (_x, _y, _z, i) => (i ? b : a);
 /** (845) Por donde suben las que anidan en la playa de adelante (anidan-dia.js): ahí no crece nada ni deja sargazo la marea. [x, z, radio] */
-export const SUBEN = [[12.5, 115.9, 3.2], [17.6, 120.6, 3.9], [18.2, 126.4, 4.4], [15, 133, 4.4]];
+export const DONDE_SUBEN = [[12.5, 115.9, 3.2], [17.6, 120.6, 3.9], [18.2, 126.4, 4.4], [15, 133, 4.4]];
 /** La riñonina: guías que corren por la arena, hojas redondas partidas en dos y campanas lilas. Mide unos 2.6 m de punta a punta; 330 triángulos. En claro: la instancia le da su verde. */
 export function rinonina() {
   const m = new Modelo(), az = semilla(19), G = 6;
