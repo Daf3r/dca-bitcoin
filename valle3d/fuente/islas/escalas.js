@@ -1,6 +1,6 @@
 // Mismo eje que enCamino. Bajo el primer escalón del salto asoman las piedras de cristal.
 import { camino, enLargo, largos } from './terreno.js';
-import { mezcla } from './forma.js';
+import { mezcla, TAU } from './forma.js';
 import { PISA, encima } from './monte.js';
 import { sitios } from './postes.js';
 import { cristal } from './casco.js';
@@ -34,7 +34,7 @@ function via(a,b) {
 
 // Un tablón por paso, con canto, dos testas y aire real entre tablas. Las dos
 // testas vecinas usan el mismo eje para que el hueco acompañe la curva.
-function tablones(m,a,b,paso,ancho) {
+function tablones(m,a,b,paso,ancho,subida=false) {
   const n=Math.ceil((b-a)/paso), en=via(a,b), d=(b-a)/n;
   const f=.187, junta=Math.min(.074,.032/d);
   for(let i=0;i<n;i++) {
@@ -52,9 +52,19 @@ function tablones(m,a,b,paso,ancho) {
       m.paño(1,1,(u,v)=>punto(j,tramo(u),-f*v),NOGAL,M.madera);
       m.paño(2,1,(u,v)=>punto(u,tramo(j),-f*v),ROBLE,M.madera);
     }
-    for(const l of ambos) {
-      if(i%2===0) m.cilindro(en(s+.5*d,ancho*.784*l),.046,.036,BRONCE,M.laton,6);
+    if(i%2) continue;
+    // El listón de agarre se inclina con la propia tabla. Tiene dos chaflanes
+    // y un clavo a cada extremo. Queda un apoyo libre entre dos listones.
+    if(subida) {
+      const rebaje=[-.013,.059,.059,-.013], corte=[-.087,-.055,.055,.087];
+      const travesaño=(u,j,h=rebaje[j])=>{
+        const l=(2*u-1)*ancho*.836;
+        return [...en(s+.5*d+corte[j],l,h),l,corte[j]];
+      };
+      m.paño(2,3,(u,v,k,j)=>travesaño(u,j),ROBLE,M.madera);
+      for(const l of [0,1]) m.paño(3,1,(u,v,j)=>travesaño(l,j,mezcla(rebaje[j],-.013,v)),NOGAL,M.madera);
     }
+    for(const l of ambos) m.cilindro(en(s+.5*d,ancho*.784*l,subida?.059:0),.046,.036,BRONCE,M.laton,6);
   }
   return en;
 }
@@ -152,46 +162,71 @@ function alPalo(m) {
   const en=tablas(m,250.79,256.12,.39,.941);
   for(const l of ambos) for(let s=251.8;s<255.8;s+=1.06) m.palo(en(s,l*.69,-.117),en(s,l*.69,-.237-PISA(s)),.099,ROBLE);
 }
-// Una grada de roca y cristal soporta cada tramo. Su cara superior tiene
-// la misma pendiente que las losas de paso y termina debajo de ellas.
+// Una cresta rota por cada apoyo. La hierba envuelve el borde de la roca
+// y deja dos vigas continuas entre la parte más alta y los tablones.
 function estribo(m,en,s,i) {
-  const [x,y,z]=en(s), n=9;
-  const borde=(u,v)=>{
-    const a=u*Math.PI*2, r=.62+.63*v, d=Math.cos(a)*r;
-    const [X,Y,Z]=en(s+d,Math.sin(a)*r);
-    return [X,mezcla(y-1.89,Y-.324,v),Z,u,v];
+  const [x,y,z]=en(s), n=13, fase=i*4.84, grande=i===9;
+  const largo=grande?1.68:1.09+.18*Math.sin(fase);
+  const ancho=grande?1.64:1.33+.21*Math.cos(fase);
+  const bajo=2.07+.46*Math.sin(fase+2);
+  const muestra=(u,r,h=0)=>{
+    const a=u*TAU, borde=1+.13*Math.sin(a*3+fase)+.081*Math.cos(a*5-fase);
+    const d=largo*Math.cos(a)*borde*r;
+    const l=ancho*Math.sin(a)*borde*r+.16*Math.sin(fase+d);
+    const [X,Y,Z]=en(s+d,l);
+    const pisada=Y-.314-.059*Math.sin(a*3+fase)*r;
+    const pliegue=h*(1-h)*(.44*Math.sin(5*a+fase)+.28*Math.cos(a*7-h*11));
+    return [X+.24*h*Math.sin(fase),mezcla(pisada,y-bajo,h)+pliegue,Z+.22*h*Math.cos(fase),X,Z];
   };
-  m.paño(n,2,borde,i%2?'#d89b82':'#edb893',M.roca,true);
-  m.paño(n,1,(u,v)=>{
-    const [X,Y,Z]=borde(u,1);
-    return [mezcla(x,X,v),mezcla(y-.324,Y,v),mezcla(z,Z,v)];
-  },'#ab7653',M.madera);
-  m.cilindro([x,y-1.86,z],.645,.134,CANTOS[i%3],M.roca,n);
-  cristal(m,[x,y-1.877,z],.416+.088*Math.sin(i+1),1.48+.59*Math.cos(i*4.31),
+  const perfil=[.94,1,.91,.77,.48,.22,0];
+  m.paño(n,6,(u,v,j,k)=>muestra(u,perfil[k],v),'#ffffff',M.roca);
+  m.paño(n,2,(u,v)=>muestra(u,.97*v),i%2?'#90b65e':'#8cb369',M.grama);
+  m.paño(n,1,(u,v)=>muestra(u,.97+.036*v,v*(.066+.036*Math.sin(u*TAU*4+fase))),
+    '#77a55b',M.grama);
+  for(let j=0;j<7;j++) {
+    const [a,b,c]=muestra((j+.19*Math.sin(j+fase))/7,.938,.061);
+    m.bola([a,b-.035,c],[.251+.089*Math.sin(j),.146,.214],
+      j%2?'#668f43':'#86af51',M.grama,5,[.08,j+fase,.16]);
+  }
+  cristal(m,[x,y-bajo+.33,z],.416+.088*Math.sin(i+1),1.48+.59*Math.cos(i*4.31),
     [.1,.11*i,.087*Math.sin(i*3.7)],i%3?'#56c6e2':'#a3b4eb');
 }
-const CANTOS=['#f2ac8b','#ca9972','#ffd0a1'];
+
+// El borde de cada tabla se corta siguiendo el aro del descansillo.
+function giro(m,x,y,z) {
+  m.cilindro([x,y-.224,z],[1.45,1.61],.436,ROBLE,M.madera,24);
+  for(let i=0;i<7;i++){
+    const punto=(u,v,h)=>{
+      const q=1.59*((i+.046+.908*v)*2/7-1);
+      const w=(1-2*u)*Math.sqrt(1.59**2-q*q);
+      return [x+w,y+h,z+q,w,q];
+    };
+    m.efecto=-100-cubierta;
+    m.paño(2,6,(u,v)=>punto(u,v,.058),madera[(i+1)%3],M.madera);
+    m.efecto=0;
+    for(const j of [0,1]){
+      m.paño(1,6,(u,v)=>punto(j,v,.058-u*.079),ROBLE,M.madera);
+      m.paño(1,1,(u,v)=>punto(u,j,.058-v*.079),NOGAL,M.madera);
+    }
+  }
+  estribo(m,(s,l=0)=>[x+s,y-.113,z+l],0,9);
+}
 
 function alSalto(m) {
   const fin=cubierta-1.07;
-  const en=tablas(m,salto,fin,.644,1.197,true);
+  const en=tablones(m,salto,fin,.511,1.197,true);
   for(let i=0;i<9;i++) estribo(m,en,mezcla(salto,fin,(i+.5)/9),i);
   for(const l of ambos) {
-    const aqui=k=>en(mezcla(salto,fin,k),.832*l,-.364);
+    const aqui=k=>en(mezcla(salto,fin,k),.832*l,-.291);
     m.curva(Array.from({length:12},(_,i)=>aqui(i/11)),.126,ROBLE,M.madera,6,22);
     baranda(m,en,salto,l>0?fin:fin-1.25,l>0?9:8,l,1.133,1.038);
   }
   // El giro se pisa a una sola altura. Las dos rampas terminan en la orla y
   // dejan libre el centro del descansillo y el interior de la curva.
   const [x,y,z]=via(fin,cubierta)(cubierta);
-  m.cilindro([x,y-.224,z],[1.45,1.61],.436,ROBLE,M.madera,18);
-  // Un único labio sobre las dos testas impide que se crucen al mirar desde arriba.
-  m.efecto=-100-cubierta;
-  m.cilindro([x,y-.054,z],[1.608,1.573],.224,losas[1],M.losa,18);
-  m.efecto=0;
-  m.cilindro([x,y-1.064,z],[.86,1.45],1.29,'#edb28b',M.roca,9);
+  giro(m,x,y,z);
   const inicio=cubierta+1.087;
-  const salida=tablas(m,inicio,189.66,.659,1.087,true);
+  const salida=tablones(m,inicio,189.66,.511,1.087,true);
   let q=en(fin,1.133,1.038);
   for(const [u,v] of [[1.21,.87],[1.44,-.36],[.34,-1.43]]) {
     const p=[x+u,y+1.038,z+v];

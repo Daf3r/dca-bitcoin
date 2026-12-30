@@ -77,7 +77,7 @@ function sendero(m) {
     const [x,,z] = tramo.en(u);
     return 1.226-.496*(1-paso(0,2.379,Math.min(Math.hypot(x-7.89,z+5.168),Math.hypot(x-39.679,z+5.611))));
   };
-  // El giro y las primeras cuatro losas pertenecen a la subida (escalas.js).
+  // El giro y las primeras tablas pertenecen a la subida (escalas.js).
   for (let i = 4; i < n; i++) {
     const a = (i+.019)/n, b = (i+.981)/n;
     const w = ancho(a), d = ancho(b);
