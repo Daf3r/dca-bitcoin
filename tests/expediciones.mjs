@@ -61,7 +61,9 @@ const archivoDe = (n) => n.split(' ')[0], conGraficos = new Set();
     const fuente = fs.readFileSync(path.join(AQUI, `${f}.mjs`), 'utf8');
     for (const [, n] of fuente.matchAll(/['"]\.\/(\w+)\.mjs['"]/g)) usa.add(n);
     // (891) También las variantes cortas de una misma prueba con WebGL necesitan la máquina libre.
-    if (/--use-angle|--use-gl|motor=pixi/.test(fuente)) conGraficos.add(f);
+    // La película también monta el 3D real, aunque lance Chromium sin opciones de tarjeta.
+    const monta3D = fuente.includes('data-tresd') && !fuente.includes('sin_tarjeta.mjs');
+    if (monta3D || /--use-angle|--use-gl|motor=pixi/.test(fuente)) conGraficos.add(f);
   }
   const listas = [...Object.keys(REPARTIDAS).map(archivoDe), ...CALCULOS.map(archivoDe), ...A_MANO, ...APARTE], sin = hay.filter((n) => !listas.includes(n) && !usa.has(n)), sobra = listas.filter((n) => !hay.includes(n));
   if (sin.length || sobra.length) {

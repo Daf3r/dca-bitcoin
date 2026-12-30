@@ -5849,12 +5849,18 @@ try {
         ok((await noche(t.p)).duerme, '21B·42 pasado el minuto vuelve a dormir');
         // Una compra de noche no la despierta (sin fiesta) y al despertar la montaña ya está al día
         const adm = await entrar(navegador, sAnio, ADMIN, { hora: 23.5 }, conLocal([]));
+        // (891) El turno normal también dice «Compra +» al segundo 20. Comparar dentro de «Hoy valen»
+        // para que una compra anunciada de verdad siempre se detecte. Los temporizadores siguen corriendo.
+        await t.p.clock.setFixedTime(Math.floor(Date.now() / 60_000) * 60_000 + 1000);
+        await tvMod(t.p, 'tv.latir();');
+        await t.p.locator('#tv-turno > :last-child').filter({ hasText: /^Hoy valen / }).waitFor({ state: 'attached' });
         const saldoAntes = await t.p.textContent('#s-sats'), turnoAntes = (await sinTapar(t.p)).turno;
         await adm.p.evaluate(async () => { const p = (await (await fetch('/api/precio')).json()).precio; await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ fecha: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/El_Salvador' }).format(new Date()), monto: 20, sats: Math.round((20 / p) * 1e8) }) }); });
         await adm.ctx.close();
         await t.p.evaluate(async () => { const d = await import(document.querySelector('link[rel=modulepreload][href^="/datos.js"]').href); await d.actualizarSuave(); });
         await t.p.waitForTimeout(800);
         ok((await noche(t.p)).duerme && !(/^Compra \+/.test((await sinTapar(t.p)).turno) && !/^Compra \+/.test(turnoAntes)), '21B·42 una compra de noche no la despierta ni hace fiesta');
+        await t.p.clock.setSystemTime(Date.now());
         // A las 5:00 despierta sola
         await t.p.evaluate(() => localStorage.setItem('libro.hora', '5'));
         await tvMod(t.p, 'tv.latir();');
