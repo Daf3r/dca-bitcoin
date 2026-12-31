@@ -1,0 +1,92 @@
+--- a/valle3d/fuente/montar.js
++++ b/valle3d/fuente/montar.js
+@@ -124,6 +124,7 @@
+   const LIGERO = op.ligero ?? (!FOTO && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+   if (LIGERO) { obra.detalle = 0.6; calidad.detalle = 0.5; }
+   const r = new T.WebGLRenderer({ canvas: lienzo, context: op.gl, antialias: true, powerPreference: 'high-performance' });
++  if (!FOTO) r.debug.checkShaderErrors = false;
+   r.toneMapping = T.CustomToneMapping;
+   r.shadowMap.enabled = true;
+   r.shadowMap.type = T.PCFShadowMap;
+@@ -1721,7 +1722,7 @@
+       const mio = pedido = ++pedidos;
+       // Si se pausa con un cuadro ya pedido, ese tampoco se pinta: al volver se pide otro.
+       // (649) Uno a la vez: el primer cuadro se pinta a mano con otro ya pedido, y quedaban dos bucles. Todo se pintaba doble, y el segundo, con el reloj parado.
+-      (ventanita ?? window).requestAnimationFrame((t) => { if (mio !== pedido) return; pedido = 0; if (viva && !graba) unCuadro(t); });
++      (ventanita ?? window).requestAnimationFrame((t) => { if (mio !== pedido) return; pedido = 0; if (viva && !graba && (seEnsena || FOTO)) unCuadro(t); });
+     }
+   };
+   /** (815) Si un cuadro falla, el valle no se queda congelado: se avisa, quien iba con alguien vuelve a la portada y se sigue pintando. Si falla uno tras otro, se prueba una vez por segundo. */
+@@ -2014,7 +2015,11 @@
+   // (476) El modo foto: nadie se mueve, pero la cámara y la luz sí.
+   let helado = false;
+   /** Prepara los sombreadores de una lista de piezas sin detener la pantalla. */
+-  const compila = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).catch(() => {});
++  const compila = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).then(estrena).catch(() => {});
++  /** Espera, sin detener la página, a que la tarjeta acabe lo que tiene pedido. */
++  const alDia = async (tope = 2500) => { const g = r.getContext(), f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); g.flush(); while (f && performance.now() - t0 < tope && g.getSyncParameter(f, g.SYNC_STATUS) !== g.SIGNALED) await new Promise((si) => { setTimeout(si, 12); }); if (f) g.deleteSync(f); };
++  /** Pregunta por lo suyo a los programas que ya están: si no, se pregunta al dibujarlos, y esa pregunta detiene la página hasta que la tarjeta se pone al día. */
++  const estrena = () => { for (const q of r.info.programs) if (q.isReady()) q.getUniforms(); };
+   document.addEventListener('visibilitychange', alVer);
+   const perdido = (ev) => {
+     ev.preventDefault();
+@@ -2053,9 +2058,12 @@
+     const vistos = new Set(ya);
+     e.traverse((o) => { if (/** @type {any} */ (o).material && !vistos.has(o)) luego.push(o); });
+     await prepara(ya);
++    // El reflejo del agua se dibuja aparte y pide otra versión de cada programa: también se preparan antes del primer cuadro.
++    { const antesR = r.getRenderTarget(); r.setRenderTarget(lago.getRenderTarget()); const p2 = prepara(ya.filter((o) => o.layers.mask & 1)); r.setRenderTarget(antesR); await p2; }
+     if (cachorrito) await Promise.race([cachorrito, new Promise((si) => { setTimeout(si, 350); })]);
+     seEnsena = true;
+-    pinta(performance.now());
++    for (let i = 0; i < 4; i++) pinta(performance.now());
++    await alDia();
+     preparaOficios()?.catch(() => {});
+     const sigue = () => {
+       if (destruido) return;
+--- a/valle3d/fuente/tren.js
++++ b/valle3d/fuente/tren.js
+@@ -155,7 +155,33 @@
+     Object.assign(G.userData.vagon.userData, { abierto: F.abierto, hoja: F.hoja, alumbra: forma1, hazla: () => deCerca(1) });
+   }
+   const ult = { s: 0, t: 0, corre: 0 };
+-  const deCerca = (i) => { if (!piezas[i][0].userData.hecha) haz(i, false); };
++  /** La de cerca, por pasos: uno por cuadro. Mientras no acaba no se ve nada de ella. */
++  let enObra = null;
++  function* porPasos(i) {
++    const [g] = piezas[i], { MAQUINA: Q } = F, [cuerpo, luces, fino] = g.children, C = i ? F.COCHES[i - 1] : null, cerca = (f) => { F.nivel.lejos = false; return f(); };
++    const { m, v } = cerca(() => (C ? C.arma() : (([m, v]) => ({ m, v }))(F.maquina()))); yield;
++    const gm = cerca(() => forma1(m)); yield;
++    const gl = cerca(() => v.geometria()); yield;
++    if (C?.gente?.length) {
++      const partes = [[], []]; let K = 1;
++      for (const q of C.gente) { const r = cerca(() => F.pasajeros([q], (l) => l)); K = r.K; r.partes.forEach((l, j) => { if (l) partes[j].push(...l); }); yield; }
++      [pielEntibiada(), pielYLinea()[1]].forEach((mat, j) => { if (!partes[j].length) return; const o = new T.Mesh(mergeGeometries(partes[j]), mat); o.scale.setScalar(K); fino.add(o); }); yield;
++    }
++    cuerpo.geometry = gm; luces.geometry = gl; cuerpo.material = mm;
++    if (C?.saluda) { cerca(() => asoma(fino, 1, C.saluda)); yield; }
++    if (!C) { cerca(() => asoma(fino, 0, Q.va)); yield; }
++    for (const [x, r, op] of (C ?? Q).ejes) cerca(() => eje1(fino, x, r, op, false));
++    yield;
++    if (!C && Q.motriz) {
++      const { r, xs, brazo, op } = Q.motriz, { junta, larga, embolo } = F.bielas();
++      for (const x of xs) cerca(() => eje1(fino, x, r, { brazo, ...op }, false));
++      for (const l of [-1, 1]) bielas.push([l, ...[junta?.(l) ?? new Modelo().caja(0.01, 0.01, 0.01, '#000000'), larga(l), embolo(l)].map((x) => { const o = new T.Mesh(forma1(x), mm); o.castShadow = o.receiveShadow = true; fino.add(o); return o; })]);
++    }
++    g.traverse((o) => { if (o.isMesh) { o.layers.mask = hg.layers.mask; o.userData.tanda = 'cerca'; } });
++    for (const o of g.children[3].children) o.traverse((q) => { q.userData.tanda = 'lejos'; });
++    g.userData.hecha = 1;
++  }
++  const deCerca = (i) => { if (piezas[i][0].userData.hecha) return; if (enObra?.i === i) { while (!enObra.g.next().done); enObra = null; } else haz(i, false); };
+   let falta = 40;
+   /**
+    * Cuál de las dos se dibuja. `ojo`, desde dónde se mira; `px`, los puntos de pantalla que ocupa un metro a un metro de distancia; `vivo`: la de cerca se va haciendo a ratos, antes de que alguien
+@@ -164,7 +190,7 @@
+   G.userData.mira = (ojo, px, vivo) => {
+     if (!F) return false;
+     let otra = false;
+-    if (vivo && --falta < 0) { const i = piezas.findIndex(([g]) => !g.userData.hecha); if (i >= 0) { haz(i, false); falta = 14; otra = i === piezas.length - 1; } else falta = 1e9; }
++    if (vivo && --falta < 0) { const i = piezas.findIndex(([g]) => !g.userData.hecha); if (i >= 0) { if (enObra?.i !== i) enObra = { i, g: porPasos(i) }; const { done } = enObra.g.next(); falta = done ? 14 : 2; if (done) { enObra = null; otra = i === piezas.length - 1; } } else falta = 1e9; }
+     for (const [i, [g]] of piezas.entries()) {
+       if (!g.visible) continue;
+       const k = px / Math.max(1, ojo.distanceTo(g.position)), [cuerpo, luces, fino, van] = g.children, si = Boolean(k > (fino.visible ? LEJOS : CERCA) || (i === 1 && G.userData.vagon.userData.abre) || (!i && chimenea));

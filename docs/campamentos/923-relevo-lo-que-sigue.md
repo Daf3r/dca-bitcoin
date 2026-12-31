@@ -22,7 +22,7 @@ Los nombres de abajo están en `valle3d/fuente/`. No van con número de línea p
 `tests/cuentas_del_valle.mjs` dice cuántos miles de puntos se arman de una vez (la séptima cuenta de `TOPES`): entre 300 y 800. Lo grande que se vio: el tren de cerca, la visita que se viste, el mirador, la cría de la tortuga y la playa.
 
 - **El tren está hecho en el borrador** (`tren.js: porPasos`): un generador que arma un vagón por pedazos, uno por cuadro. Si alguien lo necesita ya, se termina de una vez.
-- `923-borrador/quien_arma.mjs` dice, por el nombre de la función, quién arma más de 60 mil puntos en un paso. Va con el paquete compilado sin apretar (`minify: false` en `compilar.mjs`). **No se llegó a correr.**
+- `923-borrador/quien_arma.mjs.txt` dice, por el nombre de la función, quién arma más de 60 mil puntos en un paso. Va con el paquete compilado sin apretar (`minify: false` en `compilar.mjs`). **No se llegó a correr.**
 
 ## 5 · Lo que llega tarde
 
