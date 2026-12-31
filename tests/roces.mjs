@@ -46,8 +46,8 @@ export function roces() {
   /** El nombre de una pieza, o el de aquello de lo que es parte. */
   const llama = (/** @type {any} */ o) => { const de = o.geometry.type; while (o && !o.name) o = o.parent; return o?.name || de; };
   const escena = (/** @type {any} */ v) => { let e = v.tele.mirones.gente[0].s.obj; while (e.parent) e = e.parent; return e; };
-  /** @type {{ puesto: any, copia: Float32Array | null }} */
-  const hecho = { puesto: null, copia: null };
+  /** @type {{ puesto: any }} */
+  const hecho = { puesto: null };
   /** Las que andan de un lado a otro (un pájaro, lo que alguien lanza): dónde quedaron al final no dice por dónde pasaron, así que al medir no cuentan. @type {Map<any, number[]>} */
   const visto = new Map(), andan = new Set();
   /** @type {any} */ (window).__roces = {
@@ -58,13 +58,11 @@ export function roces() {
       for (const o of piezas(escena(v), false)) { const m = o.matrixWorld.elements, l = visto.get(o); if (!l) visto.set(o, [m[12], m[13], m[14]]); else if (Math.hypot(m[12] - l[0], m[13] - l[1], m[14] - l[2]) > 0.3) andan.add(o); }
       const q = v.tele.mirones?.tapa.mapa;
       if (!q || q.l === hecho.puesto) return;
-      if (!hecho.copia) {
-        const e = escena(v), S = new Float32Array(q.N * q.N).fill(-99), l = new Float32Array(q.N * q.N * 2).fill(NaN), todo = () => true;
-        for (const o of piezas(e, true)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { S[n] = Math.max(S[n], y); }));
-        for (const o of piezas(e, false)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { if (y < S[n] + BAJO) return; if (!(l[2 * n] < y)) l[2 * n] = y; if (!(l[2 * n + 1] > y)) l[2 * n + 1] = y; }));
-        hecho.copia = l;
-      }
-      q.l.set(hecho.copia);
+      // (818) De nuevo cada vez que la app lo rehace: con la copia de la primera vez, la cámara no sabía de lo que se puso después.
+      const e = escena(v), S = new Float32Array(q.N * q.N).fill(-99), l = new Float32Array(q.N * q.N * 2).fill(NaN), todo = () => true;
+      for (const o of piezas(e, true)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { S[n] = Math.max(S[n], y); }));
+      for (const o of piezas(e, false)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { if (y < S[n] + BAJO) return; if (!(l[2 * n] < y)) l[2 * n] = y; if (!(l[2 * n + 1] > y)) l[2 * n + 1] = y; }));
+      q.l.set(l);
       hecho.puesto = q.l;
     },
     /** Si un punto, visto desde la cámara, se vería y queda delante de su plano cercano: ahí la imagen lo corta. @param {number[]} q @param {{ d: number[], cerca: number, t: number, as: number }} c hacia dónde mira, su plano cercano, la tangente de medio ángulo y su forma */
