@@ -11,7 +11,7 @@ Los nombres de abajo están en `valle3d/fuente/`. No van con número de línea p
 - Aun preparado, a cada programa se le pregunta por lo suyo la primera vez que se dibuja, y esa pregunta detiene la página hasta que la tarjeta se pone al día.
 - Mientras compila, `pide` sigue pintando cuadros que nadie ve, detrás de la foto.
 
-**Lo que se probó** (`923-borrador/arranque-y-tren.patch`, sobre el A): no pintar hasta `seEnsena`; quitar `checkShaderErrors` fuera de las fotos; preparar también con el destino del reflejo (`lago.getRenderTarget()`); preguntar a los programas en cuanto están listos (`estrena`); y pintar cuatro cuadros detrás de la foto y esperar a la tarjeta (`alDia`).
+**Lo que se probó** (`docs/campamentos/923-borrador/arranque-y-tren.patch`, que está solo en la rama `claude/optimizacion`, sobre el A): no pintar hasta `seEnsena`; quitar `checkShaderErrors` fuera de las fotos; preparar también con el destino del reflejo (`lago.getRenderTarget()`); preguntar a los programas en cuanto están listos (`estrena`); y pintar cuatro cuadros detrás de la foto y esperar a la tarjeta (`alDia`).
 - En la portada del reino, las tareas de más de 90 milésimas después de enseñarse bajaron de 8–10 a 2–3. En la tele de la tortuga, de 7–10 a 3–6.
 - **Lo que salió peor**: la primera tarea al quitar la foto, de 0.7 a 1.8–2 segundos. Aquí no hay tarjeta gráfica y puede ser por eso, pero no está probado.
 
@@ -22,7 +22,7 @@ Los nombres de abajo están en `valle3d/fuente/`. No van con número de línea p
 `tests/cuentas_del_valle.mjs` dice cuántos miles de puntos se arman de una vez (la séptima cuenta de `TOPES`): entre 300 y 800. Lo grande que se vio: el tren de cerca, la visita que se viste, el mirador, la cría de la tortuga y la playa.
 
 - **El tren está hecho en el borrador** (`tren.js: porPasos`): un generador que arma un vagón por pedazos, uno por cuadro. Si alguien lo necesita ya, se termina de una vez.
-- `923-borrador/quien_arma.mjs` dice, por el nombre de la función, quién arma más de 60 mil puntos en un paso. Va con el paquete compilado sin apretar (`minify: false` en `compilar.mjs`). **No se llegó a correr.**
+- `quien_arma.mjs`, en esa misma carpeta de la rama, dice, por el nombre de la función, quién arma más de 60 mil puntos en un paso. Va con el paquete compilado sin apretar (`minify: false` en `compilar.mjs`). **No se llegó a correr.**
 
 ## 5 · Lo que llega tarde
 
