@@ -1277,7 +1277,7 @@ export async function montar(lienzo, op) {
   let adelanto = null, elManto = 0, hastaManto = 0;
   function conAdelanto(/** @type {any} */ i) {
     // (815) Al revés, antes de dormir: las ventanas que quedaban se apagan delante de uno, una por una.
-    if (hAhora > 21.9) return { ...i, luces: i.luces && { ...i.luces, ventanas: adelanto.ventanas ?? i.luces.ventanas, maestra: adelanto.maestra ?? i.luces.maestra } };
+    if (hAhora > 21.9) return { ...i, luces: i.luces && { ...i.luces, ventanas: adelanto.ventanas ?? i.luces.ventanas, maestra: adelanto.maestra ?? i.luces.maestra, clic: true } }; // la de la librería, de un clic
     if (hAhora > 9 || hAhora < 4.5) { adelanto = null; return i; }
     const { neblina = 9, ...l } = adelanto;
     return { ...i, neblina: Math.min(i.neblina ?? 0, neblina), luces: i.luces && { ...i.luces, ...Object.fromEntries(Object.entries(l).map(([k, x]) => [k, Math.max(i.luces[k] ?? 0, x)])) } };
@@ -1287,11 +1287,11 @@ export async function montar(lienzo, op) {
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
     osos, vec, her, plaza, alCuadro: (/** @type {() => void} */ f) => { porRatos.push(f); }, seVa: (/** @type {any} */ s) => mom?.seVa(s) ?? Infinity, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
-    /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. */
+    /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. Y cuánto le falta al tren para asomar. */
     cabina: { viaje: () => tel.userData.viaje, estara: (/** @type {number} */ tau, /** @type {T.Vector3} */ p) => tel.userData.estara(1, tau, p), cuerpo: tel.userData.cabinas[1], get anda() { return tel.userData.anda && cabi.fase === 'no'; }, acompana: cabi.acompana },
     /** (815) El pescador, para verlo sacar algo de la laguna; y si hoy se fue la luz. */
     pesca: { get libre() { return pes.libre && !pes.activa; }, pon: (/** @type {any} */ j) => pes.pon(j) }, get apagon() { return Boolean(inv.luces?.apagon); },
-    get luna() { return { de: U.uSolVista.value, clara: 0.5 - 0.5 * Math.cos(2 * Math.PI * UC.uFase.value), hay: UC.uLuna.value > 0.95 && UC.uGris.value < 0.3 }; },
+    tren: () => tr.userData.va(reloj), get luna() { return { de: U.uSolVista.value, clara: 0.5 - 0.5 * Math.cos(2 * Math.PI * UC.uFase.value), hay: UC.uLuna.value > 0.95 && UC.uGris.value < 0.3 }; },
     get neblina() { return tiempo.hoy.neblina; }, get llueve() { return tiempo.hoy.lluvia; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,

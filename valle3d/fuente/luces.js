@@ -110,7 +110,7 @@ export function luces(osos, estorbos = () => []) {
       vivo = true;
       // Se va de golpe; vuelve poco a poco, casa por casa.
       hay = corte ? SE_VA(tCorte) : paso(0, 5, tCorte);
-      for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
+      for (const k of ['ventanas', 'maestra', 'horno']) hoy[k] = deUna || (k === 'maestra' && m.clic) ? m[k] : hoy[k] + tope(m[k] - hoy[k], -dt / 6, dt / 6);
       // Si ya es de noche cuando se abre, los faroles están puestos. Si está oscureciendo, sale él.
       if (prendidos) quien ??= osos.suma('farolero', { alto: 3.2 });
       if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }

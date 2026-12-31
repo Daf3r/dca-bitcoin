@@ -42,7 +42,7 @@ export function otroDia(f, h) {
  * noche se ve el pueblo encendido desde arriba. Descansa con aguacero y mientras pasan los azacuanes, que cruzan detrás del cable.
  * @param {number} h @param {string} mueve @param {string} tiempo
  */
-function cabinaDelDia(h, mueve, tiempo) {
+export function cabinaDelDia(h, mueve, tiempo) {
   if (h < 6 || h >= 22 || mueve === 'azacuanes' || tiempo === 'aguacero') return false;
   return h < 17 ? 'tallador' : 'astronomo';
 }

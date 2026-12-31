@@ -127,9 +127,9 @@ export function enCabina({ tel, arboles, alPoner }) {
   /** En las estaciones, y desde un poco antes de llegar, se está con él. */
   const conEl = ({ en, u: k }) => en === 'arriba' || en === 'abajo' || k > 0.81;
   function mueveOsos(t, dt) {
-    const { en, u: k } = D.viaje, va = t - t0, parada = conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
-    // De cara a quien subió, o a la ventana: se voltea con pasitos.
-    const quiere = recien || parada ? 0.72 : -PI / 2 + 0.1, falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
+    const { en, u: k } = D.viaje, va = t - t0, sinti = porFuera > 0, parada = !sinti && conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
+    // De cara a quien subió, o a la ventana: se voltea con pasitos. Si va solo y la cámara lo mira desde fuera (815), siempre a la ventana.
+    const quiere = !sinti && (recien || parada) ? 0.72 : -PI / 2 + 0.1, falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
     a.vel = dt > 0 && dt < 0.2 ? mezcla(a.vel ?? 0, paso0, 1 - exp(-dt * 6)) : 0;
     a.ry = dt > 0 && dt < 0.2 ? a.ry + a.vel * dt : quiere;
     a.vuelta += abs(a.vel) * dt * 0.42;
@@ -181,7 +181,7 @@ export function enCabina({ tel, arboles, alPoner }) {
       return tarda;
     },
     /** (815) La cámara de la tele va a su lado, por fuera: quien viaja se mueve, saluda y mira el valle, igual que cuando alguien se sube con él. Se pide en cada cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
-    acompana(t) { if (fase === 'no') { cabi.empieza(t); porFuera = t; } else if (porFuera) porFuera = t; },
+    acompana(t) { if (fase === 'no') { cabi.empieza(t); porFuera = t; a.ry = -PI / 2 + 0.1; } else if (porFuera) porFuera = t; },
     /** Se baja: la cabina sigue hueca hasta que la cámara salió por la ventana y va lejos. */
     acaba(fuera, dura = 3) {
       if (fase !== 'va') return dura;
