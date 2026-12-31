@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Seis defectos vistos en `main` y corregidos en los cuatro mapas.
+Siete defectos vistos en `main` y corregidos en los cuatro mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -38,6 +38,9 @@ Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y e
 
 ## 6. El borde del kiosco, con un punteado café
 La cal desconchada busca su dibujo por el lado al que mira la pared. Las caras del kiosco miran a 45 grados exactos, y cada punto elegía un lado distinto. Ahora hay un margen de 2 % para decidirlo (`texturas.js: SALTADO` y `granoDe`). Vale para cualquier pieza de ocho caras.
+
+## 7. El cartero atravesaba el nacimiento
+En las mañanas y las tardes sin otra cosa en la plaza, de diciembre al 6 de enero, la vuelta del cartero pasaba por la maceta y por en medio del portal, en los cuatro mapas. Ahora da la vuelta antes (`vida.js: RUTA_CARTERO`), todo el año: 26 m en lugar de 38, con dos paradas en lugar de tres para que siga andando lo mismo entre una y otra. Con los Reyes en camino nunca queda a menos de 1.8 m. `reyes_en_la_tele` revisa las cuatro vueltas que tardan él y su perro en repetirse; `caras.mjs` no encuentra a nadie tapado en ningún mapa.
 
 ## Una prueba que dependía del minuto
 

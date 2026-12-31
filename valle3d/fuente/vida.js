@@ -21,7 +21,8 @@ import { Modelo, paso, tope, volteador } from './util.js';
 /** (760) Cómo se llama cada quien. El más chico todavía no tiene nombre: cuando lo tenga, se cambia aquí y en ningún otro lado. */
 export const NOMBRE = { peluche: 'Puppy', peque: ElMasChico, farolero: 'El farolero', rey: 'El rey', 'rey-trono': 'El rey', inventor: 'El inventor', visor: 'El del visor', martillo: 'El del martillo', armadura: 'El de la armadura', trepa: 'El que trepa', hechicero: 'El hechicero', disfraz: '¿La panadera?', garras: 'El de las garras', escudo: 'El del escudo', cuernos: 'El de los cuernos', forastera: 'La maestra de visita', sombrerero: 'El sombrerero', guia: 'El guía', camisita: 'El de la camisita', chiquitin: 'El chiquitín', tu: 'Tú', panadera: 'La panadera', abuela: 'La abuela', pescador: 'El pescador', globero: 'El globero', maestra: 'La maestra', musico: 'El músico', osezna: 'La osezna', osezno: 'El osezno', reina: 'La reina', pescalibros: 'El que pesca libros', ronda: 'La escudera y su caracol', aguadora: 'La aguadora', vidriera: 'La vidriera', cantero: 'El cantero', colmenera: 'La colmenera', heraldo: 'El heraldo', juglar: 'El juglar', halconera: 'La halconera', cuidadora: 'La cuidadora', nidera: 'La nidera', coralero: 'El coralero', buza: 'La buza', caracolero: 'El caracolero', lanchero: 'El lanchero', redera: 'La redera', coquera: 'La coquera', vidriero: 'El vidriero', surfito: 'El de la tabla', maria: 'La osezna, de María', jose: 'El osezno, de José', cartero: 'El cartero', dama: 'La del aniversario', galan: 'El del aniversario' };
 const vuelta = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
-const RUTA_CARTERO = vuelta([[-22.2, 104.8], [-28, 104.4], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.4], [-28.4, 108.0], [-24.0, 107.0]]);
+// (817) Da la vuelta antes de la maceta y del portal: en diciembre los atravesaba.
+const RUTA_CARTERO = vuelta([[-28.0, 105.9], [-30.0, 104.5], [-34, 104.1], [-38.6, 105.4], [-38.4, 108.2], [-34, 108.4], [-30.2, 108.3], [-28.3, 107.3]]);
 const RUTA_FUENTE = vuelta(Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 6.2832; return [-45.7 + Math.cos(a) * 4.7, 104.2 + Math.sin(a) * 4.1]; }));
 /** (733) Los ratos en que los oseznos corren por la fuente, y el cachorrito con ellos. */
 export const CORREN = new Set(['', 'recalentado', 'tamales', 'compras', 'limpia', 'reparte', 'anden', 'fresco', 'sombra', 'reparten', 'arribaCartas']);
@@ -128,7 +129,7 @@ export function vida() {
     };
     return hace;
   };
-  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
+  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 2, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.12 }));
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 7.9 }));
 
