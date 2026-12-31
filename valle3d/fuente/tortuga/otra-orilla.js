@@ -26,7 +26,11 @@ const { abs, cos, hypot, PI, sin } = Math, C = rellanos.osos;
 /** Un punto a `R` metros de la cumbre, en el rumbo `f`: grados desde el sur, hacia el poniente. */
 const alli = (f, R) => [C.x - sin(f) * R, C.z + cos(f) * R];
 /** El asiento (mundo.js) queda justo detrás del asta de la bandera: aquí, dos pasos más adelante, con la bandera ya a la espalda. (854) En una pantalla ancha, un paso más: ahí el asta quedaba en medio. (859) De pie, tres metros más cerca de los tres, en su misma línea y con la vista más abierta: el encuadre es el mismo y los abanicos morados quedan atrás. */
-export function asiento(as) { const v = elDeSiempre(as), k = paso(0.46, 1.4, as), d = new T.Vector3(mezcla(-5.1, -3.1, k), mezcla(-1.4, 0.9, k), mezcla(4.7, 4.6, k)); v.p.add(d); v.o.add(d); v.o.y -= 7; v.fov += mezcla(9, 5, k); return v; }
+export function asiento(as) {
+  const v = elDeSiempre(as), k = paso(0.46, 1.4, as), d = new T.Vector3(mezcla(-5.1, -3.1, k), mezcla(-1.4, 0.9, k), mezcla(4.7, 4.6, k));
+  v.p.add(d); v.o.add(d); v.o.x -= 2.1 * (1 - k); v.o.y -= 7; v.o.z -= 2.7 * (1 - k); v.fov += mezcla(11, 5, k); // de pie se mira dos grados más a la derecha, que ahí está el guía
+  return v;
+}
 const TINTE = 'diffuseColor.rgb *= mix(vec3(1.), uTinte*vec3(1.05, .85, 1.1), step(.01, uNoche));';
 /** La arena de allá, a la misma luz que la del pueblo (mundo.js: `SUELO.brillo`): si no, al atardecer salía rosada y se veía la costura. Y con sus lomos y su sombra de viento, no lisa. */
 const DE_ARENA = {
