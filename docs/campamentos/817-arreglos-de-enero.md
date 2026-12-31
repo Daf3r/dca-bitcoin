@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Cinco defectos vistos en `main` y corregidos en los cuatro mapas.
+Seis defectos vistos en `main` y corregidos en los cuatro mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -35,6 +35,9 @@ El dueño las vio raras, y lo estaban: la misma patita servía para todo. Quien 
 - El osezno inclina los pies con el mismo reloj que la pelota; antes iba con otro, y a ratos no casaban.
 
 Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y en las otras dos lo que queda señalado es la velocidad de una pelota lanzada, como antes. Pesa 2.5 KB más en cada mapa, comprimido; lo que un mapa trae de más que el valle no cambia (`la_malla`).
+
+## 6. El borde del kiosco, con un punteado café
+La cal desconchada busca su dibujo por el lado al que mira la pared. Las caras del kiosco miran a 45 grados exactos, y cada punto elegía un lado distinto. Ahora hay un margen de 2 % para decidirlo (`texturas.js: SALTADO` y `granoDe`). Vale para cualquier pieza de ocho caras.
 
 ## Una prueba que dependía del minuto
 
