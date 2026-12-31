@@ -2,7 +2,15 @@
 
 La [sonda de la tarjeta](893/sondas/tarjeta.js) corre en el navegador de la PC. No instala nada. Solo necesita la portada 3D de la app ya abierta. Probada con el código de `decb32c2` y Three.js r188.
 
-## Cómo hacerla en Brave
+## Opción sin consola
+
+Si ya tienes **Valle-893.html**, ábrelo con doble clic en Brave. Si llegó en un ZIP, extráelo primero. Elige **Con lluvia** o **Despejado**, espera a **Listo** y pulsa **Medir la tarjeta**. Tendrás el mismo botón para copiar el texto. No cambies de pestaña durante la medición.
+
+El archivo local incluye el Valle y un pueblo ficticio. La preparación queda fuera de los 54 segundos. Usa el tamaño de la ventana, cámara de portada, resolución de nivel 0 y módulos incluidos de antemano. La portada de la app puede usar otra altura, otra resolución, letreros y una programación distinta. Compara A y B **dentro** del mismo archivo. Este modo no mide la composición con las tarjetas de la app.
+
+Para volver a crear el archivo con Node 24 y las dependencias de desarrollo de `valle3d`, desde la raíz en una terminal con salida UTF-8, usa `node docs/campamentos/893/sondas/preparar.mjs > ../Valle-893.html`. Solo se versiona la sonda. La página generada no necesita Internet, tiene las conexiones deshabilitadas por su propia política y no tiene acceso al libro.
+
+## Opción sobre la portada de Brave
 
 1. Abre el archivo enlazado, revisa el código y usa **Copiar archivo** en GitHub. Solo ejecuta código revisado. Si el navegador impide pegar, respeta el aviso.
 2. Vuelve al principio de la portada, con el mapa 3D en movimiento. Abre **F12 → Consola**, mejor en una ventana separada. Deja el tamaño fijo, cierra los diálogos de la app y espera a que el mapa y la calidad se estabilicen.
