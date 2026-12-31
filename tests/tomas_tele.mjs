@@ -25,9 +25,9 @@ const RELOJ = () => {
 };
 const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle', s = await servidor('anio');
 /** Cada toma: qué día y a qué hora se prueba, cuál de las suyas, en qué segundo le entra una compra y, si importa, en qué segundo de esa hora empieza. (816) El juego de los cinco cuenta desde que se abrió la app: una máquina
- * rápida y una lenta lo agarraban en momentos distintos, y lo que se cruzaba en uno no se cruzaba en el otro. @type {[string, string, number, number | undefined, number, number?][]} */
+ * rápida y una lenta lo agarraban en momentos distintos, y lo que se cruzaba en uno no se cruzaba en el otro. (940) Y el gato: arrancando en el segundo 15.5, en el reino la cámara pasaba a 70 cm de la ventana de piedra. @type {[string, string, number, number | undefined, number, number?][]} */
 const TOMAS = [
-  ['amanece', '2026-12-14', 5.0834, undefined, 12], ['neblina', '2026-12-11', 6.6, undefined, 20], ['gato', '2026-12-14', 10.2, undefined, 18], ['gato', '2026-12-30', 9.2, undefined, 6], ['gato', '2026-12-15', 17.1, undefined, 40], ['fogata', '2026-11-20', 20.6, undefined, 20],
+  ['amanece', '2026-12-14', 5.0834, undefined, 12], ['neblina', '2026-12-11', 6.6, undefined, 20], ['gato', '2026-12-14', 10.2, undefined, 18, 15.5], ['gato', '2026-12-30', 9.2, undefined, 6], ['gato', '2026-12-15', 17.1, undefined, 40], ['fogata', '2026-11-20', 20.6, undefined, 20],
   ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 10.1, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15, 75],
@@ -61,7 +61,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await Promise.race([pasan(p, 6), falla]);
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
-  await Promise.race([pasan(p, 8), falla]);
+  await Promise.race([pasan(p, segundo ? 1 : 8), falla]);
   if (segundo) {
     const falta = await p.evaluate(async ([h, s1]) => { const m = await import(/** @type {string} */ (performance.getEntriesByType('resource').map((r) => r.name).find((y) => y.includes('/dia-3d.js')))); return s1 - ((m.desdeLasDoce() - h * 3600) % 86400 + 86400) % 86400; }, [hora, segundo]);
     assert.ok(falta > 0, `${nombre}: la app tardó más de ${segundo} s en abrir, y ese momento del juego ya pasó`);

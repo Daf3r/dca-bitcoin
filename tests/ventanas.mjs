@@ -56,7 +56,13 @@ try {
     const llega = await mira(p, '#d-cuenta', [[0, '#cuenta-btn']], 700), primero = llega.find((c) => c.se);
     assert.ok(primero && llega.at(-1).o === 1 && llega.at(-1).s === 1 && llega.at(-1).y === 0, `${aqui}: «Tu cuenta» llega a su sitio ${JSON.stringify([primero, llega.at(-1)])}`);
     sinSaltos(llega, `${aqui}, al abrir`, 0.03);
-    const va = await mira(p, '#d-cuenta', [[0, 'cierra']], 500), yendo = va.filter((c) => c.se);
+    let va = await mira(p, '#d-cuenta', [[0, 'cierra']], 500);
+    // Con la máquina muy ocupada puede no haber ni un cuadro mientras se va: se repite. Si se quitara de golpe, fallaría las tres veces.
+    for (let otra = 0; otra < 2 && !va.some((c) => c.se); otra++) {
+      await mira(p, '#d-cuenta', [[0, '#cuenta-btn']], 700);
+      va = await mira(p, '#d-cuenta', [[0, 'cierra']], 500);
+    }
+    const yendo = va.filter((c) => c.se);
     assert.ok(yendo.length && yendo.every((c) => !c.abierta), `${aqui}: al cerrar ya no está abierta, pero se ve irse (${yendo.length} cuadros)`);
     assert.ok(!va.at(-1).se, `${aqui}: al final no queda nada a la vista`);
     sinSaltos(va, `${aqui}, al cerrar`, 0.03);
@@ -83,9 +89,20 @@ try {
       await p.waitForTimeout(350);
       await p.evaluate(() => document.getElementById('precio-abrir').click());
       await p.waitForTimeout(450);
-      const seVio = p.evaluate(() => new Promise((ok) => { const d = document.getElementById('d-precio'), t0 = performance.now(), m = () => (!d.open ? ok(d.hasAttribute('data-se-va')) : performance.now() - t0 > 4000 ? ok(null) : requestAnimationFrame(m)); m(); }));
+      // Se mide lo que tarda en irse, no un cuadro: con la máquina muy ocupada se iba entera entre un cuadro y el siguiente. Y se empieza a medir antes de tocar nada.
+      await p.evaluate(() => {
+        const d = document.getElementById('d-precio');
+        /** @type {any} */ (window).__tardo = new Promise((ok) => {
+          let cerro = 0;
+          const fin = (/** @type {number} */ ms) => { o.disconnect(); ok(ms); };
+          const o = new MutationObserver(() => { if (!d.open) cerro ||= performance.now(); if (cerro && !d.hasAttribute('data-se-va')) fin(performance.now() - cerro); });
+          o.observe(d, { attributes: true, attributeFilter: ['open', 'data-se-va'] });
+          setTimeout(fin, 8000, -1);
+        });
+      });
       await hace();
-      assert.equal(await seVio, true, `${aqui}: con ${como} también se ve irse`);
+      const tardo = await p.evaluate(() => /** @type {any} */ (window).__tardo);
+      assert.ok(tardo >= 100, `${aqui}: con ${como} también se ve irse (${tardo < 0 ? 'no se cerró' : `${Math.round(tardo)} ms`})`);
       await p.waitForFunction(() => getComputedStyle(document.getElementById('d-precio')).display === 'none');
     }
 

@@ -15,6 +15,8 @@ const LEJOS_BAJO = 5;
 const FUENTE = [-45.6, 104.2, 0.4];
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
 const CADA = 900, PARTES = 4;
+/** (818) Y al abrir, una vez más al rato: hay casas y adornos que llegan cuando el valle ya está a la vista. */
+const RECIEN = 25;
 
 /** Lo que se busca o se cuenta en cada cuadro, en milisegundos: con la pantalla a 170 cuadros por segundo, cada uno dura seis. */
 const RATITO = 1.5;
@@ -39,7 +41,7 @@ export const sondea = (v) => HAY.get(v) ?? HAY.set(v, delAire(v)).get(v);
 function delAire(/** @type {any} */ v) {
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
-  let cuando = -1e9, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
+  let cuando = -1e9, revisado = 0, veces = 0, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
   /** El suelo, en una cuadrícula de un metro: no cambia, y saber su alto cuesta mucho menos que calcularlo. */
   const M = 192, suelo = new Float32Array(M * M);
   let medido = false;
@@ -163,6 +165,7 @@ function delAire(/** @type {any} */ v) {
   }
   /** (816) A qué altura hay que pasar por ahí para no rozar lo bajo que haya alrededor (una mata, unos cristales); si no hay nada, `-Infinity`. Lo de más lejos cuenta cada vez menos: se empieza a subir antes de llegar. */
   function encimaDe(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 1.9, bajo = 3.6) {
+    if (Math.abs(v.reloj - revisado) > 1) lista(v.momento); // (818) quien ya anda de paseo también se entera de lo que acaban de poner
     let sube = 0;
     if (!medido || !sitio) return sube;
     const i0 = Math.floor((x - X0) / PASO), j0 = Math.floor((z - Z0) / PASO), n = Math.ceil(LEJOS_BAJO / PASO);
@@ -174,6 +177,17 @@ function delAire(/** @type {any} */ v) {
     }
     return sube;
   }
+  /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
+  function lista(/** @type {string} */ que) {
+    palo = v.palo ?? null;
+    revisado = v.reloj;
+    // (818) El nombre no basta: al abrir, o al pasar de una cosa a otra, lo que va en la plaza se pone después, y la cámara no sabía que ahí había una ventana de tres metros. Mientras van de camino sirve el de antes, y se rehace una sola vez, al llegar.
+    if (!pide && !(sitio && v.mom?.deCamino)) {
+      que += ` ${v.mom?.estorbos.length ?? ''}`;
+      if (que !== de || v.reloj - cuando > (veces < 2 ? RECIEN : CADA) || v.reloj < cuando) { pide = true; veces++; de = que; cuando = v.reloj; mide().then(() => dibuja(suelo)).then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
+    }
+    return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
+  }
   const VUELTA = Array.from({ length: 8 }, (_, i) => [sin((i * PI) / 4), Math.cos((i * PI) / 4)]);
   /** ¿Cabe la cámara ahí, con ese aire alrededor? */
   const libre = (/** @type {any} */ p, /** @type {number} */ aire) => !hay(p.x, p.y, p.z, aire) && VUELTA.every(([a, b]) => !hay(p.x + a * aire, p.y, p.z + b * aire, aire * 0.5));
@@ -184,12 +198,7 @@ function delAire(/** @type {any} */ v) {
     return true;
   }
   return {
-    /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
-    lista(/** @type {string} */ que) {
-      palo = v.palo ?? null;
-      if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; mide().then(() => dibuja(suelo)).then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
-      return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
-    },
+    lista,
     libre, hay, llega,
     /** (815) ¿Queda bajo un techo (el quiosco, un portal)? Desde arriba sus columnas no se ven, y ahí la cámara las tendría pegadas. */
     bajoTecho: (/** @type {any} */ p) => VUELTA.filter(([a, b]) => { const i = Math.floor((p.x + a * 0.9 - X0) / PASO), j = Math.floor((p.z + b * 0.9 - Z0) / PASO); if (!sitio || i < 0 || j < 0 || i >= N || j >= N) return false; const y = sitio[(j * N + i) * 2]; return y > p.y && y < p.y + 7; }).length > 4,

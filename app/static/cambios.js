@@ -29,6 +29,14 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wz-navidad-de-los-hermanos',
+    items: [
+      'En Navidad y fin de año, los hermanos y Puppy ya no se quedan en la cumbre: bajan a jugar.',
+      'Mientras el pueblo barre, estrena o se toma la foto, ellos corren en el prado y van al muelle.',
+      'Al mediodía de esos días tienen dos juegos más.',
+    ],
+  },
+  {
     id: '2026-12-wz-montana-tortuga',
     items: [
       'Un mapa nuevo: la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
