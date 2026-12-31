@@ -10,7 +10,7 @@ El dueño aprobó la tortuga B («la del arrecife») y dio por terminados los bo
 ## Lo que ya se midió
 - Los bloques son 371 cambios de texto sobre el código viejo de los bocetos. Ahí encajan todos; sobre `main` fallan 103 y sobre la rama del #294, 106. **No se cosen: se pasan** a la forma de mapa de la app, `valle3d/fuente/tortuga/`, como `reino/` y `remiendo/` (650, 656, 660, 690, 691, 720, 721, 730).
 - Un mundo no pide archivos de otro: lo que ya hizo el reino y sirve aquí está en `fuente/` (660).
-- El mapa entra con `obra: true` en `static/mapa.js: MAPAS`: se ve solo con `?mundo=tortuga` y no sale en el selector hasta que el dueño lo apruebe completo.
+- El mapa entra con `obra: true` en `static/mapa.js: MAPAS`: se ve solo con `?mundo=tortuga` y no sale en el selector hasta que el dueño lo apruebe completo. (Lo aprobó y salió el 31 de diciembre: [859](../../campamentos/859-la-tortuga-entra-al-selector.md).)
 - Portada del boceto: 3.38 M de triángulos y 235 dibujos de día; 240 de noche; 256 con lluvia. Topes: 3.6 M y 320, que no se suben. Lo que se baja: hasta 120 KB, con fiestas y paradas pedidas cuando tocan.
 - El error de la cosecha en mayo solo sale si se fuerza a mano; el calendario ese mes siembra. No hay nada que arreglar.
 
