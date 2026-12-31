@@ -1,9 +1,10 @@
 // Se llama una vez por mapa dentro de la página local, sin instrumentar el libro.
-export async function cuadros895({m,canvas,obrero,senal,estado,paso}) {
+export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision}) {
   const max=65536, fechas=()=>new Float64Array(max), codigos=()=>new Uint8Array(max);
-  const d={mapa:m.id,n:0,t:fechas(),js:fechas(),gpu:fechas(),fase:new Int8Array(max),sombra:codigos(),espejo:codigos(),
+  const d={mapa:m.id,tanda,revision,n:0,t:fechas(),js:fechas(),gpu:fechas(),fase:new Int8Array(max),sombra:codigos(),espejo:codigos(),
+    fuera:codigos(),huesos:new Uint16Array(max),inicial:new Uint16Array(max),
     prog:new Uint32Array(max),tex:new Uint32Array(max),geo:new Uint32Array(max),mat:new Uint32Array(max),
-    antes:[0,0,0,0],pausas:[],largas:[],previos:[],perdidas:0,pendientes:0,disjunta:false,reloj:false,
+    antes:[0,0,0,0],pulsoMax:0,pausas:[],largas:[],previos:[],perdidas:0,pendientes:0,disjunta:false,reloj:false,
     resolucion:crossOriginIsolated?'aislado':'normal',entrada:NaN,primerEnvio:NaN};
   const limpia=[],soloArranque=[],libres=[],cola=[],vigilan=[];
   const cambia=(obj,k,valor,lista=limpia)=>{
@@ -33,20 +34,40 @@ export async function cuadros895({m,canvas,obrero,senal,estado,paso}) {
   function envios(gl,r) {
     // Un programa enlazado es una solicitud. El controlador puede terminarlo más tarde.
     const enlaza=gl.linkProgram;
-    cambia(gl,'linkProgram',function(){marca(d.prog,0);return enlaza.apply(this,arguments);},soloArranque);
+    cambia(gl,'linkProgram',function(){
+      marca(d.prog,0);
+      if(!abierta && actual>=0)d.fuera[actual]++;
+      return enlaza.apply(this,arguments);
+    },soloArranque);
+    const fuentes=new WeakSet();
+    let esqueleto;
     for(const k of ['texImage2D','texImage3D','texSubImage2D','texSubImage3D','compressedTexImage2D',
       'compressedTexImage3D','compressedTexSubImage2D','compressedTexSubImage3D']) {
       const f=gl[k];
       if(!f)continue;
       cambia(gl,k,function(){
         // texImage* con null solo reserva almacenamiento.
-        if(arguments[arguments.length-1]!=null) marca(d.tex,1);
+        const n=arguments.length,ultimo=arguments[n-1];
+        if(ultimo!=null){
+          marca(d.tex,1);
+          const datos=typeof ultimo==='object'?ultimo:arguments[n-2];
+          if(datos && typeof datos==='object'){
+            if(actual>=0 && datos===esqueleto?.boneTexture?.image?.data)d.huesos[actual]++;
+            if(!fuentes.has(datos)){
+              fuentes.add(datos);
+              if(actual>=0)d.inicial[actual]++;
+            }
+          }
+        }
         return f.apply(this,arguments);
       },soloArranque);
     }
     const geos=new WeakSet(),mats=new WeakSet(),f=r.renderBufferDirect;
-    cambia(r,'renderBufferDirect',function(c,s,g,m){
-      const n=r.info.render.calls,valor=f.apply(this,arguments);
+    cambia(r,'renderBufferDirect',function(c,s,g,m,o){
+      const n=r.info.render.calls,anterior=esqueleto;
+      esqueleto=o?.skeleton;
+      let valor;
+      try{valor=f.apply(this,arguments);}finally{esqueleto=anterior;}
       if (r.info.render.calls>n) {
         if(g && !geos.has(g)) {geos.add(g);marca(d.geo,2);}
         if(m && !mats.has(m)) {mats.add(m);marca(d.mat,3);}
@@ -83,12 +104,12 @@ export async function cuadros895({m,canvas,obrero,senal,estado,paso}) {
     d.js[actual]=fin-d.t[actual];
     if(d.n%8===0) recoge();
   };
-  const armado=({r,e,cam})=>{
+  const armado=({r,e})=>{
     render=r;
     gl=r.getContext();
     tiempo=e.children.find(o=>o.hoy && o.userData?.lejos && typeof o.pon==='function');
     if(!tiempo) throw Error('Falta el clima común.');
-    const lago=e.children.find(o=>o.isReflector && o.material?.uniforms?.uAgua);
+    let reflejo,consulta;
     ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
     if(ext && gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))ext=null;
     if(ext) {
@@ -98,39 +119,46 @@ export async function cuadros895({m,canvas,obrero,senal,estado,paso}) {
     }
     d.reloj=!!ext;
     envios(gl,r);
-    const pinta=r.render,destino=r.setRenderTarget;
+    const destino=r.setRenderTarget;
     cambia(r,'setRenderTarget',function(q) {
       if (abierta && actual>=0 && q) {
         if (q.depthTexture?.isDepthTexture) d.sombra[actual]=1;
-        if (q===lago?.getRenderTarget()) d.espejo[actual]=1;
+        if (q===reflejo) d.espejo[actual]=1;
       }
       return destino.apply(this,arguments);
     });
-    cambia(r,'render',function(s,c){
-      if(detenido || abierta || s!==e || c!==cam || r.getRenderTarget())return pinta.apply(this,arguments);
-      if(alEmpezar<0 || alEmpezar<=anterior || d.n>=max) {
+    // alArmar se llama antes de añadir el lago. Abrimos justo antes de la primera pasada,
+    // aunque sea el reflejo adelantado, y cerramos tras la última. Una consulta por cuadro.
+    cambia(window,'__abre895',lago=>{
+      if(detenido)return;
+      if(abierta || alEmpezar<0 || alEmpezar<=anterior || d.n>=max) {
         problema='El motor cambió su secuencia de cuadros.';
-        return pinta.apply(this,arguments);
+        return;
       }
+      reflejo=lago.getRenderTarget();
       const i=d.n++;
       anterior=alEmpezar;
       actual=i;
-      if(!i)d.entrada=alEmpezar;
+      if(!i){
+        d.entrada=alEmpezar;
+        d.pulsoMax=Math.max(d.pulsoMax,alEmpezar-pulso);
+      }
       d.t[i]=alEmpezar;d.fase[i]=fase;
-      const q=ext && !d.disjunta && libres.pop();
-      if(q)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
+      consulta=ext && !d.disjunta && libres.pop();
+      if(consulta)gl.beginQuery(ext.TIME_ELAPSED_EXT,consulta);
       else if(ext)d.perdidas++;
       abierta=true;
-      try{return pinta.apply(this,arguments);}
-      finally{
-        abierta=false;
-        if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);cola.push({q,i});}
-      }
+    });
+    cambia(window,'__cierra895',()=>{
+      if(!abierta)return;
+      abierta=false;
+      if(consulta){gl.endQuery(ext.TIME_ELAPSED_EXT);cola.push({q:consulta,i:actual});consulta=null;}
     });
   };
   const previo=()=>{
     if(d.n || detenido)return;
     const x=t();
+    d.pulsoMax=Math.max(d.pulsoMax,x-pulso);
     if(x-pulso>16)d.previos.push([pulso,x]);
     pulso=x;pedido=requestAnimationFrame(previo);
   };
@@ -145,14 +173,15 @@ export async function cuadros895({m,canvas,obrero,senal,estado,paso}) {
   cambia(window,'__paso895',empieza);
   try {
     pedido=requestAnimationFrame(previo);
-    const montar=m.cargar();
+    const montar=m.cargar(biblioteca);
     d.ligero=matchMedia('(pointer: coarse)').matches && Math.min(screen.width,screen.height)<900;
     v=await montar(canvas,{
-      fijo:true,altitud:.6,hora:'dia',doce:()=>39640+t()/1000,
+      fijo:true,prepara:modo,altitud:.6,hora:'dia',doce:()=>39640+t()/1000,
       caja:()=>[canvas.clientWidth,canvas.clientHeight],hilo:()=>new Worker(obrero,{type:'module'}),
       dia:{hoy:'2027-06-10',turno:'',tiempo:{lluvia:0},pueblo:{n:16,parte:null,nuevo:'',recien:'',obras:6,lleva:0,arbol:12}},
       alArmar:armado,alPintar:entrega
     });
+    d.montado=t();d.detras=d.n;
     comprueba();
     if(!d.n || d.entrada>=60000 || !Number.isFinite(d.primerEnvio))throw Error('La primera imagen excedió la ventana de arranque.');
     d.an=canvas.width;d.al=canvas.height;d.nivel=v.info.nivel;

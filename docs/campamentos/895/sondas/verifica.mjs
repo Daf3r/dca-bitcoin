@@ -19,6 +19,12 @@ const eventos=q=>q.split('\n').filter(x=>/^\d+\.\d+ \| (?:inicio seco|lluvia|sec
 const peores=eventos(corto), todos=eventos(largo);
 const idx=d.t.filter((t,i)=>t<90000 && d.t[i+1]-t>16);
 assert.equal(todos.length,idx.length);
+const comunes=idx.filter((_,i)=>i%5===2).length;
+const j=d.t.map((_,i)=>i%10===3?1:0);
+const prueba=informe895({...d,prog:j,fuera:j,tex:j,huesos:j,inicial:j});
+assert(prueba.corto.includes('Ambos >16 · '+comunes+' · con P '+comunes+' · con T '+comunes+' · con P y T '+comunes+' · sin P ni T 0'));
+assert(prueba.corto.includes('enlace dentro del dibujo 0 · alguna fuente de textura nueva '+comunes));
+assert(prueba.largo.includes('P fuera del dibujo 1,T huesos 1,T fuentes nuevas 1'));
 assert.equal(peores.length,30);
 assert.deepEqual(peores,[...todos].sort((a,b)=>+b.split(' | ')[2]-a.split(' | ')[2]).slice(0,30));
 assert(todos.every((q,i)=>q.startsWith((idx[i]/1000).toFixed(3)+' | ')));

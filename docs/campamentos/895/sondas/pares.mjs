@@ -60,12 +60,27 @@ export function informe895(datos) {
   const suceso=i=>{
     const cosas=[];
     for(const [q,k] of [[prog,'P'],[tex,'T'],[geo,'G'],[mat,'M']]) if(q[i]) cosas.push(k+q[i]);
+    if(datos.fuera?.[i])cosas.push('P fuera del dibujo '+datos.fuera[i]);
+    if(datos.huesos?.[i])cosas.push('T huesos '+datos.huesos[i]);
+    if(datos.inicial?.[i])cosas.push('T fuentes nuevas '+datos.inicial[i]);
     return eventos(t[i],t[i+1],cosas);
   };
   filas.push('895 · '+mapa+' · '+an+'×'+al+' px · nivel '+nivel+' · '+(ligero?'móvil, límite intencional':'PC')+
-    ' · '+(reloj?disjunta?'GPU discontinua, tiempos retirados':'GPU EXT':'sin reloj GPU'));
+    ' · '+(reloj?disjunta?'GPU discontinua, tiempos retirados':'GPU EXT':'sin reloj GPU')+(datos.tanda?' · '+datos.tanda:'')+(datos.revision?' · '+datos.revision:''));
   filas.push('Primer dibujo desde el inicio '+dos(primerEnvio)+' ms · fin '+dos(t[n-1]/1000,3)+' s · temporizador '+resolucion+
     ' · consultas omitidas o nulas '+perdidas+' · pendientes '+pendientes);
+  if(Number.isFinite(datos.montado)){
+    const primer=datos.detras, vistos=inicio.filter(i=>i>=primer);
+    const peorAnterior=datos.pulsoMax;
+    const maximo=indice=>indice.length?dos(indice.reduce((m,i)=>Math.max(m,intervalo(i)),0)):'—';
+    filas.push('Listo para quitar la foto '+dos(datos.montado)+' ms · dibujos detrás '+primer+
+      ' · pausa máxima antes del primer dibujo '+dos(peorAnterior)+' ms');
+    filas.push('De listo a la siguiente entrega '+dos(t[primer]+js[primer]-datos.montado)+
+      ' ms · primer intervalo posterior '+dos(intervalo(primer))+' ms · máximo en el primer segundo '+maximo(vistos.filter(i=>t[i]<datos.montado+1000))+' ms');
+    filas.push('Ya visible hasta 60 s · '+vistos.length+' intervalos · >16 ms '+vistos.filter(i=>intervalo(i)>16).length+
+      ' · >10 ms '+vistos.filter(i=>intervalo(i)>10).length+' · enlaces durante el dibujo '+
+      vistos.reduce((n,i)=>n+prog[i]-(datos.fuera?.[i]||0),0));
+  }
   filas.push('GC '+(soportaGC?'observable':'no observable')+' · tareas largas '+(alarma?'observables':'no observables')+
     ' · solicitudes antes del primer cuadro P/T/G/M '+antes.join('/'));
   const tirones=todos.filter(i=>intervalo(i)>16);
@@ -80,6 +95,13 @@ export function informe895(datos) {
   filas.push(simplifica('0–60 inicio seco',inicio));
   for(let k=0;k<6;k++) filas.push(simplifica((60+5*k)+'–'+(65+5*k)+' '+nombre(k),todos.filter(i=>fase[i]===k)));
   filas.push(simplifica('Total',todos));
+  const aLaVez=tirones.filter(i=>marco(i,16)==='ambos');
+  const cuantos=(p)=>aLaVez.filter(p).length;
+  filas.push('Ambos >16 · '+aLaVez.length+' · con P '+cuantos(i=>prog[i])+' · con T '+cuantos(i=>tex[i])+
+    ' · con P y T '+cuantos(i=>prog[i] && tex[i])+' · sin P ni T '+cuantos(i=>!prog[i] && !tex[i]));
+  if(datos.inicial)filas.push('De ambos · enlace dentro del dibujo '+cuantos(i=>prog[i]>datos.fuera[i])+
+    ' · alguna fuente de textura nueva '+cuantos(i=>datos.inicial[i])+
+    ' · todos los envíos de textura eran de huesos '+cuantos(i=>tex[i] && tex[i]===datos.huesos[i]));
   filas.push('Intervalo, JS hasta entrega y GPU del dibujo completo en ms, p50/p95/p99. No se suman.');
   filas.push('Tramo | n | con GPU | cuadros/s | peor ~0,5 s | intervalo | JS | GPU | >10 | >16');
   describe('Desde el primer dibujo',todos);
@@ -89,6 +111,11 @@ export function informe895(datos) {
   describe('Seco estable',seco);describe('Lluvia estable',lluvia);
   for(let k=0;k<6;k++) describe(nombre(k)+' '+(60+5*k)+'–'+(65+5*k)+' s',bloques[k]);
   const breve=filas.slice();
+  if(datos.huesos){
+    const suma=(a,idx)=>idx.reduce((s,i)=>s+a[i],0);
+    filas.push('En el recorrido, envíos de textura '+suma(tex,todos)+' · de huesos '+suma(datos.huesos,todos)+
+      ' · fuentes distintas vistas por primera vez '+suma(datos.inicial,todos));
+  }
   for(const k of ['principal','sombra','reflejo','ambas']){
     const idx=estable.filter(i=>grupo(i)===k);
     if(idx.length) describe('Estable · '+k,idx);
