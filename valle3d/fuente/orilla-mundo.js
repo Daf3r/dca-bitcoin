@@ -4,6 +4,8 @@
 export const plantaDe = (_lugar, _cual) => null;
 /** Lo que se le pone encima al farol del sendero; `y`, su pie. Con `null`, su sombrero de siempre. */
 export const capucha = null;
+/** El farol entero, `(m, v, x, y, z)`: su luz va siempre a 2.32 del suelo. Y el arbolito de diciembre, sin sus luces, `(m, x, y, z, s)`. Con `null`, los de siempre. */
+export const farol = null, arbolito = null;
 /** Lo que cuelga entre dos postes del mirador en vez de los dos cabos: `(m, [x, z], [x, z], y)`. */
 export const cadena = null;
 /** Lo que se le pone al molino, en su sitio: `(m, v, rueda)`; `rueda`, a cuántos metros del centro gira. */

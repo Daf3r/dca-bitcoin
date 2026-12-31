@@ -94,6 +94,8 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 
 `movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve si un gesto se entiende: eso se mira en imagen.
 
+`node rodar.mjs <tira.jpg|video.mp4> --haz "…"` **filma la app de verdad** con el reloj detenido, y es como se mira una escena de la tele en movimiento. [[800](../docs/campamentos/800-filmar-el-valle.md)] Si cambia el camino de un mapa o lo que hay a su lado, se mira el recuerdo en todo el camino con `--sitios 16` ([809](../docs/campamentos/809-el-saldo-vuelve-atras.md)) y se vuelve a medir «Cuesta abajo»: `node bajada.mjs`, con `MUNDO=reino` y `MUNDO=remiendo` para los otros dos. [[801](../docs/campamentos/801-los-recuerdos-del-libro.md), [803](../docs/campamentos/803-cuesta-abajo.md)]
+
 `MUNDO=remiendo node holgura.mjs [momento…]` dice **cuánto aire deja al andar** quien es más ancho que los demás (capa, escudo, martillo), con los otros osos y con los muebles. Solo mira a los que tienen `anchos` en su mundo. [669]
 
 `node pies.mjs` dice **cuánto se desliza un pie mientras pisa**: al arrancar, al girar, al frenar y en marcha pareja, con el peor de cada uno. [879]

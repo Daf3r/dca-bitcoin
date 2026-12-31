@@ -7,6 +7,7 @@ import { arma, enCapa } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
 import { mate } from './materiales.js';
+import { SUYA } from './flora-suya.js';
 import { HUERTO, MIRADOR_HUERTO } from './mundo.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
@@ -88,7 +89,7 @@ function izote(m, flor) {
 /** La tierra, la cerca, la ramada y lo sembrado. @param {{ mes: number, fase: number }} d */
 function parcela({ mes, fase }) {
   const m = new Modelo(), az = semilla(mes * 17 + 3), NX = 34, NZ = 26, p = [], ix = [], [frente, fondo, guia] = SURCOS[mes - 1];
-  const lomo = (v) => max(0, 0.17 - (v - FILAS.frente) ** 2 * 0.9) + max(0, 0.17 - (v - FILAS.fondo) ** 2 * 0.9), y0 = (u, v) => altura(...aqui(u, v)), pon = (u, v, f) => { const [x, z] = aqui(u, v); m.en({ x, y: altura(x, z), z, ry: HUERTO.ry }, f); };
+  const lomo = (v) => SUYA ? 0 : max(0, 0.17 - (v - FILAS.frente) ** 2 * 0.9) + max(0, 0.17 - (v - FILAS.fondo) ** 2 * 0.9), y0 = (u, v) => altura(...aqui(u, v)), pon = (u, v, f) => { const [x, z] = aqui(u, v); m.en({ x, y: altura(x, z), z, ry: HUERTO.ry }, f); };
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
     const u = (i / NX - 0.5) * W, v = (j / NZ - 0.5) * D, borde = min(1, (1 - (Math.abs(u / (W / 2)) ** 6 + Math.abs(v / (D / 2)) ** 6) ** (1 / 6) + 0.02 * sin(u * 3 + v * 2)) * 7), [x, z] = aqui(u, v);
     p.push(x, altura(x, z) + (borde <= 0.02 ? -0.14 : 0.05 * borde + (lomo(v) * (1 - paso(W / 2 - 0.8, W / 2 - 0.35, Math.abs(u))) + (az() - 0.5) * 0.04) * borde), z);
@@ -98,15 +99,18 @@ function parcela({ mes, fase }) {
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setIndex(ix);
   g.computeVertexNormals();
-  m.pon(g, (_x, _y, _z, i) => ['#7a5136', '#855a3c', '#6f4a31'][(i * 7 + (i >> 3)) % 3]);
-  // La cerca, por detrás y a los lados; a la derecha queda la entrada. Al frente, piedras de río.
-  const palos = [];
-  for (let u = -W / 2; u <= W / 2 + 0.01; u += 0.5) palos.push([u, -D / 2]);
-  for (let v = -D / 2 + 0.5; v <= D / 2; v += 0.5) { palos.push([-W / 2, v]); if (Math.abs(v - FILAS.paso) > 0.75) palos.push([W / 2, v]); }
-  for (const [i, [u, v]] of palos.entries()) pon(u, v, () => m.bloque(0.17, 0.95, 0.07, i % 2 ? '#fff4de' : '#f3e4c4', { y: 0.42 + (i % 3) * 0.03, ry: Math.abs(u) > W / 2 - 0.01 && v > -D / 2 ? PI / 2 : 0, r: 0.03 }));
-  const vara = (a, b, h) => { const [x, z] = aqui(...a), [x2, z2] = aqui(...b), n = 6; m.tubo(Array.from({ length: n + 1 }, (_, i) => { const k = i / n, X = mezcla(x, x2, k), Z = mezcla(z, z2, k); return [X, altura(X, Z) + h, Z]; }), 0.04, MADC, { n: 6, tramos: 8 }); };
-  for (const h of [0.28, 0.62]) { vara([-W / 2, -D / 2 - 0.05], [W / 2, -D / 2 - 0.05], h); vara([-W / 2 - 0.05, -D / 2], [-W / 2 - 0.05, D / 2], h); vara([W / 2 + 0.05, -D / 2], [W / 2 + 0.05, FILAS.paso - 0.8], h); vara([W / 2 + 0.05, FILAS.paso + 0.8], [W / 2 + 0.05, D / 2], h); }
-  for (let i = 0; i < 15; i++) pon(-W / 2 + 0.2 + i * 0.4, D / 2 + sin(i * 2) * 0.05, () => m.pon(new T.DodecahedronGeometry(0.2, 1), ['#b9b5a6', '#a7a69c', '#cfc8b4'][i % 3], { y: 0.06, sy: 0.7, sx: 1.05 + (i % 3) * 0.1, ry: i }));
+  m.pon(g, (_x, _y, _z, i) => (SUYA?.huerto.tierra ?? ['#7a5136', '#855a3c', '#6f4a31'])[(i * 7 + (i >> 3)) % 3]);
+  if (SUYA) SUYA.huerto.cerca(m, pon, { W, D, FILAS, y0, aqui });
+  else {
+    // La cerca, por detrás y a los lados; a la derecha queda la entrada. Al frente, piedras de río.
+    const palos = [];
+    for (let u = -W / 2; u <= W / 2 + 0.01; u += 0.5) palos.push([u, -D / 2]);
+    for (let v = -D / 2 + 0.5; v <= D / 2; v += 0.5) { palos.push([-W / 2, v]); if (Math.abs(v - FILAS.paso) > 0.75) palos.push([W / 2, v]); }
+    for (const [i, [u, v]] of palos.entries()) pon(u, v, () => m.bloque(0.17, 0.95, 0.07, i % 2 ? '#fff4de' : '#f3e4c4', { y: 0.42 + (i % 3) * 0.03, ry: Math.abs(u) > W / 2 - 0.01 && v > -D / 2 ? PI / 2 : 0, r: 0.03 }));
+    const vara = (a, b, h) => { const [x, z] = aqui(...a), [x2, z2] = aqui(...b), n = 6; m.tubo(Array.from({ length: n + 1 }, (_, i) => { const k = i / n, X = mezcla(x, x2, k), Z = mezcla(z, z2, k); return [X, altura(X, Z) + h, Z]; }), 0.04, MADC, { n: 6, tramos: 8 }); };
+    for (const h of [0.28, 0.62]) { vara([-W / 2, -D / 2 - 0.05], [W / 2, -D / 2 - 0.05], h); vara([-W / 2 - 0.05, -D / 2], [-W / 2 - 0.05, D / 2], h); vara([W / 2 + 0.05, -D / 2], [W / 2 + 0.05, FILAS.paso - 0.8], h); vara([W / 2 + 0.05, FILAS.paso + 0.8], [W / 2 + 0.05, D / 2], h); }
+    for (let i = 0; i < 15; i++) pon(-W / 2 + 0.2 + i * 0.4, D / 2 + sin(i * 2) * 0.05, () => m.pon(new T.DodecahedronGeometry(0.2, 1), ['#b9b5a6', '#a7a69c', '#cfc8b4'][i % 3], { y: 0.06, sy: 0.7, sx: 1.05 + (i % 3) * 0.1, ry: i }));
+  }
   // Los surcos.
   const mata = (que, v, f, n, k = 1) => { for (let i = 0; i < n; i++) pon((i - (n - 1) / 2) * (4.7 / n) + (az() - 0.5) * 0.14 + 0.15, v, () => m.en({ y: 0.2, ry: (az() - 0.5) * 0.7, s: k * (0.94 + az() * 0.12) }, () => MATA[que](m, f, az))); };
   const cuantas = { rabano: 7, brote: 8, pipian: 4 };

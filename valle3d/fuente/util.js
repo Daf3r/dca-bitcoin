@@ -305,6 +305,14 @@ export function sombraLigera(junta, de) {
   junta.index.array.set(orden);
   return junta;
 }
+/** (810) Una lista que recuerda solo las `n` últimas cosas que se usaron: la tele se queda abierta días enteros, y lo de cada día se quedaba para siempre. @param {number} n */
+export function recientes(n) {
+  const m = new Map();
+  return {
+    /** @param {any} k */ get(k) { const v = m.get(k); if (v !== undefined) { m.delete(k); m.set(k, v); } return v; },
+    /** @param {any} k @param {any} v */ set(k, v) { m.delete(k); m.set(k, v); if (m.size > n) m.delete(m.keys().next().value); return v; },
+  };
+}
 const guardadas = new Map();
 /** Una forma que se repite se hace una vez. */
 const guarda = (k, haz) => {

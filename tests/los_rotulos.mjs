@@ -25,7 +25,7 @@ await rm(casa, { recursive: true });
 v.refugios();
 const CARAS = /** @type {[string, number, number, number, number][]} */ (REINO ? [
   ...v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`vecino ${i + 1}`, ...c, 1.1]), ...v.ANCLAS.gargolas.slice(-2).map(([c]) => [`la gárgola de ${c.map(Math.round)}`, c[0], c[1] + 0.4, c[2] - 1, 1.1]), // las dos con cabeza de oso; las demás son caños
-] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey
+] : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya
 assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 
@@ -45,7 +45,7 @@ try {
       await p.goto(`${s.url}/?mundo=${MAPA}`);
       await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE && [...document.querySelectorAll('.v3-rotulos > [data-k]')].length > 3);
       const alturas = ALTURAS[saldo === 'anio' && !REINO ? width : 0] ?? [null];
-      if (alturas.length > 1) await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
+      if (alturas.length > 1 && MAPA === 'remiendo') await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
       await p.waitForTimeout(700); // llegan a su sitio en los primeros cuadros
       const pisan = await p.evaluate(async ({ caras, alturas }) => {
         const valle = /** @type {any} */ (globalThis).EL_VALLE, ojo = valle.ojo(), aqui = /** @type {HTMLElement} */ (document.querySelector('.v3-rotulos')).getBoundingClientRect(), W = ojo.v().constructor, malas = [];

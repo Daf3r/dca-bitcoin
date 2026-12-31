@@ -7,6 +7,7 @@
 // otra con sus luces, con el nombre `<nombre>-<hora>[-navidad]`.
 // Con `tren: 'solo'` sale nada más el tren, y con `tren: 'sin'`, todo lo demás: en el libro va en su propia lámina, detrás del puente (604).
 // `pie` es lo que tapa la barra de abajo en la app: el encuadre se hace con lo de encima y el prado sigue por detrás.
+// `trama`: cuánto se nota la textura de cada material en esa foto (869); si no se dice, lo de su mapa.
 // Con `CARAS=1` dice además a quién le tapa la cara algo en cada foto, y cuánto: otro oso, el portal, un farol (656). Lo transparente, como las chispas, no cuenta: eso se mira.
 // O { todo, con: [actores], luces }: el cuadro entero con solo esos actores y las luces a la fuerza; de la diferencia sale cada capa con su
 // sombra (capas.py). Una lámina puede llevar su propia cámara (`p`, `o`, `fov`), también contada desde el centro del valle (`suelta`).
@@ -28,6 +29,7 @@ import { festejo, obra, pano } from './cumbres.js';
 import { EN_MANO } from './enseres.js';
 import { EN_MANO_ANO } from './enseres-ano.js';
 import { GALERIA } from './galeria.js';
+import { hacia, LISTAS } from './horas.js';
 import { TOMA } from './gestos.js';
 import { LAMPARAS, U } from './materiales.js';
 import { montar } from './montar.js';
@@ -44,7 +46,7 @@ import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
 /** La orilla de las fotos: los lugares con prado en medio, para que no asome nadie del de al lado, y sin letreros. */
 let ancho = -9;
-const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
+const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36], ['hamaca'], ['golfina'], ['vela'], ['tortuguitas'], ['rayas'], ['poza'], ['aleta', 36], ['perla', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. «mano:paraguas»: el mismo que en la plaza (656). */
 const enMano = (que, con, lado) => { if (que.startsWith('mano:')) return EN_MANO_ANO[que.slice(5)](...con)(lado ? 1 : -1); const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
@@ -173,6 +175,7 @@ window.plano = ([an, al]) => {
   };
 };
 window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
+  if (q.trama !== undefined) U.uTrama.value.setScalar(q.trama); // (869) cuánto se nota la textura de cada material
   q.altitud ??= 1; // (656) si no dice cuánto se ha subido, todo: antes heredaba lo de la toma anterior
   if (lugar) {
     // (667) «Tú» no sale, salvo en las paradas donde hace algo: ahí «t» son los segundos desde que llegó. «tu»: a cuántos metros del centro va, y con qué ropa; con null, tampoco ahí (692).
@@ -199,7 +202,11 @@ window.toma = ({ junto, lugar, brasa, tu, reparto = {}, ...q }) => {
   vuelta.value = q.vuelta === undefined ? 0 : (q.t - q.vuelta) * (3.1 - 2.2);
   v.ponIncursion(q.horas?.[0] === 'incursion'); // (501) la noche de «Doomsday»
   armado.cam.near = q.cerca ?? 0.5; // «cerca»: desde qué distancia se ve (deja fuera la orilla de este lado)
+  // (852) «astro»: en qué punto del lienzo de la portada quedan el sol o la luna de esta foto, para que el borde no los corte. Con la hora ya no se mueven.
+  const deLaHora = q.astro && LISTAS[q.horas[0]], suyo = deLaHora?.astroEn;
+  if (deLaHora) deLaHora.astroEn = hacia(...q.astro);
   v.cuadro(q);
+  if (deLaHora) deLaHora.astroEn = suyo;
   // El valle mueve sus propias lámparas en cada cuadro: con «firmes», las de la foto se ponen después y se vuelve a pintar.
   if (reparto.firmes) { for (const [i, ...l] of reparto.lamparas) LAMPARAS[i].set(...l); armado.r.render(armado.e, armado.cam); }
   if (!q.capas) return lienzo.toDataURL('image/png');
@@ -285,6 +292,7 @@ try {
   p.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 900)));
   await p.setContent('<!doctype html><body></body>');
   await p.addScriptTag({ content: outputFiles[0].text });
+  if (!(await p.evaluate(() => Boolean(window.toma)))) throw new Error('El valle no arrancó: el error está arriba.');
   await p.waitForFunction(() => window.listo);
   let antes = '';
   for (const { nombre, an, al, dia = {}, foto, traza, plano } of tomas) {

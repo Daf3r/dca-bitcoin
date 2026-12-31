@@ -2,7 +2,7 @@
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"files": {
 		"maxSize": 2097152,
-		"includes": ["app/static/*.js", "tests/*.mjs", "!app/static/pixi-valle.js", "!app/static/valle-3d*.js"]
+		"includes": ["app/static/*.js", "tests/*.mjs", "valle3d/fuente/**/*.js", "!app/static/pixi-valle.js", "!app/static/valle-3d*.js"]
 	},
 	"formatter": {
 		"enabled": false
@@ -17,6 +17,9 @@
 			"suspicious": {
 				"useIterableCallbackReturn": "off"
 			},
+			"correctness": {
+				"noUndeclaredVariables": "error"
+			},
 			"style": {
 				"useTemplate": "off"
 			},
@@ -27,11 +30,28 @@
 	},
 	"overrides": [
 		{
+			"includes": ["valle3d/fuente/**/*.js"],
+			"linter": {
+				"rules": {
+					"recommended": false,
+					"suspicious": {
+						"noRedeclare": "error"
+					},
+					"correctness": {
+						"noUndeclaredVariables": "error"
+					}
+				}
+			}
+		},
+		{
 			"includes": ["tests/*.mjs"],
 			"linter": {
 				"rules": {
 					"performance": {
 						"useDomNodeTextContent": "off"
+					},
+					"correctness": {
+						"noUndeclaredVariables": "off"
 					}
 				}
 			}

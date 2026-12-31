@@ -2,6 +2,7 @@
 // app/static/<mundo>.bin. En la app esculpirlas costaría seis segundos al abrir. `node cuece.mjs reino` lo hace siempre; `compilar.mjs --app`, solo si cambió algo de lo que sale de ahí: lo sabe por la huella
 // del código que la hace, guardada en cocidos.json. La cuenta que simplifica es la misma que usa la app (app/static/detalle-3d.js).
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,6 +52,7 @@ function guarda({ P, N, C, I: entera, filo, aparta, fino, gira, deUna, escondido
 
 /** Cuece un mundo. `siempre`: aunque nada haya cambiado. */
 export async function cuece(mundo, siempre = false) {
+  if (!existsSync(join(aqui, 'fuente', mundo, 'moldes.js'))) return; // (830) no todos los mundos traen mallas esculpidas
   const { outputFiles } = await build({
     stdin: { contents: "export { moldes } from './moldes.js';", resolveDir: join(aqui, 'fuente', mundo), sourcefile: join(aqui, 'fuente', mundo, 'cuece.js') },
     bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], minify: true, legalComments: 'none', write: false, plugins: [delMundo(mundo, { cocido: 'crudo' })],

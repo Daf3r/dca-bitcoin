@@ -24,9 +24,9 @@ const CARA = { camisita: 1.75, guia: 2.1 };
 /** Cuánto de la cara de `t` queda detrás de ese sombrero. */
 const bajoElAla = (T, t, q) => (T.z < t.z ? 0 : max(0, ...GORRO_TU.map(([a, y0, y1]) => min(min(T.X + a * T.k, t.X + CARA[q] * t.k) - max(T.X - a * T.k, t.X - CARA[q] * t.k), min(T.Y + y1 * T.k, t.y1) - max(T.Y + y0 * T.k, t.cara)))));
 
-/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number], fijos?: number[][] }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
- * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685); y, si en la montaña hay otros osos que no se mueven de su sitio, dónde, [x, z, altura]: que ninguno parezca parado encima de otro (686) */
-export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [] }) {
+/** @param {{ BAJADA: number, ESCALERA: any, NIDO: number, saludan: () => any, dentro?: [number, number], fijos?: number[][], cerca?: string, lejos?: string }} op en qué metro del camino acaba su escalera; la escalera (tres-cosas.js); a qué altura están arriba; lo que hacen
+ * al saludar; y, si la escalera es corta, hasta dónde siguen ya arriba para que «Tú» pase sin rozarlos (685); y, si en la montaña hay otros osos que no se mueven de su sitio, dónde, [x, z, altura]: que ninguno parezca parado encima de otro (686); y quién se le para más cerca y quién más lejos (830) */
+export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [], cerca = 'camisita', lejos: LEJANO = 'guia' }) {
   const FIJOS = fijos.map((p) => vista('fijo', p)), pisa = (v) => FIJOS.some((f) => tapa(f, v, true) > 0);
   const SALE = ESCALERA.c.getPointAt(0), ADENTRO = dentro ? hypot(dentro[0] - SALE.x, dentro[1] - SALE.z) : 0;
   /** Hasta qué metro se cuenta su escalera, como si fuera más camino: así suben por ella delante de «Tú» (`casa`). */
@@ -56,12 +56,12 @@ export function alCamino({ BAJADA, ESCALERA, NIDO, saludan, dentro, fijos = [] }
     let mejor = Infinity;
     for (const lado of [1, -1]) {
       for (let i = 5.5; i <= 20; i += 0.5) {
-        const A = vista('camisita', tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true), h = bajoElAla(T, A, 'camisita');
+        const A = vista(cerca, tu + lado * i), a = tapa(T, A), a2 = tapa(T, A, true), h = bajoElAla(T, A, cerca);
         if (a > 0.4 || a2 > 1.6 || pisa(A)) continue;
         for (let j = i + 5; j <= i + 22; j += 0.5) {
           if (lado > 0 ? tu + j > BAJADA - 3 : tu - j < BAJADA + 2) break;
-          const G = vista('guia', tu + lado * j), ala = h + bajoElAla(T, G, 'guia'), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35 + ala * 24;
-          if (t < 0.4 && ala < 0.3 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor && !pisa(G)) { mejor = n; sabido = { camisita: lado * i, guia: lado * j }; }
+          const G = vista(LEJANO, tu + lado * j), ala = h + bajoElAla(T, G, LEJANO), g2 = tapa(T, G, true), t = a + tapa(T, G) + tapa(A, G), n = t * 6 + (a2 + tapa(A, G, true)) * 1.6 + g2 * 9 + (i - 5.5) * 0.5 + (j - i - 5) * 0.35 + ala * 24;
+          if (t < 0.4 && ala < 0.3 && g2 < 0.35 && tapa(A, G, true) < 1.2 && n < mejor && !pisa(G)) { mejor = n; sabido = { [cerca]: lado * i, [LEJANO]: lado * j }; }
         }
       }
     }

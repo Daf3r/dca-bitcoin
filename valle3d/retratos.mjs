@@ -4,12 +4,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './mundos.mjs';
+import { alRetrato, build } from './mundos.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , lista, carpeta] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const { outputFiles } = await build({ entryPoints: [join(aqui, 'fuente/retrato.js')], write: false, bundle: true, format: 'iife', target: 'es2022', minify: true, logLevel: 'warning' });
-const tomas = JSON.parse(await readFile(lista, 'utf8'));
+const tomas = JSON.parse(await readFile(lista, 'utf8')).map(alRetrato);
 await mkdir(carpeta, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {

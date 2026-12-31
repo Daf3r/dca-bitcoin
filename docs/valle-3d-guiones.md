@@ -91,7 +91,7 @@ suyo. Dura cuatro segundos. No insiste hasta que el ratón pase por otro. En el 
 - **La venada baja con su cría** de entre los pinos (en el teléfono, del prado). Ella pasta y levanta la cabeza; la cría la sigue, da la vuelta al tocón brincando y regresa.
 - **Quién y cuándo**: uno por hora. Lo decide `arte-fauna.js: faunaAhora` (el mismo del cuaderno de campo): venado, tecolote, gallina, colibrí, ardilla, torogoz, abeja, mariposa, perro, gato, pericos, conejo, rana, cusuco y, de noche, las luciérnagas.
 - **Qué pasa**: cada uno usa el claro a su manera. El colibrí, la abeja y la mariposa llegan a las flores; la ardilla, el gato y el tecolote se suben al tocón; el torogoz trae su rama; la rana toma el sol en la piedra. Al cambiar la hora, uno se encoge y se va, y luego llega el otro.
-- **Se toca**: abre el cuaderno de campo (es el botón `#m-fauna` de siempre, transparente).
+- **Se toca**: abre el cuaderno de campo (es el botón `#m-fauna` de siempre, transparente). «Verlo en el valle» trae la cámara al claro, y lo sigue despacio (`al-animal.js`). [853]
 - *Se puede mejorar*: que los demás también entren caminando desde el bosque; la mariposa que cambie de flor.
 
 ### La plaza · `visitas.js: PLAZA`
@@ -583,6 +583,81 @@ Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
 - **En Navidad** llevan bufanda, acebo o foquitos, nunca gorro: ya tienen algo en la cabeza.
 - **La canasta y las cubetas van cosidas a la mano**: nadie vuelca el agua, solo la vigilan.
 - **Por mejorar**: que la escudera cepille la muralla de verdad; que el pescador atrape un día el libro que falta; que la aguadora llene la fuente.
+
+## Los diez de la montaña tortuga (solo en ese mapa) · [831](campamentos/831-los-diez-de-la-tortuga.md)
+
+Diez vecinos de playa. Toman el turno de los de siempre: no se suman. Los nombres del código son `cuidadora` (cuida a la tortuga), `nidera`, `coralero`, `buza`, `caracolero`, `lanchero`, `redera`, `coquera`, `vidriero` y `surfito`.
+Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su sitio; a qué hora sale cada rato, en `horas-arrecife.js: ratoMundo`. **Reglas**, que mide `MUNDO=tortuga node tests/los_diez_reino.mjs`: hasta nueve osos
+(o los que ya había); la fiesta, la meta, el ánimo del precio y la cocina de Puppy van primero; y Jueves y Viernes Santo, y el 1 y 2 de noviembre, queda lo de siempre.
+
+| Cuándo | Momento | Qué pasa | De la tortuga | De siempre |
+|---|---|---|---|---|
+| 4:30 a 7:00 | `nidos` | Se revisan los nidos, vuelve la primera lancha y sale el pan | nidera, cuidadora, lanchero | abuela, panadera, osezna, maestra, cartero |
+| 7:00 a 11:30, con escuela | `marea` | Suena el caracol: la marea va subiendo y empieza la clase | caracolero, redera, surfito | globero, maestra, cartero y los dos oseznos |
+| Sin escuela, antes de las 9:30, y a la salida | `equilibrio` | Clase de tabla sobre la arena. Se vale caerse | surfito, caracolero, coquera | globero, abuela, cartero y los dos oseznos |
+| Sin escuela, desde las 9:30 | `vivero` | Se cuida el coral antes de devolverlo al agua | coralero, buza, surfito | abuela, panadera, músico y los dos oseznos |
+| Sábado, 7:00 a 12:00 | `lanchas` | El mercado, sobre lanchas volteadas | buza, lanchero, coquera | maestra, abuela, cartero y los dos oseznos |
+| Domingo, 7:30 a 10:00 | `misadeplaya` | Van llegando a la iglesia de dos en dos | coquera, caracolero, redera | abuela, osezna, cartero, maestra, globero |
+| 11:25 a 12:15, con los hermanos | `correo` | Los hermanos le ayudan al cartero | redera, buza, coralero | cartero, maestra, abuela |
+| 11:30 a 12:30, sin los hermanos | `cocofrio` | Tortillas, pescado frito y coco frío | buza, lanchero, coquera | músico, globero, abuela, cartero, panadera |
+| 12:15 a 13:30, con los hermanos | `almuerzoplaya` | Puppy les sirve y la coquera abre un coco | coquera, buza, coralero | cartero, panadera |
+| 12:30 a 15:00, sin los hermanos | `hamaca` | El osezno duerme en la hamaca de red | redera, vidriero, lanchero | abuela, maestra, músico y los dos oseznos |
+| 13:30 a 14:25, con los hermanos | `siestaplaya` | El chiquitín duerme con la abuela y se juega al trompo | redera, caracolero, surfito | abuela, cartero, osezno |
+| 15:00 a 16:00 | `cepillada` | Se ensaya a cepillarla en una tortuga hecha de lancha | cuidadora, coralero, surfito | maestra, abuela, panadera y los dos oseznos |
+| 16:00 a 17:45 | `tendedero` | Se cuelga el vidrio de mar, y suena | vidriero, caracolero, cuidadora | cartero, músico, osezno, maestra, globero |
+| 17:45 a 20:00 | `plancha` | Pupusas en la plancha de lancha | nidera, lanchero, coquera | músico, cartero, panadera y los dos oseznos |
+| 20:00 a 22:00 | `frascos` | La de los nidos cuenta de la noche en que la tortuga salió del mar | nidera, vidriero, surfito | músico, globero, abuela, osezna, maestra |
+| Tardes de lluvia | `conchatecho` | La concha gigante hace de techo | nidera, cuidadora, lanchero | globero, abuela, panadera y los dos oseznos |
+| Tardes de diciembre | `cantomar` | Cantan junto al portal, a la luz del vidrio de mar | nidera, vidriero, surfito | abuela, cartero, músico y los dos oseznos |
+| 24 dic, la cena | `cenamar` | La mesa de siempre, con más manos | lanchero, cuidadora, coquera | abuela, panadera, cartero, maestra, músico |
+| 24 dic, la misa del gallo | `misamar` | El portón abierto | nidera, redera, coralero | abuela, músico, maestra y los dos oseznos |
+| 24 dic, las doce | `docemar` | Se abrazan y miran al cielo | buza, vidriero, surfito | los de la escena de siempre, sin el globero ni la maestra |
+
+- **En diciembre** cada rato dice en `aparta` quién se corre para que el portal no lo tape.
+
+**En las fechas del pueblo** · [848](campamentos/848-los-diez-en-las-fechas.md). El guion es el de siempre y ellos toman el turno de alguien (`fiestas-arrecife.js`); quién va a cada una lo cuida `tests/fechas_de_la_tortuga.mjs`.
+
+| Fecha | Momento | Quién | Qué pasa |
+|---|---|---|---|
+| 1 dic a 6 ene, de noche | `posada` | nidera (−20.4, 104.3) | Les alumbra la vuelta con su farol |
+| 23 dic | `compras` | redera | Va con los demás |
+| 24 dic | `tamales` | coquera, en su puesto, y lanchero | Una abre cocos para la masa; él llega con el pescado |
+| 25 dic | `estrena` | surfito (−42.6, 108.4) y lanchero | Una tabla nueva, todavía con su moño |
+| 31 dic | `limpia` | lanchero y coquera, en su puesto | Él barre; ella abre cocos para los que limpian |
+| 31 dic, la cena | `cena` | nidera y lanchero | Cenan y brindan |
+| 31 dic, a las 12 | `finde` | caracolero (−25.3, 101.2) | No come uvas: con la última campanada sopla el caracol |
+| 1 ene | `limpia` y `recalentado` | redera; lanchero | Junta los papelillos con el salabre |
+| 3 ene | `genesis` | vidriero | Mira los cubos al trasluz |
+| 6 ene | `guarda` | lanchero | Carga las cajas |
+| 17 ene | `abuelos` | cuidadora y lanchero | Una bandeja de cocadas para la abuela |
+| 15 ene a 28 feb, cada tercer día, 7:00 a 11:30 | `cafe` | cuidadora y lanchero | En la corta de café |
+| 14 feb | `amistad` | buza, lanchero y vidriero (−22.4, 104.4) | Los dos primeros bailan; el otro trae un corazón de vidrio de mar |
+| Último sábado de febrero | `boda` | caracolero y redera (−43.5, 107.3) | Se toca el caracol |
+| Una obra que se estrena | `inaugura` | cuidadora y lanchero | Miran cortar el listón |
+| Domingo de Ramos | `ramos` | coquera y redera | Cada una con su palma |
+| Jueves y Viernes Santo | `silencio` | cuidadora y nidera | Manos juntas. Solo respiran |
+| 23 abr | `lectura` | buza y coralero (−26.4, 105.4) | Él lee y levanta la vista |
+| 3 may | `cruz` | coquera y redera | Un coco para la cruz |
+| 10 may | `mananitas` y `almuerzo` | cuidadora y surfito; redera y lanchero | Él lleva el ramo |
+| 22 may | `pizza` | buza y lanchero | En el turno del cartero y del globero |
+| 17 jun | `padre` | lanchero (−26.6, 103.1) y surfito (−23.6, 105) | Le enseña un nudo; cada quien con su mecate |
+| 21 jun | `arbol` | coralero y cuidadora | El arbolito es un mangle |
+| 22 jun | `maestro` | buza y cuidadora | Le aplauden |
+| 5 y 6 ago | `adorna`, `elotes` y `baile` | lanchero, redera y vidriero; coquera y lanchero; buza, lanchero y coquera | En el baile, ella lleva el compás con dos medios cocos |
+| 7 sep | `moneda` y `ahuachapan` | vidriero y lanchero; nidera (−25.4, 104.4) y lanchero | De noche, el farol rojo de los nidos |
+| 14 sep | `antorcha` y `farolitos` | surfito y coralero (−43.2, 109.2); lanchero, vidriero y nidera | El farolito de uno es una botella |
+| 15 sep | `patria` | coralero y lanchero | Con su banderita |
+| 1 oct | `cuelga`, `pinata` y `dulces` | lanchero y surfito (−41.2, 104.6); redera y coquera; coquera y surfito | Cocadas para los oseznos |
+| 9 oct | `cartas` | buza (−26.4, 103.2) | Una botella con su mensaje |
+| 1 y 2 nov | `difuntos` y `velitas` | cuidadora y redera; nidera y lanchero | **Sin música** ni brincos |
+| 22 nov | `musicos` | coquera, buza y lanchero | Los medios cocos, con la guitarra |
+| Un cumpleaños | `cumple` | lanchero, nidera y buza | A quien sopla las velas nadie le toma el turno |
+| Domingos, ferias y visitas | `domingo`, `mejenga`, `mangos`, `atolada`, `telescopio`, `globos`, `fotografo` | redera; surfito; lanchero; cuidadora; caracolero; coralero; lanchero y buza | En el turno de uno de siempre |
+| Una meta cruzada | `meta` | caracolero y tres más | Ver [849](campamentos/849-la-meta-en-la-tortuga.md) |
+
+- **Del 26 de diciembre al 1 de enero** los Reyes pasan por la orilla, justo donde la redera tiende su red: esos días se corre a (−45.4, 108.5), y al `correo` no viene.
+- **No va ninguno** al desfile, a la calabiuza, al aniversario, a las palmas, a la playa, al concurso ni a la misa.
+- **Lo que hacen los cinco solo aquí** (la poza, las tortuguitas y el surf): [832](campamentos/832-la-poza-y-las-tortuguitas.md) y [833](campamentos/833-el-surf-en-la-arena.md).
 
 ## Los tres hermanos (cada día) · [670](campamentos/670-los-tres-hermanos.md)
 

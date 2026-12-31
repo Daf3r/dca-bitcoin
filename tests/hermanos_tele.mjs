@@ -1,4 +1,4 @@
-// (681) Los tres hermanos saludan a «Tú» justo cuando entra una compra, en los tres mapas: en medio centenar de puntos del camino, con el vuelo de verdad y sin pintar un píxel, se miden sus cuerpos enteros,
+// (681) Los tres hermanos saludan a «Tú» justo cuando entra una compra, en los cuatro mapas: en medio centenar de puntos del camino, con el vuelo de verdad y sin pintar un píxel, se miden sus cuerpos enteros,
 // con brazos, orejas y pies. Quien está parado cabe completo en la pantalla, con su aire, o no sale; la cifra no le cae en la cara, y «Tú» no se la tapa. Quien va caminando sí puede cruzar el borde o pasar por detrás.
 // Y en el primer tercio del camino, también con ellos sentados en su nieve, antes de salir: de lejos se les ve por el borde de arriba.
 //   node tests/hermanos_tele.mjs [cuántos]        · DICE=1, para ver cada punto; MUNDO=remiendo, uno solo
@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
+const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo', 'tortuga'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {

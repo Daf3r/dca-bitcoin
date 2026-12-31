@@ -2,8 +2,8 @@
 import { $ } from './estado.js';
 import { MAPA } from './mapa.js';
 
-// La clave es la misma en todos los mapas; en el reino y en el mundo remendado, el tejado de siempre es azul (669).
-const AZUL = MAPA.id !== 'valle';
+// La clave es la misma en todos los mapas; en el reino y en el mundo remendado, el tejado de siempre es azul (669). En la tortuga, de palma teñida de barro (830).
+const AZUL = ['reino', 'remiendo'].includes(MAPA.id);
 
 export const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],

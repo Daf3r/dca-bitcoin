@@ -13,7 +13,7 @@ await mkdir(DE, { recursive: true });
 const TAREAS = {};
 const con = (guion, nombres) => { for (const n of nombres.split(' ')) TAREAS[n] = [guion, join(aqui, `${n}.json`), DE]; };
 con('postales.mjs', 'tomas orilla fondos fauna bosques meses fechas firmas galeria espera fija gato vistas casas casitas porton arranque libro red-tomas');
-if (existsSync(join(aqui, `orilla-${process.env.MUNDO}.json`))) con('postales.mjs', `orilla-${process.env.MUNDO}`); // (692) los lugares que solo tiene ese mapa
+for (const n of ['orilla', 'fauna']) if (existsSync(join(aqui, `${n}-${process.env.MUNDO}.json`))) con('postales.mjs', `${n}-${process.env.MUNDO}`); // (692, 852) los lugares y los animales que solo tiene ese mapa
 con('retratos.mjs', 'barra bodega bordes caja cartero companeros correo cuartos cumbre farolitos galeria-objetos graficos icono luna marea ositos pesca piezas pinos recuerdos red-piezas red reloj ropas sala sellos stickers taller');
 // (el faro y el molino de hoy están en la orilla, y salen de `orilla.json`: aquí, solo los otros cuatro, o se pisarían)
 const HORAS = 'amanecer,dia,atardecer,noche', DE_ANTES = 'tren,cristal,nido,cabina';

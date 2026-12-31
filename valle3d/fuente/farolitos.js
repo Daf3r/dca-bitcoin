@@ -6,6 +6,7 @@ import * as T from 'three';
 import { arma, enCapa } from './enseres.js';
 import { TOMA as V } from './gestos.js';
 import { NIEBLA, U } from './materiales.js';
+import { FAROL_SENDA } from './mundo.js';
 import { ALEROS, CABLE_CEIBA, PISO, PLAZA, PUERTAS } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo, paso, semilla } from './util.js';
@@ -167,7 +168,7 @@ export function enjambre(lista) {
 const CENTRO = [-35, 105], EL = [-32.05, 105], R_ESTRELLA = 1.8, MANO = -0.92;
 /** El arco de madera: los dos postes, la viga de arriba, la de abajo y el brazo del que cuelga la estrella que acomoda el cartero. */
 const ARCO = { x0: -36.4, x1: -31.9, z: 99.4, alta: 5.15, baja: 4.05, brazo: -31.1 };
-const POSTES = [[-47.6, 95.6, [-0.9, 0.1, 1]], [-36.9, 95.7, [-1.2, -0.2]], [-29.1, 95.6, [-1, 1]], [-22.4, 97.3, [-0.9, 0.1, 1]], [-58.4, 107.5, [-0.9, 0.1, 1]], [-19.2, 105.4, [-0.9, 0.1, 1]]];
+const POSTES = [[-47.6, 95.6, [-0.9, 0.1, 1]], [-36.9, 95.7, [-1.2, -0.2]], [-29.1, 95.6, [-1, 1]], [-22.4, 97.3, [-0.9, 0.1, 1]], [-58.4, 107.5, [-0.9, 0.1, 1]], [FAROL_SENDA[0], FAROL_SENDA[1], [-0.9, 0.1, 1], FAROL_SENDA[2]]];
 /** Las cuerdas de las bombillas (pueblo.js): de dónde a dónde y cuánto cuelgan. */
 const CUERDAS = [[gancho(1), [-36.9, CABLE_CEIBA.alto, 95.7], CABLE_CEIBA.caida, [0.3, 0.62]], [[-36.9, 3.9, 95.7], [-29.1, 3.9, 95.6], 0.75, [0.16, 0.86]], [[-29.1, 3.9, 95.6], [-22.4, 3.9, 97.3], 0.65, [0.2, 0.44, 0.7]]];
 const CEIBA = [[-42.7, 6.4, 93.6], [-40.7, 6.1, 94.4], [-38.4, 6.3, 94.7], [-36.7, 6.5, 94.1], [-34.9, 6.2, 93.4]];
@@ -179,7 +180,7 @@ function sitios() {
   for (const [, forma, c, k] of PASEAN) pon(0, -9, 0, { forma, c, k, mece: 1.3 });
   // En el suelo: una estrella de faroles, al pie de los postes apagados, a la entrada de la iglesia y por la orilla de la plaza.
   for (let i = 0; i < 10; i++) { const a = PI / 2 + (i / 10) * 2 * PI, r = i % 2 ? R_ESTRELLA * 0.52 : R_ESTRELLA; if (i) pon(CENTRO[0] + sin(a) * r, P, CENTRO[1] + cos(a) * r, { piso: true, k: i % 2 ? 0.72 : 0.92, c: i % 2 ? 6 : 0, ry: a + PI / 4 }); }
-  for (const [x, z, g] of POSTES) g.forEach((a, i) => pon(x + sin(a) * 0.95, P, z + cos(a) * 0.95, { piso: true, k: 0.8 + 0.1 * (i % 2), ry: a }));
+  for (const [x, z, g, y = P] of POSTES) g.forEach((a, i) => pon(x + sin(a) * 0.95, y, z + cos(a) * 0.95, { piso: true, k: 0.8 + 0.1 * (i % 2), ry: a }));
   for (const [x, z] of [[-53, 97], [-49.4, 97], [-53.2, 98.5], [-49.5, 98.3]]) pon(x, P, z, { piso: true, k: 0.9, ry: 0.2 });
   const orilla = PLAZA.slice(7, 12).map(([x, z]) => [x, z - 1.35]);
   let falta = 0.6;

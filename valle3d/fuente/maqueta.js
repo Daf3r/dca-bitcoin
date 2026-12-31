@@ -15,6 +15,7 @@ import { enHuerto } from './huerto.js';
 import { aguacero, algodon } from './maqueta-cielo.js';
 import { alBorde, BORDE, cabe, canto, CENTRO, contorno, fondoDeAtras, HONDO, materialCanto, parte, resina, soloDonde, TALLA_VELERO, velero } from './maqueta-corte.js';
 import { BORDE_FARO, cantoDelFaro, mudaElFaro } from './maqueta-faro.js';
+import { SUYA } from './maqueta-suya.js';
 import { mate, RUIDO, U } from './materiales.js';
 import { enSolar } from './obra.js';
 import { boca } from './otra-orilla.js';
@@ -87,13 +88,13 @@ function madera() {
     pone(new T.ExtrudeGeometry(s, { depth: y1 - y0 - bisel * 2, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 2, curveSegments: 1 }).rotateX(-PI / 2).translate(0, y0 + bisel, 0), color, veta);
   };
   for (const [B, k] of [[BORDE, 1], [BORDE_FARO, 0.6]]) {
-    placa(5.2 * k, HONDO - 6.4, HONDO - 1.6, '#6d4128', [90, 1, 0], 0.9, null, B);
-    placa(3.0 * k, HONDO - 1.8, HONDO + 1.5, '#8a5634', [90, 2, 0], 0.5, -0.2, B);
+    placa(5.2 * k, HONDO - 6.4, HONDO - 1.6, SUYA.marco[0], [90, 1, 0], 0.9, null, B);
+    placa(3.0 * k, HONDO - 1.8, HONDO + 1.5, SUYA.marco[1], [90, 2, 0], 0.5, -0.2, B);
   }
   // La mesa: tablas anchas y las esquinas redondas.
   const w = 212, d = 196, r = 46, l = [];
   for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, PI * 1.5]]) for (let i = 0; i <= 10; i++) { const a = a0 + (i / 10) * (PI / 2); l.push([CX + sx * (w - r) + cos(a) * r, CZ + sz * (d - r) + sin(a) * r]); }
-  pone(new T.ExtrudeGeometry(forma(l), { depth: 7, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 3, curveSegments: 1 }).rotateX(-PI / 2).translate(0, HONDO - 6.4 - 8.6, 0), '#a87a52', [27, 3, 0]);
+  pone(new T.ExtrudeGeometry(forma(l), { depth: 7, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 3, curveSegments: 1 }).rotateX(-PI / 2).translate(0, HONDO - 6.4 - 8.6, 0), SUYA.marco[2], [27, 3, 0]);
   const g = new T.BufferGeometry();
   for (const k of ['position', 'normal', 'color', 'veta']) g.setAttribute(k, new T.BufferAttribute(Float32Array.from(partes.flatMap((p) => [...p.attributes[k].array])), 3));
   const m = new T.Mesh(g, mate({}, { cabezaV: 'attribute vec3 veta; varying vec3 vV;', vertice: 'vV = veta;', cabeza: `varying vec3 vV;\n${RUIDO}`, color: MADERA, seco: true, brillo: 'float gris = dot(outgoingLight, vec3(.3, .5, .2)); outgoingLight = mix(outgoingLight, gris*vec3(1.45, 1., .62), .55)*mix(1., .66, smoothstep(110., 250., length(vMundo.xz - vec2(1., 24.))));' }));
@@ -204,7 +205,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     yield;
     const b = parte(fondoDeAtras(LIMITE.z0)), c = parte(peña()), mat = /** @type {T.Material} */ (suelo.material);
     yield;
-    const tierra = [a, b].map(({ g }) => new T.Mesh(g, mat)), roca = new T.Mesh(c.g, materialSuelo({ cen: new T.Vector3(BOCA - 8, 22, 31), nieve: 99, roca: 99 }));
+    const tierra = [a, b].map(({ g }) => new T.Mesh(g, mat)), roca = new T.Mesh(c.g, SUYA.loma?.(c.g) ?? materialSuelo({ cen: new T.Vector3(BOCA - 8, 22, 31), nieve: 99, roca: 99 }));
     const tunel = new T.Mesh(boca(BOCA, 31.2, 8), mate()), corte = new T.Mesh(mergeGeometries([canto([...a.tramos, ...b.tramos], c.tramos), cantoDelFaro()]), materialCanto({ uAgua: lago.material.uniforms.uAgua, uAguaBaja: lago.material.uniforms.uAguaBaja, uBrillo: lago.material.uniforms.uBrillo, uSeca: U.uSeca }));
     for (const m of [...tierra, roca, tunel, corte]) m.castShadow = m.receiveShadow = true;
     corte.material.shadowSide = T.DoubleSide; // sin él, el sol pasaría por debajo del suelo y daría en la mesa
@@ -227,7 +228,7 @@ export function maqueta({ e, cam, ctl, rel, suelo, veg, pue, via, tren, laguna, 
     const patios = fondos();
     yield;
     clarea = despejador(bosque);
-    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago, [BORDE, BORDE_FARO]), bosque, ...patios, plaza, ...copias);
+    G.add(...tierra, roca, tunel, corte, mesa, cuarto(), llueve, nubes, resina(lago, [BORDE, BORDE_FARO]), bosque, ...patios, plaza, ...copias, ...(SUYA.adorno?.([[BORDE, 1], [BORDE_FARO, 0.6]], HONDO + 1.5) ?? []));
     e.add(G);
     G.updateMatrixWorld(true);
     mudaElFaro(faro, true);

@@ -8,7 +8,7 @@ import { TOMA as POSE } from './gestos.js';
 import { BORDE } from './maqueta-corte.js';
 import { U, mate } from './materiales.js';
 import { aqui, FAENA, MILPA } from './milpa-plano.js';
-import { CABE_LA_CARPA, cosecha, maiz, MATAS, SURCOS, tierra } from './milpa.js';
+import { apero, CABE_LA_CARPA, cosecha, deOtraCosa, maiz, MATAS, SURCOS, tierra } from './milpa.js';
 import { oso } from './osos.js';
 import { AGUA, altura } from './terreno.js';
 import { Modelo, paso, semilla } from './util.js';
@@ -84,6 +84,7 @@ export function temporada(alQuitar) {
         const u = (i - (MATAS - 1) / 2) * 0.94 + (az() - 0.5) * 0.16, v = (s + 0.5 - SURCOS / 2) * (al / SURCOS) + (az() - 0.5) * 0.1, k = 0.88 + az() * 0.24, g = az() * 6.28, falta = az();
         if (Math.hypot(u - 0.4, v + 0.6) < 0.75 || (cual === 'tapisca' && falta < 0.3)) continue;
         const [x, z] = aqui(u, v);
+        if (deOtraCosa) { const q = deOtraCosa(u, v, { falta, giro: g, k, brote, etapa: cual }); if (q) l.push([x, q[0], z, q[1], q[2]]); continue; }
         // Doblada, la caña cae siempre hacia el mismo lado, más o menos.
         l.push([x, altura(x, z) + 0.16, z, k * (cual === 'siembra' ? 0.45 + 0.75 * brote : 1), cual === 'doblada' || cual === 'tapisca' ? (g / 6.28 - 0.5) * 1.5 : g]);
       }
@@ -107,7 +108,7 @@ export function temporada(alQuitar) {
       if (faena && !peon) {
         peon = oso('pescador', { alto: 3.55, fase: 2.2 });
         peon.guarda(true);
-        cosas = { siembra: chuzo(), otras: cosecha() };
+        cosas = { siembra: apero?.() ?? chuzo(), otras: cosecha() };
         peon.da(1, cosas.siembra, CLAVA);
         const [x, z] = FAENA.canasto;
         cosas.otras.position.set(x, altura(x, z), z);

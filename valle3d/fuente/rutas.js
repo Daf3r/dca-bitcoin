@@ -2,8 +2,9 @@
 // docs/campamentos/610-los-animales-sueltos.md. Lo que se escribe «desde el claro» va en sus medidas, así vale para los dos encuadres.
 import { guion, recorrido } from './andanzas.js';
 import { PICOTEAN } from './milpa-plano.js';
-import { ALMENDRO as REDONDO, EN_LA_COPA } from './mundo.js';
+import { ALMENDRO as REDONDO, CLARO_DE_PIE, PRADO_DE_PIE } from './mundo.js';
 import { ALTO_TOCON, baraja, cesped, enPlaza, esquiva, estorbos, FLOR, pasea, PIEDRA, TOCON } from './paseo.js';
+import { CEIBA, CUMBRERA } from './posaderos.js';
 import { FLORES, florDe, PALO, PRADO, RAMAS } from './prado.js';
 import { altura } from './terreno.js';
 import { semilla } from './util.js';
@@ -30,8 +31,8 @@ const CIELO = {
 };
 CIELO.circo = CIELO.ancho;
 /** Copas, tejados y barandal: medidos con un rayo desde arriba. [x, y, z] */
-const CEIBA = [[-38.6, 92.9], [-40.3, 92.7], [-37.1, 92.6]].map(([x, z], i) => [x, EN_LA_COPA.pericos[i], z]), ALMENDRO = REDONDO.pericos;
-const RIEL = [[46.6, 2.0, 102.52], [45.2, 1.74, 102.52], [48, 1.95, 102.52]], CUMBRERA = [[-30.4, 5.3, 91.95], [-32, 5.28, 91.95], [-28.9, 4.88, 91.95]];
+const ALMENDRO = REDONDO.pericos;
+const RIEL = [[46.6, 2.0, 102.52], [45.2, 1.74, 102.52], [48, 1.95, 102.52]];
 
 /** Lo más cerca por donde se puede ir volando desde donde esté. */
 const alCielo = (cual) => (o) => {
@@ -89,8 +90,8 @@ function bandada(cual, L) {
       [{ nace: C.izqLejos, ry: 2 }, { vuela: CEIBA, por: [[-66, 25, 66]] }, ojea, { a: 21, vuela: ALMENDRO, por: [[-26, 14.5, 104], [-12, 14, 112], [-6, 12, 105]] }, ojea, { a: 37, vuela: claro, por: [...ronda([-9, 10, 110], 7.5, -0.6, 4), [-8, 6, 112]] }, enClaro, { a: 73, vuela: RIEL, por: [[12, 11, 118], ...ronda([40, 10.5, 114], 9, -1.2, 4)] }, ojea, { a: 96, vuela: C.der, cielo: true, por: [[58, 9, 116]] }],
     ],
     alto: [
-      [{ nace: C.der, ry: -1.2 }, { vuela: claro, por: ronda([-29.5, 8.5, 116.5], 7, 1.2, -4) }, enClaro, { a: 44, vuela: palo, por: [[-23, 5.5, 116.4], [-18.8, 7.5, 114.5], [-20.4, 7, 110]] }, ojea, { a: 58, vuela: CEIBA, por: [...ronda([-37, 10, 115], 8, 0.8, 3), [-49, 13, 102]] }, ojea, { a: 78, vuela: CUMBRERA, por: [[-44, 13, 101], [-38, 13.2, 106], [-29, 12, 101]] }, ojea, { a: 93, vuela: C.izqLejos, por: [[-38, 13, 101], [-54, 21, 82]], cielo: true }],
-      [{ nace: C.izqLejos, ry: 2 }, { vuela: CEIBA, por: [[-66, 25, 66]] }, ojea, { a: 22, vuela: CUMBRERA, por: [[-44, 13, 101], [-38, 13.2, 106], [-29, 12, 101]] }, ojea, { a: 38, vuela: claro, por: [[-36, 11, 102], ...ronda([-34, 9, 113], 8, -2.2, -4), [-36, 5, 117.5]] }, enClaro, { a: 80, vuela: palo, por: [[-23, 5.5, 116.4], [-18.8, 7.5, 114.5], [-20.4, 7, 110]] }, ojea, { a: 94, vuela: C.der, cielo: true, por: [[-27, 6.5, 117.5]] }],
+      [{ nace: C.der, ry: -1.2 }, { vuela: claro, por: dePie(ronda([-29.5, 8.5, 116.5], 7, 1.2, -4)) }, enClaro, { a: 44, vuela: palo, por: dePie([[-23, 5.5, 116.4], [-18.8, 7.5, 114.5], [-20.4, 7, 110]]) }, ojea, { a: 58, vuela: CEIBA, por: [...ronda([-37, 10, 115], 8, 0.8, 3), [-49, 13, 102]] }, ojea, { a: 78, vuela: CUMBRERA, por: [[-44, 13, 101], [-38, 13.2, 106], [-29, 12, 101]] }, ojea, { a: 93, vuela: C.izqLejos, por: [[-38, 13, 101], [-54, 21, 82]], cielo: true }],
+      [{ nace: C.izqLejos, ry: 2 }, { vuela: CEIBA, por: [[-66, 25, 66]] }, ojea, { a: 22, vuela: CUMBRERA, por: [[-44, 13, 101], [-38, 13.2, 106], [-29, 12, 101]] }, ojea, { a: 38, vuela: claro, por: [[-36, 11, 102], ...dePie([...ronda([-34, 9, 113], 8, -2.2, -4), [-36, 5, 117.5]])] }, enClaro, { a: 80, vuela: palo, por: dePie([[-23, 5.5, 116.4], [-18.8, 7.5, 114.5], [-20.4, 7, 110]]) }, ojea, { a: 94, vuela: C.der, cielo: true, por: [[-27, 6.5, 117.5]] }],
     ],
   }[cual];
   return [0, 1, 2].map((i) => recorrido(R.map((r) => () => pericos(r, i)), 180, alCielo(cual)));
@@ -99,9 +100,11 @@ function bandada(cual, L) {
 // ── El camino de cada encuadre ──
 // `A`: el monte junto a los magueyes. `B`: en el ancho, el de la laguna; en el alto, el otro, más abajo. `llega`: de `A` al claro, sin pisar a nadie.
 // `sale`: del claro a `B`. `da`: la vuelta por detrás del tocón y la mata, de un lado a otro.
+/** (851) En vertical, con su claro: lo que se corrió en ese mapa. El monte se queda donde está, fuera de la pantalla. */
+const DX = CLARO_DE_PIE[0] + 28.6, DZ = CLARO_DE_PIE[1] - 116, dePie = (l) => l.map(([x, y, z]) => (z === undefined ? [x + DX, y + DZ] : [x + DX, y, z + DZ]));
 const CAMINOS = {
   ancho: { A: [-18.2, 117.6], B: [25.6, 110.9], llega: [[-15.9, 115.7], [-13.7, 115.75], [-9.5, 115.1], [-4, 114.4], [1.5, 113.8], [5.4, 113.4]], sale: [[14.3, 111.6], [18.2, 112], [22.4, 111.3], [25.6, 110.9]], da: [[14, 111.4], [11.6, 110.9], [8.6, 111]] },
-  alto: { A: [-18.2, 117.8], B: [-20.4, 126.3], llega: [[-20.6, 117.2], [-23.2, 117], [-25.4, 118]], sale: [[-24.2, 118.6], [-22.2, 121.6], [-20.4, 126.3]], da: [[-26.2, 114.2], [-28.3, 114.1], [-31.2, 114], [-32.8, 115]] },
+  alto: { A: [-18.2, 117.8], B: [-20.4, 126.3], llega: dePie([[-20.6, 117.2], [-23.2, 117], [-25.4, 118]]), sale: [...dePie([[-24.2, 118.6], [-22.2, 121.6]]), [-20.4, 126.3]], da: dePie([[-26.2, 114.2], [-28.3, 114.1], [-31.2, 114], [-32.8, 115]]) },
 };
 /** (542) La semana del circo, la pista ocupa el claro: los animales se quedan de este lado del prado. */
 CAMINOS.circo = { A: CAMINOS.ancho.A, B: [7.4, 117.9], llega: [...CAMINOS.ancho.llega.slice(0, 3), [-5.2, 113.9]], sale: [[3.7, 111.6], [5.6, 113.4], [6.9, 115.6], [7.4, 117.9]], da: [[3.4, 111.2], [1, 110.7], [-2, 110.8]] };
@@ -210,7 +213,7 @@ const BAJADA = {
   ancho: [[3.2, -42], [5.6, -41.4], [8.1, -40.8], [9.6, -39.2], [9.9, -36.6], [9.7, -33.4], [9.6, -30.2], [7.9, -27.6], [4.6, -24.8], [1.6, -21.6], [-1.6, -17.6], [-2.3, -14.3], [-5, -11.6], [-3.7, -7.1], [-2.9, -4.6], [-2.75, -2.6], [-2.95, -0.9], [-3.3, 1], [-2.6, 2.6]],
   // Junto al palo nuevo, el último paso debe dejarle también a la cría
   // medio cuerpo libre al volver por el lado de la piedra.
-  alto: [[24.2, -5.8], [16.6, -4.8], [11.2, -3.9], [5.6, -1.2], [4, 0.2], [2.6, 1.6], [0.7, 2.17]],
+  alto: PRADO_DE_PIE?.bajada ?? [[24.2, -5.8], [16.6, -4.8], [11.2, -3.9], [5.6, -1.2], [4, 0.2], [2.6, 1.6], [0.7, 2.17]],
 };
 // Con el claro corrido por el circo, la misma ladera y otro final.
 BAJADA.circo = [...BAJADA.ancho.slice(0, 13).map(([x, z]) => [x + 10.6, z + 0.2]), [4.2, -7.4], [3.4, -5.2], [3.6, -2.4], [3.5, 0], [2.8, 2.2]];
@@ -222,7 +225,7 @@ const juntos = ([a, b], [c, d], lento) => {
   return m;
 };
 /** De cada encuadre, tres semillas probadas: con ellas el paseo sale sin apenas volver atrás (armarlo tarda unos milisegundos) y los dos se mueven bastante. */
-const SEMILLAS = { ancho: [233, 677, 193], circo: [255, 3, 128], alto: [319, 15, 73] };
+const SEMILLAS = { ancho: [233, 677, 193], circo: [255, 3, 128], alto: PRADO_DE_PIE?.semillas ?? [319, 15, 73] };
 /**
  * Bajan del bosque, van de bocado en bocado por el prado y vuelven a subir. A cada bocado (`hasta`) echan a andar los dos a la vez, y sus caminos
  * se eligen para que nunca se crucen: la cría va brincando a otro punto de por ahí cerca, donde su madre no la tape.
@@ -311,7 +314,7 @@ const mezcla2 = (a, b, k) => a + (b - a) * k;
 function buho(cual, L) {
   const C = CIELO[cual], s = sitio(L, cual), palo = s.rama(1), quieto = (para, mira1, m) => ({ para, mira: mira1, rama: 1, brinca: true, muestra: m }), T = s.tocon(), v = 6.5;
   const bosque = { ancho: [[18, 9.5, 104], [30, 17, 88]], circo: [[5, 11, 106], [16, 20, 94]], alto: [[-12, 9, 108], [12, 20, 88]] }[cual];
-  const uno = () => guion([{ nace: C.derLejos, ry: -1.5, v }, { vuela: palo, v, por: alReves(bosque) }, quieto(3, 0.2), { vuela: T, v: 4.2, por: { ancho: [[4.4, 3.8, 114.4], [6.8, 2.6, 115.2]], circo: [[-6.2, 3.8, 114.2], [-3.8, 2.6, 115]], alto: [[-23.6, 5, 116.2], [-26.4, 3.4, 118.6]] }[cual] }, quieto(3.4, 0.1, true), { vuela: palo, v: 4.4 }, quieto(2.4, 0.3), { vuela: C.derLejos, v: 7.5, cielo: true, por: bosque }], { ciclo: 180, falta: 6, giro: 3 });
+  const uno = () => guion([{ nace: C.derLejos, ry: -1.5, v }, { vuela: palo, v, por: alReves(bosque) }, quieto(3, 0.2), { vuela: T, v: 4.2, por: { ancho: [[4.4, 3.8, 114.4], [6.8, 2.6, 115.2]], circo: [[-6.2, 3.8, 114.2], [-3.8, 2.6, 115]], alto: dePie([[-23.6, 5, 116.2], [-26.4, 3.4, 118.6]]) }[cual] }, quieto(3.4, 0.1, true), { vuela: palo, v: 4.4 }, quieto(2.4, 0.3), { vuela: C.derLejos, v: 7.5, cielo: true, por: bosque }], { ciclo: 180, falta: 6, giro: 3 });
   return [{ modelos: [['buho', 1.75]], rec: recorrido([uno], 180, alCielo(cual)), sombra: 1.1, pose: (o) => o }];
 }
 // ── De flor en flor ──
@@ -414,3 +417,5 @@ export const TROPA = {
   venado, gallina, conejo, ardilla, rana, cusuco, perro, gato, torogoz, buho, colibri, abeja, mariposa,
   gallo, garrobo, zanates, tecolote,
 };
+/** (851) Con qué escribe otro mapa los guiones de los suyos, en `fuente/<mapa>/rutas.js`. */
+export const DE_RUTA = { sitio, CIELO, CAMINOS, vueltas, alCielo, alMonte, alReves, nace };

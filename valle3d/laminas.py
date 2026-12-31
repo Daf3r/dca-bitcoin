@@ -27,6 +27,9 @@ CORTES = {
 # (692) En el mundo remendado, el taller empieza justo encima de su bandera: más arriba asoma un pedazo del cinturón.
 if os.environ.get('MUNDO') == 'remiendo':
     CORTES['campamento'][1] = (150, 760, 0)
+# (852) En la montaña tortuga, la pared del arrecife es más alta que el cielo de la página: se corta a su altura, con la esquina redonda.
+if os.environ.get('MUNDO') == 'tortuga':
+    CORTES['torre'][1] = (70, 760, 0, 110)
 
 
 def sin_sueltos(im, parte=20):

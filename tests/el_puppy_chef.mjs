@@ -106,6 +106,13 @@ for (const [i, { tres, peluche, llegan, vida, momentos, NIDO }] of DE.entries())
   g.crecen('2026-12-25');
   const m = momentos(g, false, (/** @type {number} */ t) => 36000 + t, () => ({ hoy: F, hora: 10, s: 0 })); m.suma(peluche);
   const puesto = (/** @type {string} */ k, navidad = false) => { m.pon(k ? '' : 'cocina', true, '', navidad); m.pon(k, true, '', navidad); for (const t of [40, 40.03, 40.06]) { m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); } return g.todos.find((/** @type {any} */ s) => s.quien === 'peluche'); };
+  // (810) Al armarse su cocina, con la página ya abierta, el cucharón no se ve hasta que hay quien lo lleve: suelto mide 39 metros, y tapaba la montaña.
+  const grande = () => { let l = 0; m.grupo.updateMatrixWorld(true); m.grupo.traverseVisible((/** @type {any} */ o) => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry.attributes.position?.count) return; o.geometry.computeBoundingSphere(); l = Math.max(l, o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis()); }); return l; };
+  m.pon('', true); for (const t of [30, 30.05]) { m.mueve(t); g.anima(t, [0, 0], false, null); m.remata(t); }
+  const deAntes = grande(); let mayor = 0;
+  m.pon('cocina', false); mayor = grande();
+  for (let t = 30.1; t < 75; t += 0.05) { m.mueve(t); g.anima(t, [0, 0], false, null); mayor = Math.max(mayor, grande()); m.remata(t); mayor = Math.max(mayor, grande()); }
+  assert.ok(mayor < Math.max(12, deAntes + 1), `${mapa}: al llegar la cocina se ve algo de ${(mayor * 2).toFixed(0)} m de largo`);
   const suelto = puesto(''); const pelon = suelto.obj.visible && enLaCabeza(suelto) === 0, antes = [talla('peluche'), talla('osezno')];
   for (const navidad of [false, true]) { const s = puesto('cocina', navidad); assert.ok(s.obj.visible && enLaCabeza(s) === 1, `${mapa}: cocina con ${enLaCabeza(s)} cosas en la cabeza${navidad ? ' en diciembre' : ''}`); }
   g.crecen('2032-12-25'); puesto('');
@@ -156,11 +163,13 @@ async function conLaApp() {
   /** @param {string} mapa @param {number} hora @param {{ cae?: boolean, calma?: boolean }} [op] `cae`: su archivo no baja; `calma`: con el movimiento reducido y la red lenta */
   const abre = async (mapa, hora, { cae = false, calma = false } = {}) => {
     const { p, cerrar } = await pagina(b, s.url, { width: 960, height: 600, hora: String(hora), dia: '2026-12-08', hoy: '2026-12-08', config: { tresd: '3d', cambios: '9999' } }), mal = /** @type {string[]} */ ([]);
-    let pide = 0;
-    if (calma) await p.emulateMedia({ reducedMotion: 'reduce' });
+    let pide = 0, suelta = () => {};
+    // La red lenta no va por reloj: su archivo espera a que la prueba haya visto el valle sin él, tarde lo que tarde la máquina.
+    const visto = new Promise((v) => { suelta = () => v(true); });
+    if (calma) { await p.emulateMedia({ reducedMotion: 'reduce' }); await p.exposeFunction('yaSeVioSinPuppy', suelta); }
     p.on('console', (/** @type {any} */ m) => { if (m.type() === 'error' && !/peluche|ERR_FAILED/.test(m.text() + m.location().url)) mal.push(m.text()); });
     p.on('pageerror', (/** @type {Error} */ e) => mal.push(e.message));
-    await p.route(/valle-3d-peluche/, async (/** @type {any} */ r) => { pide++; if (calma) await new Promise((v) => setTimeout(v, 4000)); return cae ? r.abort() : r.continue(); });
+    await p.route(/valle-3d-peluche/, async (/** @type {any} */ r) => { pide++; if (calma) await visto; return cae ? r.abort() : r.continue(); });
     await p.addInitScript(sinTarjeta);
     await p.addInitScript(appSinTarjeta);
     await p.goto(`${s.url}/${mapa ? `?mundo=${mapa}` : ''}`);
@@ -176,6 +185,7 @@ async function conLaApp() {
     const anda = (/** @type {number} */ n) => { for (let i = 0; i < n; i++, seg += 0.05, t += 0.05) v.cuadro({ t, dt: 0.05, ver: false, altitud: 0.6 }); };
     anda(40);
     const espera = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)), falta = !v.cabezaDe('Puppy');
+    w.yaSeVioSinPuppy?.();
     if (solo1) { for (let i = 0; i < 100 && !pide('valle-3d-peluche'); i++) await espera(100); await espera(600); anda(1); } else { for (let i = 0; i < 100 && !v.cabezaDe('Puppy'); i++) { await espera(100); anda(2); } anda(200); }
     const en = v.cabezaDe('Puppy'), r = { falta, en: en && [...en].slice(0, 2), dice: en && v.toca(en[0], en[1] + 12), momento: v.momento, cenan: v.hermanos?.cena, chico: v.cabezaDe('El más chico')?.slice(0, 2), juntos: ['El de la camisita', 'El guía', 'El chiquitín', 'Puppy'].map((n) => v.cabezaDe(n)).filter(Boolean).map((q) => [...q].slice(0, 2)) };
     v.destruye();

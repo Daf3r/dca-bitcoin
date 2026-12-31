@@ -49,6 +49,11 @@ export function tejado(m, w, d, alto, { a = 0.42, tonos = TEJA, orilla = '#a83c2
   const n = Math.round(W / 0.55);
   for (let i = 0; i < n; i++) m.cil(0.17, 0.185, W / n + 0.05, tonos[i % 3], { x: -W / 2 + ((i + 0.5) * W) / n, y: baja + H + 0.1, rz: Math.PI / 2, n: 8 });
 }
+/** Las puntas de `n` vigas, que asoman bajo el alero del lado `s`. Bajan con el techo, pegadas a su losa: derechas, salían por entre las tejas. */
+function cabios(m, { w, h, d, alto }, n, color, s = 1) {
+  const a = Math.atan2(alto, d / 2), z = 0.2;
+  for (let i = 0; i < n; i++) m.caja(0.13, 0.14, 0.5, color, { x: -w / 2 + 0.35 + (i * (w - 0.7)) / (n - 1), y: h - 0.04 - 0.125 / Math.cos(a) - z * Math.tan(a), z: s * (d / 2 + z), rx: s * a });
+}
 /** Una casa del pueblo, con lo suyo en la fachada (`extra`). */
 export function casa(m, v, o) {
   const { x, z, ry = 0, w = 5.4, d = 4.6, h = 2.75, alto = 1.95, color, zoc, semi = 1, puertaEn = 0, pc = MAD, arcoP = false, postigos, flores = true, chimenea, vidrios = [-1, 1], extra, vive } = o;
@@ -84,8 +89,7 @@ export function casa(m, v, o) {
         mata(m, vx, 1.0, d / 2 + 0.26, 0.62, az, undefined, 7);
       }
     }
-    // Las puntas de las vigas asoman bajo el alero.
-    for (let i = 0; i < 6; i++) m.caja(0.13, 0.14, 0.5, MADO, { x: -w / 2 + 0.35 + (i * (w - 0.7)) / 5, y: h - 0.2, z: d / 2 + 0.2 });
+    cabios(m, { w, h, d, alto }, 6, MADO);
     if (chimenea) {
       m.bloque(0.72, 1.9, 0.72, '#c9714c', { x: chimenea, y: h + alto + 0.05, z: -0.7, r: 0.06, de: 'ladrillo' }).bloque(0.92, 0.2, 0.92, '#8f4530', { x: chimenea, y: h + alto + 0.98, z: -0.7, r: 0.05 }).cil(0.2, 0.17, 0.3, '#5d2f22', { x: chimenea, y: h + alto + 1.2, z: -0.7, n: 10 });
     }
@@ -136,7 +140,7 @@ export function cuerpo(m, { w, h, d, alto, color, zoc }) {
   const lado = mezclaColor(color, '#6b4a6e', 0.16);
   m.pon(new T.BoxGeometry(w, h, d), (x) => (abs(x) > w / 2 - 0.02 ? lado : color), { y: h / 2 }).caja(w + 0.09, 0.7, d + 0.09, zoc, { y: 0.35 });
   for (const s of [-1, 1]) m.pon(prisma(d, alto, 0.02), lado, { x: (s * (w - 0.02)) / 2, y: h - 0.001, ry: PI / 2 });
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) m.caja(0.13, 0.14, 0.46, '#6e4026', { x: -w / 2 + 0.35 + (i * (w - 0.7)) / 6, y: h - 0.2, z: s * (d / 2 + 0.16) });
+  for (const s of [-1, 1]) cabios(m, { w, h, d, alto }, 7, '#6e4026', s);
 }
 /** El ojo de buey del hastial del lado `s`. */
 export function ojo(m, v, s, { w, h, alto, madera }) {
@@ -159,3 +163,5 @@ export function cocheDeBomberos(m, v) {
   for (const s of [-1, 1]) { m.cil(0.42, 0.42, 0.34, '#23262e', { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 22 }).cil(0.2, 0.2, 0.38, MARCO, { x: s * 0.95, y: 0.42, z: 0.6, rz: PI / 2, n: 16 }); v.esfera(0.16, '#fff0b8', { x: s * 0.78, y: 1.02, z: 1.1, n: 14 }); }
   v.bloque(0.5, 0.2, 0.3, '#ffb03a', { y: 2.26, z: 0.2, r: 0.06 });
 }
+/** (854) La casa de las postales por fecha y del libro de firmas, si en este mapa no es la cabaña de troncos (piezas-sellos.js). @type {((m: any, v: any) => void) | null} */
+export const REFUGIO = null;

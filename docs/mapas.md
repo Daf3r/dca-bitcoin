@@ -38,7 +38,7 @@ Sirve de lista para darlo por terminado. Lo que no exista en un mapa, se escribe
 | **Las fiestas** | Navidad, Año Nuevo, Reyes, Semana Santa, agosto y septiembre, con adornos de ese mundo; y la fiesta del hito |
 | **El tiempo** | Lluvia, tormenta, noche sin luz, luna llena, eclipse y las dos estaciones |
 | **La luz** | Sus colores para las diez luces del día, de la madrugada a la noche |
-| **El modo TV** | El encuadre con el saldo despejado, el letrero, los paseos, «Un rato con…», el recuerdo donde el saldo vuelve atrás y las tomas del día. Ningún lugar vuelve antes de unos diez minutos |
+| **El modo TV** ([qué pide, pieza por pieza](campamentos/805-la-parrilla-de-la-tele.md#el-modo-tv-en-un-mapa-nuevo)) | El encuadre con el saldo despejado, el letrero, los paseos, «Un rato con…», el recuerdo donde el saldo vuelve atrás y las tomas del día. Ningún lugar vuelve antes de unos diez minutos |
 | **El Modo ambiental** | Sus vistas y el sonido de cada lugar |
 | **La interfaz** | Su foto y su nombre en Apariencia, sus fotos de la app, su letrero y su foto fija para cuando no hay 3D |
 
@@ -80,21 +80,28 @@ Todas las herramientas de `valle3d/` dibujan el mapa que diga `MUNDO`; sin él, 
 - **Lo raro**: Nochebuena con lluvia, que es lo que más pesa; una noche sin luz; las fechas con mucha gente.
 
 ## En qué va cada uno
-Al 29 de diciembre de 2026. «En rama» es hecho o a medias, sin entrar a `main`.
+Al 31 de diciembre de 2026, con el pulido y la tele ya en `main`. La tortuga, aprobada por el dueño, entra con su lote.
 
 | | El valle | El reino | El remendado | La tortuga |
 |---|---|---|---|---|
-| Montaña, campamentos y pueblo | Sí | Sí [651 a 653] | Sí [661, 662, 667] | En rama [830] |
-| Diez vecinos propios | Los de siempre | Sí [720] | Sí [665, 666] | En rama [831] |
-| Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | En rama [832, 833] |
-| Fiestas | Sí | Sí [654] | Sí [669] | Falta |
-| Textura media | En rama [869] | En rama [869] | En rama [869] | En rama [835] |
-| Osos con luz y ropa de tela | En rama [870] | En rama [870] | En rama [870] | La recibe del pulido |
-| La luz sigue la hora | En rama [872] | En rama, con sus colores [872] | En rama, con sus colores [872] | Faltan sus colores |
-| El paisaje «bien pro» | En rama [873] | En rama [874] | En rama [875] | Falta |
-| Tren propio | En rama [876] | En rama [876] | En rama [876] | Falta proponerlo |
-| Barrido de lo liso | En rama [878] | En rama [878] | En rama [878] | Hecho; queda corregir |
-| El saldo vuelve atrás | En rama [809] | En rama [809] | En rama [809] | Falta |
-| Las veinte tomas nuevas de la tele | Aprobadas, por montar | Aprobadas, por montar | Aprobadas, por montar | Falta |
+| Montaña, campamentos y pueblo | Sí | Sí [651 a 653] | Sí [661, 662, 667] | Sí [830] |
+| Diez vecinos propios | Los de siempre | Sí [720] | Sí [665, 666] | Sí [831] |
+| Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | Sí [832, 833] |
+| Fiestas | Sí | Sí [654] | Sí [669] | Sí, con sus diez vecinos [847 a 849] |
+| Textura media | Sí [869] | Sí [869] | Sí [869] | Sí [835, 844] |
+| Osos con luz y ropa de tela | Sí [870] | Sí [870] | Sí [870] | Sí, con telas propias [844, 870] |
+| La luz sigue la hora | Sí [872] | Sí, con sus colores [872] | Sí, con sus colores [872] | Sí, con sus colores [840, 854] |
+| El paisaje «bien pro» | Sí [873] | Sí [874] | Sí [875] | Sí [840, 842, 844] |
+| Animales propios del lugar | Los de siempre | Los suyos | Los suyos | Sí: Fluffy, los delfines, las cuatro que anidan, las noches de luna, la garza, el pelícano y el punche [841, 844 a 846, 851] |
+| Sonidos propios | Los de siempre | Los de siempre | Los de siempre | Sí [850] |
+| Tren propio | Sí [876] | Sí [876] | Sí [876] | El de siempre, vestido de mar [830]. Falta proponer el suyo |
+| Barrido de lo liso | Sí [878] | Sí [878] | Sí [878] | Sí [844] |
+| Las fotos de la app, con el mapa pulido | Sí [879] | Sí [879] | Sí [879] | Sí [852, 854] |
+| El saldo vuelve atrás | Sí [809] | Sí [809] | Sí [809] | Sí [836, 859] |
+| Se escoge en Apariencia, con su foto fija y sus fotos de la app | Sí | Sí [656] | Sí [692] | Sí [852, 854, 859] |
+| El cuaderno de campo, para mirar | Sí [853] | Sí [853] | Sí [853] | Sí, con sus tortugas [853] |
+| Las tomas de la tele | Cinco [813] | Seis, con la función del cielo [813, 814] | Cinco [813] | Cinco, con sus lugares [859] |
+| El aviso de las que anidan y de las noches especiales, para la tele | – | – | – | Escrito, sin conectar [845, 846] |
+| El paseo bajo el agua | – | – | – | Aprobado, para después [855] |
 
 **En boceto, sin construir**: la ola que se heló, el volcán y su pueblo cafetalero, la ceiba, las islas del cielo y los pinares. No se empiezan en la app hasta que el dueño diga; cuando se retomen, pasan por esta misma lista.

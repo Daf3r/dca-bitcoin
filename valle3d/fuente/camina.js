@@ -3,7 +3,7 @@
 // irá alguien dentro de seis segundos, y con eso nadie se topa con nadie y los que se cruzan se saludan.
 import { BANCA, TRASERA } from './quiosco.js';
 import { MUELLE, PUENTE } from './laguna.js';
-import { A_HUERTO, PUESTOS_PLAZA } from './mundo.js';
+import { A_HUERTO, FAROL_SENDA, PUESTOS_PLAZA } from './mundo.js';
 import { PIE_CEIBA, PISO, PLAZA } from './pueblo.js';
 import { AGUA, aLaguna, altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
@@ -12,7 +12,7 @@ const C = 0.5, X0 = -64, Z0 = 84, NX = 98, NZ = 66, CUERPO = 0.8, { hypot, max, 
 /** Lo de siempre: redondo [x, z, radio] o recto [x0, x1, z0, z1]. */
 export const FIJOS = [
   [-45.6, 104.2, 2.75], [-44.2, 96.6, 2.45], [...PIE_CEIBA, 2.25], [-51.6, 110.2, 0.9], [-37.5, 111.7, 0.9], [-29.6, 111.4, 0.9], [-17.4, 97.1, 1.5], [-24.1, 97, 0.7], [-52.2, 112.6, 1.4], [-57.5, 114.2, 1.6],
-  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [-19.2, 105.4, 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
+  [-47.6, 95.6, 0.15], [-36.9, 95.7, 0.15], [-29.1, 95.6, 0.15], [-22.4, 97.3, 0.15], [-58.4, 107.5, 0.15], [FAROL_SENDA[0], FAROL_SENDA[1], 0.15], [-20.4, 108.8, 0.35], [-54.6, 99, 0.45], [-65.6, 91, 1.2], [-24.3, 98.3, 0.85], [-39.5, 94.9, 0.4],
   [-58.4, -47.8, 70, 97.2], [-35.9, -16.4, 70, 94.1], [-31, -27.9, 96.7, 98.1], [BANCA - 1.2, BANCA + 1.2, 97.9, 98.9],
   ...PUESTOS_PLAZA,
   ...(TRASERA ? [TRASERA.huella, TRASERA.maceta] : []),
@@ -92,6 +92,8 @@ function cierra(M, e, precio, hondo = 0) {
     else if (d < R) M[i + j * NX] = max(M[i + j * NX], min(precio, 1 + 1.6 * (1 - (d - CUERPO) / 0.7)));
   }
 }
+/** (816) ¿Quedaría metido en algo quien se pare ahí? `estorbos`, lo que haya sacado la escena. */
+export const metido = (x, z, estorbos = []) => [...FIJOS, ...estorbos].some((e) => (e.length === 4 ? hypot(max(e[0] - x, 0, x - e[1]), max(e[2] - z, 0, z - e[3])) : hypot(x - e[0], z - e[1]) - e[2]) < CUERPO);
 let base = null;
 /** El mapa de hoy: lo de siempre, más lo que haya sacado la escena. */
 export function mapa(estorbos = []) {

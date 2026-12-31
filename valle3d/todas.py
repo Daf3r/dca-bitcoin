@@ -25,7 +25,11 @@ GUIONES = [['fotos.py'], ['fotos-red.py'], ['fotos-sellos.py'], ['fotos-sellos.p
 # Lo que es lo mismo en los dos mapas aunque al repetirlo caiga un punto más allá: un oso de la familia, el pino, el trencito o un farol, solos. Se queda la de siempre.
 IGUALES = re.compile(r"""(?x)^(oso-(saludan|duermen|celebra|confundido|duerme|lee|sella|cobija|invita|farolero|peque|carga|llega)(-.*)?|farolero|sticker-(ya-voy|abrazo|ji-ji|perdon|feliz-navidad)
     |(lamina|viva)-(campamento-3|cumbre-[234]|torre-[23]|nocturno-0)|foto-cuarto-sol
-    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+    |recuerdos|foto-(farolitos-orilla|gal-rio|minicab|peces|reloj|ruta-brujula|tren-loco-(dia|noche))
+    |foto-pueblo-(casa-(farolitos|flores|gato|guia|huerto|juguete|perro)|escuela-(aspas|lee)|mercado-(horno|mochila|vapor)|plaza-(bici|camisita|chiquitin|guia|guia-gorro|halving|millon|pino|posada|tren.*)))$""")
+
+if MUNDO == 'reino':  # (879) las lomas y el llano de «Próxima parada», en el reino, son los del valle; en el remendado, sus pinos son otros
+    IGUALES = re.compile(IGUALES.pattern.rstrip()[:-2] + r'|foto-(cerro-(loma|cerro|pico)|llano)-.*)$')
 
 
 def distinta(a, b):
@@ -121,6 +125,10 @@ for n in (t['nombre'] for t in json.load(open(propios)) if 'cada' in t) if os.pa
     for hora, si in (('dia', ''), ('amanecer', '[data-cielo="amanecer"]'), ('atardecer', '[data-cielo="atardecer"]'), ('noche', '[data-cielo="noche"]')):
         for luces, y in (('', ''), ('-navidad', '[data-navidad]')):
             nuevas.append(f'{f"html{y}{si} " if y + si else ""}.{n} {{ background-image: url("{n}-{hora}{luces}.webp"); }}')
+# (852) Y los animales que solo hay en él.
+fauna = os.path.join(AQUI, f'fauna-{MUNDO}.json')
+for t in json.load(open(fauna)) if os.path.exists(fauna) else ():
+    nuevas.append(f'.{t["nombre"]} {{ background-image: url("{t["nombre"]}.webp"); }}')
 if not MIRA:
     with open(os.path.join(DEL_MUNDO, 'medidas.css'), 'w', encoding='utf-8') as f:
         f.write(f'/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */\n' + '\n'.join(nuevas) + '\n')

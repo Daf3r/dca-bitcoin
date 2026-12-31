@@ -5234,8 +5234,10 @@ try {
       ok(enTele.dichos.includes('Montaña «La Ceiba»') && enTele.fallos.length === 0, `19·nombre: la tele lo dice cuando le toca, sin tapar nada (${enTele.txt})`);
       // Nunca en la entrada
       await t.p.evaluate(() => fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: '{}' }));
-      await t.p.goto(`${sLargo.url}/login`, { waitUntil: 'networkidle' }); await t.p.waitForTimeout(500);
-      ok(!(await t.p.evaluate(() => document.body.textContent.includes('Ceiba'))), '19·nombre: la pantalla de entrada nunca lo enseña');
+      // En otra hoja: al cerrarse la sesión, la app también se va sola a la entrada, y las dos idas a la vez se cortan entre sí.
+      const fuera = await t.ctx.newPage();
+      await fuera.goto(`${sLargo.url}/login`, { waitUntil: 'networkidle' }); await fuera.waitForTimeout(500);
+      ok(!(await fuera.evaluate(() => document.body.textContent.includes('Ceiba'))), '19·nombre: la pantalla de entrada nunca lo enseña');
       await t.ctx.close();
       // Quitarlo
       const q = await ent(sLargo, ADMIN);
@@ -12989,11 +12991,10 @@ try {
       eq(await p.locator('#fa-desc').evaluate((e) => getComputedStyle(e).color), 'rgb(255, 248, 233)', '80 · tinta clara sobre la ficha oscura');
       await p.click('[data-especie="abeja"]');
       eq(await p.textContent('#fa-nombre'), 'Abeja', '80 · consultar pistas de otras visitas');
-      await p.click('#fa-marca');
-      eq(await vistas(), null, '80 · explorar o volver a la visita actual no crea anotaciones');
-      await p.click('#fa-marca');
-      eq(await vistas(), { gato: '2026-02-18' }, '80 · anotar la visita con la fecha del valle');
-      eq(await p.textContent('#fa-cuenta'), '1 de 15', '80 · se cuenta una vez por especie');
+      eq(await p.isVisible('#fa-ver'), false, '853 · quien no anda ahora no tiene botón, solo su hora');
+      await p.click('[data-especie="gato"]');
+      eq(await p.innerText('#fa-ver'), 'Verlo en el valle', '853 · y al que anda se le puede ir a ver');
+      eq(await vistas(), null, '80 · el cuaderno es para mirar: no se guarda nada');
       await p.evaluate(() => window.libroCielo.fijarHora(8));
       await p.waitForSelector('#fa-lista [data-especie="torogoz"][data-ahora]');
       eq(await p.textContent('#fa-nombre'), 'Gato', '80 · cambiar de hora no interrumpe la lectura');
@@ -13006,12 +13007,10 @@ try {
       await p.reload();
       await p.click('#m-pueblo');
       await p.click('#pu-fauna');
-      eq(await p.locator('#fa-lista [data-visto]').getAttribute('data-especie'), 'gato', '80 · anotación disponible desde el pueblo tras recargar');
+      eq(await p.locator('#fa-lista [data-ahora]').count(), 1, '80 · desde el pueblo también se dice quién anda ahora');
       eq(await ventana.evaluate((e) => e.getAnimations({ subtree: true }).length), 0, '80 · sin movimiento por preferencia');
       await p.click('[data-especie="gato"]');
-      ok((await p.textContent('#fa-desc')).includes('2026'), '80 · fecha legible para la primera visita');
-      await p.click('#fa-marca');
-      eq(await vistas(), {}, '80 · se puede deshacer el apunte');
+      eq(await p.innerText('#fa-luz'), 'De 12 del mediodía a 1 de la tarde', '853 · a qué hora anda');
       await p.keyboard.press('Escape');
       eq(await p.evaluate(() => document.activeElement.id), 'pu-fauna', '80 · vuelta al menú del pueblo');
       eq(consola, [], '80 · sin errores de consola');

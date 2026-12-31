@@ -6,6 +6,7 @@ import { arma, enCapa } from './enseres.js';
 import { hamaca } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
 import { ANDEN, arena, BAJA, delTren, HAMACA, moja, OLA, orillaEn, ROMPE, SUBE, turno } from './playa.js';
+import { SUYA } from './playa-suya.js';
 import { mezcla, Modelo, paso, tope } from './util.js';
 import { sombrilla } from './verano.js';
 
@@ -32,11 +33,11 @@ function pelota() {
 /** El castillo de arena: la montaña del valle, con su sendero, su bandera y dos torres delante. En la arena de `x`, `z`. */
 const TORRE = { x: 0.34, z: -0.52, alto: 0.98 };
 function castillo(m) {
-  const A = ['#8f7a62', '#c9b190'], c = (r, h, o) => m.cil(r, r * 1.16, h, A, { n: 20, ...o });
-  m.torno([[0.86, 0], [0.8, 0.16], [0.7, 0.2], [0.62, 0.34], [0.44, 0.62], [0.33, 0.7], [0.2, 0.98], [0.07, 1.2], [0, 1.23]], (_x, y) => (y > 1.02 ? '#fff4e2' : y > 0.5 ? '#c9b190' : '#ab9476'), { z: 0.12, n: 28 });
+  const [OSC, CLA, MED] = SUYA.castillo ?? ['#8f7a62', '#c9b190', '#ab9476'], A = [OSC, CLA], c = (r, h, o) => m.cil(r, r * 1.16, h, A, { n: 20, ...o });
+  m.torno([[0.86, 0], [0.8, 0.16], [0.7, 0.2], [0.62, 0.34], [0.44, 0.62], [0.33, 0.7], [0.2, 0.98], [0.07, 1.2], [0, 1.23]], (_x, y) => (y > 1.02 ? '#fff4e2' : y > 0.5 ? CLA : MED), { z: 0.12, n: 28 });
   m.tubo(Array.from({ length: 30 }, (_, i) => { const u = i / 29, a = 1.2 + sin(u * 11) * 0.85, y = 0.18 + u * 0.8, r = mezcla(0.76, 0.24, u ** 0.8); return [cos(a) * r, y, 0.12 + sin(a) * r]; }), 0.035, '#ffd98a', { n: 6, tramos: 60 });
-  for (const l of [-1, 1]) m.en({ x: TORRE.x * l, z: TORRE.z }, () => { c(0.16, TORRE.alto - 0.08, { y: (TORRE.alto - 0.08) / 2 }); m.cil(0.2, 0.17, 0.1, '#c9b190', { y: TORRE.alto - 0.05, n: 18 }); });
-  for (const [a, h] of [[0.35, 0.42], [1.57, 0.5], [2.8, 0.42]]) m.en({ x: cos(a) * 0.92, z: 0.12 + sin(a) * 0.86 }, () => { c(0.15, h, { y: h / 2 }); for (let i = 0; i < 5; i++) { const q = (i / 5) * 2 * PI; m.bloque(0.07, 0.08, 0.07, '#c9b190', { x: cos(q) * 0.11, y: h + 0.03, z: sin(q) * 0.11, r: 0.015 }); } });
+  for (const l of [-1, 1]) m.en({ x: TORRE.x * l, z: TORRE.z }, () => { c(0.16, TORRE.alto - 0.08, { y: (TORRE.alto - 0.08) / 2 }); m.cil(0.2, 0.17, 0.1, CLA, { y: TORRE.alto - 0.05, n: 18 }); });
+  for (const [a, h] of [[0.35, 0.42], [1.57, 0.5], [2.8, 0.42]]) m.en({ x: cos(a) * 0.92, z: 0.12 + sin(a) * 0.86 }, () => { c(0.15, h, { y: h / 2 }); for (let i = 0; i < 5; i++) { const q = (i / 5) * 2 * PI; m.bloque(0.07, 0.08, 0.07, CLA, { x: cos(q) * 0.11, y: h + 0.03, z: sin(q) * 0.11, r: 0.015 }); } });
   m.cil(0.014, 0.014, 0.42, '#8a5230', { y: 1.4, z: 0.12, n: 6 }).pon(new T.ConeGeometry(0.1, 0.24, 3), '#f7931a', { x: 0.12, y: 1.53, z: 0.12, rz: -PI / 2, sz: 0.3 });
   for (const [x, y, z] of [[-0.3, 0.44, 0.62], [0.32, 0.4, 0.66], [0, 0.6, 0.55]]) m.pon(new T.SphereGeometry(0.06, 8, 6), '#fff1dc', { x, y, z, sz: 0.5 });
 }
@@ -214,6 +215,7 @@ export function gentePlaya(osos, pla) {
     grupo: G,
     /** Si hoy, a esta hora, toca playa. Al acabarse, los de aquí se guardan antes de que la plaza los llame. */
     pon(si) {
+      if (pla.suyo) pla.suyo.visible = !si; // lo que el mapa tiene ahí cuando no hay gente
       if (activa === si) return;
       activa = si;
       if (si || !aqui1) return;

@@ -27,10 +27,18 @@ try {
       let distintos = 0, valle = 0, reino = 0;
       // El horizonte amarillo del jardín también es claro. En la nieve el azul se mantiene cerca del máximo.
       const blanco = (r, g, b) => r > 210 && g > 220 && b > 208 && Math.max(r, g, b) - Math.min(r, g, b) < 25 && b >= Math.max(r, g) - 12;
+      // (879) El cielo del reino pasa de azul a crema y en medio es casi blanco, pero de lado a lado: es el color que más se repite en su renglón. La nieve se distingue de él.
+      const ancho = retrato && cabina ? 350 : 600;
+      const cielos = [a, z].map((d) => Array.from({ length: d.length / 4 / ancho }, (_, y) => {
+        const veces = new Map();
+        for (let i = 4 * y * ancho, fin = i + 4 * ancho; i < fin; i += 4) { const k = [d[i], d[i + 1], d[i + 2]].map((v) => v >> 2).join(); veces.set(k, (veces.get(k) ?? 0) + 1); }
+        return [...veces].sort((q, w) => w[1] - q[1])[0][0].split(',').map((v) => 4 * v + 2);
+      }));
+      const nieve = (d, i, cielo) => blanco(d[i], d[i + 1], d[i + 2]) && cielo[Math.floor(i / 4 / ancho)].some((v, k) => Math.abs(v - d[i + k]) > 12);
       for (let i = 0; i < a.length; i += 4) {
         if (Math.max(Math.abs(a[i] - z[i]), Math.abs(a[i + 1] - z[i + 1]), Math.abs(a[i + 2] - z[i + 2])) > 26) distintos++;
-        if (blanco(a[i], a[i + 1], a[i + 2])) valle++;
-        if (blanco(z[i], z[i + 1], z[i + 2])) reino++;
+        if (nieve(a, i, cielos[0])) valle++;
+        if (nieve(z, i, cielos[1])) reino++;
       }
       return { distintos: distintos * 4 / a.length, valle, reino };
     }, { imagenes: [await lee(''), await lee('reino/')], retrato: !hora, cabina: nombre === 'visita-cabina' });
@@ -40,7 +48,7 @@ try {
   for (const lugar of ['tren', 'nido', 'cabina']) await mide(`visita-${lugar}`);
   for (const firma of ['estacion', 'mirador', 'faro']) for (const hora of ['dia', 'noche']) await mide(`firma-${firma}-${hora}`);
   const dias = fotos.filter((f) => f.hora === 'dia');
-  console.log(`${fotos.length} fotos. Diferencia mínima en el horizonte ${(100 * Math.min(...fotos.map((f) => f.distintos))).toFixed(2)} %, blancos de día en el reino ${dias.map((f) => f.reino).join(', ')}`);
+  console.log(`${fotos.length} fotos. Diferencia mínima en el horizonte ${(100 * Math.min(...fotos.map((f) => f.distintos))).toFixed(2)} %, blancos de día en el valle ${dias.map((f) => f.valle).join(', ')}; en el reino ${dias.map((f) => f.reino).join(', ')}`);
   assert.deepEqual(fotos.filter((f) => f.distintos < 0.02), [], 'El horizonte cambia en cada luz, con y sin adornos');
   assert.deepEqual(dias.filter((f) => f.valle < 4000 || f.reino > f.valle / 10), [], 'La sierra del valle conserva la nieve y la del reino queda verde');
   await p.close();

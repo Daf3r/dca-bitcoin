@@ -44,7 +44,7 @@ export const FAROLITO = 1.12, PATAS_CUELGAN = true;
 /** Los tres están abajo de la capucha: se miran desde el frente, con la bandera arriba y la máscara al lado. */
 export { ALZA, PISA } from '../mundo.js';
 /** El rey pesa: del espejo del agua se quita lo que apenas se nota en él. */
-export const AHORRA = true;
+export const AHORRA = true, CEDE_EL_PASO = false;
 /** La ciudad de la falda sube hasta 23 m: el globo pasa por delante de ella, sobre el lago y las colinas. */
 export const RUTA_GLOBO = [[-7, 102.4], [-8.5, 107], [-14, 111], [-27, 112], [-41, 108], [-46, 96], [-46, 80], [-47, 65], [-41, 54], [-29, 50], [-16, 52], [-5, 62], [3, 75], [3, 90], [-3, 98.6]];
 /** El rey es más alto que la montaña de siempre: un poco más de cielo, para que su bandera no quede cortada (en 1920 × 1080, con la barra de abajo). */
@@ -117,3 +117,11 @@ export const VECINDAD = { gemelo: -37.8, gemela: -35.7, florista: 0.35 };
 export const TALLER_ORILLA = null;
 /** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
 export const PUESTOS_PLAZA = [];
+/** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
+export const FAROL_SENDA = [-19.2, 105.4];
+/** (844) A dónde mira la portada del teléfono, en [x, z]. Aquí, a donde siempre. */
+export const MIRA_DE_PIE = null;
+/** Y dónde se paran ahí las visitas del prado, en [x, z]. Aquí, donde siempre. */
+export const CLARO_DE_PIE = [-28.6, 116];
+/** (851) Lo que cambia en ese prado, si no es el de siempre: lo que no se puede pisar, el palo seco y la mata de la derecha (prado.js, paseo.js). */
+export const PRADO_DE_PIE = null;

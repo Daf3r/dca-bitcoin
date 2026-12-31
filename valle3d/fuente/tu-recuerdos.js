@@ -6,14 +6,14 @@ import { caja, cajita, metal } from './tu-comun.js';
 
 const { cos, PI, sin } = Math, CUERO = '#6b3a1e', ORO = '#ffce5a', CREMA = '#fff3d8', MADERA = '#b77a45';
 /** El sitio de cada clase, visto por detrás: tres bajo la tapa, por fuera de las correas, y tres en la bolsa. [hacia la derecha de quien mira, alto, fondo] */
-const SITIO = { descanso: [-17.2, 34.6, 36.2], oficio: [0, 34.6, 36.2], viaje: [17.2, 34.6, 36.2], animales: [-9.7, 22.6, 39.4], cruce: [0, 22.6, 39.4], naturaleza: [9.7, 22.6, 39.4] };
+export const SITIO = { descanso: [-17.2, 34.6, 36.2], oficio: [0, 34.6, 36.2], viaje: [17.2, 34.6, 36.2], animales: [-9.7, 22.6, 39.4], cruce: [0, 22.6, 39.4], naturaleza: [9.7, 22.6, 39.4] };
 /** El color de cada región: el de su cuenta y el de los recuerdos que aún no tienen dibujo propio. */
-const COLOR = { lago: '#3fa3dc', bosque: '#58a84f', cafetal: '#d2553a', talleres: '#8a6fd6', canon: '#e2954a', cerro: '#f2a8c8', costura: '#22b26e' };
+export const COLOR = { lago: '#3fa3dc', bosque: '#58a84f', cafetal: '#d2553a', talleres: '#8a6fd6', canon: '#e2954a', cerro: '#f2a8c8', costura: '#22b26e' };
 /** Cuántas cuentas caben en cada vuelta del cordón, y cuántas vueltas. */
 const VUELTA = 9, VUELTAS = 2, CUENTA = new T.OctahedronGeometry(1, 1);
 
-/** Los que ya tienen su dibujo: los seis del lago y los seis de la costura. */
-const PROPIO = {
+/** Los que ya tienen su dibujo: los seis del lago y los seis de la costura. Los de la tortuga los pone tortuga/tu-recuerdos.js. */
+export const PROPIO = {
   faro(m) { m.cil(1.5, 2.3, 6.4, CREMA, { y: -0.6, n: 9 }).cil(0.2, 2.1, 2.2, '#d63b32', { y: 4.4, n: 9 }).sin(() => { m.cil(2.06, 2.3, 1.5, '#d63b32', { y: -2.2, n: 9 }).cil(1.74, 1.92, 1.4, '#d63b32', { y: 0.8, n: 9 }).cil(1.3, 1.3, 1.2, '#ffe27a', { y: 2.9, n: 10 }); }); },
   molino(m) { for (let i = 0; i < 4; i++) m.en({ rz: (i * PI) / 2 + 0.4 }, () => cajita(m, 2.5, 4, 0.9, i % 2 ? CREMA : '#f3b34c', { x: 0.7, y: 2.7 })); m.cil(1.3, 1.3, 1.6, MADERA, { rx: PI / 2, z: 0.3, n: 10 }); },
   embarcadero(m) { m.en({ y: -2 }, () => { m.esfera(1, '#d9523c', { sx: 4.4, sy: 2.1, sz: 1.3, n: 9 }); cajita(m, 9, 2.2, 2.8, '#fff3d8', { y: 1.4, sx: 0.92, sy: 0.4 }); m.pon(new T.ConeGeometry(2.9, 5.6, 3).scale(1, 1, 0.3), CREMA, { x: 0.3, y: 4.7 }); }); },
@@ -46,8 +46,10 @@ export function leeRecuerdos(clave = '') {
 }
 const cordon = (m, en) => m.sin(() => m.tubo([0, 0.25, 0.5, 0.75, 1].map(en), 0.4, CUERO, { n: 4, tramos: 10 }));
 const cuenta = (m, c, p) => { const oro = c === 'oro', r = oro ? 2.1 : 1.75; m.pon(CUENTA, oro ? ORO : COLOR[c] ?? COLOR.lago, { x: p[0], y: p[1], z: p[2] + 0.3, sx: r, sy: r, sz: r }); };
+/** A qué alto y qué fondo va el cordón, y cuánto cuelga. */
+export const CORDON = { y: 48.4, z: 37.9, cae: 2 };
 /** Por dónde pasa la vuelta `v` del cordón, de izquierda a derecha según `u`, de 0 a 1. */
-export const enCordon = (v) => (u) => [-19 + 38 * u, 48.4 - v * 3.7 - 2 * sin(PI * u), 37.9 - 1.6 * (2 * u - 1) ** 4];
+export const enCordon = (v) => (u) => [-19 + 38 * u, CORDON.y - v * 3.7 - CORDON.cae * sin(PI * u), CORDON.z - 1.6 * (2 * u - 1) ** 4];
 /** Los pone en la mochila. */
 export function ponRecuerdos(m, { cuentas, prendidos }) {
   // Vistos por detrás: hacia la derecha de quien mira.

@@ -1,14 +1,15 @@
 // (554) La playa, detrás del puente: arena al pie de la montaña, palmeras y olas. El tren, después de meterse en el túnel de la portada, sale
 // aquí, para en el apeadero y vuelve por donde vino. En los días de playa medio pueblo se viene en él (playa-gente.js). Lo que cambia sale del reloj.
 import * as T from 'three';
-import { UA } from './agua.js';
 import { arboleda, COCOS, LANCHA, obraDelApeadero, tierra } from './apeadero.js';
 import { halos } from './camino.js';
 import { arma as junta } from './enseres.js';
 import { DURA } from './humareda.js';
-import { mate, NIEBLA, RUIDO, U } from './materiales.js';
+import { mate, RUIDO } from './materiales.js';
+import { olas } from './olas-playa.js';
 import { P } from './plantas.js';
 import { ARENAS, orilla, RESPLANDORES } from './orilla-playa.js';
+import { SUYA } from './playa-suya.js';
 import { AGUA, altura } from './terreno.js';
 import { conTrama } from './texturas.js';
 import { fbm, mezcla, Modelo, paso, ruido, semilla, tabla, tinta, tope } from './util.js';
@@ -57,7 +58,7 @@ function suelo(m) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setIndex(ix);
   g.computeVertexNormals();
-  m.pon(g, new Float32Array(col));
+  m.pon(g, new Float32Array(col), { de: SUYA.arena });
 }
 
 // ── El ramal ──
@@ -68,7 +69,7 @@ const en = (s) => via.getPointAt(tope(s / LARGO));
 const SALE = (() => { let s = BOCA + 3.6; const hunde = () => { const p = en(s), t = via.getTangentAt(tope(s / LARGO)); return [-3.2, 0, 3.2].some((l) => altura(p.x + t.z * l, p.z - t.x * l) > 0.3); }; while (s < BOCA + 14 && hunde()) s += 0.6; return s; })();
 const rumbo = (s) => { const t = via.getTangentAt(tope(s / LARGO)); return atan2(-t.z, t.x); };
 function ramal(m) {
-  const PI1 = '#cdbb98', PC = '#e4d6b6', PO = '#b09c78', R = 1.6, H = 2.95, y0 = RIEL - 0.25, b = en(SALE), t = via.getTangentAt(SALE / LARGO);
+  const [PI1, PC, PO] = SUYA.piedra, R = 1.6, H = 2.95, y0 = RIEL - 0.25, b = en(SALE), t = via.getTangentAt(SALE / LARGO);
   // La boca, de los mismos sillares que la otra.
   m.en({ x: b.x, z: b.z, ry: atan2(t.x, t.z) }, () => {
     const f = new T.Shape();
@@ -76,6 +77,7 @@ function ramal(m) {
     m.placa(f, 6, PI1, { z: -6, curva: 14, bisel: 0.03 }).bloque(6.7, 0.42, 6.3, PC, { y: y0 + H + 1.3, z: -2.9, r: 0.08 }).bloque(1.6, 0.8, 1.5, PC, { y: y0 + H + 1.75, z: -0.7, r: 0.1 });
     for (let k = 0; k < 13; k++) { const a = ((k + 0.5) / 13) * PI; m.bloque(0.48, k === 6 ? 0.95 : 0.66, 0.2, k % 2 ? PC : PO, { x: cos(a) * (R + 0.3), y: y0 + H - R + sin(a) * (R + 0.3), z: 0.08, rz: a - PI / 2, r: 0.05 }); }
     for (const l of [-1, 1]) for (let k = 0; k < 7; k++) m.bloque(0.5 + (k % 2) * 0.24, 0.5, 0.16, k % 2 ? PC : PO, { x: l * 2.68, y: y0 - 0.6 + k * 0.56, z: 0.06, r: 0.05 });
+    SUYA.ceja?.(m, y0 + H + 1.4);
     m.caja(R * 2, y0 + H + 4, 0.1, '#0d0a14', { y: (y0 + H - 4) / 2 - 0.4, z: -1.9 });
   });
   // El balasto, los durmientes y los rieles, hasta el tope.
@@ -105,7 +107,7 @@ export const ANDEN = { x: -60.5, z: -51.8, ry: -0.24, y: RIEL + 0.16 };
 function apeadero(m, v, az) {
   obraDelApeadero(m, v, az, { ANDEN, HAMACA, arena, orillaEn });
   // Una lancha varada, de colores.
-  m.en({ x: -91.6, y: arena(-90.6, -49.8) + 0.24, z: -49.6, ry: 0.62, rz: 0.1, s: 1.12 }, () => {
+  m.en({ x: -91.6, z: -49.6, ry: 0.62, s: 1.12, ...SUYA.lancha.pone(arena) }, () => {
     const n = 22, f = 10, pos = [], col = [], ix = [], tonos = LANCHA.map(tinta), W = (u) => 0.95 * sin(PI * mezcla(0.13, 0.985, 1 - u)) ** 0.62, alto = (u) => 0.72 + 0.55 * u ** 3 + 0.1 * (1 - u) ** 2;
     for (const [grueso, dentro] of [[1, 0], [0.88, 1]]) for (let i = 0; i <= n; i++) for (let j = 0; j <= f; j++) {
       const u = i / n, v = (j / f) * 2 - 1, w = W(u) * grueso, y = abs(v) ** 2.2 * alto(u) + (dentro ? 0.09 * (1 - abs(v)) : 0) + 0.24 * u ** 4;
@@ -117,11 +119,11 @@ function apeadero(m, v, az) {
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals();
     m.pon(g, new Float32Array(col));
     for (const l of [-1, 1]) m.tubo(Array.from({ length: 12 }, (_, i) => { const u = i / 11; return [(u - 0.5) * 4.9, alto(u) + 0.24 * u ** 4, l * W(u) * 0.95]; }), 0.055, '#fff1d8', { n: 6, tramos: 30 });
-    for (const [x, w] of [[-1.2, 1.5], [0.2, 1.7]]) m.bloque(0.34, 0.08, w, '#b97c45', { x, y: 0.55, r: 0.02 });
-    m.tubo([[-1.9, 0.85, 0.75], [0.2, 0.8, 0.95], [2.6, 0.78, 1.05]], 0.04, '#c98f56', { n: 6, tramos: 6 }).bloque(0.8, 0.05, 0.3, '#e8a33a', { x: 2.8, y: 0.78, z: 1.06, r: 0.02 });
+    for (const [x, w] of SUYA.lancha.bancas) m.bloque(0.34, 0.08, w, '#b97c45', { x, y: 0.55, r: 0.02 });
+    m.tubo(SUYA.lancha.remo, 0.04, '#c98f56', { n: 6, tramos: 6 }).bloque(0.8, 0.05, 0.3, '#e8a33a', { ...SUYA.lancha.pala });
   });
   // Piedras donde la arena toca la roca, y en la punta.
-  const roca = ['#7d828c', '#92959b', '#6f747f', '#a09f9c'];
+  const roca = SUYA.rocas;
   for (const [x, z, s] of [[-41.6, -29.6, 1.5], [-39.4, -26.4, 1.1], [-43.4, -31.8, 0.7], [-39.4, -21.6, 1.3], [-94, -55.2, 1.5], [-95.6, -52.4, 1.0], [-92.4, -57.6, 0.9], [-90.6, -44.8, 0.6], [-36.4, -43, 0.9], [-34, -46.4, 1.4], [-32, -49.6, 1.0], [-68.4, -64.2, 0.8]]) {
     const o = { x, y: min(arena(x - s, z), arena(x + s, z), arena(x, z - s), arena(x, z + s), arena(x, z) - s * 0.1) + s * 0.28, z, sy: 0.72, sx: 1.15 }, c = roca[floor(az() * 4)]; // asentadas también en la cuesta (621)
     Object.assign(o, { ry: az() * 6, rx: az() * 0.5 });
@@ -140,11 +142,11 @@ function apeadero(m, v, az) {
   for (let i = 0; i < 74; i++) {
     const x = -90 + az() * 54, z = mezcla(ATRAS(x) + 2.5, orillaEn(x) - 10, az()), y = arena(x, z), f = az();
     if (aVia(x, z) < 2.6 || y < 0.9 || hypot(x - ANDEN.x, z - ANDEN.z) < 7.5 || hypot(x - HAMACA.x, z - HAMACA.z) < 5.6 || altura(x, z) > y) continue;
-    if (f < 0.62) P.hierba(m, x, y, z, 1.5 + az(), az); else if (f < 0.86) P.mata(m, x, y, z, 0.62 + az() * 0.4, az, ['#7fae5a', '#9cc466', '#6a9f58']); else P.maguey(m, x, y, z, 0.7 + az() * 0.3);
+    if (f < 0.62) P.hierba(m, x, y, z, 1.5 + az(), az); else if (f < 0.86) { if (SUYA.mata) SUYA.mata(m, x, y, z, az); else P.mata(m, x, y, z, 0.62 + az() * 0.4, az, ['#7fae5a', '#9cc466', '#6a9f58']); } else P.maguey(m, x, y, z, 0.7 + az() * 0.3);
   }
   // Conchas, estrellas y un coco caído.
   for (let i = 0; i < 26; i++) { const x = -90 + az() * 46, z = orillaEn(x) - 2.6 - az() * 6.5; m.pon(new T.SphereGeometry(0.13, 7, 5), ['#fff1dc', '#ffd2c0', '#f4b9a0', '#e9dcc4'][i % 4], { x, y: arena(x, z) + 0.03, z, sy: 0.45, ry: az() * 6 }); }
-  for (const [x, z, c] of [[-74.6, -42.9, '#ff8a5a'], [-52.4, -40.2, '#ffb04a']]) for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI + x; m.pon(new T.ConeGeometry(0.085, 0.3, 6), c, { x: x + cos(a) * 0.13, y: arena(x, z) + 0.05, z: z + sin(a) * 0.13, rz: -PI / 2, ry: -a, sz: 0.6 }); }
+  for (const [x, z, c] of SUYA.estrellas) for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI + x; m.pon(new T.ConeGeometry(0.085, 0.3, 6), c, { x: x + cos(a) * 0.13, y: arena(x, z) + 0.05, z: z + sin(a) * 0.13, rz: -PI / 2, ry: -a, sz: 0.6 }); }
   for (const [x, z] of COCOS) m.esfera(0.24, '#8a5a2c', { x, y: arena(x, z) + 0.16, z, n: 11 });
 }
 
@@ -155,54 +157,6 @@ export const OLA = 7.5, BAJA = -0.7, SUBE = 2.5, ROMPE = 0.34;
 export const turno = (t, x) => { const u = t / OLA + 0.05 * sin(x * 0.17) + 0.035 * sin(x * 0.43 + 2); return [u - floor(u), floor(u)]; };
 /** Hasta dónde moja en ese turno. */
 export const moja = (u) => mezcla(BAJA, SUBE, u < ROMPE ? paso(0, ROMPE, u) : 1 - paso(ROMPE, 1, u));
-function olas() {
-  const x0 = -95, x1 = -38, n = 114, k = 26, S0 = -13, S1 = 3.2, pos = [], que = [], ix = [];
-  for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) {
-    const x = mezcla(x0, x1, i / n), s = mezcla(S0, S1, j / k), z = orillaEn(x) - s;
-    pos.push(x, max(AGUA + 0.04, arena(x, z) + 0.045), z);
-    que.push(s, paso(0, 6, x - x0) * paso(4, 9, x1 - x)); // (878) se acaba antes de la montaña: la espuma se le subía al pasto
-    if (i < n && j < k) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('que', new T.Float32BufferAttribute(que, 2));
-  g.setIndex(ix);
-  const TURNO = `float turno(float x){ return fract(uTiempo/${OLA.toFixed(2)} + .05*sin(x*.17) + .035*sin(x*.43 + 2.)); } float cresta(float u, float s){ return s - mix(-12., -.2, u); }`;
-  const m = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, ...UA },
-    vertexShader: `attribute vec2 que; uniform float uTiempo; varying vec2 vQ; varying vec3 vMundo; ${TURNO}
-      void main(){ vQ = que; vec3 p = position; float u = turno(p.x), d = cresta(u, que.x);
-        p.y += .55*que.y*smoothstep(0., .45, u)*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5))*smoothstep(1., -.6, que.x);
-        vMundo = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
-    fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vMundo; uniform vec3 uAgua, uAguaBaja, uEspuma, uBrillo; ${NIEBLA}
-      ${RUIDO}
-      ${TURNO}
-      void main(){
-        float s = vQ.x, x = vMundo.x, u = turno(x), r = ruido(vec2(x*1.3, vMundo.z*1.3)), fino = ruido(vec2(x*4.6 + uTiempo*.12, vMundo.z*4.6));
-        // Hasta dónde llega el agua en la arena, con el borde en ondas; y hasta dónde llegó, que se queda mojado un rato.
-        float llega = mix(${BAJA.toFixed(2)}, ${SUBE.toFixed(2)}, u < ${ROMPE} ? smoothstep(0., ${ROMPE}, u) : 1. - smoothstep(${ROMPE}, 1., u)) + (r - .5)*.55 + .22*sin(x*1.1);
-        float agua = smoothstep(.04, -.04, s - llega), filo = agua*smoothstep(-.42, -.06, s - llega);
-        float encaje = smoothstep(.30, .02, abs(fino*.7 + .3*r - .5)*2.2)*smoothstep(-2.6, 0., s - llega)*agua*(u < ${ROMPE} ? 1. : 1. - .75*smoothstep(${ROMPE}, .8, u));
-        // La que viene: el lomo, claro adelante y oscuro atrás, y la cresta que se va llenando de espuma.
-        float d = cresta(u, s), nace = smoothstep(.02, .5, u), alto = nace*smoothstep(1., .9, u)*(d > 0. ? exp(-d*d*2.2) : exp(-d*d*.5));
-        float rota = smoothstep(.3, .85, u + (r - .5)*.3), blanca = nace*smoothstep(1., .95, u)*smoothstep(-.16 - .75*rota, -.05, d)*smoothstep(.34, .1, d)*smoothstep(.62 - .62*rota, .8 - .5*rota, fino*.55 + r*.55);
-        vec3 c = mix(uAguaBaja, uAgua, smoothstep(-.2, -9., s))*mix(1., d > 0. ? .82 : 1.12, alto);
-        float a = max(agua*mix(.5, .16, smoothstep(-2.5, 1., s))*smoothstep(-7., -2., s), alto*.55);
-        float mojado = (1. - agua)*smoothstep(${(SUBE + 0.5).toFixed(2)}, 1.6, s + (r - .5)*.7)*.3*(u < ${ROMPE} ? .65 : 1.);
-        c = mix(c, vec3(.05, .05, .07), step(a, mojado)); a = max(a, mojado);
-        float e = max(max(filo*.95, encaje*.85), blanca*.95);
-        c = mix(c, uEspuma, e); a = max(a, e)*vQ.y;
-        if (a < .01) discard;
-        gl_FragColor = vec4(conNiebla(c, vMundo), a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }));
-  m.renderOrder = 6;
-  m.layers.set(1);
-  return m;
-}
-
 // ── El tren, de este lado ──
 /** En su vuelta de 64 segundos, cuando ya entró en el túnel de la portada: sale aquí, para en el apeadero y se va antes de volver a asomar por el puente. */
 const VIENE = 28.5, LLEGA = 39, SEVA = 52, SEFUE = 62, PARA = LARGO - 5.6, DENTRO = BOCA - 5;
@@ -234,18 +188,18 @@ function conduce({ piezas, humo, tt, rueda, viva, chimenea }, t) {
   humo.instanceMatrix.needsUpdate = true;
 }
 
-/** @param {any} tren el de siempre: aquí se toma prestado mientras está en el túnel */
-export function playa(tren) {
+/** @param {any} tren el de siempre: aquí se toma prestado mientras está en el túnel @param {any} piezas lo que se baja aparte (aparte.js), para el mapa que lo use */
+export function playa(tren, piezas) {
   const G = new T.Group(), m = new Modelo(), h = new Modelo(), az = semilla(554);
   const s = new Modelo(), luz = new Modelo();
   suelo(s);
   ramal(m);
   apeadero(m, luz, az);
-  orilla(m, luz, { ATRAS, arena, aVia, orillaEn });
+  const suyo = orilla(m, luz, { ATRAS, arena, aVia, orillaEn, piezas }); // si el mapa pone algo que se mueve, viene aquí
   arboleda(h, HAMACA, az, arena);
   // La arena lleva su grano y las rayitas que deja el viento.
   const GRANOS = conTrama('arena', { k: 1.1 });
-  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, normal: GRANOS.normal, color: `float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.); ${GRANOS.color}`,
+  const granos = new T.Mesh(s.geometria(), mate({}, { cabeza: RUIDO, normal: GRANOS.normal, color: `float gr = ruido(vMundo.xz*vec2(7., 11.)), on = sin((vMundo.z + 1.3*ruido(vMundo.xz*.55) + .22*vMundo.x)*6.5), al = smoothstep(.25, .9, vMundo.y); diffuseColor.rgb *= .9 + .2*gr + .05*on*al*ruido(vMundo.xz*.3 + 4.); ${GRANOS.color}${SUYA.luz ?? ''}`,
     // En la sombra de la montaña la arena sigue siendo arena: el agua y el cielo la alumbran desde abajo.
     brillo: 'outgoingLight = max(outgoingLight, diffuseColor.rgb*vec3(.66,.58,.50)*(1. - uNoche)*(1. - uNoche));' }));
   granos.castShadow = granos.receiveShadow = true;
@@ -253,7 +207,8 @@ export function playa(tren) {
   palmas.castShadow = palmas.receiveShadow = true;
   const [fx, fz] = [ANDEN.x - 4.1 * cos(ANDEN.ry), ANDEN.z + 4.1 * sin(ANDEN.ry)];
   G.add(granos, tierra, palmas, olas(), halos([[fx, ANDEN.y + 3.1, fz + 0.3, 4.4], [fx, ANDEN.y + 0.6, fz + 1.2, 7], ...RESPLANDORES], '#ffb04a', 0.5));
+  if (suyo) G.add(suyo);
   // Lo pequeño no hace falta en el espejo del agua.
   G.traverse((o) => o.layers.set(1));
-  return { grupo: G, /** El vagón donde va el equipaje. */ vagon: tren.userData.taller.piezas[2][0], tt: tren.userData.taller.tt, mueve(t) { conduce(tren.userData.taller, t); } };
+  return { grupo: G, suyo, /** El vagón donde va el equipaje. */ vagon: tren.userData.taller.piezas[2][0], tt: tren.userData.taller.tt, mueve(t) { conduce(tren.userData.taller, t); } };
 }

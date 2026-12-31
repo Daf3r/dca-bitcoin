@@ -22,6 +22,7 @@ const ANDAN = {
   cuerda: ['andan jugando en el prado', 'A saltar la cuerda', `La mueven el guía y el chiquitín. Salta primero ${EL_MAS_CHICO}, después con Puppy y al final con el de la camisita, más aprisa.`, 'orilla'],
   espadas: ['andan jugando en el prado', 'Espadas de madera', 'Puppy da la salida. Siempre ganan los chicos, y al final juntan las espadas en alto.', 'orilla'],
   retazos: ['andan jugando en el prado', 'De retazo en retazo', 'Van brincando en ronda de una tela a otra, y a media vuelta se quedan como estatuas.', 'orilla'],
+  surf: ['andan jugando en el prado', 'Ahí viene la ola', `Practican surf en la arena. Puppy avisa cuándo viene la ola, y al final ${EL_MAS_CHICO} le presta su tabla.`, 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete. Su hermano toca el timbre y el chiquitín pide que lo carguen a él.', 'plaza'],
@@ -34,10 +35,12 @@ const ANDAN = {
   castillo: ['están en la puerta del castillo', 'El rey de la corona de papel', 'Manda el de la camisita, el guía le hace una reverencia y el chiquitín cuida la puerta con su escoba.', 'cumbre'],
   telar: ['andan en el telar', 'Un remiendo para el mundo', 'El guía y el de la camisita se pasan la lanzadera. El chiquitín brinca en el pedal para que baje el peine.', 'escuela'],
   capitas: ['andan entre las capitas tendidas', 'Cu-cú', 'El chiquitín se escondió detrás de la capa más grande, pero se le ven los pies. El guía ya lo sabe.', 'escuela'],
+  pozas: ['andan en la poza de la marea', 'La poza que deja la marea', `El de la camisita toca la anémona, y se encoge. Sale el cangrejo: el chiquitín alza los pies y ${EL_MAS_CHICO} lo saluda.`, 'orilla'],
+  nacen: ['andan en la playa, junto al nido', 'Ya salieron las tortuguitas', 'Las esperan sentados en un tronco que trajo el mar, les hacen porras y les dicen adiós cuando llegan al agua.', 'playa'],
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'pesca', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
+export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'surf', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
 /** Los títulos de los juegos del prado. */
 export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */

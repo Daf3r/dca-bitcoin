@@ -17,7 +17,7 @@ export const POSTES = [[0.42, 8]];
 /** (860) El agua del reino: la laguna de guijas es del valle. */
 export const MAR = { luna: LUNA_APAGADA, cabeza: '', borde: '', fondo: '', espuma: '' };
 export { AIRE, CAMINO } from './aire.js';
-export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
+export { AHORRA, ALTO_ABAJO, ALTO_ANDEN, ASIENTO, CEDE_EL_PASO, CUMULOS, ENCUADRE, NO_TAPA, RUTA_GLOBO, VECINDAD, VISTAS } from '../mundo.js';
 export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [3.9, -2.5], b1M: [-7.7, 9.6], cima: [-5.8, 5] };
 /** Desde el balcón, la bandera quedaba detrás del saldo: se mira más a la izquierda. */
 export const TELE = { alto: 1048, paseo: { cumbre: [1.18, 0, -6.5] } };
@@ -81,3 +81,11 @@ export const SE_SIENTAN = [], SOMBRAS = 49;
 export const TALLER_ORILLA = { orilla: 'faro', x: -3.16, z: 2.55, radio: 1.4 };
 /** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
 export const PUESTOS_PLAZA = [[-27.87, 95.64, .56], [-27.01, 94.97, .62]];
+/** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
+export const FAROL_SENDA = [-19.2, 105.4];
+/** (844) A dónde mira la portada del teléfono, en [x, z]. Aquí, a donde siempre. */
+export const MIRA_DE_PIE = null;
+/** Y dónde se paran ahí las visitas del prado, en [x, z]. Aquí, donde siempre. */
+export const CLARO_DE_PIE = [-28.6, 116];
+/** (851) Lo que cambia en ese prado, si no es el de siempre: lo que no se puede pisar, el palo seco y la mata de la derecha (prado.js, paseo.js). */
+export const PRADO_DE_PIE = null;

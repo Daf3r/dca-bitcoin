@@ -1,12 +1,12 @@
 // (476) El modo foto del Modo ambiental, con el valle en 3D: todos se quedan quietos, se mueven la cámara y la luz, se elige el formato y se guarda.
 // La foto es solo el paisaje: ni cifras, ni letreros, ni nada de la página. Se hace en este aparato y no se manda a ningún lado.
 // (602) Y el clip: diez segundos en vertical, para una historia, con todos moviéndose. Lo comprime y lo arma clip.js, que se pide al elegirlo.
-import { REINO } from './mapa.js';
+import { PARCELA } from './mapa.js';
 import { sinMovimiento } from './movimiento.js';
 import { relojDe } from './viaje.js';
 
 const cielo = window.libroCielo, TOPE = 3840, CLIP = [1080, 1920], SEGUNDOS = 10, POR = 30;
-const LUGARES = [['portada', 'El valle'], ['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['tres', 'Los hermanos'], ['milpa', REINO ? 'El trigal' : 'La milpa'], ['laguna', 'La laguna'], ['tren', 'El tren']];
+const LUGARES = [['portada', 'El valle'], ['plaza', 'La plaza'], ['escuela', 'La escuela'], ['tu', 'El camino'], ['cumbre', 'La cumbre'], ['tres', 'Los hermanos'], ['milpa', PARCELA[1]], ['laguna', 'La laguna'], ['tren', 'El tren']];
 /** El tamaño de esta pantalla en puntos de verdad, si va en ese sentido; si no, el de costumbre. */
 function dePantalla(acostada, [an, al]) {
   const k = devicePixelRatio || 1, w = Math.round(screen.width * k), h = Math.round(screen.height * k);

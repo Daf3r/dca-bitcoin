@@ -2,6 +2,7 @@
 // y el valle en 3D que llega son del mismo mapa, y del otro no se baja nada. Una visita, en un aparato que no ha escogido, ve el de la familia.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { LISTOS } from '../app/static/mapa.js';
 import { pagina, PINTADA, servidor } from './segunda_base.mjs';
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -15,9 +16,9 @@ const apunta = (p) => {
   });
   return visto;
 };
-const SUYO = /** @type {Record<string, string[]>} */ ({ valle: ['valle-3d.js'], reino: ['reino.bin', 'valle-3d-reino.js'], remiendo: ['remiendo.bin', 'valle-3d-remiendo.js'] });
+const SUYO = /** @type {Record<string, string[]>} */ ({ valle: ['valle-3d.js'], reino: ['reino.bin', 'valle-3d-reino.js'], remiendo: ['remiendo.bin', 'valle-3d-remiendo.js'], tortuga: ['valle-3d-tortuga.js'] });
 /** (761) De qué mapa es cada archivo. Además de los dos suyos, cada mapa pide después los de su gente: Puppy y el más chico, los diez, los guardianes, las fiestas. @param {string} n */
-const DE = (n) => (n.includes('reino') ? 'reino' : /remiendo|los-(diez|guardianes)\.js/.test(n) ? 'remiendo' : 'valle');
+const DE = (n) => (n.includes('tortuga') ? 'tortuga' : n.includes('reino') ? 'reino' : /remiendo|los-(diez|guardianes)\.js/.test(n) ? 'remiendo' : 'valle');
 /** @param {any} p @param {any} visto @param {string} mapa @param {string} donde */
 async function eseMapa(p, visto, mapa, donde) {
   await p.waitForSelector('canvas.valle-3d', { state: 'attached' });
@@ -31,7 +32,8 @@ async function eseMapa(p, visto, mapa, donde) {
 }
 try {
   // Cada quien escogió el que no es el de su familia.
-  for (const [familia, mapa, rutas] of /** @type {[string, string, [string, string][]][]} */ ([['valle', 'reino', [['/#tv', 'la tele'], ['/ambiente', 'el Modo ambiental'], ['/ambiente/tv', 'su pantalla']]], ['reino', 'remiendo', [['/#tv', 'la tele']]]])) {
+  for (const [familia, mapa, rutas] of /** @type {[string, string, [string, string][]][]} */ ([['valle', 'reino', [['/#tv', 'la tele'], ['/ambiente', 'el Modo ambiental'], ['/ambiente/tv', 'su pantalla']]], ['reino', 'remiendo', [['/#tv', 'la tele']]], ['valle', 'tortuga', [['/#tv', 'la tele'], ['/ambiente/tv', 'su pantalla']]]])) {
+    if (!LISTOS.some((m) => m.id === mapa)) continue; // uno en obra todavía no se escoge (852)
     const s = await servidor('anio', undefined, undefined, familia), { p, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: 10, escala: PINTADA, config: { tresd: '3d' } });
     await p.goto(`${s.url}/login?motor=svg`);
     assert.equal(await p.evaluate(async (/** @type {string} */ m) => (await fetch('/api/mapa', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libro': '1' }, body: JSON.stringify({ mapa: m }) })).status, mapa), 200);

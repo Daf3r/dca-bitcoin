@@ -10,15 +10,15 @@ import * as esbuild from 'esbuild';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), fuente = join(aqui, 'fuente'), app = join(aqui, '../app/static');
 /** Los mundos con su propio archivo en la app. El de siempre es `valle-3d.js`. */
-export const MUNDOS = ['reino', 'remiendo'];
+export const MUNDOS = ['reino', 'remiendo', 'tortuga'];
 export const archivoDe = (mundo) => join(app, mundo ? `valle-3d-${mundo}.js` : 'valle-3d.js');
 /** (665) Lo que cada mundo baja después de pintar, cada cosa en su archivo: `fuente/<mundo>/<nombre>.js` es la entrada, y en la app, `valle-3d-<nombre>.js` (aparte.js).
  * (730) Lo que tienen todos los mapas, como el peluche, tiene su entrada en `fuente/<nombre>.js`, y en la app hay uno por mapa: `valle-3d-peluche.js`, `valle-3d-peluche-reino.js`… */
-export const APARTE = { '': ['espalda', 'tren-vestido', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva'], reino: ['tren-vestido', 'los-diez', 'mirador', 'fiestas-reino', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva'], remiendo: ['tren-vestido', 'los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva'] };
+export const APARTE = { '': ['espalda', 'tren-vestido', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], reino: ['tren-vestido', 'los-diez', 'mirador', 'fiestas-reino', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], remiendo: ['tren-vestido', 'los-guardianes', 'los-diez', 'fiestas-remiendo', 'orilla-remiendo', 'obras-remiendo', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'], tortuga: ['tren-vestido', 'los-diez', 'fiestas-mar', 'fiestas-plaza', 'fiestas-carpa', 'orilla-tortuga', 'playa-tortuga', 'cria-tortuga', 'espalda', 'peluche', 'los-juegos', 'otras-rondas', 'plaza-viva', 'oficios-casa', 'vuelo-plano', 'cueva', 'tele-viva'] };
 /** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
 const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
 /** (720) El remendado tuvo primero a los suyos y se quedó con el nombre; los de otro mapa llevan el del mapa. */
-const REPITE = { reino: ['los-diez', 'vuelo-plano', 'tren-vestido'], remiendo: ['vuelo-plano', 'tren-vestido'] };
+const REPITE = { reino: ['los-diez', 'vuelo-plano', 'tren-vestido'], remiendo: ['vuelo-plano', 'tren-vestido'], tortuga: ['los-diez', 'vuelo-plano', 'tren-vestido'] };
 const salidaDe = (mundo, n) => (mundo && (REPITE[mundo]?.includes(n) || !existsSync(join(fuente, mundo, `${n}.js`))) ? `${n}-${mundo}` : n);
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);
@@ -49,7 +49,7 @@ export const delMundo = (mundo = process.env.MUNDO ?? '', { cocido = 'dentro', p
     b.onLoad({ filter: /.*/, namespace: 'mallas' }, () => ({ contents: readFileSync(cocidoDe(mundo)), loader: 'binary' }));
   },
 });
-// (665) La portada ya tiene los objetos de PRESTA. En cada archivo aparte, esbuild reúne los imports del
+// (665) La portada ya tiene lo que reparte PRESTA. En cada archivo aparte, esbuild reúne los imports del
 // mismo módulo en una sola consulta y puede acortar los nombres locales. Por ejemplo, las llamadas a
 // paso y mezcla comparten un «const { paso, mezcla } = require("util.js")». La consulta ocurre al cargar
 // esa pieza y solo incluye lo que usa ella. Los imports entre las fuentes de la pieza ya se resolvieron.
@@ -106,8 +106,9 @@ export async function paraLaApp(mundo) {
     salen[salidaDe(mundo, n)] = `export default (require, module = {}) => {${listo}return module.exports;};\n`;
   }
   // Por su nombre y no por su carpeta: así sale igual en cualquier máquina.
+  // (854) Lo prestado se junta al pedirlo, no al arrancar: un módulo que está en un ciclo con este corre después, y lo suyo se copiaba vacío (el oro de Navidad de la tortuga).
   const l = [...presta].sort(([a], [b]) => (clave(a) + a < clave(b) + b ? -1 : 1)).map(([f, van], i) => ({ de: JSON.stringify(f), k: JSON.stringify(clave(f)), van: [...van].sort().map((x) => [x, `p${i}_${x}`]) }));
-  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: { ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} }`).join(', ')} };\nexport const COMO = ${JSON.stringify(Object.fromEntries(nombres.map((n) => [n, salidaDe(mundo, n)]).filter(([a, b]) => a !== b)))};`;
+  const contents = `${l.map(({ de, van }) => `import { ${van.map(([x, y]) => `${x} as ${y}`).join(', ')} } from ${de};`).join('\n')}\nexport const PRESTA = { ${l.map(({ k, van }) => `${k}: () => ({ ${van.map(([x, y]) => `${x}: ${y}`).join(', ')} })`).join(', ')} };\nexport const COMO = ${JSON.stringify(Object.fromEntries(nombres.map((n) => [n, salidaDe(mundo, n)]).filter(([a, b]) => a !== b)))};`;
   return { valle: (await valle([{ name: 'apunta', setup(b) { b.onLoad({ filter: /\/fuente\/presta\.js$/ }, () => ({ contents, loader: 'js', resolveDir: fuente })); } }])).outputFiles[0].text, aparte: salen };
 }
 /** El `build` de esbuild para las herramientas: el valle del mundo que diga `MUNDO`, con sus mallas dentro. */
@@ -119,3 +120,5 @@ const suyas = process.env.MUNDO && existsSync(join(aqui, `tomas-${process.env.MU
 export const alModo = (t) => suyas.filter(([k]) => t.nombre === k || t.nombre?.startsWith(`${k}-`)).reduce((q, [, { reparto, capas, dia, ...f }]) => ({
   ...q, dia: { ...q.dia, ...dia }, foto: { ...q.foto, ...f, ...(reparto && { reparto: { ...q.foto.reparto, ...reparto } }), ...(capas && { capas: q.foto.capas.map((c, i) => ({ ...c, ...capas[i] })) }) },
 }), t);
+/** (852) Y un retrato (retratos.mjs): lo que ese mapa cambia de su `vista`. */
+export const alRetrato = (t) => suyas.filter(([k, { vista }]) => vista && (t.nombre === k || t.nombre?.startsWith(`${k}-`))).reduce((q, [, { vista }]) => ({ ...q, vista: { ...q.vista, ...vista } }), t);

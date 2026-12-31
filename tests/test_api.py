@@ -4374,7 +4374,7 @@ check([n for n, _ in _nombres] == list(server.MAPAS), f"(656) una sola lista: el
 check("valle" in server.LISTOS, "(656) el valle de siempre está siempre en la lista")
 check(_sin_sesion().get("/reino.bin").status_code == 200 and _ana.get("/valle.bin").status_code == 404 and _ana.get("/otro.bin").status_code == 404, "(656) la montaña de cada mapa, por su nombre")
 check(all(os.path.isfile(os.path.join(APP, "static", f"mapa-{n}.webp")) for n in server.LISTOS), "(656) cada mapa que se escoge tiene su foto")
-check(server.LISTOS == ("valle", "reino", "remiendo") and "data-obra" not in _ana.get("/?mundo=remiendo").get_data(as_text=True).split("<head")[0], "(692) los tres mapas se escogen, y el primero sigue siendo el valle de siempre")
+check(server.LISTOS == ("valle", "reino", "remiendo", "tortuga") and "data-obra" not in _ana.get("/?mundo=remiendo").get_data(as_text=True).split("<head")[0], "(692, 859) los cuatro mapas se escogen, y el primero sigue siendo el valle de siempre")
 _r = _ana.post("/api/mapa", json={"mapa": "remiendo"})
 check(_r.status_code == 200 and _html_de(_ana, "/")[0] == "remiendo" and _html_de(_sin_sesion(), "/login")[0] == "valle", "(692) escogerlo cambia solo ese aparato")
 check(_ana.post("/api/mapa", json={"mapa": "valle"}).status_code == 200, "(692) y se vuelve")

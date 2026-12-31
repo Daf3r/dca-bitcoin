@@ -11,6 +11,7 @@ import { CENA, MIDE, SALE } from './peluche-lugares.js';
 import { ABRAZA, agarra, alComer, BASE, capas, conCuchara, cucharada, desdeEl, entre, hacia, hecho, nivel, seno, TROMPA, vajilla } from './peluche-manos.js';
 import { enEscalera, enPaso, ESCALA, seSienta, SILLA, SUELO, TRAMOS } from './peluche-paso.js';
 import { copa } from './peluche-ropa.js';
+import { prestados } from './con-ellos.js';
 import { EN_LA_CENA, TALLA as TALLA_PEQUE } from './peque-dia.js';
 import { caminoDe, dentroDe, enPuerta, NIDO, porDetras, RATOS, rodea, TALLA } from './tres-lugares.js';
 import { anda, enTramo } from './tres-plan.js';
@@ -107,6 +108,7 @@ const RITMO = { guia: [7.4, 0.6], camisita: [5.6, 1.9], chiquitin: [4.7, 0], pel
 export function cena({ tarde = false } = {}) {
   const G = new T.Group(), R = RATOS.cenan, antes = RATOS.descansan.hace, ORDEN = ['peluche', 'peque', ...FILA];
   G.name = 'cena';
+  const presta = prestados();
   const apoyo = apoyoDe(FONDO_TAZON, 22);
   const s = oso('peluche', { alto: MIDE.arriba, fase: 2.2 });
   Object.assign(s, { quien: 'peluche', nombre: 'Puppy', toque: -9, mirado: -9 });
@@ -162,14 +164,14 @@ export function cena({ tarde = false } = {}) {
     if (asoma) return { gira: abajo ? (PARADO[quien].p[0] > PARADO_EN[q] - 0.4 ? 0.8 : -0.8) * k : q === quien ? tope(0.14 * (PARADO_EN.medio - PARADO[q].p[0]), -0.45, 0.45) * k : 0, rie: abajo || q === quien ? rie : 0, ve: q === quien ? k : 0, alza: abajo ? k : 0 };
     return { gira: P * k, rie: rie * (q === 'guia' ? 0.8 : 1), ve: 0, alza: 0 };
   }
-  R.hace = Object.fromEntries(FILA.map((q) => [q, hace(q)]));
+  presta(R, 'hace', () => Object.fromEntries(FILA.map((q) => [q, hace(q)])));
   /** (764) El más chico: lo ve llegar por encima del hombro, brinca en su cojín cuando baja, recibe su tazón y come con todos. */
-  EN_LA_CENA.hace = (c, dura) => {
+  presta(EN_LA_CENA, 'hace', () => (c, dura) => {
     const v = va(c, dura);
     if (!v) return null;
     const { u, fin } = v, e = come('peque', v), viene = entre(4.2, 5.4, BAJA + 1.2, BAJA + 2.6, u), junto = entre(BAJA + 1.4, BAJA + 2.8, DA.peque + 0.6, DA.peque + 1.8, u), toma = entre(DA.peque - 1.3, DA.peque - 0.5, DA.peque + 0.5, DA.peque + 1.2, u), brinca = entre(BAJA + 0.6, BAJA + 1.6, ABAJO + 1, ABAJO + 2, u) * (fin ? 0.3 : 1), platica = v.come > 0 && v.queda > 0 ? platican('peque', v.come) : { gira: 0, rie: 0, alza: 0 }, adios = fin ? entre(2.4, 3.6, 8.2, 9.4, u) : 0, q = 1 - e.w1;
     return { sienta: 1, patalea: 0.8 - 0.3 * e.w1 + 0.2 * brinca, gira: q * max(0.85 * viene, 0.8 * junto) + 0.6 * platica.gira * (1 - paso(0, 0.4, e.e)), baja: 0.12 * toma, cielo: q * (0.24 * viene + 0.12 * junto) + 0.3 * platica.alza * (1 - e.e) + 0.1 * e.mastica + 0.06 * e.w1, ladea: 0.05 * sin(c * 0.7) * q + 0.02 * e.mastica * sin(c * 5.2), mece: 0.22 * sin(c * 0.8 + 5) * (1 - 0.7 * e.w1) + 0.7 * brinca * sin(c * 7.2) + 0.5 * platica.rie * sin(c * 7.4), saluda: adios, manos: patitas('peque', u, e, 0), carga: u > DA.peque - 1 };
-  };
+  });
 
   // ── Él ──
   function arriba(v, t) {
@@ -294,6 +296,8 @@ export function cena({ tarde = false } = {}) {
   }
   return {
     grupo: G, todos: [s], ropa,
+    /** El valle se apaga: se lleva lo suyo. (812) */
+    retira: presta.retira,
     /** Cuánto abre cada puerta, de 0 a 1. */
     abre(plan, seg, cual) {
       const r = plan?.ratos.cenan, v = r && va(seg - r.c0, r.dura);

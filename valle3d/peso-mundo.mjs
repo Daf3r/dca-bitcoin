@@ -4,6 +4,7 @@
 //   UNO=1 node peso-mundo.mjs [mundo…]    (667) y además cada lugar de la orilla, uno por uno
 //   DIA=uvas,meta node peso-mundo.mjs [mundo…]   solo los días que lleven eso en el nombre
 //   SIN_LETRERO=1 node peso-mundo.mjs [mundo…]   (697) sin el letrero del prado, para ver lo que suma: va siempre, con las medidas que le da la app en cada pantalla
+//   FAUNA=pelicano node peso-mundo.mjs [mundo…]   (852) con esa visita en el prado
 //   EN=4 node peso-mundo.mjs [mundo…]   (876) en ese segundo del reloj (40): al 4, el tren cruza el puente en la portada y en la tele
 //   VIVO=1 node peso-mundo.mjs [mundo…]   (663) como corre en la app, en cinco fechas y dos pantallas, la portada y la maqueta: con el dibujo según la distancia (detalle.js) y las sombras guardadas (sombras.js); lo de en medio y el peor cuadro
 import { readFile } from 'node:fs/promises';
@@ -34,6 +35,8 @@ if (VIVO) for (const k of Object.keys(DIAS)) if (!['corriente', 'Nochebuena', 'a
 // (720) RATOS=comereal,sobremesa,malabares+meta node peso-mundo.mjs reino: además, esos ratos de los diez, con su hora (con VIVO, solo esos); los tres hermanos llegan en los suyos. `+meta`, en plena fiesta.
 if (VIVO && process.env.RATOS) for (const k of Object.keys(DIAS)) delete DIAS[k];
 for (const [n, k, meta] of (process.env.RATOS?.split(',') ?? []).map((x) => [x, ...x.split('+')])) DIAS[n] = { hora: /comal|velada|villancico|cenareal|misareal|docereal/.test(k) ? 'noche' : 'dia', dia: { hoy: '2027-01-07', turno: k, ...(meta && { meta: 'campamento' }), pueblo: lleno, hora: { comereal: 12.75, sobremesa: 13.95 }[k] ?? 10, hermanos: { f: '2027-01-07', ratos: [['comen', 12 + 1 / 3, 13.4], ['siesta', 13.5, 14.75]], circo: false, portal: false } } };
+// (852) FAUNA=pelicano: con esa visita en el prado. Sin decirlo, el prado va solo.
+if (process.env.FAUNA) for (const q of Object.values(DIAS)) q.dia.fauna = process.env.FAUNA;
 if (process.env.DIA) for (const k of Object.keys(DIAS)) if (!process.env.DIA.split(',').some((q) => k.includes(q))) delete DIAS[k];
 // Aquí no hay tarjeta gráfica y pintar tarda: como solo se cuenta, las órdenes de dibujo no hacen nada.
 const entrada = `for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {};
@@ -42,7 +45,7 @@ import { montar } from './montar.js';
 let hasta = -9; const EN = ${Number(process.env.EN ?? 40)};
 // Primero los que hay en todos los mapas y después los propios de este, con «Tú» en lo suyo.
 const DE_TODOS = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'], PROPIOS = Object.keys(HAY).filter((id) => id !== 'prado' && !DE_TODOS.includes(id));
-const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
+const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada', 'aleta', 'perla'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
 const LETRERO = (an, al) => ${process.env.SIN_LETRERO ? 'null' : `an > 1000 ? [an * 0.837, al - 8, { k: 36.4, alto: 151, tablas: [[0, 55, 246, 66], [-39, 122, 170, 52]], farol: [92, 100, 46], dice: [['El molino', 0, 62, 23, 'serif'], ['77,000', -30, 122, 26, 'sans-serif']] }]
   : al > an ? [an - 77, al - 7, { k: 15, alto: 117, tablas: [[0, 88, 138, 44]], farol: [0, 117], dice: [['El molino', 0, 96, 15, 'serif']] }] : [an - 87, al - 7, { k: 12, alto: 58, tablas: [[0, 31, 134, 40]], farol: [0, 58], dice: [['El molino', 0, 38, 14, 'serif']] }]`};
 window.mide = async (an, al, ligero, { solo, ...op }) => {

@@ -27,12 +27,43 @@ const horas = [
 // En la época verde cambia el turno de las flores y la rana se adelanta
 // al crepúsculo. Las quince visitas siguen teniendo lugar cada día sin lluvia.
 const horasVerdes = { 2:'venado', 6:'ardilla', 7:'colibri', 9:'mariposa', 10:'abeja', 15:'colibri', 17:'rana', 18:'luciernagas', 20:'buho' };
-export function faunaAhora(h, lluvia, turno, epoca) {
+export function faunaAhora(h, lluvia, turno, epoca, mapa = '') {
   if (['ss-silencio', 'd-velitas', 'nb-doce', 'f31-doce'].includes(turno)) return null;
-  if (lluvia && h >= 14 && h < 18) return 'rana';
-  const hora = Math.floor(h);
-  return (epoca === 'lluviosa' ? horasVerdes[hora] : null) ?? horas[hora] ?? null;
+  const hora = Math.floor(h), suple = mapa === 'tortuga' ? SUPLEN : {};
+  if (lluvia && h >= 14 && h < 18) return suple.rana ?? 'rana';
+  // (851) En la montaña tortuga, a las cuatro y media sube una tortuga a anidar donde pasta la venada: a esa hora está el tecolote, en lo alto.
+  if (mapa === 'tortuga' && hora === 4) return 'buho';
+  const id = (epoca === 'lluviosa' ? horasVerdes[hora] : null) ?? horas[hora] ?? null;
+  return suple[id] ?? id;
 }
+
+/** (853) A qué horas anda ese animal en la época y el mapa de hoy, dicho como se habla: «De 12 del mediodía a 1 de la tarde».
+ * @param {string} id @param {string} [epoca] @param {string} [mapa] */
+export function horarioFauna(id, epoca, mapa = '') {
+  const anda = (h) => faunaAhora((h + 24) % 24, false, '', epoca, mapa) === id, l = [], n = (h) => h % 12 || 12;
+  const parte = (h) => (h % 24 < 5 ? 'de la madrugada' : h < 12 ? 'de la mañana' : h === 12 ? 'del mediodía' : h < 19 ? 'de la tarde' : 'de la noche');
+  // El día se cuenta desde las cinco: así la noche sale de una pieza. Termina dentro de la misma parte del día: «de 6 a 7 de la tarde».
+  for (let h = 5; h < 29; h++) {
+    if (!anda(h) || anda(h - 1)) continue;
+    let a = h + 1;
+    while (anda(a)) a++;
+    const de = parte(h), hasta = parte(a - 0.01);
+    l.push(`de ${n(h)}${de === hasta ? '' : ` ${de}`} a ${n(a)} ${hasta}`);
+  }
+  const t = l.join(' y ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** (851) En la montaña tortuga el claro es arena: el turno de la ardilla, el conejo y la rana lo toman tres animales de la costa. */
+const SUPLEN = { ardilla: 'garza', conejo: 'pelicano', rana: 'punche' };
+const deCosta = {
+  garza: ['Garza blanca', 'Con el sol bajo, en la arena', 'Camina despacio, se queda quieta y pesca de un solo picotazo. Descansa sobre una pata.'],
+  pelicano: ['Pelícano', 'Al final de la tarde, junto al agua', 'La bolsa del pico le sirve de red. Después de pescar abre las alas para secarlas.'],
+  punche: ['Punche', 'Al anochecer y cuando llueve', 'Vive en el manglar, en un hoyo que él mismo cava. Anda de lado y saluda con la pinza grande.'],
+};
+/** Todas las que hay, de cualquier mapa, y las quince de uno. */
+export const todas = { ...especies, ...deCosta };
+export const delMapa = (mapa = globalThis.document?.documentElement.dataset.mundo) => (mapa === 'tortuga' ? Object.fromEntries(Object.keys(especies).map((id) => [SUPLEN[id] ?? id, todas[SUPLEN[id] ?? id]])) : especies);
 
 const miel = '#feb748', cola = '#743d34', azul = '#153448', leche = '#fff0c7';
 const p = (c, d) => `<path fill="${c}" d="${d}"/>`;
@@ -254,6 +285,7 @@ function flora(epoca) {
 }
 
 export function paraje(id, epoca) {
+  if (!Object.hasOwn(especies, id)) return ''; // (851) las de la costa solo se ven en 3D
   const aleteo = ['colibri','mariposa','abeja','bandada','luciernagas'].includes(id);
   const agua = ['rana','luciernagas'].includes(id);
   const rama = id === 'buho' || id === 'torogoz';
@@ -294,7 +326,7 @@ export function visitaFauna(host, { lado, alto, x, y }) {
 
 function actualizarVisita(b) {
   const d = document.documentElement.dataset;
-  const id = d.mueve === 'fiesta-hito' ? null : faunaAhora(Number(d.horaValle), d.lluvia != null, d.turno, d.epoca);
+  const id = d.mueve === 'fiesta-hito' ? null : faunaAhora(Number(d.horaValle), d.lluvia != null, d.turno, d.epoca, d.mundo);
   const libres = 3 - (d.ambiente?.split(' ').length ?? 0);
   b.toggleAttribute('data-anima', libres > 0);
   // Reutilizar los dos movimientos de la laguna. Una fiesta, una
@@ -309,8 +341,8 @@ function actualizarVisita(b) {
   b.dataset.visita = id ?? '';
   b.innerHTML = id ? paraje(id,d.epoca) : '';
   if (id && b.tagName === 'BUTTON') {
-    b.setAttribute('aria-label', `${especies[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
-    b.title = especies[id][0];
+    b.setAttribute('aria-label', `${todas[id][0]}. Abrir el cuaderno de campo${noche ? ' y el paseo nocturno' : ''}`);
+    b.title = todas[id][0];
   }
   b.dispatchEvent(new Event('visita'));
 }

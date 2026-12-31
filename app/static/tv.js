@@ -1,7 +1,7 @@
 import { $, R, S } from './estado.js';
 import { abrirVisitas } from './privacidad.js';
 import { encuadrarPauta, osoGaleria, recortePauta } from './arte-historia.js';
-import { corrimientoReloj, derivaTele, dibujosListos, hoyISO, modoTele, textoReloj } from './lib.js';
+import { corrimientoReloj, derivaSeguida, derivaTele, dibujosListos, hoyISO, modoTele, textoReloj } from './lib.js';
 import { sinMovimiento } from './movimiento.js';
 import { pintarMontana } from './pintar.js';
 import { reposarMontana } from './montana.js';
@@ -9,6 +9,7 @@ import { colgarObra, dibujoDe, detalleDe, leyendaDeSala } from './historia.js';
 import { preferenciaCronista } from './anuario.js';
 import { paginasSala, laminaSala, escenaDeSala, lucesDeSala } from './sala.js';
 import { cargarRed } from './red.js';
+import { tele } from './tresd.js';
 import { CLAVE_DUERME, horaReloj, teleDuermeActiva } from './reloj-tv.js';
 
 export { horaReloj, teleDuermeActiva };
@@ -401,6 +402,13 @@ function mando(e) {
     if (!e.repeat) salirDelAlbum();
     return;
   }
+  // (809) La tele está en otro día: ← al de antes, → al de después, y con la tecla de salir se vuelve a hoy.
+  const otroDia={ ArrowLeft:-1,ArrowRight:1,Escape:0,BrowserBack:0,GoBack:0 }[e.key];
+  if (!sala && raiz.dataset.tvVuela==='recuerdo' && (otroDia !== undefined || e.key==='Enter' && !e.target.closest?.('button,a'))) {
+    e.preventDefault();
+    if (!e.repeat && otroDia !== undefined) tele.pasa?.(otroDia);
+    return;
+  }
   if (['Escape','BrowserBack','GoBack'].includes(e.key) && sala) {
     e.preventDefault();
     if (!e.repeat) retrocederSala();
@@ -525,10 +533,10 @@ function ocultarMarco(ya = false) {
 }
 
 // ------------------------------------------------------------------------- la deriva contra el quemado (campamento D)
-// El saldo se corre hasta 12 px, un sitio cada 10 minutos (`lib.derivaTele`, a mitad del marco de la historia; styles.css: `--tv-dx`, `--tv-dy`).
+// El saldo se corre hasta 12 px, un sitio cada 10 minutos (`lib.derivaTele`, a mitad del marco de la historia; styles.css: `--tv-dx`, `--tv-dy`). Con el valle en 3D nada lo tapa y va seguido (`derivaSeguida`).
 let deriva = '';
 function derivar(ahoraMs) {
-  const [dx, dy] = derivaTele(ahoraMs), clave = `${dx},${dy}`;
+  const k = Math.min(1, innerWidth / 1280), [dx, dy] = (tele.turno ? derivaSeguida : derivaTele)(ahoraMs).map((x) => Math.round(x * k * 10) / 10), clave = `${dx},${dy}`;
   if (clave === deriva) return;
   deriva = clave;
   raiz.style.setProperty('--tv-dx', `${dx}px`);
@@ -553,8 +561,9 @@ export function latir(ahoraMs = Date.now()) {
     if (!sala.pausa && sala.paginas[sala.indice].escena && sala.dia !== window.libroCielo.dia()) pintarLamina();
     return;
   }
-  if (estado.modo === 'marco' && ahoraMs >= silencioHasta) mostrarMarco(estado.marco);
-  else if (S.cargado && h === 18 && m === 1 && !ritualEnCurso && !compra &&
+  // (802) Con el valle en 3D, el turno se cuenta sin salir de él; el cuadro es de donde no lo hay.
+  if (estado.modo === 'marco' && ahoraMs >= silencioHasta) { if (tele.turno?.(estado.marco)) ocultarMarco(); else mostrarMarco(estado.marco); }
+  else if (S.cargado && h === 18 && m === 1 && !tele.turno && !ritualEnCurso && !compra && // con el 3D, el álbum se abre a mano: solo, taparía el valle
            cierreVisto !== hoyISO() && ahoraMs >= silencioHasta) {
     cierreVisto = hoyISO();
     abrirSala(0, true);
@@ -649,6 +658,12 @@ export async function entrarTV({ pantallaCompleta = true } = {}) {
   if (pantallaCompleta) { try { await raiz.requestFullscreen?.(); } catch { /* el navegador no la deja: queda en la ventana */ } }
   if (enTV()) arrancar();
 }
+/** (809) «Ver la historia completa»: la tele, y en cuanto el valle está en pie, todos los recuerdos seguidos. */
+export async function historiaEnTele() {
+  await entrarTV();
+  const espera = (/** @type {number} */ n) => { if (n && enTV() && !tele.historia?.()) setTimeout(espera, 400, n - 1); };
+  espera(60);
+}
 export function salirTV({ mantenerPantalla = false } = {}) {
   quitarApertura();
   letrero?.cierraLetrero();
@@ -709,8 +724,9 @@ function vigilarAtardecer() {
   try { hoy = localStorage.getItem(CLAVE_RITUAL); } catch { /* sin almacenamiento */ }
   const dia = window.libroCielo?.dia();
   if (h >= 18 && h < 18.05 && hoy !== dia) {
+    if (tele.atardece && !tele.atardece()) return; // (816) con el valle en 3D, desde la portada: si la cámara anda de paseo, se vuelve a mirar en un rato
     try { localStorage.setItem(CLAVE_RITUAL, dia); } catch { /* vale esta vez */ }
-    atardecerAcelerado();
+    if (!tele.atardece) atardecerAcelerado();
   }
 }
 setInterval(vigilarAtardecer, 20_000);
@@ -731,7 +747,7 @@ $('tv-visitas').addEventListener('click',e=>{
   abrirVisitas();
 });
 $('tv-salir').addEventListener('click', () => salirTV());
-for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && mostrarControles(), { passive: true });
+for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, () => enTV() && !(ev === 'keydown' && raiz.dataset.tvVuela === 'recuerdo') && mostrarControles(), { passive: true }); // (809) con las flechas, en un recuerdo no sale nada
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, despertarUnRato, { passive: true });
 document.addEventListener('keydown', (e) => { if (!e.defaultPrevented && e.key === 'Escape' && enTV() && !document.fullscreenElement) salirTV(); });
 document.addEventListener('visibilitychange', () => { if (enTV() && document.visibilityState === 'visible') { mantenerDespierta(); latir(); } });

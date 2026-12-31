@@ -27,7 +27,7 @@ async function recorre(/** @type {string} */ mundo) {
     let t = 0;
     const anda = (/** @type {number} */ s, dt = 0.25) => { for (let i = 0; i < s / dt; i++) { t += dt; v.cuadro({ t, dt, ver: false }); } };
     anda(5);
-    // Los diez del remendado y los del reino llegan en su propio archivo: sin ellos, aquí se mediría la plaza de siempre. (665, 720)
+    // Los diez de cada mapa llegan en su propio archivo: sin ellos, aquí se mediría la plaza de siempre. (665, 720)
     if (conDiez) for (let i = 0; i < 400 && !v.tele.gente.some((/** @type {any} */ o) => o.quien === conDiez); i++) { await new Promise((y) => { setTimeout(y, 25); }); anda(0.25); if (i === 1) v.ponDia({ hora: 10, deUna: true }); }
     const P = a.cam.position.constructor, en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const q = new P(x, y, z).project(a.cam); return [(q.x + 1) * 960, (1 - q.y) * 540]; };
     // Cada rato distinto del año, una vez: lo que hay en la plaza, la Navidad, el circo, las Gemínidas y si hay función o se arma la carpa.
@@ -65,7 +65,7 @@ async function recorre(/** @type {string} */ mundo) {
       for (const [q, k] of peor) if (k > 0.12) tapados.push(`${q} al ${Math.round(k * 100)} % (${v.momento ?? 'sin turno'}, ${f} ${h} h, claro ${claro})`);
     }
     return { ratos: ratos.size, van, tapados, estorba, diez: v.tele.gente.some((/** @type {any} */ o) => o.quien === conDiez) };
-  }, { remiendo: 'armadura', reino: 'juglar' }[mundo] ?? '');
+  }, { remiendo: 'armadura', reino: 'juglar', tortuga: 'coquera' }[mundo] ?? '');
   if (DICE) console.log(JSON.stringify(r));
   if (mundo !== 'valle') cumple(r.diez, `${mundo}: con los diez en la plaza`);
   cumple(!r.tapados.length, `${mundo}: ${r.ratos} ratos del año, ${JSON.stringify(r.van)}; ${r.tapados.length ? `tapa a ${r.tapados.slice(0, 6).join('; ')}` : 'el letrero no le tapa el cuerpo a nadie'}`);
@@ -74,7 +74,7 @@ async function recorre(/** @type {string} */ mundo) {
   await cerrar();
 }
 const t0 = Date.now();
-await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo']).map(recorre));
+await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga']).map(recorre));
 await b.close();
 s.parar?.();
 console.log(mal ? `calendario_tele: ${mal} mal` : `calendario_tele: bien (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
