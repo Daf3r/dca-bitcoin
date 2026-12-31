@@ -16,3 +16,7 @@ Las colas flotaban aparte y los dos cuerpos se cruzaban arriba. Ahora cada cola 
 ## 4. El circo
 - **El letrero crece con la carpa.** Aparecía de golpe cuando la carpa ya estaba arriba. Ahora sale a media subida y crece poco a poco, sin aplastarse con la tela (`circo.js`; el sitio lo dice `ROTULO`).
 - **El osezno pisa la pelota.** Tenía los zapatos planos sobre una bola, con aire por fuera. Ahora cada pie se inclina con ella.
+
+## Una prueba que dependía del minuto
+
+`tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.

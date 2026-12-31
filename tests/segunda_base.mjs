@@ -43,6 +43,9 @@ export async function servidor(escenario='anio', cwd=raiz, red='al-dia', mundo=p
   throw new Error('No se pudo abrir el libro de prueba.');
 }
 
+/** Cada diez minutos, a los :05, la tele tiene su función y se lleva la cámara. A la prueba que la mueve a mano se le pone la hora de la máquina en los :06, y de ahí camina: nueve minutos libres. Sin esto, a la que arranca justo antes de una función se la quita a medio camino. */
+export const SIN_FUNCION=()=>{const reloj=Date.now.bind(Date),hoy=reloj(),falta=360e3-hoy%600e3;Date.now=()=>reloj()+falta;};
+
 /** (879) La `escala` de lo que se pinta de verdad sin tarjeta gráfica: la misma ventana con la cuarta parte de los puntos. Con el valle ya con textura, a escala 1 cada cuadro tardaba el doble. */
 export const PINTADA=process.env.CAPTURAS?1:.5;
 export async function pagina(browser,url,{width=390,height=844,escala=1,lector=false,muestra=false,tema='claro',hora='12',dia='2026-03-10',efectos='todos',config={},movil=width<500,diaReal=false,hoy=DIA_DATOS}={}){

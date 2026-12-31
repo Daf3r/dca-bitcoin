@@ -3,13 +3,14 @@
 //   node tests/tele_no_se_queda.mjs
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const s = await servidor('anio'), b = await chromium.launch();
 try {
   const { p, abrir } = await pagina(b, s.url, { width: 1920, height: 1080, dia: '2026-12-14', hora: 10.05, config: { tresd: '3d' } });
   p.setDefaultTimeout(60_000);
+  await p.addInitScript(SIN_FUNCION);
   /** @type {string[]} */
   const fallos = [];
   p.on('pageerror', (e) => fallos.push(e.message));

@@ -3,7 +3,7 @@
 //   node tests/reyes_en_la_tele.mjs            · MUNDO=reino, para uno solo
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const UNO = process.env.MUNDO;
@@ -13,6 +13,7 @@ const s = await servidor('hoy'), b = await chromium.launch();
 async function mira(/** @type {string} */ mundo) {
   const { p, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, dia: '2026-12-28', hora: 18.5, config: { tresd: '3d' } });
   p.setDefaultTimeout(100_000);
+  await p.addInitScript(SIN_FUNCION);
   for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;') }); });
   await p.goto(`${s.url}/?mundo=${mundo}#tv`);
