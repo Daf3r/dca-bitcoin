@@ -7,14 +7,15 @@ Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la
 | Toma | A qué hora | Cuánto dura | Qué pasa |
 |---|---|---|---|
 | La luna en el lago | De 20:30 a 22:48, si hay más de un tercio de luna | 36 s | Su camino en el agua, con el faro dando vueltas. La cámara alza la vista y está arriba. Al final pasa el tren |
-| Un viaje en la cabina | De 6:00 a 22:00, mientras ande el teleférico | unos 30 s | La cámara va por delante de quien viaja. Saluda, pasan los pinos y el lago, se cruza con la otra y se abre el valle |
+| Un viaje en la cabina | De 6:00 a 22:00, mientras ande el teleférico | 30 s | La cámara va a su lado y se le ve la cara. Pasan los pinos, se cruza con la otra, y al final se abre el valle |
 | Detrás de las ventanas | De 19:00 a 22:35 | unos 45 s | Alguien lee y cabecea; alguien trae algo del horno; alguien da las buenas noches, corre la cortina y apaga |
 | Una mañana de pesca | De 6:00 a 9:00 | 43 s | El lance, la boya que se hunde, una bota, y después uno de verdad, que vuelve al agua |
 | Buenas noches | A las 22:55, la última del día | 55 s | Alguien saluda por la ventana, corre la cortina y apaga. Se apagan las demás, una por una. La última, de un clic, la de la librería |
 
 ## Cómo está hecho
 - **La luna** se mira desde la orilla de atrás del pueblo, que es de donde se ven juntas ella, su camino y el faro. Antes de las ocho y media la tapan los cerros de la otra orilla; en la tortuga, donde atrás es mar abierto, basta con que haya subido la mitad (`tomas-lugares.js: SUBIO`). Se espera en la portada hasta que falten 16 segundos para el tren, y así pasa por abajo cuando la cámara ya se abrió.
-- **La cabina** se mira del lado de la cara de quien viaja. Antes se le iba detrás, y no se le veía más que la espalda. Con la cámara afuera no se voltea al llegar ni al salir (`en-cabina.js: acompana`). Por dónde va la cámara en cada tramo está en `tomas-lugares.js: CABINA`, uno por mapa, contado desde que sale de arriba; de subida es el mismo camino al revés. Al cruzarse con la otra se aleja, para que no la tape.
+- **La cabina** se mira por el lado de afuera del cable. Por el otro, el del valle, las dos torres y la otra cabina se le cruzaban a la cámara y tapaban a quien viaja uno o dos segundos cada vez. Por fuera no hay nada en más de tres metros en todo el camino, y la otra pasa saludando por detrás. Quien viaja se asoma por esa ventana y no se voltea al llegar ni al salir (`en-cabina.js: acompana`).
+- Por dónde va la cámara en cada tramo está en `tomas-lugares.js: CABINA`, uno por mapa, contado desde que sale de arriba; de subida es el mismo camino al revés. En la tortuga va más alta, por encima de las palmas, y empieza siete segundos después de la estación de arriba, que ellas tapan.
 - **Las ventanas** se escogen de una lista de casas que dan a la calle de atrás (`NOCHE`). Quién se ve adentro lo pone `ventanas-vivas.js`. En el reino la última es la del tejado: se mira de frente y por encima del alero.
 - **La pesca** es la misma de la laguna ([606](606-pesca-en-la-laguna.md)), con lo que pica ya contado. Si la tele se va a otra cosa, suelta la caña.
 - **Buenas noches** necesitaba ventanas que apagar: antes se apagaban solas a las 22:48. Ahora tres de cada ocho siguen encendidas hasta las 22:57, en todos los aparatos (`fechas-3d.js: ULTIMAS`), y la tele las apaga delante de uno. La casa es la misma que despierta al alba en «Casa por casa».

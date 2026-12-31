@@ -28,7 +28,7 @@ export function enCabina({ tel, arboles, alPoner }) {
   const cerca = arboles.filter(([x, , z]) => x > 14 && x < 66 && z > 20 && z < 112);
   const D = tel.userData, [roja, mia] = D.cabinas, pose = { p: new T.Vector3(), o: new T.Vector3(), fov: 56, aire: 0, cerca: 0.08, pisa: 0.3, boca: new T.Vector3() };
   const v = new T.Vector3(), w = new T.Vector3(), gira = new T.Vector3(0, 1, 0);
-  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0, alta = false, porFuera = 0, lado = -1;
+  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0, alta = false, porFuera = 0;
   /** Hacia dónde se mira, desde la ventana del valle: `y` hacia la montaña y `p` hacia arriba, con lo que lleva de velocidad. `cerca`: cuánto se arrimó a la ventana. */
   const mira = { y: 0.62, p: -0.06, vy: 0, vp: 0 }, a = { cerca: 0, vc: 0, ry: 0.72, vuelta: 0 };
 
@@ -124,20 +124,21 @@ export function enCabina({ tel, arboles, alPoner }) {
     return [mezcla(mezcla(tope(ya, -0.34, 0.5), sube ? 0.12 : -0.05, cruce), 0.78, voltea), mezcla(mezcla(tope(pa, -0.24, 0.1), -0.08, cruce), -0.09, voltea), vuelve ? 0 : 2 - cruce];
   }
 
-  /** Hacia la ventana a la que se asoma: la del valle o, si la cámara va por el lado de afuera (815), la otra. */
-  const asomado = () => lado * (PI / 2 - 0.1);
+  /** Dónde va parado y hacia dónde se asoma, en la cabina: a la ventana del valle o, si la cámara va por fuera (815), a la que ella diga. */
+  const DEL_VALLE = [...SITIO, 0.1 - PI / 2], ponlo = (/** @type {number[]} */ q) => { asoma = q; con.obj.position.set(q[0], PISO_C, q[1]); };
+  let asoma = DEL_VALLE;
   /** En las estaciones, y desde un poco antes de llegar, se está con él. */
   const conEl = ({ en, u: k }) => en === 'arriba' || en === 'abajo' || k > 0.81;
   function mueveOsos(t, dt) {
     const { en, u: k } = D.viaje, va = t - t0, sinti = porFuera > 0, parada = !sinti && conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
     // De cara a quien subió, o a la ventana: se voltea con pasitos. Si va solo y la cámara lo mira desde fuera (815), siempre a la ventana.
-    const quiere = !sinti && (recien || parada) ? 0.72 : asomado(), falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
+    const quiere = !sinti && (recien || parada) ? 0.72 : asoma[2], falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
     a.vel = dt > 0 && dt < 0.2 ? mezcla(a.vel ?? 0, paso0, 1 - exp(-dt * 6)) : 0;
     a.ry = dt > 0 && dt < 0.2 ? a.ry + a.vel * dt : quiere;
     a.vuelta += abs(a.vel) * dt * 0.42;
     con.obj.rotation.y = a.ry;
     const anda = 0.4 * min(1, abs(a.vel) / 0.9), saluda = recien ? paso(1.9, 2.5, va) * (1 - paso(4.9, 5.5, va)) : 0;
-    const asido = (1 - paso(0.1, 0.5, abs(a.ry - asomado()))) * (recien || parada ? 0 : 1);
+    const asido = (1 - paso(0.1, 0.5, abs(a.ry - asoma[2]))) * (recien || parada ? 0 : 1);
     a.asido = dt > 0 && dt < 0.2 ? mezcla(a.asido ?? 0, asido, 1 - exp(-dt * 3.2)) : asido;
     // Señala el pueblo un rato, y saluda a los de la otra cabina al cruzarse.
     const enseña = quieta ? 0 : paso(0.16, 0.19, k) * (1 - paso(0.29, 0.32, k)) + paso(0.67, 0.7, k) * (1 - paso(0.77, 0.8, k));
@@ -174,7 +175,7 @@ export function enCabina({ tel, arboles, alPoner }) {
     empieza(t, fuera, dura = 3) {
       arma();
       if (fase === 'no') cambia(true);
-      fase = 'va'; porFuera = 0; lado = -1; con.obj.position.x = SITIO[0];
+      fase = 'va'; porFuera = 0; ponlo(DEL_VALLE);
       t0 = ahora = t;
       Object.assign(mira, { y: 0.77, p: -0.08, vy: 0, vp: 0 });
       Object.assign(a, { cerca: 0, vc: 0, ry: 0.72, vel: 0, asido: 0 });
@@ -182,9 +183,9 @@ export function enCabina({ tel, arboles, alPoner }) {
       coloca(0);
       return tarda;
     },
-    /** (815) La cámara de la tele va a su lado, por el lado de afuera del cable, donde ni las torres ni la otra cabina se le cruzan. Quien viaja se asoma por esa ventana, y se mueve y saluda igual que cuando alguien se sube con él. Se pide en cada
+    /** (815) La cámara de la tele va a su lado, por el lado de afuera del cable, donde ni las torres ni la otra cabina se le cruzan. Quien viaja se asoma hacia ella (`q`: dónde va parado y a dónde mira), y se mueve y saluda igual que cuando alguien se sube con él. Se pide en cada
      * cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
-    acompana(t) { if (fase === 'no') { cabi.empieza(t); porFuera = t; lado = 1; con.obj.position.x = -SITIO[0]; a.ry = asomado(); } else if (porFuera) porFuera = t; },
+    acompana(t, q) { if (fase === 'no') { cabi.empieza(t); porFuera = t; ponlo(q); a.ry = q[2]; } else if (porFuera) porFuera = t; },
     /** Se baja: la cabina sigue hueca hasta que la cámara salió por la ventana y va lejos. */
     acaba(fuera, dura = 3) {
       if (fase !== 'va') return dura;

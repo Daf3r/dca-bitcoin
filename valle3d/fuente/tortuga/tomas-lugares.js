@@ -20,5 +20,7 @@ export const PASA_EL_TREN = false;
 export const NOCHE = [[-50.9, 3, 66.8], [-46.5, 3.4, 68.8], [-42.9, 3.4, 68.6], [-35.5, 3.3, 66.4]];
 /** «Buenas noches»: el escaparate de la librería, que se apaga el último. */
 export const LIBRERIA = [-18.4, 3.9, 93.2];
-/** «Un viaje en la cabina»: por el lado de afuera del cable. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
-export const CABINA = [[7, 6.4, 0.7, 0.36, 28, 0.2], [12, 5.8, 0.68, 0.36, 27, 0.2], [18, 6.6, 0.62, 0.34, 28, 0.1], [24, 6.2, 0.78, 0.34, 28, 0.2], [30, 7.4, 0.7, 0.34, 31, 0.15], [38, 13, 0.15, 0.36, 38, 0.1]];
+/** «Un viaje en la cabina»: por delante, cuesta abajo. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
+export const CABINA = [[4, 6.6, 0.1, 0.07, 28, 0.2], [9, 5.8, 0.1, 0.06, 27, 0.2], [14, 6.2, 0.04, 0.06, 27, 0.2], [19, 6.8, 0.12, 0.07, 28, 0.1], [25, 6.2, 0.3, 0.08, 28, 0.2], [30, 7.6, 0.4, 0.12, 31, 0.15], [36, 13, 0.42, 0.2, 38, 0.1]];
+/** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: hacia adelante, cuesta abajo, que es desde donde lo mira la cámara, con el mar detrás. */
+export const ASOMA = [0.4, 0.4, 0.35];
