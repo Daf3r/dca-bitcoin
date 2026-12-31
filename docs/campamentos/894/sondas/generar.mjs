@@ -16,8 +16,8 @@ import {censo} from './materiales.mjs';
 const raiz=fileURLToPath(new URL('../../../../',import.meta.url));
 const valle=join(raiz,'valle3d'),deps=createRequire(join(valle,'package.json'));
 const {build}=deps('esbuild'), paquetes=dirname(dirname(dirname(deps.resolve('three'))));
-const avisos=await Promise.all(['three','delaunator','robust-predicates'].map(async n=>n+'\n'+await readFile(join(paquetes,n,'LICENSE'),'utf8')));
-export async function fabrica(solo) {
+export const avisos=await Promise.all(['three','delaunator','robust-predicates'].map(async n=>n+'\n'+await readFile(join(paquetes,n,'LICENSE'),'utf8')));
+export async function fabrica(solo,sondas=[]) {
   const hilo=await readFile(join(raiz,'app/static/detalle-3d.js'),'utf8');
   // Una copia de Three para todos. Cada fábrica mantiene sus materiales y su estado de mundo.
   // Los imports nominales siguen pasando por esbuild, que avisa si falta un export.
@@ -41,7 +41,7 @@ export async function fabrica(solo) {
     const cocido=m && existsSync(cocidoDe(m)) ? 'dentro':'crudo';
     const {outputFiles:[js]}=await build({
       stdin:{contents:"export {montar} from './montar.js';",resolveDir:join(valle,'fuente')},
-      plugins:[unaVez,delMundo(m,{cocido})],nodePaths:[paquetes],bundle:true,write:false,format:'iife',
+      plugins:[unaVez,...sondas,delMundo(m,{cocido})],nodePaths:[paquetes],bundle:true,write:false,format:'iife',
       globalName:'MotorDelMapa',target:'es2022',minify:true,legalComments:'none'
     });
     // La fábrica se ejecuta sólo al elegir ese mapa. El siguiente empieza con sus propios módulos.
