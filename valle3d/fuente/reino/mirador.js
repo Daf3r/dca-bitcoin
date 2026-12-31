@@ -137,7 +137,8 @@ export function mirador() {
     fija = null,
     turno = 0,
     salto = null,
-    cierre = 0;
+    cierre = 0,
+    pasa = null;
   function presenta(i) {
     let nuevo = false;
     if (actual !== i) {
@@ -198,12 +199,13 @@ export function mirador() {
     }
     if (salto) {
       const u = (t - salto.desde) / 0.82;
-      if (!reducido && u < 1 && u >= 0) {
+      if (!reducido && t < salto.abre && u >= 0) {
         cierre = salto.cierre + (1 - salto.cierre) * paso(0, 1, u);
         tela.cierra(cierre);
+        if (u >= 1 && actual >= 0) turnos[actual].grupo.visible = false;
         return false;
       }
-      adelanto = inicios[salto.turno] - salto.desde - (reducido ? 0 : 0.82);
+      adelanto = inicios[salto.turno] - (reducido ? salto.desde : salto.abre);
       fija = reducido ? salto.turno : null;
       salto = null;
     }
@@ -216,6 +218,7 @@ export function mirador() {
     const i = programa[turno],
       duracion = ACTOS[i].duracion;
     const x = u - inicios[turno] - entre / 2;
+    pasa = { lleva: x, falta: duracion - x };
     cierre = reducido ? 0 : paso(0, -0.89, x) + paso(duracion, duracion + 0.89, x);
     // En el plano general baja el telón cuando los artistas visitan el
     // prado. La función que se sigue de cerca se ve siempre completa.
@@ -236,7 +239,11 @@ export function mirador() {
   function siguiente(reto = false) {
     if (actual < 0) return;
     const n = reto ? programa.indexOf(duelo) : ((salto?.turno ?? turno) + 1) % programa.length;
-    salto = { turno: n, desde: reloj, cierre };
+    salto = { turno: n, desde: reloj, cierre, abre: reloj + 0.82 };
+  }
+  /** (813) La tele viene a ver el turno `n` de la cartelera: cae el telón y se vuelve a abrir dentro de `falta` segundos, con la cámara ya enfrente. */
+  function cita(n, falta) {
+    salto = { turno: n % programa.length, desde: reloj, cierre, abre: reloj + Math.max(0.82, falta - entre / 2) };
   }
   function posicion(x, y, z) {
     return new T.Vector3(x, y, z).applyQuaternion(grupo.quaternion).add(centro);
@@ -288,6 +295,12 @@ export function mirador() {
     vista,
     caras,
     siguiente,
+    cita,
+    programa,
+    duraciones: ACTOS.map(a => a.duracion),
+    /** (813) Hasta qué segundo la mira la tele de cerca: mientras, la función va entera y con todos, como al abrirla. */
+    deCerca: -1,
+    posicion,
     destruye,
     centro,
     get duelo() {
@@ -298,6 +311,14 @@ export function mirador() {
     },
     get indice() {
       return actual;
+    },
+    /** En qué va la cartelera (`programa`). */
+    get turno() {
+      return turno;
+    },
+    /** (807) Los segundos que lleva la función y los que le faltan: la tele llega con el telón y no se va a medias. */
+    get pasa() {
+      return actual < 0 || salto ? null : pasa;
     },
   };
 }

@@ -26,6 +26,17 @@ function sinElLetrero([x0, y0, x1, y1], l) {
   const [a, b] = (lado - x0) * (y1 - y0) >= (x1 - x0) * (encima - y0) ? [lado, y1] : [x1, encima];
   return [x0, Math.min(y0, b - 48), a, b];
 }
+/** Se apaga y, al acabar, sigue `luego`, una sola vez: el navegador puede avisar dos veces del mismo final, y la segunda ya no hay nada que quitar. */
+export function seVa(b, luego) {
+  const va = b.animate({ opacity: [1, 0] }, { duration: CORTO, fill: 'forwards' });
+  b.sale = va;
+  va.onfinish = () => {
+    if (b.sale !== va) return;
+    b.sale = null;
+    luego();
+    va.cancel();
+  };
+}
 const ALTA = matchMedia('(min-height: 560px)'); // lo mismo que pide el CSS para que la escena llegue abajo
 /** Con la barra flotando sobre el prado, lo que ella tapa no cuenta para encuadrar. También mientras se espera (499): la escena ya mide lo mismo
  * y nadie volvería a medir al llegar el valle. En «Todo junto», en vertical, no hay barra: ahí flota «Anotar» y la escena se desvanece en la página. */
@@ -81,9 +92,7 @@ export function rotulero(capa, elValle, mas = []) {
     b.va = lado;
     const va = lado !== undefined, estaba = b.lado !== undefined && !b.hidden, pon = () => { b.lado = lado; b.hidden = !va; };
     if (lado === b.lado || !estaba || sinMovimiento()) { pon(); return; }
-    if (b.sale) return;
-    b.sale = b.animate({ opacity: [1, 0] }, { duration: CORTO, fill: 'forwards' });
-    b.sale.onfinish = () => { pon(); b.sale.cancel(); b.sale = null; if (va) b.animate({ opacity: [0, 1] }, { duration: MEDIO }); };
+    if (!b.sale) seVa(b, () => { pon(); if (va) b.animate({ opacity: [0, 1] }, { duration: MEDIO }); });
   }
   function ladoTu() {
     const b = capa.querySelector('.v3-tu'), w = b.offsetWidth, h = b.offsetHeight / 2, W = host.clientWidth, tapan = valle.cajasOsos();

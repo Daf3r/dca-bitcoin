@@ -14,7 +14,7 @@ El dueño usa el modo TV en su monitor, no en una tele, y ahí seguía todo dibu
 
 ## Lo que muerde
 - `tresd.js: tele` es lo que se prestan `tv.js` y `tele-3d.js` para no importarse uno al otro (`estorbos`, `colocar`, `ir`). Fuera de la tele vale `null`.
-- Mientras la cámara pasea (`data-tv-pasea`) no se colocan tarjetas: se hace al volver.
+- Mientras la cámara pasea (`data-tv-pasea`) no va nada encima, ni el saldo; todo vuelve al llegar. [816]
 - Los tiempos del paseo son segundos de verdad (`performance.now`), no los del valle: un aparato lento no alarga el cartel.
 - Sin tarjeta gráfica la tele es la de siempre: `sala.js`, las estaciones y su vía dibujada siguen como respaldo.
 

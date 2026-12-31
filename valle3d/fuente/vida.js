@@ -6,6 +6,7 @@ import { antesDeIr } from './camina.js';
 import { brillo, halos } from './camino.js';
 import { alLlegar, conCapote, luzTu } from './tu-mapa.js';
 import { corre, descorre } from './cede.js';
+import { duerme } from './madruga.js';
 import { juego } from './detalles.js';
 import { TOMA } from './gestos.js';
 import { enCampamento } from './gestos-mundo.js';
@@ -84,7 +85,7 @@ export function vida() {
   const yo = pon('tu', 0, 0, 0, { alto: 7.6, ry: 0.26, cabeza: -0.16 }, (t, q) => {
     // En algún mundo, parado en un campamento hace algo suyo; `va`, lo que le queda de eso al echar a andar.
     const de = quieto(t), c = enCampamento(U.uTu.value, t, q, sube.anda, de);
-    return Object.assign(llegada(t, sube, sube.anda > 0.01 ? { ...sube, ...c?.va } : { ...de, ...c }, c), { acompanado, arrima, cubre });
+    return Object.assign(llegada(t, sube, sube.anda > 0.01 ? { ...sube, ...c?.va } : { ...de, ...c }, c), { acompanado, arrima, cubre, ...sube.cara });
   });
   // El pueblo.
   const A = 3.55, N = talla('2026-12-24');
@@ -114,7 +115,7 @@ export function vida() {
       const n = u < 0.8 ? -u : ciclo - u, { gira } = antesDeIr(r + 0.12, n - 0.35), { prepara } = antesDeIr(0, n), llega = paso(anda - 0.55, anda - 0.15, u) * (1 - paso(anda + 0.1, anda + 0.6, u));
       // Cinco brincos completos sin cortar el último al volverse.
       const salto = w - (trote ? 0.35 : 0.6), ritmo = trote ? 0.65 : 0.62;
-      return { zancadaTrote: trote ? zancada * s.crecio * 100 / s.alto : 0, gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: trote ? andando * 0.72 : andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: salto > 0 && (trote ? salto < 5 * ritmo : w < pausa - 0.95) ? (salto % ritmo) / ritmo : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
+      return { ronda: trote, zancadaTrote: trote ? zancada * s.crecio * 100 / s.alto : 0, gira: gira - Math.max(-0.7, Math.min(0.7, r + 0.12)) * llega, prepara, anda: trote ? andando * 0.72 : andando, zanco: dist / (zancada * s.crecio) + (r * parado * 0.5) / Math.PI, ...(brinca ? { brinca: salto > 0 && (trote ? salto < 5 * ritmo : w < pausa - 0.95) ? (salto % ritmo) / ritmo : 0 } : sacude && k % 2 ? alSacudir(w) : { saluda: sal, brazo: -1 }) };
     };
     // Por dónde va, sin moverlo: para el perro que lo sigue (mascotas.js).
     hace.vuelta = ciclo * paradas;
@@ -171,7 +172,7 @@ export function vida() {
     g.sale = s.obj.rotation.y = sale;
     s.alla = true;
   }
-  let abrigo = null, capote = null, mojado = false, cubre = 0, acompanado = false, arrima = false, lleva = '', puesto = 'tren', deHoy = '2026-12-24';
+  let abrigo = null, aPie = false, capote = null, mojado = false, cubre = 0, acompanado = false, arrima = false, lleva = '', puesto = 'tren', deHoy = '2026-12-24';
   return {
     festeja(si) { doce = si; },
     /** La ropa de Navidad: gorro para dos y bufanda para casi todos. */
@@ -206,21 +207,25 @@ export function vida() {
     /** Un invitado: solo está en su momento (momentos.js). El que ya vino es el mismo. */
     suma: (quien, op) => { const ya = todos.find((s) => s.quien === quien); if (ya) return ya; const s = pon(quien, 0, -99, 0, LLEVA[quien] ? { ...op, alto: talla(deHoy) * LLEVA[quien] } : op, () => ({})); s.casa = null; s.obj.visible = false; return s; },
     faroles: [[fx, o.y + 0.9, fz + 0.4, 8], [0, -99, 0, 7]],
-    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando. */
-    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26) {
+    /** Coloca a «Tú» en su punto del camino. `anda`, de 0 a 1: quieto y mirando, o por donde va el camino; `baja`, camino abajo; `frente`, hacia dónde se queda mirando; `cara`, a dónde voltea la cabeza: { gira, cielo }. */
+    ponTu({ p, s }, anda = 0, baja = false, frente = 0.26, cara = null) {
       yo.obj.position.set(p.x, p.y + 0.22 + PISA(s) + ALZA(s), p.z);
       yo.obj.rotation.y = yo.ve = mira(rumbo(s) + (baja ? Math.PI : 0), anda, frente); // `ve`: hacia dónde va a quedar; `voltea` lo alcanza poco a poco, y sin esto se quedaba a medias al llegar
       sube.anda = anda;
       sube.baja = baja;
       sube.zanco = (baja ? -s : s) / 4.2;
+      sube.cara = cara;
     },
     /** El traje de la última parada. */
-    vistelo(traje) { if (traje) lleva = traje; const q = mojado ? ':' : lleva; if (q && q !== puesto) yo.cambia(`tu-${puesto = q}`); },
+    vistelo(traje) { if (traje) lleva = traje; const q = mojado ? ':' : lleva; if (q && q !== puesto) yo.cambia(`${aPie ? 'caminante' : 'tu'}-${puesto = q}`); },
+    /** (809) Sin su disco, para que se le vean los pasos; o con él. */
+    apie(si) { if (si === aPie) return; aPie = si; puesto = ''; this.vistelo(); },
     /** El centro de la cabeza, para tocarlo o rotularlo. */
     cabeza: (s, alza = 0.72) => centro.copy(s.obj.position).setY(s.obj.position.y + s.alto * alza),
     anima(t, mira, quieto, ojo) {
       todos.forEach((s, i) => {
         if (!s.obj.visible) { const q = s.suplente?.pisa; S.setMatrixAt(i, q?.r ? M.makeScale(q.r, 1, q.r * 0.92).setPosition(q.x, q.y, q.z) : NADA); s.alla = false; return; } // `suplente`: quien hoy va por él (tres.js)
+        if (s.aun && duerme(s, t)) { S.setMatrixAt(i, NADA); s.alla = false; return; } // (813) aún no sale de su casa
         descorre(s);
         if (s.ve !== undefined) s.obj.rotation.y = s.ve;
         const h = (s.suple ?? s.hace)(t, s), w = t - s.toque; // `suple`: lo que hace mientras juega con alguien (pesca.js)
@@ -261,7 +266,12 @@ export function vida() {
           h.cielo = (h.cielo ?? 0) * (1 - k) + 0.3 * k;
           h.baja = (h.baja ?? 0) * (1 - k) + (v > 0.75 && v < 2.15 ? 1.15 * Math.sin((Math.PI * (v - 0.75)) / 0.7) ** 2 : 0) * k;
         }
-        s.toca = Boolean(h.toca);
+        s.toca = Boolean(h.toca || h.afina); s.afina = h.afina ?? 0; s.ronda = Boolean(h.ronda);
+        // (813) Quien oye la canción, mientras la tele la enseña: se mece con ella. Entra y sale despacio.
+        if (s.oye) {
+          const k = s.oye.k = tope(s.oye.k + tope((t < s.oye.hasta && !(h.anda > 0.1) && !h.duerme ? 1 : 0) - s.oye.k, -0.02, 0.02));
+          if (k) { h.mece = (h.mece ?? 0) + 1.5 * k * Math.sin(t * 2.6 + i); h.ladea = (h.ladea ?? 0) + 0.1 * k * Math.sin(t * 2.6 + i - 0.5); } else if (t > s.oye.hasta) s.oye = null;
+        }
         s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);

@@ -28,7 +28,7 @@ export function enCabina({ tel, arboles, alPoner }) {
   const cerca = arboles.filter(([x, , z]) => x > 14 && x < 66 && z > 20 && z < 112);
   const D = tel.userData, [roja, mia] = D.cabinas, pose = { p: new T.Vector3(), o: new T.Vector3(), fov: 56, aire: 0, cerca: 0.08, pisa: 0.3, boca: new T.Vector3() };
   const v = new T.Vector3(), w = new T.Vector3(), gira = new T.Vector3(0, 1, 0);
-  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0, alta = false;
+  let fase = 'no', t0 = 0, fin = 0, hueca = null, con = null, suyos = [], antes = [], ahora = 0, alta = false, porFuera = 0;
   /** Hacia dónde se mira, desde la ventana del valle: `y` hacia la montaña y `p` hacia arriba, con lo que lleva de velocidad. `cerca`: cuánto se arrimó a la ventana. */
   const mira = { y: 0.62, p: -0.06, vy: 0, vp: 0 }, a = { cerca: 0, vc: 0, ry: 0.72, vuelta: 0 };
 
@@ -172,7 +172,7 @@ export function enCabina({ tel, arboles, alPoner }) {
     empieza(t, fuera, dura = 3) {
       arma();
       if (fase === 'no') cambia(true);
-      fase = 'va';
+      fase = 'va'; porFuera = 0;
       t0 = ahora = t;
       Object.assign(mira, { y: 0.77, p: -0.08, vy: 0, vp: 0 });
       Object.assign(a, { cerca: 0, vc: 0, ry: 0.72, vel: 0, asido: 0 });
@@ -180,6 +180,8 @@ export function enCabina({ tel, arboles, alPoner }) {
       coloca(0);
       return tarda;
     },
+    /** (815) La cámara de la tele va a su lado, por fuera: quien viaja se mueve, saluda y mira el valle, igual que cuando alguien se sube con él. Se pide en cada cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
+    acompana(t) { if (fase === 'no') { cabi.empieza(t); porFuera = t; } else if (porFuera) porFuera = t; },
     /** Se baja: la cabina sigue hueca hasta que la cámara salió por la ventana y va lejos. */
     acaba(fuera, dura = 3) {
       if (fase !== 'va') return dura;
@@ -194,6 +196,7 @@ export function enCabina({ tel, arboles, alPoner }) {
       ahora = t;
       alta = alto < 1;
       if (fase === 'no') return;
+      if (porFuera && fase === 'va' && t - porFuera > 0.5) { fase = 'seVa'; fin = t + 3; porFuera = 0; }
       if (fase === 'seVa' && t > fin) { fase = 'no'; cambia(false); return; }
       if (deUna && t - t0 < 7) t0 = t - 20; // sin movimiento no hay saludo: se llega y ya se está mirando
       const [y, p, cerca] = toca(t), corre = dt > 0 && dt < 0.2 && !deUna;

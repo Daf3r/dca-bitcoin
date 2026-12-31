@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { charola } from './chef.js';
 import { enElTablado } from './en-el-tablado.js';
-import { JUNTOS } from './con-ellos.js';
+import { JUNTOS, prestados } from './con-ellos.js';
 import { TOMA as V } from './gestos.js';
 import { oso } from './osos.js';
 import { abierta, AFUERA, donde, EN_LA_CENA, planDe, RITMO as RITMO_PEQUE, TALLA, visitas } from './peque-dia.js';
@@ -33,7 +33,8 @@ export function compania({ tarde = false } = {}) {
   const uno = (quien, cuerpo, alto, fase) => { const s = oso(cuerpo, { alto, fase }); s.obj.visible = false; G.add(s.obj); return Object.assign(s, { quien, nombre: NOMBRE[quien], toque: -9, mirado: -9, suave: {} }); };
   const p1 = uno('peluche', 'peluche', MIDE.abajo, 2.2), k1 = uno('peque', 'pequePie', TALLA.arriba, 4.3), todos = [p1, k1];
   const uniforme = ['chef-mandil', 'chef-gorro'].map((q) => p1.viste(q));
-  EN_LA_CENA.oso = k1;
+  const presta = prestados();
+  presta(EN_LA_CENA, 'oso', () => k1);
   const bandeja = hecho(charola), una = () => { const o = hecho(pupusa); o.visible = false; G.add(o); return o; }, reparte = Object.fromEntries(Object.keys(PLATOS).map((q) => [q, una()])), muerden = { peque: una(), peluche: una(), guia: una() };
   G.add(bandeja, S);
   bandeja.visible = false;
@@ -71,22 +72,23 @@ export function compania({ tarde = false } = {}) {
     S.setMatrixAt(i0, M.makeScale(r, 1, r * 0.92).setPosition(p[0] + 0.42 * L * (x.echado ?? 0), y + 0.04, p[2] + L * 0.04));
   }
   /** A los tres, que lo ven llegar: voltean cuando le toca a cada quien, y el guía, que solo comía pan, se come su pupusa. Lo suyo sigue igual. */
-  const suyo = { ...RATOS.comen.hace };
-  RATOS.comen.hace = Object.fromEntries(Object.entries(suyo).map(([q, hace]) => [q, (c, dura) => {
+  presta.acada(RATOS.comen, (q, hace) => (c, dura) => {
     const h = hace(c, dura), w = plan1?.comen ? leSirven(plan1.L, q, c) : null, v = w === null ? 0 : entre(-1.6, -0.7, 1.9, 2.8, w), g = q === 'guia' && plan1?.comen ? mordida(c, dura) : null;
     if (v) { h.gira = mezcla(h.gira ?? 0, VOLTEAN[q], v); h.baja = (h.baja ?? 0) * (1 - v) + 0.12 * v; h.mece = (h.mece ?? 0) + 0.35 * entre(1.9, 2.3, 3, 3.6, w) * sin(c * 7); }
     if (g?.k) { h.manos = [capas([V.reposa, 0.8 * (1 - g.k)], [MUERDE, g.k]), h.manos[1]]; h.baja = (h.baja ?? 0) * (1 - g.k) + 0.14 * g.k; }
     return h;
-  }]));
+  });
   /** La pupusa del guía: con la otra patita, en el rato en que no le están dando pan. */
   const mordida = (c, dura) => { const [cada, sale] = COMEN.guia, n = floor((c + sale) / cada), c0 = n * cada - sale; return c0 < 0 || c0 + 12 > dura || !plan1.L.some((v) => v.sirve.guia + TIRO.cae < c0) ? null : bocado(c - c0, cada, cada - 1); };
 
   /** El plan del más chico a esta hora. Al empezar otro día, el archivo ya estaba desde el principio. */
   const alDia = (plan, s) => { if (s < ahora - 3600) desde = 0; ahora = s; return (plan1 = JUNTOS.hoy = planDe(plan, desde ??= max(1, s))); };
-  conCampo(() => (desde === null || !plan0 ? null : [ahora, desde, plan0]));
+  conCampo(() => (desde === null || !plan0 ? null : [ahora, desde, plan0]), presta);
 
   return {
     grupo: G, todos,
+    /** El valle se apaga: se lleva lo suyo. (812) */
+    retira() { presta.retira(); if (JUNTOS.hoy === plan1) JUNTOS.hoy = null; },
     /** A qué segundos del día sube el más chico con los de arriba. Lo usan las pruebas. */
     get visitas() { return plan0 ? visitas(plan0) : []; },
     /** Cuánto abre cada puerta, de 0 a 1. */
@@ -103,7 +105,7 @@ export function compania({ tarde = false } = {}) {
       G.visible = Boolean(plan);
       if (!plan) return;
       alDia(plan, seg); plan0 = plan;
-      const r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = donde(plan1, plan, seg, dentroDe), y = L.length ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : deNoche(plan, seg, desde) ?? plan1.puppy?.(seg);
+      const con = op.conTu, r = plan1.comen, c = r ? seg - r.c0 : -1e6, L = plan1.L, k = con?.peque ?? donde(plan1, plan, seg, dentroDe), y = L.length && !con ? puppy(L, c, dentroDe) : null, de = Object.fromEntries(tres.map((o) => [o.quien, o])), n = y ? null : con?.peluche ?? deNoche(plan, seg, desde) ?? plan1.puppy?.(seg);
       for (const o of uniforme) o.visible = !n; // de noche ya se lo quitó
       for (const [i, s, x] of [[0, p1, y ?? n], [1, k1, k]]) if (!x) { s.obj.visible = s.antes = false; S.setMatrixAt(i, NADA); }
       // Puppy, con su charola: la lleva por las dos orillas, la patita del lado de la mesa va echando las pupusas, y ya sentado la deja en la mesa.
@@ -133,7 +135,7 @@ export function compania({ tarde = false } = {}) {
         const c1 = y.comen;
         if (c1 && m >= 1) come(muerden.peluche, p1, bocado(c1.u, c1.dura, RITMO), bandeja.localToWorld(B.set(0, 5.4, 6.4)), (v) => entreLasDos(p1, v), 0.62); else muerden.peluche.visible = false;
       } else muerden.peluche.visible = false;
-      if (!op.quieto) {
+      if (!op.quieto && !con) { // (809) con «Tú» van a lo suyo
         enElTablado(k, n, seg, plan);
         plan1.salud?.(k, n, seg);
       }

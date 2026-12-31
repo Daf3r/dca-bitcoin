@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wz-la-tele-en-vivo',
+    items: [
+      'La tele se acerca a quien anda en algo: los hermanos jugando, Puppy en su cocina o el cartero.',
+      'Cada tanto el saldo vuelve atrás, y el valle es el de aquel día. En «Tu cuenta» está la historia completa.',
+      'El pueblo amanece casa por casa, y se ven de cerca las canciones, las fogatas y el gato.',
+      'Mientras la cámara pasea no hay nada encima. Al volver salen el saldo y el letrero.',
+    ],
+  },
+  {
     id: '2026-12-wy-los-tres-mapas-de-cerca',
     items: [
       'Los tres mapas ganan detalle, y cada uno tiene su propio tren.',

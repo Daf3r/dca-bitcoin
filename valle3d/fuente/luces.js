@@ -12,6 +12,8 @@ import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
 const [FX, FZ] = FAROL_SENDA, RONDA = [[5, FX, FZ, FX + 1.3, FZ + 0.8], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
+/** Dónde está cada farol de la plaza, [x, z]: son tan delgados que desde arriba casi no dejan huella, y de cerca parten la pantalla en dos (actos.js). */
+export const POSTES = RONDA.map(([, x, z]) => [x, z]);
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. En la tele ahí está el letrero: pasa por su izquierda. (680) */
 const ABAJO = [[-6, 127], [-8.5, 120], [-13.4, 113]], EN_LA_TELE = [[-13.9, 127], [-13.7, 119], [-14, 113.5]], VEL = 2.5, PARA = 2.5, SUBE = 0.95;
 /** Al caminar lleva el farolito bajo, para que el brazo no le tape la cara; con alguien al lado, se lo arrima al pecho. Solo lo alza para prender. */
@@ -100,8 +102,8 @@ export function luces(osos, estorbos = () => []) {
     fijas() { FIJAS.forEach((l, i) => l.copy(LAMPARAS[6 + i])); },
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
-    /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], otros, prendidos = null } = {}) {
+    /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. `aguarda`: la tele cuenta algo en la plaza, y él sale cuando acabe. */
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], otros, prendidos = null, aguarda = false } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
       // También hay que ponerlas al saltar al último cuadro de la vuelta de la corriente.
@@ -116,7 +118,7 @@ export function luces(osos, estorbos = () => []) {
       if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }
       if (m.ronda !== undefined) t = m.ronda;
       else if (va && (!puede || deUna)) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
-      else if (!va && m.sale && puede && !deUna && !hecha) {
+      else if (!va && m.sale && puede && !deUna && !hecha && !aguarda) {
         if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
           va = traza(otros);

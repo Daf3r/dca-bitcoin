@@ -6,7 +6,7 @@ import { hecho } from './util.js';
 
 const { PI, sin } = Math, FIERRO = '#2f4a52', TABLA = ['#1f646e', '#1b5963'], CANTO = '#174c55';
 
-export const TONO = { fierro: FIERRO, oro: MAR.miel, farol: FIERRO, pasto: ['#8fae5e', '#a9b86a', '#7d9c52'], flor: '#d98fd0', cifra: '#fff3dc', palabra: '#e6f1e4' };
+export const TONO = { pata: MAR.tronco, fierro: FIERRO, oro: MAR.miel, farol: FIERRO, pasto: ['#8fae5e', '#a9b86a', '#7d9c52'], flor: '#d98fd0', cifra: '#fff3dc', palabra: '#e6f1e4' };
 export const LACRE = { borde: '#25a79c', sello: '#c94f45', sello2: '#f0705a', cinta: '#fff0cc' };
 export const HONDO = { fija: 0.15, gira: 0.13 };
 

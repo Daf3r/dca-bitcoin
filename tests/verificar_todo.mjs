@@ -37,7 +37,7 @@ const T = {
   push: { cmd: [PYTHON, 'tests/test_push_real.py'], dura: 5 },
   aleatorio: { cmd: [PYTHON, 'tests/test_aleatorio.py'], dura: 20 },
   tsc: { cmd: ['npx', '--prefix', 'tests', 'tsc', '-p', 'tests/tsconfig.json'], dura: 15 },
-  biome: { cmd: ['npx', '--prefix', 'tests', 'biome', 'check', 'app/static', 'tests'], dura: 5 },
+  biome: { cmd: ['npx', '--prefix', 'tests', 'biome', 'check', 'app/static', 'tests', 'valle3d/fuente'], dura: 5 },
   recorte: { cmd: node('tests/comprobar_recorte.mjs'), dura: 20 },
   ruff: { cmd: [process.env.RUFF || 'ruff', 'check', 'app', '--select', 'E9,F,B,UP,SIM', '--ignore', 'E501,SIM108,UP007'], dura: 2 },
   mypy: { cmd: [process.env.MYPY || 'mypy', ...MODULOS, '--ignore-missing-imports'], dura: 30 },

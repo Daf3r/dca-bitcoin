@@ -1,10 +1,10 @@
 import { leerCuenta } from './apertura.js';
 import { abrirVisitas } from './privacidad.js';
-import { usdMovimiento, satsConUnidad, unidadSats, cumpleHoy, entero, fechaLarga, haceRato, nombreHito, nombreWallet, primeraCompra, saludoTalDia, talDiaComoHoy, textoCumple, textoMeta, usd0 } from './lib.js';
+import { usdMovimiento, satsConUnidad, unidadSats, cumpleHoy, entero, fechaLarga, haceRato, hoyISO, nombreHito, nombreWallet, primeraCompra, saludoTalDia, sumarDias, talDiaComoHoy, textoCumple, textoMeta, usd0 } from './lib.js';
 import { montarAvisos } from './avisos.js';
 import { cambiosPendientes, mostrarCambios, ultimoCambio } from './cambios.js';
 import { fijarSonido, sonar, sonidoActivo } from './sonido.js';
-import { enTV, entrarTV, fijarTeleDuerme, teleDuermeActiva } from './tv.js';
+import { enTV, entrarTV, fijarTeleDuerme, historiaEnTele, teleDuermeActiva } from './tv.js';
 import { pintarSesiones, vigilarCompartida } from './sesiones.js';
 import { abrirInvitacion, guardarInvitacion } from './invitar.js';
 import { pintarEnlaces } from './enlaces.js';
@@ -291,6 +291,8 @@ const etiquetaValle = () => llave('dc-valle', 'El valle sigue al precio', valleS
 const etiquetaSonido = () => llave('dc-sonido', 'Sonido al guardar', sonidoActivo());
 // (Campamento 21B) La tele duerme de 23:00 a 5:00; por dispositivo se puede dejar despierta toda la noche.
 const etiquetaTeleDuerme = () => llave('dc-tv-duerme', 'La tele duerme de noche', teleDuermeActiva(), teleDuermeActiva() ? 'sí' : 'no');
+// (809) La historia completa se ve en la tele con el valle en 3D, desde que hay algo de hace un mes que recordar.
+const etiquetaHistoria = () => { const hace = sumarDias(hoyISO(), -30); $('dc-tv-historia').hidden = !tresD() || !conAmbiente() || !(R.items ?? []).some((c) => c.fecha <= hace); };
 const etiquetaTitulo = () => llave('dc-titulo', 'Título de la pestaña', tituloConSaldo(), tituloConSaldo() ? 'saldo y precio' : 'sin saldo');
 document.addEventListener('libro:titulo', () => { if (dCuenta.open) etiquetaTitulo(); });
 // (441) El valle en 3D tarda un momento en llegar; si este aparato no puede o los efectos están bajos, se dice.
@@ -398,7 +400,7 @@ for (const e of ['pointerenter', 'pointerdown', 'focus']) $('cuenta-btn').addEve
 $('cuenta-btn').addEventListener('click', () => {
   grupo = filaGrupo = filaQueAbrio = null;
   $('dc-busca').value = '';
-  etiquetaMapa(); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaMadrugada();
+  etiquetaMapa(); etiquetaTema(); etiquetaEfectos(); etiquetaTitulo(); etiquetaSonido(); etiquetaValle(); etiquetaTeleDuerme(); etiquetaHistoria(); etiquetaMadrugada();
   $('dc-pestanas').textContent = etiquetaModo();
   $('dc-cumple').textContent = etiquetaCumple();
   etiquetaOsito();
@@ -587,6 +589,7 @@ dCuenta.addEventListener('click', async (e) => {
   else if (accion === 'sonido') { fijarSonido(!sonidoActivo()); etiquetaSonido(); if (sonidoActivo()) sonar('compra'); } // al encenderlo suena una muestra
   else if (accion === 'valle') { fijarValleSiguePrecio(!valleSiguePrecio()); etiquetaValle(); }
   else if (accion === 'tv') { dCuenta.close(); entrarTV(); }
+  else if (accion === 'tv-historia') { dCuenta.close(); historiaEnTele(); }
   else if (accion === 'ambiente') { dCuenta.close(); abrirVisitas(); }
   else if (accion === 'tv-duerme') { fijarTeleDuerme(!teleDuermeActiva()); etiquetaTeleDuerme(); }
   else if (accion === 'titulo') { fijarTituloConSaldo(!tituloConSaldo()); etiquetaTitulo(); }

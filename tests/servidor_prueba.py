@@ -5,7 +5,7 @@ Escenarios: hoy (1 compra), bonito (saldo capicúa), cero (vendió todo), aniv (
 milbtc (como ballena, con una compra de 600 BTC: más de 1,000 BTC, para probar las cifras más largas),
 mil (1,000 compras en casi seis años, con extras, ventas y traslados), miles o milesN (N compras realistas, 5,000 por defecto: rachas,
 huecos y más de la mitad extra amontonadas en las caídas, varias el mismo día; campamentos 57 y 58), vacio (sin compras), sinprecio,
-sinhist (sin histórico de precios), portafolio (como anio, con Luna y Ana), lectura600 (tabla completa y nota de lectura con Luna y Ana).
+sinhist (sin histórico de precios), sola (una compra de hace dos meses), pocas (doce compras y sin campamento), portafolio (como anio, con Luna y Ana), lectura600 (tabla completa y nota de lectura con Luna y Ana).
 Cuentas: Daf3r / clave-de-prueba-12 (admin) y Ana / lectora-de-prueba (lector).
 (Campamento 60) El nodo de la casa, simulado en una base ficticia (`MEMPOOL_URL` = http://nodo.prueba/api): `RED` fija cómo está al
 arrancar: `al-dia` (por defecto: tranquilo, el último bloque de hace 4 min y nada raro hoy), `sin` (sin nodo: sin `MEMPOOL_URL`), `caido`
@@ -220,6 +220,11 @@ elif esc == "taldia":  # (campamento 23) un día como hoy: hace dos años llegó
 elif esc == "dos":
     comprar(HOY - timedelta(days=10), 25.0)
     comprar(HOY - timedelta(days=3), 28.68, 36578)
+elif esc == "sola":  # (809) una sola compra, de hace dos meses: ya es recuerdo y aún no hay campamento
+    comprar(HOY - timedelta(days=61), 28.68, 36578)
+elif esc == "pocas":  # (809) tres meses de compras chicas: hay de qué acordarse y todavía no se llega al primer campamento
+    for k in range(12, 0, -1):
+        comprar(HOY - timedelta(days=k * 7 + 3), 4.5, 6_100)
 elif esc == "tres":
     comprar(HOY - timedelta(days=17), 30.0)
     comprar(HOY - timedelta(days=10), 25.0)

@@ -64,7 +64,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   quieto.obj.visible = de4.obj.visible = false;
   G.visible = false;
   /** 'no' · 'llama' (deja lo que hacía) · 'pasea' · 'seVa' (al callejón, y de ahí a su sitio) */
-  let fase = 'no', meta = null, via = [], por = 0, ancho = 9, desde = 0, sentado = 0, replan = 0, ultimos = [], toque = -99, semilla = 1, lluvia = 0, alto1 = 1;
+  let fase = 'no', meta = null, via = [], por = 0, ancho = 9, desde = 0, sentado = 0, replan = 0, ultimos = [], toque = -99, semilla = 1, lluvia = 0, alto1 = 1, pedido = 0;
   const a = { x: 0, y: PISO, z: 0, ry: 0, v: 0, anda: 0, zanco: 0, sienta: 0, salto: 0 }, brinco = { de: null, a: null, u: 0 };
   const cabeza = new T.Vector3(), v3 = new T.Vector3(), azar = () => { semilla = (Math.imul(semilla ^ (semilla >>> 15), 2246822519) + 3266489917) >>> 0; return semilla / 4294967296; };
 
@@ -123,7 +123,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function traza(sale) {
     por = 0;
     if (sale) { via = [[a.x, a.z], ...alCallejon([a.x, a.z], parados().map(([x, z]) => [x, z])).anda]; return; }
-    const M = mapa([...hoy, FONDO_CERRADO]), yo = cam.hay ? [[cam.x, cam.z, 1.9]] : [], va = (sitio) => ruta(conGente(M, [...gente.map((q) => [q.x, q.z, max(q.r + 0.7, q.v < 0.5 ? sitio : 0)]), ...yo]), [a.x, a.z], [meta.x, meta.z]);
+    const M = mapa([...hoy, FONDO_CERRADO]), yo = cam.hay && !pedido ? [[cam.x, cam.z, 1.9]] : [], va = (sitio) => ruta(conGente(M, [...gente.map((q) => [q.x, q.z, max(q.r + 0.7, q.v < 0.5 ? sitio : 0)]), ...yo]), [a.x, a.z], [meta.x, meta.z]);
     via = va(0);
     let mejor = holgura(via);
     const corto = largoDe(via);
@@ -321,7 +321,8 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     }
     [cam.quiere, cam.abrira] = mejor;
     // Con el gato quieto es la cámara la que busca dónde ponerse: que nadie le cambie la cuenta. Quien ya se corrió, espera ahí.
-    if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
+    if (pedido) return; // lo mira la tele, desde otro lado: aquí no hay a quién hacerle sitio
+    if (a.v > 0.2 && !cam.sitio) hazSitio(cerca1, [...ve, ...luego], base1); else for (const { oso: s } of cerca1) if (!s.cede?.camina && s.cede?.hasta > reloj - 0.2) s.cede.hasta = reloj + 0.6;
     // Si ni así cabe, además se aparta de quien se quedó a medias.
     cam.huye = null;
     for (const q of c0 > 0.8 && c0 < 1e9 ? cerca1 : []) {
@@ -336,7 +337,7 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
   function hazSitio(cerca1, ve, base1) {
     cerca1.forEach((q, i) => {
       const s = q.oso, [cx, cz] = corrido(s);
-      if (!s.suelto1 || q.v > 0.25) return;
+      if (!s.suelto1 || q.v > 0.25 || s.cede?.camina) return;
       const X = q.x - cx, Z = q.z - cz, r = q.r;
       /** Lo que se le cortaría en los próximos segundos si se fuera a (ox, oz) de su sitio. */
       const corta = (ox, oz) => {
@@ -478,15 +479,18 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     grupo: G,
     /** Alguien mira desde aquí. */
     empieza(t) { if (fase === 'pasea' || fase === 'llama') return; if (fase === 'seVa') { fase = 'pasea'; sentado = 0; planta(t); return; } fase = 'llama'; brinco.de = brinco.a = null; vis.gatoFuera(true); asoma(t); sigue(0, t, ...BOCA, 0, true); },
+    /** (813) Que ande mientras una toma de la tele se lo pida: si deja de pedirlo, se va por donde vino. */
+    anda(t, hasta) { if (!pedido && fase !== 'pasea' && fase !== 'llama') this.empieza(t); pedido = hasta; },
     /** Ya no: se va por el callejón y vuelve a lo suyo. Si nadie lo ve, enseguida. */
     acaba() { if (fase === 'llama') termina(); if (fase === 'pasea') { fase = 'seVa'; via = []; meta = null; sentado = 0; } },
     /** `alto`: el ancho entre el alto de la pantalla. `vigila`: hay alguien recorriendo el valle; así, si lo pide, ya se sabe quién corre y hacia dónde. `deUna`: con todo quieto, sentado junto a la fuente. */
     mueve(t, dt, { alto, llueve = 0, deUna = false, vigila = false }) {
       alto1 = alto; lluvia = llueve;
+      if (pedido && (t > pedido || t < pedido - 9)) { pedido = 0; this.acaba(); }
       if (fase === 'no') { if (vigila) mira(dt, t); return; }
       mira(dt, t);
       if (fase === 'llama') {
-        const d = vis.gatoDeja(deUna ? () => false : seVe);
+        const d = vis.gatoDeja(deUna ? () => false : pedido ? (p) => seVe(p, 0.03) : seVe); // (815) desde la portada mide unos píxeles: no hace falta esperar a que nadie lo vea
         if (deUna) { const s = SITIOS.find((q) => cabe(q[0], q[1])) ?? SITIOS[0]; sale({ x: s[0], z: s[1], ry: atan2(s[2][0] - s[0], s[2][1] - s[1]), sienta: 1 }, t); meta = null; sentado = 1e9; }
         else {
           // Mientras deja lo que hacía, se mira el callejón por donde va a asomar.
@@ -514,6 +518,10 @@ export function aGatas({ osos, vis, estorbos, seVe }) {
     get pose() { return pose; },
     get fase() { return fase; },
     get cabeza() { return G.visible ? cabeza : null; },
+    /** (815) Por dónde irá en `s` segundos, si sigue su camino. */
+    ira: (s) => (a.v > 0.1 && via.length > 1 ? enVia(por + LENTO * s) : [a.x, a.z]),
+    /** Lo que se ve de él: sentado o andando. */
+    get cuerpo() { return de4.obj.visible ? de4.obj : quieto.obj; },
     /** Para las pruebas: dónde va, a qué distancia está la cámara, quién anda cerca y si, con ella quieta, se corta una cara. */
     get va() { return { ...a, cam, meta, r: hypot(cam.x - a.x, cam.z - a.z), gente, corta: () => enOrilla({ px: cam.x, pz: cam.z, y: cam.y, m: cam.mira, sube: atan2(pose.o.y - cam.y, cam.d), caras: caras().filter((c) => hypot(c[0] - cam.x, c[2] - cam.z) < 3 && cos(atan2(cam.x - c[5], cam.z - c[6]) - c[4]) > -0.2) }, 0, Math.tan((pose.fov * PI) / 360)) > 0 }; },
   };

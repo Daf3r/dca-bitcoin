@@ -10,7 +10,7 @@ import { mascotas } from './mascotas.js';
 import { AHORRA, CLARO_DE_PIE } from './mundo.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
-import { paloSeco, prado } from './prado.js';
+import { PALO, paloSeco, prado } from './prado.js';
 import { ALTO_TOCON, FLOR, PIEDRA, TOCON } from './paseo.js';
 import { sueltos } from './sueltos.js';
 import { altura } from './terreno.js';
@@ -177,6 +177,8 @@ export function visitas(osos, lleva) {
       S.instanceMatrix.needsUpdate = true;
     },
     /** Las esquinas del claro, y las de lo que ocupa la visita, para su botón: quien va delante y los que lleve al lado; si no hay nadie a la vista, el claro. */
+    /** (811) El palo seco: [x, el pie, z, tamaño]. */
+    get palo() { const [x, z, e] = lugar, [a, b] = PALO[encuadre] ?? PALO.ancho; return [x + a * e, altura(x, z), z + b * e, e]; },
     get claro() { const [x, z, e] = lugar, y = altura(x, z); return [[x - 2.2 * e, y, z], [x + 2.2 * e, y, z], [x, y + 2.7 * e, z]]; },
     get esquinas() {
       const A = visita.aqui, [ella] = A;

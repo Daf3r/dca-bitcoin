@@ -153,6 +153,11 @@ for (const mundo of ['', 'remiendo', 'reino']) {
   const noche = '2026-12-28',
     hoy = ratosDe(C, noche, {}, mundo),
     plan = P.planDelDia(hoy);
+  // (810) En la tele, cada recuerdo pide el día con «Tú» en otro metro, y ninguno se soltaba: se quedan los últimos.
+  for (let metro = 40; metro < 52; metro++) P.planDelDia(hoy, metro);
+  const otra = P.planDelDia(hoy);
+  assert.ok(P.planDelDia(hoy) === otra, `${nombre}: el plan del día se vuelve a calcular cada vez`);
+  assert.ok(otra !== plan, `${nombre}: los planes de otros días se quedan guardados para siempre`);
   elReparto(P, hoy, mundo);
   if (plan.ratos.cartero) {
     // Desde el móvil, la rama de la izquierda pasaba por la oreja del pequeño.

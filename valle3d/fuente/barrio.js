@@ -413,11 +413,12 @@ function piedras(m, puntos, hasta, az) {
     m.en({ x, y: altura(x, z) + 0.03, z, ry: Math.atan2(t.x, t.z) + (az() - 0.5) * 0.2 }, () => m.bloque(1.45 + az() * 0.25, 0.22, 0.86, tono(x, z, i), { rx: -Math.atan2(a, 0.8), r: 0.07 }));
   }
 }
-/** Un farol sobre el terreno. `k`: 0, solo el poste; 1, entero. */
+/** Un farol sobre el terreno. `k`: 1, encendido; 0, puesto y sin encender todavía. */
 function poste(m, v, [x, z], hal, suelo, k = 1) {
-  const y = altura(x, z), l = [];
-  if (k) { suelo.push([x, z, 6.6]); const q = { y: y - PISO }; los2(m, v, q, () => farol(m, v, x, z, l)); for (const [a, b, c, r] of l) hal.push([a, b + y - PISO, c, r]); m.caja(0.5, 0.8, 0.5, '#a89f8d', { x, y: y - 0.36, z }); }
-  else m.cil(0.08, 0.09, 3.6, '#22323f', { x, y: y + 1.8, z, n: 8 }).cil(0.3, 0.34, 0.24, '#a89f8d', { x, y: y + 0.08, z, n: 12 });
+  const y = altura(x, z), l = [], q = { y: y - PISO };
+  if (k) { suelo.push([x, z, 6.6]); los2(m, v, q, () => farol(m, v, x, z, l)); for (const [a, b, c, r] of l) hal.push([a, b + y - PISO, c, r]); }
+  else m.en(q, () => farol(m, m, x, z, l));
+  m.caja(0.5, 0.8, 0.5, '#a89f8d', { x, y: y - 0.36, z });
 }
 
 /** Lo que alumbra cada farol en el suelo. Las lámparas de verdad son contadas y las tiene la plaza (materiales.js: LAMPARAS): aquí es un círculo de luz que sigue el terreno, todos en una llamada. */

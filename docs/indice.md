@@ -356,6 +356,22 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [791 · El mirador del Reino y la otra orilla](campamentos/791-el-mirador-y-la-otra-orilla.md) cuenta las once funciones de la tarima, las seis visitas al prado y el paisaje lejano de cada mapa.
 - [792 · El letrero y el saldo, a la vista](campamentos/792-el-letrero-y-el-saldo-a-la-vista.md) dice cómo se apartan las flores del letrero de la tele y por qué las islas y la tarima cambiaron de sitio.
 - [793 · La comisión se resta sola](campamentos/793-la-comision-se-resta-sola.md): al retirar de Quantfury, los sats que llegan son lo seleccionado menos la comisión.
+- [800 · Filmar el valle](campamentos/800-filmar-el-valle.md) saca un video o una tira de cuadros de la app con el reloj detenido: `valle3d/rodar.mjs`.
+- [801 · Los recuerdos del libro](campamentos/801-los-recuerdos-del-libro.md) dice qué días vuelven a la tele y desde dónde se ve cada uno.
+- [802 · La cámara del tiempo](campamentos/802-la-camara-del-tiempo.md): cada diez minutos el valle de la tele vuelve a un día del libro, sin cortes, y regresa.
+- [803 · Cuesta abajo](campamentos/803-cuesta-abajo.md): algo se suelta en la cumbre y baja rodando todo el camino.
+- [804 · Una luz por cada semana](campamentos/804-una-luz-por-cada-semana.md): las semanas con compra suben al cielo y forman un dibujo.
+- [805 · La parrilla de la tele](campamentos/805-la-parrilla-de-la-tele.md) ordena qué se ve en la tele a cada hora sin repetirse en dos.
+- [806 · La Historia dentro del mapa](campamentos/806-la-historia-dentro-del-mapa.md): la tira de fechas que se probó y se quitó.
+- [807 · La tele va a donde pasan las cosas](campamentos/807-la-tele-va-a-donde-pasan-las-cosas.md): el paseo sin texto y la cámara que busca a quien hace algo, con la cuota de cada parte.
+- [808 · El recuerdo de cada mundo](campamentos/808-el-recuerdo-de-cada-mundo.md): lo que se quitó y lo que quedó de cada mapa.
+- [809 · El saldo vuelve atrás](campamentos/809-el-saldo-vuelve-atras.md): el recuerdo que escogió el dueño, segundo a segundo, dónde se para cada quien y la historia completa en la tele.
+- [810 · La tele, todo el día](campamentos/810-la-tele-todo-el-dia.md): qué se ve en un día entero en la computadora, cuánto ocupa y qué no la corta.
+- [811 · Un rato con alguien](campamentos/811-un-rato-con-alguien.md): la cámara acompaña a un hermano, a Puppy o a un vecino, a su paso y a su altura.
+- [812 · Un valle a la vez](campamentos/812-un-valle-a-la-vez.md): al apagar y armar el 3D otra vez no queda en memoria el de antes, y por dónde pone cada valle sus gestos.
+- [813 · Las tomas de la tele](campamentos/813-las-tomas-de-la-tele.md): las ideas aprobadas que ya se ven, cómo se escribe una y qué pasa si no se puede contar.
+- [814 · El cielo del reino, de cerca](campamentos/814-el-cielo-del-reino.md): la función de la tarima contada cada hora, el duelo y las visitas al prado.
+- [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa, con `?mundo=tortuga`**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.

@@ -200,7 +200,7 @@ export function tren(forma = null) {
     if (si && !chimenea) {
       const [m, , c] = F.maquina(true), [cx, cy] = F.MAQUINA.chimenea;
       deCerca(0);
-      entera = cuerpo.geometry; cuerpo.geometry = forma1(m);
+      entera = cuerpo.geometry.userData.entera ?? cuerpo.geometry; cuerpo.geometry = forma1(m);
       chimenea = new T.Mesh(forma1(c), mm); chimenea.userData.tanda = 'cerca'; chimenea.position.set(cx, cy - 0.96, 0); chimenea.castShadow = chimenea.receiveShadow = true; chimenea.layers.mask = cuerpo.layers.mask;
       G.children[0].add(chimenea);
     } else if (!si && chimenea) { G.children[0].remove(chimenea); chimenea.geometry.dispose(); cuerpo.geometry.dispose(); cuerpo.geometry = entera; chimenea = entera = null; }
