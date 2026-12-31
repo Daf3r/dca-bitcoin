@@ -30,5 +30,6 @@ Lo que se le puede pedir a una mirada:
 - **Madrugar** (`madruga.js`): antes de «Casa por casa» la plaza tiene una o dos personas. Los demás salen mientras la cámara va por las ventanas.
 - **Alguien detrás de la ventana** (`ventanas-vivas.js`): la luz, la cortina y la sombra de quien vive ahí. Abre la cortina, se estira, bosteza, lee, saluda o apaga.
 - **Oír**: quien escucha la canción se mece con ella.
+- **Los aleros, de cerca** (`aldea.js: cabios`): las puntas de las vigas iban derechas y salían por entre las tejas, como triángulos oscuros. Ahora bajan pegadas a su techo. Son las mismas piezas, así que no pesa más.
 
 Pruebas: `tests/tele_en_vivo.mjs` y `tests/tele_parrilla.mjs`.

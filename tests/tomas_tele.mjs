@@ -59,6 +59,13 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await Promise.race([pasan(p, 8), falla]);
+  // (816) Con el farolero de ronda la canción no empieza, que él cruza la plaza entera: primero acaba.
+  if (cual === 'cancion') {
+    const anda = () => p.evaluate(() => Boolean(/** @type {any} */ (window).__valle.tele.presta.farolero));
+    if (await anda()) assert.equal(await p.evaluate(async () => Boolean(await /** @type {any} */ (window).__valle.tele.toma('cancion'))), false, `${nombre}: empieza con el farolero de ronda`);
+    for (let i = 0; i < 30 && (await anda()); i++) await Promise.race([pasan(p, 5), falla]);
+    assert.ok(!(await anda()), `${nombre}: el farolero no acaba su ronda`);
+  }
   for (const corta of [false, true]) {
     if (cual === 'rato:carta') await p.waitForFunction(() => /** @type {any} */ (window).__valle.tele.reparte(() => {})).catch(() => { throw new Error(`${nombre}: el cartero no sale`); });
     await p.evaluate(([c, k]) => { const w = /** @type {any} */ (window); w.__dibujos = 0; if (c.startsWith('rato:')) w.__tele.rato(c.slice(5).replace('carta', 'vecino')); else w.__tele.toma(c, k); }, /** @type {[string, number | undefined]} */ ([cual, n]));

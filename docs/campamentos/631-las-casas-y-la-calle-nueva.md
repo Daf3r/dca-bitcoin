@@ -26,6 +26,7 @@ Lote 18, idea 56. Cada etapa de 1.25M a 10M, las que la app ya celebra, trae un 
   hora de verdad, la cruz verde de la clínica, el maniquí de la costurera, el taller abierto con su banco y sus tablas, la antena de la radio, y el portón del cuartel con el camioncito asomado.
 - **Las que ya están terminadas se juntan en una sola malla**; por eso el pueblo lleno pesa casi lo mismo que el de hoy.
 - **De noche** se encienden sus ventanas y sus faroles con las del resto del pueblo.
+- **Mientras la calle está en obra**, cada farol está entero y apagado (`barrio.js: poste`). Antes era un palo solo, y de cerca, en la tele, parecía roto.
 - **En Navidad** (`barrio-navidad.js`): tiras de luces en los aleros, una corona en cada puerta, una tira de farol a farol y el árbol de los años encendido. En la relojería la tira va en la viga: en el alero tapaba el reloj.
 - **Con el dibujo (sin 3D) no hay calle nueva**: nada nuevo se dibuja en SVG.
 

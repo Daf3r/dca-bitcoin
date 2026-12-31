@@ -1295,7 +1295,7 @@ export async function montar(lienzo, op) {
     get neblina() { return tiempo.hoy.neblina; }, get llueve() { return tiempo.hoy.lluvia; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
-    casa: () => portada(), get reloj() { return reloj; }, faroles: linternas, marcas: ETAPAS,
+    casa: () => portada(), get reloj() { return reloj; }, get farolero() { return faroles.fuera; }, faroles: linternas, marcas: ETAPAS,
     /** Alzando la mirada: la montaña entera y, encima, el cielo. */
     cielo() { const q = portada(); q.o.y += 21; return q; },
     /** Algo le pasa por delante a «Tú»: lo saluda y brinca. */
@@ -1841,7 +1841,7 @@ export async function montar(lienzo, op) {
     nev.mueve(reloj, frio.nevada, COPOS ? frio.nieva : 0, Boolean(her.activo || alla.abajo || cieloAbierto.abajo || ronda.hay || dia.meta || (dia.navidad && dia.cohetes)));
     vah.mueve(reloj, frio.frio, frio.nevada > 0.6 ? 1 : 0);
     U.uManto.value += Math.max(-dt / 5, Math.min(dt / 5, (reloj < hastaManto ? elManto : 0) - U.uManto.value));
-    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)), prendidos: mom?.prende ?? esperan(dia) });
+    faroles.mueve(dt, reloj, inv.luces, { deUna: FOTO || !cuadro || reposo.matches, puede: !mom?.deCamino && !EN_GRANDE.has(momentoDe(dia)) && !tiempo.hoy.lluvia, avisa: op.alFarolero, animales: Object.values(vis.mascotas(reloj)), prendidos: mom?.prende ?? esperan(dia), aguarda: cual === 'acto' && mirones?.este?.id === 'toma:cancion' });
     // (533) Con el pueblo a oscuras sale la Vía Láctea; al volver la luz se va despacio.
     const via = Math.max(inv.luces?.apagon ? 1 : 0, escena?.via ?? 0) * U.uNoche.value * (1 - tiempo.hoy.gris);
     UC.uVia.value = deGolpe || escena?.via !== undefined ? via : UC.uVia.value + tope(via - UC.uVia.value, -dt / 5, dt / 5);

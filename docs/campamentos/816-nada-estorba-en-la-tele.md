@@ -56,6 +56,8 @@ Con eso, `por-donde.js` mira los doce segundos que vienen desde treinta y dos la
 - **La fuente también tapa** (`tapado.js`): la pila y, encima, los chorros. A quien estaba detrás solo se le veía la cabeza.
 - **De una mirada a la siguiente se pide ver a los que salen en las dos** (`tomas.js`). Se pedía a todos desde antes de abrirse, la cámara se iba de lado para lograrlo y la canción acababa mirando nucas.
 - Si el primero que llega queda lejos, con la fuente en medio, se mira de cerca al que el músico tiene al lado, y a los dos juntos.
+- **El farolero hace su ronda entera o no empieza.** Pasaba por delante del músico y le tapaba la cara más de un segundo, según cuánto tardara en abrir la tele. Con él de ronda la canción espera a la siguiente (`tomas-guion.js`), y con la canción empezada espera él (`luces.js: mueve`, `aguarda`).
+- **La gente también tapa.** Al escoger desde dónde se mira se cuenta a quién le quedaría alguien delante de la cara (`actos.js: tapan`), en cada mirada y de una a la siguiente. Si la siguiente se ve mal, la cámara pasa a la otra (`salta`).
 
 ## 4. El cartero con su carta y el letrero
 Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí. Por eso cuenta como una pared más (`letrero-tele.js: dePie`, `tapado.js: tabla`).
@@ -66,6 +68,9 @@ Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí.
 
 ## 5. El atardecer de las seis
 A las 18:01 el sol baja y se encienden los faroles en un cuarto de minuto; después la tarde vuelve despacio. Con el valle en 3D se mueve **solo la luz** (`montar.js: ocaso`, `tele-3d.js: atardece`). Antes corría la hora entera, y la plaza cambiaba de escena a la mitad de lo que se estaba viendo. Empieza solo en la portada, y una compra lo corta.
+
+## 6. Cuando llega el recuerdo
+En el reino, abajo, una torre tapaba a «Tú» y al más chico mientras llegaban. La vuelta que da la cámara a su alrededor se escoge ahora entre once, también con los que vienen caminando (`recuerdo-sitios.js: daVuelta`), y si alguien queda pegado a una orilla se voltea o se abre un poco (`conAire`).
 
 ## Lo que muerde
 - Lo que se hace de a poquitos (`tapado.js: aRatos`) va en el cuadro del valle, con `v.alCuadro`. Con su propio `requestAnimationFrame` se pintaba dos veces.

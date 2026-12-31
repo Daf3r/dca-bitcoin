@@ -27,7 +27,7 @@ function caja(cam, [q, a]) {
   return { x, w: (a === MIO ? 4 : 0.4 * a) * m, y0, y1, l, cara: y0 + h * a * 0.52, alta: y0 + h * a, partes: a === MIO ? CONTORNO[2].map(([de, hasta, abajo, arriba]) => [x + de * m, x + hasta * m, y0 + abajo * h, y0 + arriba * h]) : [[x - 0.36 * a * m, x + 0.36 * a * m, y0, y1]] };
 }
 /** Lo que tiene de malo donde cae uno: cortado por el borde o debajo de la cifra, que llega hasta `px`, `py`. */
-const aSolas = (b, [px, py]) => 9 * (max(0, b.x + b.w - 0.88) + max(0, -0.88 - b.x + b.w) + max(0, b.y1 - 0.86) + max(0, -0.86 - b.y0)) + (b.x - b.w < px + 0.05 && b.y1 > py - 0.06 ? 1 + 3 * min(1, (px + 0.05 - b.x + b.w) / b.w) : 0);
+const aSolas = (b, [px, py], orilla = 0.88) => 9 * (max(0, b.x + b.w - orilla) + max(0, -orilla - b.x + b.w) + max(0, b.y1 - 0.86) + max(0, -0.86 - b.y0)) + (b.x - b.w < px + 0.05 && b.y1 > py - 0.06 ? 1 + 3 * min(1, (px + 0.05 - b.x + b.w) / b.w) : 0);
 /** Y lo de dos: que uno le tape la cara al otro es lo peor; el cuerpo, un poco. */
 function deDos(b, e) {
   const [ante, tras] = b.l < e.l ? [b, e] : [e, b], w = tras.w * 0.8, alto = tras.alta - tras.cara;
@@ -58,12 +58,38 @@ function seVe(tapa, p, q, a) {
   for (const [y, l, w] of DONDE) if (tapa.alcanza(p, q.x + (z / n) * l * a, q.y + a * y, q.z - (x / n) * l * a, 0.35 * a)) s += w;
   return min(1, s);
 }
+/** (816) De «Tú», además, los lados: la patita que alza y la vara. Cuántos le tapan, de 0 a 2. */
+const deLado = (tapa, p, q) => { const x = p.x - q.x, z = p.z - q.z, n = hypot(x, z) || 1; return [-0.44, 0.44].filter((l) => !tapa.alcanza(p, q.x + (z / n) * l * MIO, q.y + 0.55 * MIO, q.z - (x / n) * l * MIO, 0.35 * MIO)).length; };
 /** ¿Cabe la cámara ahí? */
 const cabe1 = (tapa, p) => !tapa.ocupa(p.x, p.y, p.z, 2) && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => !tapa.ocupa(p.x + 2 * sin((i * PI) / 4), p.y, p.z + 2 * cos((i * PI) / 4), 1));
-/** Mientras se les mira, la cámara se corre un poco a su alrededor: de aquí a allá. */
-export function orbita({ p, o, medio }) {
+/** Mientras se les mira, la cámara se corre un poco a su alrededor: de aquí a allá. `vuelta`: de qué ángulo a cuál. */
+const VUELTA = [-0.085, 0.07];
+export function orbita({ p, o, medio, vuelta = VUELTA }) {
   const s = Math.sign(p.x - medio.x) || 1, Y = new T.Vector3(0, 1, 0);
-  return [[-0.085 * s, 1.08], [0.07 * s, 0.98]].map(([a, k]) => [p.clone().sub(medio).applyAxisAngle(Y, a).multiplyScalar(k).add(medio), o.clone().applyAxisAngle(Y, a)]);
+  return vuelta.map((a) => [p.clone().sub(medio).applyAxisAngle(Y, a * s).multiplyScalar(1.025 - 0.645 * a).add(medio), o.clone().applyAxisAngle(Y, a * s)]);
+}
+/** (816) La misma toma con algo de aire en las orillas: si alguien quedaba pegado a una, se voltea apenas hacia él o se abre un poco. */
+function conAire(toma, as, todos, tela, cubre) {
+  const Y = new T.Vector3(0, 1, 0);
+  let mejor = null;
+  for (const abre of [1, 1.06, 1.12]) for (const a of [0, 0.02, -0.02, 0.04, -0.04, 0.06, -0.06]) {
+    const q = { ...toma, o: toma.o.clone().applyAxisAngle(Y, a), fov: toma.fov * abre };
+    let nota = 3 * abs(a) + 4 * (abre - 1);
+    for (const [p, d] of orbita(q)) { const cam = enCamara(p, d, q.fov, as), cajas = todos.map((x) => caja(cam, x)); nota += deTela(cam, tela, cajas, cubre); for (const b of cajas) nota += aSolas(b, cubre, 0.78); }
+    if (!mejor || nota < mejor.nota) mejor = { nota, q };
+  }
+  return mejor.q;
+}
+/** (816) La vuelta que se da: la de siempre, o una más corta o al revés si desde sus puntas una torre o un árbol tapa a alguien. `todos`: [sus pies, lo que mide, cuánto cuenta]. */
+function* daVuelta(toma, tapa, todos) {
+  const mal = (a) => { const [[p]] = orbita({ ...toma, vuelta: [a] }); return cabe1(tapa, p) ? todos.reduce((n, [q, h, k = 1]) => n + k * (1 - seVe(tapa, p, q, h)) ** 1.5, 0) : 9; };
+  let mejor = null;
+  for (const [i, v] of [VUELTA, [-0.05, 0.07], [-0.02, 0.07], [0.01, 0.08], [0.085, -0.07], [0.05, -0.07], [0.02, -0.07], [-0.05, 0.02], [0.05, -0.02], [-0.13, -0.04], [0.13, 0.04]].entries()) {
+    yield;
+    const nota = 1.5 * mal(v[0]) + mal(0.6 * v[0] + 0.4 * v[1]) + mal(v[1]) + 0.05 * i;
+    if (!mejor || nota < mejor.nota) mejor = { nota, v };
+  }
+  return mejor.v;
 }
 /** Hacia dónde se busca: primero de frente. */
 const GIROS = [0, ...Array.from({ length: 11 }, (_, i) => [0.13 * (i + 1), -0.13 * (i + 1)]).flat()];
@@ -82,7 +108,7 @@ export function* tomaDeTodos(todos, as, tapa, tela = null, cubre = [-0.22, 0.42]
       if (mejor && gusto > mejor.nota) continue;
       if (!cabe1(tapa, p)) continue;
       let fijo = gusto;
-      for (const [q, a] of todos) { fijo += (a === MIO ? 6 : 6 * suyos) * (1 - seVe(tapa, p, q, a)) ** 1.5; if (mejor && fijo > mejor.nota) break; }
+      for (const [q, a] of todos) { fijo += (a === MIO ? 6 : 6 * suyos) * (1 - seVe(tapa, p, q, a)) ** 1.5 + (a === MIO ? 0.9 * deLado(tapa, p, q) : 0); if (mejor && fijo > mejor.nota) break; }
       if (mejor && fijo > mejor.nota) continue;
       for (const lado of parado ? [0] : [0.1, 0.22, 0.34]) for (const baja of parado ? [0.3] : [0.05, 0.18, 0.3]) {
         const d = hacia(p, medio), g = atan2(d.x, d.z) + atan(lado * t * as), c = Math.asin(d.y) + atan(baja * t), o = new T.Vector3(sin(g) * cos(c), sin(c), cos(g) * cos(c));
@@ -163,5 +189,8 @@ export function* acomoda(s, as, tapa, tela, cubre = [-0.22, 0.42], vecinos = [])
     en = gana;
     toma = yield* tomaDeTodos(todos(), as, tapa, tela, cubre);
   }
+// También mientras llegan caminando: «Tú» y los que vienen con él.
+  toma.vuelta = yield* daVuelta(toma, tapa, [...todos(), ...[0.6, 0.3].map((k) => [enLargo(max(0.4, s - ANDA * k)).p, MIO, 0.4]), ...quienes.filter((q) => en[q].m < s).flatMap((q) => [1, 2, 3].map((i) => [en[q].via[i], MIDE[q], 0.4]))]);
+  if (as >= 1.2) toma = conAire(toma, as, todos(), tela, cubre);
   return { en, toma, todos: todos() };
 }

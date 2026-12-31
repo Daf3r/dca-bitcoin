@@ -100,8 +100,8 @@ export function luces(osos, estorbos = () => []) {
     fijas() { FIJAS.forEach((l, i) => l.copy(LAMPARAS[6 + i])); },
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
-    /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null } = {}) {
+    /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. `aguarda`: la tele cuenta algo en la plaza, y él sale cuando acabe. */
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null, aguarda = false } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
       // También hay que ponerlas al saltar al último cuadro de la vuelta de la corriente.
@@ -116,7 +116,7 @@ export function luces(osos, estorbos = () => []) {
       if (m.ronda !== undefined && !va) { quien ??= osos.suma('farolero', { alto: 3.2 }); va = traza(); }
       if (m.ronda !== undefined) t = m.ronda;
       else if (va && (!puede || deUna)) { va = null; quien.obj.visible = false; hecha = true; avisa?.(false); }
-      else if (!va && m.sale && puede && !deUna && !hecha) {
+      else if (!va && m.sale && puede && !deUna && !hecha && !aguarda) {
         if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
           va = traza();

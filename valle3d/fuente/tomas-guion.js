@@ -76,7 +76,7 @@ export const GUION = {
   /** La canción de la plaza: las patitas en las cuerdas, y quienes la oyen, que se acercan caminando, se mecen con ella y al final vuelven a lo suyo. En cada mapa se entra distinto. */
   cancion({ gente, hermanos, manos, v, tapa, visitas }) {
     const q = gente.find((w) => w.s.toca && !hermanos.has(w.s) && w.anda < 0.1);
-    if (!q) return null;
+    if (!q || v.farolero) return null; // (816) con el farolero de ronda no: cruza la plaza entera, y pasaría por delante o pegado a la cámara
     const vienen = seAcercan(q, { gente, hermanos, tapa, visitas }), cerca = gente.filter((w) => w !== q && !hermanos.has(w.s) && !vienen.some((k) => k.s === w.s) && w.s.anda1 && hypot(w.x - q.x, w.z - q.z) < 7 && w.anda < 0.05);
     if (vienen.length + cerca.length < 1) return null;
     // De los que oyen se mira de cerca al primero que llega; si se queda lejos (la fuente en medio), al que tiene más al lado, y a los dos juntos: con el otro, él se quedaba fuera del cuadro. (816)
@@ -84,7 +84,7 @@ export const GUION = {
     const de0 = v.reloj, viene = (/** @type {number} */ t) => vienen.flatMap((k) => { const p = visitas.donde(k.s, de0 + VUELO + t); return p ? [{ ...k, ...p }] : []; });
     const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], de1 = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z), junto = de1(oyen[0]) < 5, o = junto ? oyen[0] : oyen.reduce((n, w) => (de1(w) < de1(n) ? w : n)), g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
     const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, pared: true, detalle: [q] });
-    const oye = (/** @type {number} */ t) => (junto ? { t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q] } : { t, a: quieto(o, 0.66), alto: 5, giro: g - 0.35 * sign((o.x - q.x) * cos(g) - (o.z - q.z) * sin(g)), alza: 0.06, ve: [o, q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen] });
+    const oye = (/** @type {number} */ t) => (junto ? { t, salta: true, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q] } : { t, salta: true, a: quieto(o, 0.66), alto: 5, giro: g - 0.35 * sign((o.x - q.x) * cos(g) - (o.z - q.z) * sin(g)), alza: 0.06, ve: [o, q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen] });
     return {
       dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan, viene,
       cada(t) {

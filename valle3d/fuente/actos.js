@@ -224,6 +224,8 @@ export function actos(v) {
     }
     return mal;
   }
+  /** (816) A cuántos de `ve` les queda alguien de `todos` delante de la cara. */
+  const tapan = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ ve, /** @type {any[]} */ todos) => ve.reduce((n, w) => { const q = enPantalla(F, as, w); return n + max(0, ...todos.filter((x) => x.s !== w.s).map((x) => delante(F, as, x, q))); }, 0);
   /** Lo que tiene de malo un plano: caras tapadas y cuerpos partidos por el borde. */
   function nota(/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ g, todos = gente) {
     let mal = delLetrero(F, as);
@@ -396,7 +398,7 @@ export function actos(v) {
         const sigue = Object.create(va, { pose: { value: (/** @type {number} */ t, /** @type {number} */ dt, /** @type {number} */ u) => { g.cada?.(0, dt); return va.pose(t, dt, u); } } });
         return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura, aparte: true, ras: true, en: () => 0 };
       }
-      const via = await aRatos(compone(v, { tapa, nota, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), v);
+      const via = await aRatos(compone(v, { tapa, nota, tapan, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), v);
       tomada = [[cual, via?.mal ?? Infinity, via?.claves.map((/** @type {any} */ k) => [k.mal, k.viaje ?? 0].map((x) => +x.toFixed(1)).join(' + '))]];
       if (!via || via.mal > 4) { visitas.suelta(); return null; }
       const sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: (/** @type {any} */ a, /** @type {any} */ b) => (c.get(a) ?? '') === (c.get(b) ?? ''), globo }, via.claves, { dura: g.dura, cada: g.cada, con: g.sigue });
