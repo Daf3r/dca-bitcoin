@@ -27,6 +27,7 @@ try {
   await p.evaluate(async () => { const w = /** @type {any} */ (window); w.__tele = (await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/tresd.js')) ?? '')).tele; });
   const enCasa = () => p.evaluate(() => /** @type {any} */ (window).__tele.ir('portada', 0.01));
   const mal = [];
+  let aire = '';
   // Lo que cuesta mirarlo: se hace una vez por ventana, y no se tiene que notar.
   const cuesta = await p.evaluate(() => { const t = performance.now(); /** @type {any} */ (window).__valle.tele.cielo(60, 90, 400, 120); return Math.round(performance.now() - t); });
   for (const [width, height, donde] of VENTANAS) {
@@ -45,15 +46,17 @@ try {
     }
     if (height > width && !letras.some((l) => l.que === 'tv-turno')) mal.push(`${que}: de pie cabe el tercer renglón`);
     if (donde !== 'prado') continue;
-    const { caja, tapa } = await p.evaluate(() => {
+    const { cajas, tapa } = await p.evaluate(() => {
       const v = /** @type {any} */ (window).__valle, c = v.tele.caja, fuera = (/** @type {any} */ q) => { const a = v.tele.enPantalla(q.x - q.alto * 0.36, q.y, q.z), z = v.tele.enPantalla(q.x + q.alto * 0.36, q.y + q.alto, q.z); return (Math.max(0, Math.min(z[0], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[1], c[3]) - Math.max(z[1], c[1]))) / ((z[0] - a[0]) * (a[1] - z[1])); };
       v.tele.actos();
       v.tele.mirones.mira();
-      return { caja: [c[0] / innerWidth, c[1] / innerHeight, c[2] / innerWidth, c[3] / innerHeight], tapa: v.tele.mirones.gente.filter((/** @type {any} */ q) => q.x > -14 && q.z > 90 && q.z < v.tele.letrero.en.z && q.anda < 0.25).map((/** @type {any} */ q) => [q.quien, +fuera(q).toFixed(2)]).filter((/** @type {any[]} */ q) => q[1] > 0.12) };
+      return { cajas: ['a', 'b', 'c'].map((k) => /** @type {[string, number[]]} */ ([k, v.tele.orillas(k).map((/** @type {number} */ q, /** @type {number} */ i) => q / (i % 2 ? innerHeight : innerWidth))])), tapa: v.tele.mirones.gente.filter((/** @type {any} */ q) => q.x > -14 && q.z > 90 && q.z < v.tele.letrero.en.z && q.anda < 0.25).map((/** @type {any} */ q) => [q.quien, +fuera(q).toFixed(2)]).filter((/** @type {any[]} */ q) => q[1] > 0.12) };
     });
     // A quien va de paso lo tapa un momento, y ya: cuenta quien está ahí.
-    // Con el farolito a la izquierda; de la tabla de abajo a los pies van unos centímetros de poste y de pasto.
-    if (caja[0] < 0.03 || caja[2] > 0.97 || caja[3] > 0.985) mal.push(`${que}: el letrero se sale (${caja.map((x) => x.toFixed(3))})`);
+    // Con el farolito a la izquierda; de la tabla de abajo a los pies van unos centímetros de poste y de pasto. (859) En lo peor del vaivén: la cámara se mece en ciclos de casi un minuto, y en un solo instante a veces cabía y a veces no.
+    // Y en los tres claros donde se puede plantar, no solo en el de hoy.
+    for (const [k, caja] of cajas) if (caja[0] < 0.03 || caja[2] > 0.97 || caja[3] > 0.985) mal.push(`${que}: en el claro ${k}, el letrero se sale (${caja.map((x) => x.toFixed(3))})`);
+    if (width === 800) aire = cajas.map(([k, caja]) => `${k} ${((0.985 - caja[3]) * 100).toFixed(2)} %`).join(', ');
     if (tapa.length) mal.push(`${que}: el letrero tapa a ${tapa.join(' y a ')}`);
   }
   // De paseo: ni una letra en ningún cuadro; y el saldo, para quien lo oye, sigue ahí.
@@ -96,5 +99,5 @@ try {
   const aqui = await p.evaluate(() => /** @type {any} */ (window).__valle.tele.letrero.en.claro);
   assert.equal(await conAlguien(aqui), aqui, `${mundo}: a la vista, el letrero no se muda aunque alguien llegue`);
   assert.deepEqual(mal, []);
-  console.log(`OK 816 · ${mundo}: en la tele nada estorba: ${VENTANAS.length} ventanas con el cielo limpio, y el paseo sin una letra encima (mirarlo tarda ${cuesta} ms)`);
+  console.log(`OK 816 · ${mundo}: en la tele nada estorba: ${VENTANAS.length} ventanas con el cielo limpio, y el paseo sin una letra encima (mirarlo tarda ${cuesta} ms). A 800×450, al letrero le sobra abajo, en cada claro: ${aire}`);
 } finally { await cerrar(); s.parar(); await b.close(); }

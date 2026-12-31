@@ -17,12 +17,14 @@ Se unió con la tele en vivo (800 a 816). Lo que hacía falta aquí:
 | Las ventanas redondas también se abren: cortina, luz y la sombra de quien vive ahí. Eran las únicas que no | `ventanas-vivas.js`, `casas.js: ojo` |
 | **Cada ventana redonda se enciende entera.** Algunas salían mitad amarillas y mitad verdes | `tortuga/luz-propia.js: pareja` |
 | Sus cuatro noches de fiesta tienen nombre corto en el cielo | `director-tele.js: CORTO` |
-| El letrero del prado, en su otro claro, cabe entero en una ventana de 800 × 450: la arena sube 15 cm al pie de su último poste | `tortuga/suelo-suyo.js: alCosta` |
+| El letrero del prado, en su otro claro, cabe entero en una ventana de 800 × 450: ahí la arena sube a 1.02 m, como en los otros mapas, con una duna baja al pie de su último poste | `tortuga/suelo-suyo.js: alCosta`, `alPoste` |
 
 ![Las tomas de la tele en la tortuga](../pulido-visual/mapa-tortuga/mas-pro/41-las-tomas-de-la-tele.jpg)
 
 ## Lo que se encontró
 **Las tortugas que anidan dejaban algo en memoria cada vez que volvían.** Cada visita hacía su malla de nuevo, y la versión de lejos de la anterior se quedaba en la tarjeta. En un día no se nota; con la tele abierta una semana, sí. Ahora se guarda la misma tortuga y vuelve a salir (`anidan.js: enCarne`). Lo encontró `tele_no_crece` con `MUNDO=tortuga`.
+
+**El letrero se salía por un pelo, y solo a ratos.** La cámara de la portada se mece hasta 90 cm a los lados y 25 de alto, en ciclos de casi un minuto, y el pie del letrero sube y baja con ella. `cielo_tele` lo miraba en un solo instante: unas veces cabía y otras no. Ahora lo mide en lo peor del vaivén y en los tres claros donde se puede plantar (`montar.js: orillas`). En el otro claro de la tortuga la arena subió unos 25 cm ([antes y ahora](../pulido-visual/mapa-tortuga/mas-pro/43-el-pie-del-letrero.jpg)). A 800 × 450, y con el tope en 98.5 % del alto, al claro más justo le sobra 0.57 % en la tortuga, 0.53 % en el valle y el reino, y 2.59 % en el remendado.
 
 **Al bajar del 69 % al 64 %, «Tú» parecía brincar.** Junto al mirador de la perla se hace metro y medio a un lado para que se le vea, y lo hacía en tres metros de camino. Ahora empieza cinco metros antes, siempre sobre el descanso (`suelo-suyo.js: seAparta`). Lo encontró `subida_3d`, que ya mira los cuatro mapas.
 

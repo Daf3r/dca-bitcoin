@@ -101,6 +101,8 @@ import { ALCANCE_MAQUETA, maqueta, mirada } from './maqueta.js';
 import { orilla, X0, Z0 } from './orilla.js';
 
 const reposo = matchMedia('(prefers-reduced-motion: reduce)');
+/** Lo que se mece la cámara, a lo ancho y a lo alto, en metros: así el volumen se nota sin tocar nada. */
+const MECE = [0.9, 0.25];
 /** (816) Dónde se vio por última vez el letrero de la tele: lo hereda el valle que sigue, cuando la montaña crece. */
 const LETRERO = { claro: '', talla: 1, visto: -Infinity };
 
@@ -1533,7 +1535,7 @@ export async function montar(lienzo, op) {
     const m = reposo.matches ? 0 : 1, a = 1 - Math.exp(-dt * 3.2);
     suave.lerp(raton, a);
     // Un vaivén mínimo, para que el volumen se note sin tocar nada.
-    const vx = (suave.x * 5.2 + Math.sin(reloj * 0.16) * 0.9) * pose.aire * m, vy = (-suave.y * 1.7 + Math.sin(reloj * 0.11) * 0.25) * pose.aire * m;
+    const vx = (suave.x * 5.2 + Math.sin(reloj * 0.16) * MECE[0]) * pose.aire * m, vy = (-suave.y * 1.7 + Math.sin(reloj * 0.11) * MECE[1]) * pose.aire * m;
     cam.position.set(pose.p.x + vx, Math.max(pose.p.y + vy, altura(pose.p.x + vx, pose.p.z) + (pose.pisa ?? 1.5)), pose.p.z);
     if (cam.fov !== pose.fov || cam.near !== (pose.cerca ?? 4)) {
       cam.fov = pose.fov;
@@ -1576,14 +1578,14 @@ export async function montar(lienzo, op) {
   }
   /** [punto del mundo, metros a la derecha de la pantalla, metros hacia arriba] */
   const ANCLAS = { c100k: [rellanos.cabana, ...ROTULOS.c100k], c1M: [rellanos.torre, ...ROTULOS.c1M], cima: [rellanos.cumbre, ...ROTULOS.cima], tu: [null, 3.7, 3.1], b100k: [rellanos.cabana, 1.2, 2.4], b1M: [rellanos.torre, ...ROTULOS.b1M], bcima: [rellanos.cumbre, 0, 3], sobre: [rellanos.cumbre, 0, 11], punto: [null, 0, 0] };
-  const enPantalla = (p, dx = 0, dy = 0) => {
-    v3.copy(p).addScaledVector(lado.setFromMatrixColumn(cam.matrixWorld, 0), dx);
+  const enPantalla = (p, dx = 0, dy = 0, c = cam) => {
+    v3.copy(p).addScaledVector(lado.setFromMatrixColumn(c.matrixWorld, 0), dx);
     v3.y += dy;
-    v3.project(cam);
+    v3.project(c);
     return [(v3.x * 0.5 + 0.5) * an, (0.5 - v3.y * 0.5) * al];
   };
-  /** (816) La cámara de la portada, aunque ahora esté en otro lado. */
-  const camDeCasa = () => { const c = cam.clone(), v = portada(); c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.copy(v.p); c.lookAt(v.o); c.updateMatrixWorld(); return c; };
+  /** (816) La cámara de la portada, aunque ahora esté en otro lado; y corrida `vx` y `vy` metros, como al mecerse. */
+  const camDeCasa = (vx = 0, vy = 0) => { const c = cam.clone(), v = portada(); c.fov = v.fov; c.setViewOffset(an, al - pie, 0, 0, an, al); c.updateProjectionMatrix(); c.position.set(v.p.x + vx, v.p.y + vy, v.p.z); c.lookAt(v.o); c.updateMatrixWorld(); return c; };
   /** En qué claro está el letrero, cuándo se mudó, y cuánto se queda ahí por lo menos, en segundos. */
   const SE_QUEDA = 1200;
   let elClaro = '', mudo = -Infinity, nace = performance.now();
@@ -2155,6 +2157,12 @@ export async function montar(lienzo, op) {
       get cartero() { return tv.cartero; },
       /** Dónde queda el letrero en la pantalla: [izquierda, arriba, derecha, abajo], o null si no está. */
       get caja() { const c = tv.letrero?.en && tv.letrero.caja(), a = c && enPantalla(c[0]), b = c && enPantalla(c[1]); return c ? [a[0], b[1], b[0], a[1]] : null; },
+      /** (859) Lo mismo en la portada, plantado en ese claro y en lo peor del vaivén: hasta dónde llega de cada lado mientras la cámara se mece. Un solo instante no lo dice. */
+      orillas(/** @type {string} */ claro) {
+        const c = tv.letrero.caja(claro);
+        const l = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => { const k = camDeCasa(i * MECE[0], j * MECE[1]), a = enPantalla(c[0], 0, 0, k), b = enPantalla(c[1], 0, 0, k); return [a[0], b[1], b[0], a[1]]; }));
+        return [0, 1, 2, 3].map((q) => Math[q < 2 ? 'min' : 'max'](...l.map((r) => r[q])));
+      },
       /** Va en esos segundos hasta donde «Tú» estará con esa altitud, y dice dónde queda la cifra: de qué lado está él y si detrás hay cielo limpio. */
       aTu(seg, a = altitud) { tv.meta = a; ve('compra', 1, seg); return tv.donde; },
       /** Lo que lleva hecho del vuelo, de 0 a 1. */
