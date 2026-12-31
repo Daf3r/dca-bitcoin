@@ -115,6 +115,22 @@ try{
       assert.equal(await p.locator('article').count(),0);
       assert.ok(await p.isHidden('#salida'));
     }
+    // (922) El valle en 3D: el mapa, lo que cuesta cada cuadro y la tele. Lo que un navegador no sabe decir sale sin muestra.
+    const enTresD=(ms,mapa='reino')=>control(300).replace('SVG al empezar','Valle en 3D, calidad 4 de 4 al empezar · Valle en 3D, calidad 4 de 4 al terminar').replace('50 ms 0','50 ms 0 · valle 0 · resto 0').replace('Reposo 60','Reposo 240')+
+      `\nMapa ${mapa} · procesador ${ms} ms · tarjeta 3.4 ms (cuadro 2.1, agua 0.8, sombras 0.5)\nTele quieta 140 fps · de viaje 104 fps · peor cuadro 22 ms · pausas 0 · procesador ${ms+1} ms · tarjeta sin muestra`;
+    await p.selectOption('#tipo',{index:0});
+    await comparar([5.1,4.9,5.3].map(n=>enTresD(n)).join('\n'),[4,4.2,4.1].map(n=>enTresD(n)).join('\n'));
+    assert.ok(await p.isEnabled('#exportar'),await p.innerText('#estado'));
+    assert.match(await p.innerText('#info'),/calidad 4 de 4.*mapa reino/);
+    const dice=async t=>p.locator('article').filter({hasText:t}).locator('.numero').allTextContents();
+    assert.deepEqual([await dice('Procesador, por cuadro'),await dice('La tele, de viaje')],[['5.1 ms','4.1 ms'],['104 fps','104 fps']]);
+    const baja=p.waitForEvent('download');
+    await p.click('#exportar');
+    assert.match(await readFile(await (await baja).path(),'utf8'),/"Valle en 3D, calidad 4 de 4"/);
+    for(const otro of [enTresD(4,'valle'),enTresD(4)+'\nMapa reino',enTresD(4).replace('Tele quieta','Tele')]){
+      await comparar(enTresD(5.1),otro);
+      assert.ok(await p.isDisabled('#exportar'),otro);
+    }
     await p.click('#limpiar');
     assert.equal(await p.inputValue('#in-a'),'');
     assert.equal(await p.inputValue('#in-b'),'');
