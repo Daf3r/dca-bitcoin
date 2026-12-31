@@ -127,14 +127,17 @@ try {
   assert.equal(pesa, statSync(`${raiz}/app/static/${MAPA}/foto-espera-dia.webp`).size, 'la foto es la de su mapa');
 
   // ── «Tú» sube con el saldo ──
-  const altura = /** @type {Record<string, number>} */ ({});
+  const altura = /** @type {Record<string, number>} */ ({}), avance = /** @type {Record<string, number>} */ ({});
   for (const que of ['vacio', 'anio', 'mil']) {
     const q = await abre(await libro(que), { width: 1920, height: 1080, hora: 11, efectos: 'esenciales' }).catch((e) => { throw new Error(`${que}: ${e.message}`); });
-    altura[que] = (await mira(q.p)).tu.pie;
+    ({ pie: altura[que], cx: avance[que] } = (await mira(q.p)).tu);
     await q.foto(`fija-${que}`);
     await q.cerrar();
   }
-  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 50 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+  // (903) En las islas el último tramo cruza la cubierta del barco: sube poco y avanza mucho.
+  const cubierta = MAPA === 'islas';
+  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + (cubierta ? 25 : 50) && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+  if (cubierta) assert.ok(avance.mil > avance.anio + 200, `por la cubierta, avanza ${JSON.stringify(avance)}`);
 
   // ── La tele: ni el saldo ni lo que se turna tocan el camino, a «Tú» o un rótulo ──
   for (const [width, height] of [[1920, 1080], [1366, 768]]) {
