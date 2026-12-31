@@ -57,6 +57,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
 - `plaza_de_los_cinco`, nueva: la app compilada, en los dos mapas; el Viernes Santo y en el reino no se pide.
+- Lo que tarda un cuadro contra main (con el 920 ya dentro), pintando por software: la tortuga, −4 % a las 11:00 y +1 % a las 14:27; el valle, +5 % a las 11:00 y +4 % a las 16:16. El procesador solo, igual: 11.4 ms contra 12.1, con más diferencia entre una vuelta y otra que entre las dos ramas.
 - `cuentas_del_valle` (920) mira ahora también la tina y el arrullo: con el motor que no repite cuentas, nada de la plaza se queda congelado.
 - `plaza_viva`, `calle_panaderia`, `dia_de_los_cinco`, `otras_rondas` y las demás que tocan la plaza.
 
