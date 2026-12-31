@@ -14,5 +14,5 @@ export const CANCION = 'plaza';
 export const LUNA = [97, 8, 20];
 /** «Detrás de las ventanas»: la de quien lee, las dos por donde pasa quien viene del horno y la de quien apaga. Se empieza por la derecha: por la izquierda la cámara cruza la copa del amate, y a la otra ventana de esa casa se llega por en medio de un árbol. */
 export const NOCHE = [[-31.2, 3.15, 68.3], [-46.4, 3.4, 68.9], [-42.9, 3.4, 68.7], [-35.5, 3.36, 66.5]];
-/** «Buenas noches»: la ventana que se cierra a la vista, una de atrás (a las de la plaza les quedan delante la rockola, un farol o el horno), y el escaparate de la librería, que se apaga el último. */
-export const DUERME = { de: [-46.4, 3.4, 68.9], libreria: [-18.4, 3.9, 93.2] };
+/** «Buenas noches»: la ventana que se cierra a la vista, junto a la librería (a la otra de esa casa se llegaba por dentro de un techo, y desde las de atrás se vuelve por un toldo), y el escaparate, que se apaga el último. */
+export const DUERME = { de: [-24.2, 2.06, 93.73], libreria: [-18.4, 3.9, 93.2] };
