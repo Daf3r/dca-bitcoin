@@ -1,7 +1,7 @@
 // (816) Nada estorba en la tele. En la portada, lo que se lee arriba tiene detrás solo cielo: ni un castillo, ni una isla, ni un monte, en ventanas de todas las formas; y desde 740 px de ancho, acostada,
 // lo demás lo dice el letrero del prado, que no se sale de lo que ninguna tele recorta ni les tapa las patas a los que andan por ahí. Mientras la cámara pasea no hay ni una letra encima; al volver, el saldo
 // ya está a plena vista antes de que la cámara se pare. Y quien lo oye con lector de pantalla lo tiene siempre. Con el valle de verdad, sin pintar un píxel.
-//   node tests/cielo_tele.mjs        · MUNDO=reino o MUNDO=remiendo
+//   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo o tortuga
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
@@ -86,6 +86,8 @@ try {
   }, donde);
   const lejosDe = [await conAlguien('b'), await conAlguien('a')];
   assert.deepEqual(lejosDe, ['a', 'b'], `${mundo}: con la cámara lejos, el letrero se va al claro libre`);
+  // Se mudó dos veces a espaldas de la tele: aquí se le dice al letrero, como hace ella al pintar (tv-letrero.js: planta). Si no, unas veces llegaba antes la cámara.
+  await p.evaluate(() => { const v = /** @type {any} */ (window).__valle; v.tele.letrero.ve(v.tele.claro); });
   const vuelta = /** @type {any[]} */ (await viaje('portada')), llega = vuelta.find((q) => q.saldo > 0.95);
   if (!(llega?.va < 1)) mal.push(`${mundo}: al volver, el saldo está a plena vista antes de que la cámara se pare`);
   if (vuelta.some((q) => q.falta > 1.6 && q.letras.length)) mal.push(`${mundo}: al volver, el saldo no sale antes de que se vea el cielo`);

@@ -100,7 +100,7 @@ async function corre(mapa) {
       con = sirve({ ...caso, prueba: true });
     if (mapa === 'remiendo') {
       assert.ok(con.llegan.has('hechicero') && con.llegan.has('martillo'));
-    } else if (diez && !sin && largo > 6) {
+    } else if (diez && !sin && largo > 6 && mapa !== 'tortuga') {
       assert.ok(con.llegan.has('reina') && con.llegan.has('heraldo') && con.llegan.has('juglar'), `${clase} sin la comitiva`);
     } else assert.equal(con.llegan.size, 0, 'llegaron invitados sin comitiva');
     if (largo > 6) assert.ok(con.cohetes, `${clase} sin cohetes`);
@@ -129,4 +129,4 @@ async function corre(mapa) {
   }
   console.log('OK cocina, con y sin fiesta en', cuadros, 'cuadros');
 }
-for (const mapa of ['reino', '', 'remiendo']) await corre(mapa);
+for (const mapa of ['reino', '', 'remiendo', 'tortuga']) await corre(mapa);

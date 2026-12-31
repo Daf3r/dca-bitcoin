@@ -19,7 +19,7 @@ const despues = { name: 'despues', setup(/** @type {any} */ b) {
 } };
 const casa = await mkdtemp(join(tmpdir(), 'trenes-'));
 try {
-  for (const mundo of ['', 'reino', 'remiendo']) {
+  for (const mundo of ['', 'reino', 'remiendo', 'tortuga']) {
     const quien = mundo || 'valle', archivo = join(casa, `${quien}.mjs`);
     const { outputFiles } = await esbuild.build({
       stdin: { contents: "export { tren } from './tren.js'; export * as F from './tren-vestido.js'; export * as T from 'three';", resolveDir: join(valle3d, 'fuente') },

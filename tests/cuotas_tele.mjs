@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO ? [process.env.MUNDO.replace('valle', '')] : ['', 'reino', 'remiendo'], FECHA = process.env.FECHA ?? '2026-11-18';
+const ENTERO = Boolean(process.env.DIA), MUNDOS = process.env.MUNDO ? [process.env.MUNDO.replace('valle', '')] : ['', 'reino', 'remiendo', 'tortuga'], FECHA = process.env.FECHA ?? '2026-11-18';
 delete process.env.MUNDO; // el mapa se pide como lo pide una persona
 /** De qué hora a qué hora, en minutos de tele por tramo. */
 const TRAMOS = process.env.NUEVO ? [] : ENTERO ? Array.from({ length: 19 }, (_, i) => [5 + i, Number(process.env.DIA) > 1 ? Number(process.env.DIA) : 60]) : [[8.05, 21], [10, 21], [15.4, 21]];

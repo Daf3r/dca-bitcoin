@@ -2,7 +2,7 @@
 // Cada una se pone en m (lo quieto) y v (los vidrios), con su frente en z = d / 2, y devuelve su contrato: `puerta` [x, y, z], `alero` [punta, punta] y `de`, desde qué pieza van las siete de la puerta.
 import * as T from 'three';
 import { MAR, manta, palmaDosAguas, tronco, valva } from './piezas-mar.js';
-import { brillo } from './camino.js';
+import { apuntaVentana, brillo } from './camino.js';
 import { mate } from './materiales.js';
 import { hecho, mezcla, mezclaColor as entre, Modelo, paso, semilla } from './util.js';
 
@@ -42,6 +42,7 @@ export function portal(m, x, z, w, h, color, { marco = MAR.cal, hondo = 0.14, y 
 /** Ventana redonda: un aro de concha y su vidrio. `ceja`: un abanico chico encima. */
 export function ojo(m, v, x, y, z, r, { ry = 0, marco = MAR.cal, vidrio = VIDRIO, cruz = true, n = 16, ceja } = {}) {
   los2(m, v, { x, y, z, ry }, () => {
+    apuntaVentana(m.m, r * 2.02, r * 2.02, 0.058, false, true);
     m.torno([[r * 0.98, -0.04], [r * 1.34, -0.04], [r * 1.36, 0.1], [r * 1.2, 0.17], [r * 0.98, 0.09]], marco, { rx: PI / 2, n }); v.pon(new T.CircleGeometry(r * 1.02, n), vidrio, { z: 0.05 });
     if (cruz) m.caja(0.055, r * 2, 0.05, marco, { z: 0.09 }).caja(r * 2, 0.055, 0.05, marco, { z: 0.09 });
     if (ceja) m.en({ y: r * 1.15, z: 0.06, rx: 0.5 }, () => abanico(m, r * 1.25, [ceja, MAR.cal]));

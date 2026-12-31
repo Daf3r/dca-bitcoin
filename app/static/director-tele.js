@@ -118,7 +118,7 @@ function seQueda(p, d, a) {
 }
 
 /** Lo único que se escribe en el paseo: el nombre de una fiesta, en tres palabras o menos. Lo de todos los días no lo lleva, y se entiende con verlo. @type {Record<string, string>} */
-const CORTO = { misa: 'Misa de gallo', retrato: 'La foto familiar', plaza: 'Hay baile', pinata: 'La piñata', cine: 'Hay cine', moneda: 'La moneda', ahuachapan: 'Noche de farolitos', amistad: 'La amistad', inaugura: 'La biblioteca abre', meta: '¡Hay fiesta!', luna: 'Luna llena', villancico: 'Los villancicos', cenareal: 'La Nochebuena' };
-const DIARIO = new Set(['cocina', 'pupusas', 'comal', 'sombreros', 'anden', 'apagon', 'heroe', 'mejenga', 'fogata']);
+const CORTO = { misa: 'Misa de gallo', retrato: 'La foto familiar', plaza: 'Hay baile', pinata: 'La piñata', cine: 'Hay cine', moneda: 'La moneda', ahuachapan: 'Noche de farolitos', amistad: 'La amistad', inaugura: 'La biblioteca abre', meta: '¡Hay fiesta!', luna: 'Luna llena', villancico: 'Los villancicos', cenareal: 'La Nochebuena', cantomar: 'Los cantos', cenamar: 'La Nochebuena', misamar: 'Misa del gallo', docemar: 'Las doce' };
+const DIARIO = new Set(['cocina', 'pupusas', 'comal', 'plancha', 'sombreros', 'anden', 'apagon', 'heroe', 'mejenga', 'fogata']);
 /** @param {string} momento @param {string} titulo el de su cartel (dia-3d.js: MOMENTOS) */
 export const nombreDeFiesta = (momento, titulo) => (FIESTA.has(momento) && !DIARIO.has(momento) ? CORTO[momento] ?? titulo : '');

@@ -1,5 +1,6 @@
 // (844) De día, el vidrio de una ventana devuelve el cielo: más claro arriba, y dos franjas de lado a lado que se corren al pasar. Era un color parejo. Toma el lugar de ../luz-propia.js.
 export const LUZ_PROPIA = {
+  pareja: 'flat ', // (859) a qué hora prende lo dice el centro de la ventana: redondas y a media casilla, una mitad prendía antes que la otra
   cabeza: '',
   color: `
         #ifdef USE_COLOR

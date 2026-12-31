@@ -117,12 +117,12 @@ async function elValle(b) {
   await cerrar();
 }
 
-/** (669) En los tres mapas, «Tú» sube andando: al pasar un campamento, o una puerta del reino, no brinca. */
+/** (669) En los cuatro mapas, «Tú» sube andando: al pasar un campamento, o una puerta del reino, no brinca. */
 async function andando(b) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 900, height: 560, hora: '10' });
   await abrir('/?motor=svg');
   await p.evaluate(sinTarjeta);
-  for (const mapa of ['valle-3d', 'valle-3d-reino', 'valle-3d-remiendo']) {
+  for (const mapa of ['valle-3d', 'valle-3d-reino', 'valle-3d-remiendo', 'valle-3d-tortuga']) {
     const r = await p.evaluate(async (mapa) => {
       const V = await import(`/${mapa}.js`), cuadroDeVerdad = window.requestAnimationFrame, R = []; let ahora = performance.now(), v = null, va = [];
       window.requestAnimationFrame = (f) => setTimeout(() => { ahora += 50; f(ahora); if (v) va.push(v.donde('tu')); }, 0);

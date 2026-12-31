@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { talla } from '../app/static/escuela-3d.js';
 import { carga, medidas } from './medidas_3d.mjs';
 
-for (const mapa of ['valle', 'reino', 'remiendo']) {
+for (const mapa of ['valle', 'reino', 'remiendo', 'tortuga']) {
   const { T, escondite, brincosDe, chubasco, oso, pueblo, asienta, PISO, TARIMA, PUESTOS, TRASERA, FIJOS } = await carga(mapa, `
     export { PISO } from './pueblo.js';
     export { brincosDe, escondite } from './escondite.js';

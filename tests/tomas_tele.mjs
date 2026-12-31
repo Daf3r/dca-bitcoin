@@ -1,6 +1,6 @@
 // (813, 814) Las tomas de la tele, con el valle de verdad y sin pintar un píxel: que cada una se pueda contar en su mapa y a su hora, que la cámara no dé tirones, que ningún cuadro pase de
 // 320 dibujos, que la cámara no se meta en nada ni en nadie (815), que al gato se le vea siempre, y que al acabar, o si entra una compra a la mitad, cada quien vuelva a lo suyo: los que se acercaron a oír, los que madrugaron y el gato.
-//   node tests/tomas_tele.mjs            · MUNDO=reino o MUNDO=remiendo; TOMA=cielo para una sola; PARTE=1/2, la mitad
+//   node tests/tomas_tele.mjs            · MUNDO=reino, remiendo o tortuga; TOMA=cielo para una sola; PARTE=1/2, la mitad
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { roces } from './roces.mjs';
@@ -27,7 +27,7 @@ const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle', s = awa
 /** Cada toma: qué día y a qué hora se prueba, cuál de las suyas, y en qué segundo le entra una compra. @type {[string, string, number, number | undefined, number][]} */
 const TOMAS = [
   ['amanece', '2026-12-14', 5.0834, undefined, 12], ['neblina', '2026-12-11', 6.6, undefined, 20], ['gato', '2026-12-14', 10.2, undefined, 18], ['gato', '2026-12-30', 9.2, undefined, 6], ['gato', '2026-12-15', 17.1, undefined, 40], ['fogata', '2026-11-20', 20.6, undefined, 20],
-  ['cancion', '2026-11-18', mundo === 'reino' ? 18.1 : 10.1, undefined, 24],
+  ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 10.1, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15],
   // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van.

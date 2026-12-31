@@ -49,8 +49,8 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
   const uNocheC = { value: new T.Color(noche).multiplyScalar(fuerza) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC, uCuerda: { value: cuerda } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; ' + (LUZ_PROPIA.pareja ?? '') + 'varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; ${LUZ_PROPIA.pareja ?? ''}varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
         // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
@@ -245,12 +245,12 @@ export function prisma(w, h, d) {
   const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]);
   return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2);
 }
-/** Las ventanas que se han puesto, con su centro, hacia dónde dan, lo que miden, su escala, a cuánto del centro queda el vidrio y si terminan en arco: las de las casas las usa la tele (ventanas-vivas.js). @type {Map<string, { p: T.Vector3, n: T.Vector3, w: number, h: number, e: number, z: number, arco: boolean }>} */
+/** Las ventanas que se han puesto, con su centro, hacia dónde dan, lo que miden, su escala, a cuánto del centro queda el vidrio y si terminan en arco o son redondas: las de las casas las usa la tele (ventanas-vivas.js). @type {Map<string, { p: T.Vector3, n: T.Vector3, w: number, h: number, e: number, z: number, arco: boolean, redonda: boolean }>} */
 export const VENTANAS = new Map();
-/** Apunta una ventana. @param {T.Matrix4} M donde está, con su giro */
-export function apuntaVentana(M, w, h, z = 0.034, arco = false) {
+/** Apunta una ventana. @param {T.Matrix4} M donde está, con su giro @param {boolean} [redonda] */
+export function apuntaVentana(M, w, h, z = 0.034, arco = false, redonda = false) {
   const e = M.getMaxScaleOnAxis(), p = new T.Vector3().setFromMatrixPosition(M);
-  VENTANAS.set(p.toArray().map((q) => q.toFixed(1)).join(), { p, n: new T.Vector3().setFromMatrixColumn(M, 2).normalize(), w: w * e, h: h * e, e, z, arco });
+  VENTANAS.set(p.toArray().map((q) => q.toFixed(1)).join(), { p, n: new T.Vector3().setFromMatrixColumn(M, 2).normalize(), w: w * e, h: h * e, e, z, arco, redonda });
 }
 /** Ventana con marco, cruz y vidrio que se enciende. */
 export function ventana(m, v, x, y, z, w, h, marco, o = {}) {
