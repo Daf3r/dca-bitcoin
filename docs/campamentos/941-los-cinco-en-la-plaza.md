@@ -32,6 +32,8 @@ En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de palma, la
 
 Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (unos 40 KB), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
 
+Cada rato tiene su cartel en la plaza (`dia-3d.js: MOMENTOS`) y en la cumbre (`arriba-3d.js: ANDAN`). Mientras duran, la rockola calla, como con el cartero, el almuerzo y la siesta: sus bailes usan el mismo suelo. En la «foto del día» no salen (`viaje.js: SIN_FOTO`), porque esa hoja no pide el archivo y se verían de pie.
+
 ## De dos en dos, sin partir el grupo
 Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres con Puppy, los demás en otra cosa a la vista. Partir el grupo de verdad pedía un segundo plan de caminos en `tres-plan.js`, `juntos-plan.js` y todo lo que lee en qué rato están (la tele, los carteles, la cámara, el sonido).
 
