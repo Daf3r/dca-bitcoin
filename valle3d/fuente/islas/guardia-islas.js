@@ -101,7 +101,7 @@ export function guardianes() {
   grupo.add(...ellos.map(s => s.obj), monte.grupo);
   const deCasa = [...ellos, ...monte.ellos], punto = new T.Vector3();
   const coloca = porTalla(grupo, deCasa);
-  let proa, anterior, desfase, compra = -99, hoy, fecha;
+  let proa, anterior, desfase, compra = -99, hoy, fecha, llego;
   const visitas = reciben(grupo), cambio = () => { guardia.nuevo = true; };
   const descanso = relevos(grupo, cambio);
   const visita = lecciones(grupo, ellos, cambio, ojo => {
@@ -141,13 +141,17 @@ export function guardianes() {
       guardia.segundo = seg;
       const noche = h < 6 || h >= 18, aviso = seg % 39, ritmo = Math.sin(seg * 7.2);
       const saludo = Math.max(entre(.1, .7, 2.7, 3.5, t - compra), dia.meta ? entre(.2, .9, 3.1, 3.8, seg % 7) : 0);
+      // El archivo se baja después de pintar. Crecen uno tras otro en su
+      // puesto, como en los relevos, en vez de aparecer de golpe.
+      llego = op.deUna || t < llego ? t - 9 : llego ?? t;
+      const entra = op.entra = i => paso(.12 * i, .12 * i + 1.3, t - llego);
       if (monte.mueve(t, op, saludo)) guardia.nuevo = true;
       if (!fecha || hoy !== dia.hoy) {
         hoy = dia.hoy;
         fecha = Math.floor(Date.parse((hoy ?? '2027-01-01') + 'T12:00:00Z') / 864e5);
       }
       const libre = !dia.circense && !dia.meta && !dia.santo && lluvia < .7 && h >= 7.75 && h < 17.5;
-      const ahora = { ojo: op.ojo, seg, noche, aviso, ritmo, saludo, lluvia, t, h, dia: fecha, libre, ratos: dia.hermanos?.ratos };
+      const ahora = { ojo: op.ojo, seg, noche, aviso, ritmo, saludo, lluvia, t, h, dia: fecha, libre, entra, ratos: dia.hermanos?.ratos };
       // El puesto siempre se prepara antes que los hermanos. El mismo oso
       // puede bajarse después, cuando conocemos las patitas de este cuadro.
       guardia.pueblo ??= hay('los-diez')?.encuentros(guardia, proa, { toca, atiende, coloca, cambio, panecillo, recuerdos, LIBRO });
@@ -158,10 +162,10 @@ export function guardianes() {
       proa?.descansa();
       visita.prepara(ahora, vecino);
       let espera = false;
-      for (const s of ellos) {
+      for (const [i, s] of ellos.entries()) {
         if (enTierra(s, ahora)) continue;
         const fuera = lluvia >= .85 && !['santi', 'runa', 'marina'].includes(s.quien);
-        const k = fuera ? 0 : paso(0, 2.5, (h - s.entra) * 3600) * paso(0, 2.5, (s.sale - h) * 3600);
+        const k = fuera ? 0 : entra(i) * paso(0, 2.5, (h - s.entra) * 3600) * paso(0, 2.5, (s.sale - h) * 3600);
         s.k = k;
         s.obj.visible = k > 0;
         if (s.obj.visible) {

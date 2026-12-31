@@ -57,7 +57,7 @@ function espera(s, t, seg) {
   const lee = s.quien === 'dalia', toca = s.quien === 'nilo', abre = .25 + .2 * Math.sin(seg * 8);
   s.obj.position.set(p.x, p.y + (lee ? .035 : 0), p.z);
   s.obj.rotation.set(0, p.ry, 0);
-  s.obj.scale.setScalar(s.alto / 100);
+  s.obj.scale.setScalar(s.k * s.alto / 100);
   s.anima(t, {
     asienta: +lee, patalea: .21 * ve, gira: .14 * Math.sin(t * .7) - .4 * ve,
     baja: (lee ? .32 : .19) * ve, cielo: .15 * hola, mece: (toca ? .44 : .19) * Math.sin(t * (toca ? 3.6 : .8)),
@@ -85,8 +85,8 @@ export function reciben(grupo) {
         cambio();
       }
       if (enTierra(s, ahora)) return s;
-      s.obj.visible = true;
-      s.k = 1;
+      s.k = ahora.entra(2);
+      s.obj.visible = s.k > 0;
       espera(s, t, seg);
       return s;
     },

@@ -57,20 +57,17 @@ function timonel(s, t, { rueda }, { contesta, mira }) {
     manos: [V.vara, ESPERA],
   });
   if (!rueda) return;
-  // Ocho mangos. La izquierda cambia de mango en mitad del recorrido
-  // de la derecha. El pulgar se retira antes de buscar el siguiente.
+  // Cada puño rodea el aro entre dos cabillas. La izquierda cambia de
+  // sitio en mitad del recorrido de la derecha.
   for (let i = 0; i < 2; i++) {
-    const l = i ? 1 : -1, fase = l * a * 4 / PI - .75;
+    const l = i ? 1 : -1, fase = l * a * 4 / PI - .25;
     const u = fase - Math.floor(fase), cambia = paso(.27, .73, u);
-    const r = (.75 + u - cambia) * PI / 4;
-    // La palma cae oblicua sobre la empuñadura. El pulgar se queda
-    // detrás del aro en vez de atravesarlo al volver a agarrar.
-    const p = C.set(l * 1.12 * cos(r), 1.12 * sin(r), -.204 - .264 * sin(PI * cambia)).applyAxisAngle(Z, -a);
+    const r = (.75 + u - cambia) * PI / 4, x = l * cos(r), y = sin(r), k = sin(PI * cambia);
+    const p = C.set(.94 * x, .94 * y, -.3 * k).applyAxisAngle(Z, -a);
     rueda.localToWorld(p);
-    toca(s, i, p, [-l * sin(r), cos(r), 0], [-.531 * l * cos(r), -.531 * sin(r), .847], 1);
+    toca(s, i, p, [.57 * x, .57 * y, .82], [-.82 * x, -.82 * y, .57], 1, 5.6, 5.1);
   }
 }
-
 function cartas(s, t, proa, { c, contesta, mira }) {
   const sigue = entre(1.2, 2.4, 10.4, 11.2, c), n = paso(2.4, 9.4, c), traza = sigue * mira;
   const alza = max(contesta, entre(11.7, 12.4, 15.4, 16.4, c));
@@ -116,8 +113,9 @@ function lectura(s, t, { hoja }, { c, contesta, mira }) {
     const k = s.anima.retira ?? 0;
     C.y += 1.31 * k * (1-k);
     C.z -= l * .211 * sale;
-    const x = .57 + .27 * alza, y = Math.sqrt(1 - x*x);
-    toca(s, i, C, [-.976*l*x, -.98*y+.043*l*x, .199*y+.214*l*x], [.218,.195,.956], 1, 4.12, 12.12);
+    // Las palmas miran al libro, con el pulgar arriba: acostada, la hoja
+    // queda bajo el pulgar. De pie, entre las dos patas.
+    toca(s, i, C, [.2 - .3 * l, -.1 - .25 * alza, .93], [-.93 * l, -.33, .2 * l], 1, 5.2, 9);
   }
 }
 
@@ -131,7 +129,7 @@ function huerto(s, t, proa, { c, contesta, mira }) {
     anda: .36 * anda, zanco: .29 * va, gira: .22 * sin(c * .7), baja: .3 * baja, prepara: .73 * baja,
     ladea: .11 * baja, manos: [capas([V.panza, .88 * baja], [LEVANTA, rie]), capas([POSA, baja])],
   });
-  toca(s, 1, C.set(37, 41.16, 5.66), [.9, -.3, 0], [-.26, -.75, -.43], baja);
+  toca(s, 1, C.set(37, 41.16, 5.66), [.9, -.3, 0], [-.26, -.75, -.43], baja, 3.6);
 }
 
 function ejercicios(s, t, { pesas }, { c, contesta }) {

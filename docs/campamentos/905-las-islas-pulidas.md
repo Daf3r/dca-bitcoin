@@ -17,20 +17,28 @@ Lote 34. El dueño pidió mirar las islas a detalle antes de subirlas. Esto es l
 | Las losas del camino se metían en la rampa del timón | La piedra acaba donde empieza la rampa | `pasarelas.js` |
 | El pozo de nubes, la única parada sin nadie | Quien vende los globos saluda desde el otro lado del pozo | `barriles-y-nubes.js` |
 | Dos mandarinos de la milpa, sobre el camino de la escuela | Detrás de los surcos, fuera del paso | `milpa.js` |
+| La tripulación aparecía de golpe cuando llegaba su archivo | Cada quien crece en su puesto, uno tras otro, en unos dos segundos y medio, como en los relevos | `guardia-islas.js: entra` |
 
 **`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. El valle, el reino, el remendado y la tortuga siguen con la misma ruta.
+
+## Las manos
+Se miraron una por una, de cerca y desde dos lados: el timón, los cabos, el mazo, el catalejo, la lona, las pesas, el mapa, la charola, la guitarra, las tres visitas a la plaza y la canasta de la panadera. En la canaleta no hay nadie. Tres se corrigieron, en `oficios-de-mar.js`, sin cambiar el gesto:
+- **El timón**: el puño quedaba detrás de la cabilla, sin rodear nada. Ahora rodea el aro entre dos cabillas y cambia de sitio con el mismo compás.
+- **El libro**: las palmas miraban hacia afuera, de espaldas a la página. Ahora miran al libro, con el pulgar arriba, y la hoja queda entre las dos cuando se levanta.
+- **La regadera**: la pata descansaba sobre el asa. Ahora la rodea.
 
 ## Lo que pesa
 Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 - **El frasco de la maqueta se baja al abrirla**, junto con el bosque de atrás (`botella.js`, `espalda.js`). En la portada no hacía falta. Si la red falla, la maqueta sale sin él y el frasco se pone cuando llega.
 - **Menos caras** en los tablones de las escalas, la quilla, los islotes, el vidrio del frasco y las argollas.
+- **Los tablones y las bolitas de la maqueta**: un canto redondeado de pocos centímetros lleva un solo corte (44 triángulos en vez de 108), y las bolas pequeñas y las puntas de los cabos, menos gajos. Está en `util.js`; los osos no lo usan. De cerca no se distingue, ni en los diez puestos.
 - **`verde-lejano.js` se queda en el archivo principal**: también aligera los árboles de lejos en la portada. Al sacarlo, la portada subía de 3.4 a 3.6 millones de triángulos.
 
 | | Antes | Ahora | Tope |
 |---|---|---|---|
-| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.5 KB | 120 KB |
-| El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.59 M | 3.6 M de triángulos |
-| Lo que más llamadas pide: el mismo cuadro, en el teléfono | 297 | 291 | 320 |
+| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.2 KB | 120 KB |
+| El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.48 M | 3.6 M de triángulos |
+| Lo que más llamadas pide: el mismo cuadro, en el teléfono acostado | 297 | 291 | 320 |
 
 ## Lo que se miró y no se cambió
 - **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.

@@ -137,7 +137,7 @@ function muestra(s, turno, t, ahora, segundo) {
     return;
   }
   if (u < 12.88) s.enPrado = ahora.t;
-  const k = entre(1.73, 2.43, turno.T + 10.99, turno.T + 11.71, t);
+  const k = entre(1.73, 2.43, turno.T + 10.99, turno.T + 11.71, t) * ahora.entra(0);
   const pasos = coloca(s, turno, t, segundo, k);
   if (!s.obj.visible) return;
   const propia = turno.r === 'senales', guia = !segundo && entre(-.62, .12, 5.72, 6.38, u);

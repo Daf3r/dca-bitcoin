@@ -429,7 +429,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [902 · Lo que se arregló en las islas](campamentos/902-lo-que-se-arreglo-en-las-islas.md): la revisión lugar por lugar, con lo que se veía mal y dónde quedó corregido.
 - [903 · Las fotos de las islas](campamentos/903-las-fotos-de-las-islas.md): sus tomas propias, la foto fija y las láminas que no podían ser las del valle.
 - [904 · Las islas en la tele, y la maqueta en su frasco](campamentos/904-las-islas-en-la-tele.md): sus lugares, el barril, el velero de luces, el barquito del recuerdo y la botella.
-- [905 · Las islas, pulidas antes de entrar](campamentos/905-las-islas-pulidas.md): la canaleta, la loma, las flores, los barcos con globo y los detalles del repaso; de dónde se quitó peso.
+- [905 · Las islas, pulidas antes de entrar](campamentos/905-las-islas-pulidas.md): la canaleta, la loma, las flores, los barcos con globo, las manos una por una y los detalles del repaso; de dónde se quitó peso.
 - [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

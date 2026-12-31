@@ -98,12 +98,12 @@ export function vecinosDeMonte() {
   });
   return {
     grupo, ellos,
-    mueve(t,{h,dia,tu},aviso=0) {
+    mueve(t,{h,dia,tu,entra},aviso=0) {
       const lluvia=dia.tiempo?.lluvia || 0;
       const seco=paso(.88,.64,lluvia);
       let cambia=false;
-      for (const s of ellos) {
-        const k=seco*paso(0,2.7,(h-s.entra)*3600)*paso(0,2.7,(s.sale-h)*3600);
+      for (const [i,s] of ellos.entries()) {
+        const k=entra(i)*seco*paso(0,2.7,(h-s.entra)*3600)*paso(0,2.7,(s.sale-h)*3600);
         if(s.obj.visible !== (k>0)) cambia=true;
         s.obj.visible=k>0;
         if(!s.obj.visible) continue;
