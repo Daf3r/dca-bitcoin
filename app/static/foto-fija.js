@@ -11,7 +11,7 @@ import { margen, rotulero } from './rotulos-3d.js';
 
 const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
 /** De dónde a dónde va la cara de quien atiende el puesto y de quien está a su lado, en la foto de pie, donde el letrero se la taparía. (692) */
-const CARAS = { reino: [0.796, 0.82], remiendo: [0.8, 0.822], tortuga: [0.792, 0.825] };
+const CARAS = { reino: [0.796, 0.82], remiendo: [0.8, 0.822], tortuga: [0.792, 0.825], islas: [0.79, 0.822] };
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
