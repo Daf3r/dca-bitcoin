@@ -34,8 +34,9 @@ function barril(m) {
 }
 export const barriles={
   ...orilla, campo:-8.9, senda:()=>Z, vista:[0,5.16], ramal:undefined, arbol:[-7,3.8],
-  estorba:[[0,7.8,5.93],[0,1.2,4.72],[0,12,5.78]],
-  suelo:(x,z,y)=>mezcla(y,-1.69,paso(5.62,4.34,abs(x)+.026*(z-8.5)**2)),
+  estorba:[[0,7.8,5.93],[0,1.2,5.4],[0,-4.4,5],[0,-9.6,5],[0,12,5.78]],
+  // (901) El canal se cierra hacia el prado y se abre al lago. Antes terminaba en punta, como un charco suelto.
+  suelo:(x,z,y)=>mezcla(y,-1.69,paso(5.62,4.34,abs(x)+.026*max(0,z-8.5)**2+.028*max(0,4-z))),
   sinCama:x=>abs(x)<orla-.01, sinBrasa:x=>abs(x)<orla-.01,
   piso:(x,y)=>mezcla(y,tabla(x)-profundidad,paso(orla+.68,orla-.14,abs(x))),
   // El equilibrio depende de lo andado, aun cuando se llega, se vuelve o se para en un barril.
@@ -78,7 +79,7 @@ export const barriles={
         m.esfera(1,['#ae7765','#edc9a7'],{x,y:c.y(x,z)+.21,z,sx:.71,sy:.56,sz:.83,n:8});
       }
     }
-    c.oso('osezno',-6.31,6.3,{alto:2.04,guarda:true,ry:.79,pose:{manos:[mano(estira),mano(estira)]}});
+    c.oso('osezno',-7.2,6.05,{alto:2.04,guarda:true,ry:.79,pose:{manos:[mano(estira),mano(estira)]}});
   },
 };
 
