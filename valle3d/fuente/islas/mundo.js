@@ -50,8 +50,8 @@ export const MAR = {
   espuma: 'c += (.06+.13*(1.-uNoche))*uBrillo*smoothstep(.75,.93,ruido(q*.89+o*.6+t*.047))*(1.-smoothstep(.4,2.,abs(e)))*(1.-lejos);',
 };
 export const ALMENDRO = { en: [2.8, 97.6], pericos: [[3, 8.25, 98.9], [1.5, 8.2, 98.6], [4.4, 8.25, 98.6]], libre: [[2.8, 97.6, 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]] };
-// (901) Un árbol redondo crecía alrededor del palo de las velas.
-export const SEPARA_RAICES = [[25.378, 84.925, 3, 0], [42.32, 61.288, 205, -85, .05]];
+// (901) Un árbol redondo crecía alrededor del palo de las velas. (905) Y otro, detrás de la plaza, con la copa metida en la de al lado.
+export const SEPARA_RAICES = [[25.378, 84.925, 3, 0], [42.32, 61.288, 205, -85, .05], [-17.692, 75.725, 10, 110, .05]];
 export const GATO = {
   tejado: { en: [-30.35, 6.15, 91.5, .05], baja: [[-30.35, 4.903, 89.6], [-30.35, .42, 87.4]], via: [] },
   rosada: { en: [-22.2, 6.526, 68.62, .1], baja: [[-22.2, 5, 66.6], [-22.2, 1.18, 64.2]], via: [] },

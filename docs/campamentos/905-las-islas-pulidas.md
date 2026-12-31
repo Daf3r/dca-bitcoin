@@ -21,6 +21,7 @@ Lote 34. El dueño pidió mirar las islas a detalle antes de subirlas. Esto es l
 | Los banderines tapaban el letrero de la librería | La cuerda termina en el farol, antes de su techo | `fiestas-islas.js` |
 | De cerca, las flores del suelo junto al camino parecían pelotas | De cerca van más menudas; de lejos se ven igual | `tierra.js: ramos` |
 | Desde la vista de «Tú», detrás de la hamaca asomaba el pelo de quien levanta las pesas | Un arbolito queda en medio. En su primer plano no sale | `casco.js: arboleda` |
+| Pinitos que salían del tronco de otro árbol o de la falda de un pino grande, y dos copas metidas una en otra detrás de la plaza | Se midió la distancia entre los 619 troncos de la isla de abajo y se corrieron los nueve encimados, menos de dos metros cada uno | `arbolado.js`, `mundo.js: SEPARA_RAICES` |
 | La tripulación aparecía de golpe cuando llegaba su archivo | Cada quien crece en su puesto, uno tras otro, en unos dos segundos y medio, como en los relevos | `guardia-islas.js: entra` |
 
 **`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. El valle, el reino, el remendado y la tortuga siguen con la misma ruta.
@@ -40,10 +41,11 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 
 | | Antes | Ahora | Tope |
 |---|---|---|---|
-| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.4 KB | 120 KB |
+| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.7 KB | 120 KB |
 | El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.48 M | 3.6 M de triángulos |
 | Lo que más llamadas pide: el mismo cuadro, en el teléfono acostado | 297 | 291 | 320 |
 
 ## Lo que se miró y no se cambió
+- **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salen igual en el valle. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
 - **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.
 - **Los dos postes claros del camino** no son letreros: son las señales de las etapas grandes, de piedra clara en todos los mapas, y al atardecer toman el tono de las losas.
