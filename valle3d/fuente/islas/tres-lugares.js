@@ -10,12 +10,13 @@ export * from '../tres-lugares.js';
 // Las terrazas del puerto cambian la siembra. Abrir solo los pasos a la
 // laguna, el prado y el recodo del circo mientras está aquí la familia.
 export const TALA = [
-  ...VALLE.TALA, [-3.6, 90.08, .37], [-2.14, 94.8, .44], [-2.48, 100.46, .38],
+  ...VALLE.TALA, [-2.48, 100.46, .38],
   [24.57, 115.83, .49], [26.15, 113.03, .47], [29.54, 110.57, .37],
   [27.19, 106.04, .42], [27.97, 104.69, .3], [33.39, 103.48, .37],
-  [31.72, 100.91, .73], [33.66, 101.71, .74], [35.53, 102.11, .33],
   [37.61, 102.31, .64], [39.26, 102.04, .34],
-  [47.76, 95.56, .39], [49.07, 96.53, .46], [50.64, 97.06, .4],
+  [49.07, 96.53, .46], [50.64, 97.06, .4],
+  [16.1, 86.63, .3], [12.34, 86.37, .3], [35.06, 101.97, .3],
+  [48.61, 96.23, .3], [48.28, 94.07, .3], [48.26, 96.5, .3],
 ];
 // El correo incluye la respuesta de Runa a la izquierda y al pequeño
 // con Puppy a la derecha, sin mover el buzón ni el paso a la librería.

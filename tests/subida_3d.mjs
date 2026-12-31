@@ -36,7 +36,6 @@ async function elValle(b) {
     const v = await V.montar(lienzo, { gl: window.sinTarjeta(lienzo), caja: () => [W, H], hora: 'dia', vista: 'portada', t: 20, fijo: true, altitud: 0.4, semanas, orilla: paseo(2.2), dia: { turno: '', tiempo: {}, acampa: () => acampa } });
     const corre = async (s) => { const t0 = v.suena.t, e = Date.now(); while (v.suena.t - t0 < s) { if (Date.now() - e > 60000) throw new Error(`el valle no avanza: ${(v.suena.t - t0).toFixed(1)} de ${s} s en un minuto`); await espera(4); } };
     await corre(0.5);
-    R.antes = v.cajasOsos().length; // en otro mapa, también las caras de sus vecinos o la de su montaña
     // Los faroles: uno por semana, y al pasar por encima dice cuál es.
     R.faroles = semanas.map((_, i) => { const q = v.puntaFarol(i); return q ? v.farolEn(q[0], q[1] + 5) : null; });
     R.lejos = v.farolEn(4, 4);
@@ -64,6 +63,7 @@ async function elValle(b) {
     v.ponCompanero(''); await corre(0.3); R.solo = v.cabezaDe('El gato') ?? null;
     // (512, 521) La acampada: en la portada no hay carpa. Allá están los tres junto al fuego; a las diez vuelven, «Tú» duerme, y al amanecer se recoge.
     const noche = () => ({ ...donde(), carpa: Boolean(v.acampada.carpa), dentro: v.acampada.dentro, m: v.acampada.m, junto: v.juntoA });
+    R.antes = v.cajasOsos().length; // en otro mapa, también las caras de sus vecinos o la de su montaña. Se cuentan aquí: en las islas la tripulación llega un momento después de abrir
     acampa = 'visita'; v.ponOrilla(paseo(7.1)); await corre(2); R.portada = { ...noche(), cajas: v.cajasOsos().length };
     v.ve('orilla'); await corre(6); R.visita = noche();
     acampa = 'duerme'; await corre(9); R.duerme = noche();

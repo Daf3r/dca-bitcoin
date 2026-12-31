@@ -20,6 +20,10 @@ La revisión que quedaba pendiente del [900](900-islas-del-cielo.md): lugar por 
 | En la garza y en la cascada de la orilla, la grama se veía a cuadros, con un triángulo rosado y otro amarillo | Los tonos se corren poco a poco y las flores son flores: `islas/orilla-lago.js: terron` |
 | En el teléfono, el letrero de «Tú» se quedaba sin sitio cerca de la cumbre: contaba como caras los 21 puestos del barco, casi todos vacíos | Cuenta solo a quien está de verdad: `islas/ladera.js: caras` |
 | En una fiesta, las velas y los toldos cambiaban de color de golpe un par de segundos después de abrir, al llegar sus piezas | Se tiñen en segundo y medio: `islas/engalana.js: tine` |
+| Frente a la escuela y al salir de la bodega, los que caminaban bajaban de golpe: la loma caía medio metro en un paso | La loma baja más despacio: `islas/monte.js: monteEn` |
+| En diciembre, un farol le tapaba la cara a la panadera | Un paso al lado: `islas/regateo.js` |
+| En el almuerzo, el de la camisita le tapaba la cara al cartero y le rozaba al pasar | Almuerza del otro lado de la banca del quiosco: `islas/pan-de-turno.js: pueblo` |
+| La barquilla daba un tirón al dejar cada andén: el cable pasaba de parejo a cuesta en una esquina | La esquina es una curva de tres metros: `islas/teleferico.js: asoma`. El tirón bajó de 18 a 3 m/s² |
 
 ## Qué se miró
 - **Las 105 escenas de la plaza**, de día, a media llegada y ya puestas (`hojas.mjs`): nadie encima de nadie.
