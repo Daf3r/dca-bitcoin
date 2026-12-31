@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { suelo as deLaPlaza } from './camina.js';
 import { halos } from './camino.js';
-import { ALERO, focos as focosDe, LONA, MASTIL, PISTA, PUNTA, R, RA, RB, RP, YL, YP } from './circo-piezas.js';
+import { ALERO, focos as focosDe, LONA, MASTIL, PISTA, PUNTA, R, RA, RB, ROTULO, RP, YL, YP } from './circo-piezas.js';
 import { arma, enCapa } from './enseres.js';
 import { fuego } from './enseres-ano.js';
 import { deTela } from './fiestas-flores.js';
@@ -93,7 +93,7 @@ export function rotulo() {
   // Cuelga de dos cabos, del techo.
   m.es('soga', () => { for (const s of [-1, 1]) m.tubo([[s * 1.0, 0.44, 0], [s * 0.38, 1.12, -1.44]], 0.03, MAR.soga, { n: 5, tramos: 1 }); });
   const G = arma(m);
-  G.position.set(0, ALERO + 2.75, 2.1); // bien arriba de la entrada: más abajo lo tapaban los sombreros de quienes actúan
+  G.position.set(...ROTULO);
   G.rotation.x = -0.16;
   G.scale.setScalar(0.84);
   return enCapa(G);

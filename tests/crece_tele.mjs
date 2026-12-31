@@ -4,7 +4,7 @@
 //   node tests/crece_tele.mjs
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const TIENE = 99_900_000, NUEVA = 125_000, META = 100_000_000, DIA = '2026-12-12';
@@ -52,6 +52,7 @@ const b = await chromium.launch(), s = await servidor('medio');
 try {
   const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: 11, dia: DIA, config: { tresd: '3d' } });
   p.setDefaultTimeout(100_000);
+  await p.addInitScript(SIN_FUNCION);
   await p.addInitScript(sinTarjeta);
   await p.addInitScript(appSinTarjeta);
   await p.addInitScript(RELOJ);

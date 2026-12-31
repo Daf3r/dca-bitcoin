@@ -216,7 +216,7 @@ const vec3 MODO[${NOMBRES.length}] = vec3[${NOMBRES.length}](${NOMBRES.map((k) =
 // \`veta\`: 0, la madera corre hacia arriba; 1, a lo largo de x; 2, a lo largo de z.
 vec2 granoDe(vec3 p, vec3 X, vec3 Y, vec3 n, float capa, float veta, out vec3 g){
   g = vec3(0.); if (uTrama.x <= 0.) return vec2(0.); // apagada: ni se busca
-  vec3 a = abs(n), m = MODO[int(capa)], q = p*m.x; vec2 u, dx, dy; int lado = a.y > max(a.x, a.z)*1.05 ? 1 : a.x > a.z ? 0 : 2;
+  vec3 a = abs(n), m = MODO[int(capa)], q = p*m.x; vec2 u, dx, dy; int lado = a.y > max(a.x, a.z)*1.05 ? 1 : a.x > a.z*1.02 ? 0 : 2; // con margen: en una cara a 45° exactos, cada punto elegiría el suyo
   if (lado == 1) { u = q.xz; dx = X.xz; dy = Y.xz; } else if (lado == 0) { u = q.zy; dx = X.zy; dy = Y.zy; } else { u = q.xy; dx = X.xy; dy = Y.xy; }
   bool gira = veta > .5 && (lado == 0 ? veta > 1.5 : veta < 1.5);
   if (gira) { u = u.yx; dx = dx.yx; dy = dy.yx; }
@@ -240,7 +240,7 @@ export const conTrama = (capa, { k = 1, bulto = k, veta = 0, donde = '1.', escal
 /** (878) Las paredes encaladas no llegan enteras a viejas: por el pie, a trozos, el repello se cae y asoma de qué está hecha la pared. Solo lo calcula lo que es de cal. */
 const { bajoCal = { capa: 'ladrillo', color: [0.4, 0.21, 0.11] } } = DEL_MUNDO;
 const SALTADO = bajoCal && /* glsl */ `if (capaP == ${CAPAS.cal}.) {
-    vec3 nP = abs(normalize(cross(xP, yP))); vec2 uP = vec2(nP.x > nP.z ? vLugar.z : vLugar.x, vLugar.y); float aP = vTexto.z*2.55;
+    vec3 nP = abs(normalize(cross(xP, yP))); vec2 uP = vec2(nP.x > nP.z*1.02 ? vLugar.z : vLugar.x, vLugar.y); float aP = vTexto.z*2.55;
     float finoP = textureLod(uGrano, vec3(uP*.13, ${CAPAS.ruido}.), 0.).r, salP = textureLod(uGrano, vec3(uP*vec2(.036, .050), ${CAPAS.ruido}.), 0.).g + (finoP - .5)*.10 + .055*smoothstep(1.5, .2, aP) - .3*smoothstep(1., 2.2, aP) - nP.y;
     float caeP = smoothstep(.615, .621, salP);
     if (caeP > 0.) { vec3 gB; vec2 tB = granoDe(vLugar, xP, yP, cross(xP, yP), ${CAPAS[bajoCal.capa]}., 0., gB); cP = mix(cP, vec3(${bajoCal.color.map((c) => c.toFixed(3)).join(',')})*(1. + tB.x*1.3 + mP.x*.4)*mix(.55, 1., smoothstep(.619, .640, salP)), caeP); gP = mix(gP, gB, caeP); }
