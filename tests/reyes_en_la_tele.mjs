@@ -56,6 +56,50 @@ async function mira(/** @type {string} */ mundo) {
   });
   assert.equal(reyes.length, 3);
   for (const c of tapan) for (const r of reyes) assert.ok(r[2] <= c[0] || r[0] >= c[2] || r[3] <= c[1] || r[1] >= c[3], `${que}: el nombre no tapa nada (${c.map(Math.round)} y ${r.map(Math.round)})`);
+  // (817) Y nadie de los que andan sueltos se les pone delante de la cara, desde la portada ni desde la plaza: el perro se sentaba justo ahí el 5 y el 6 de enero. Al final, que tarda, y el nombre
+  // de arriba sale una sola vez.
+  const { caras, vistos } = await p.evaluate(async () => {
+    const W = /** @type {any} */ (window), pide = (/** @type {string} */ q) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${q}`)) ?? '';
+    const { otroDia } = await import(pide('dia-3d.js')), V = await import(W.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), l = document.createElement('canvas');
+    let t = 0;
+    const v = await V.montar(l, { gl: W.sinTarjeta(l), caja: () => [1920, 1080], hora: 'dia', vista: 'portada', t: 0, foto: true, fijo: true, dia: {} });
+    const pinta = () => { t += 0.1; v.cuadro({ t, dt: 0.1 }); };
+    v.tele.pon(true);
+    const { cam, osos } = v.tele.presta, tapan = /** @type {string[]} */ ([]);
+    let raiz = osos.todos[0].obj;
+    while (raiz.parent) raiz = raiz.parent;
+    const en = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const q = cam.position.clone().set(x, y, z).applyMatrix4(cam.matrixWorldInverse), l = -q.z; q.applyMatrix4(cam.projectionMatrix); return [q.x * 960, q.y * 540, l]; };
+    // La caja en la pantalla de algo de pie en (x, z), de `y0` a `y1` y con `ancho` metros a cada lado; al final, a qué distancia queda.
+    const caja1 = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ ancho) => { const [a, b1, l] = en(x, y0, z), [, b2] = en(x, y1, z), k = (ancho * Math.abs(b2 - b1)) / (y1 - y0); return [a - k, Math.min(b1, b2), a + k, Math.max(b1, b2), l]; };
+    // El perro va y vuelve detrás del cartero: se mira a lo largo de su vuelta entera, que con el reloj de un solo momento no se le veía sentado.
+    const RATOS = 8, dura = (osos.cartero.vuelta * 4) / RATOS;
+    let vistos = 0;
+    for (let d = 0; d < 13; d++) for (let k = 0; k < RATOS; k++) {
+      const h = [7, 10, 12.5, 15][k % 4];
+      t += dura;
+      const f = new Date(Date.UTC(2026, 11, 25 + d)).toISOString().slice(0, 10);
+      v.ponDia({ ...otroDia(f, h), deUna: true });
+      for (const vista of ['portada', 'plaza']) {
+        v.ve(vista, 0);
+        await new Promise((ya) => { setTimeout(ya, 0); });
+        pinta();
+        cam.updateMatrixWorld(true);
+        cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+        if (v.animales(t).perro) vistos++;
+        const reyes = /** @type {any[]} */ ([]);
+        raiz.traverse((/** @type {any} */ o) => { if (o.name === 'rey' && o.visible) reyes.push(o.position); });
+        for (const [n, q] of Object.entries(v.animales(t))) for (const c of reyes) {
+          if (!q || !Number.isFinite(q.x)) continue;
+          const cara = caja1(c.x, c.z, c.y + 1.05, c.y + 1.95, 0.42), suyo = caja1(q.x, q.z, q.y, q.y + 2.1, 0.5), cubre = (Math.max(0, Math.min(cara[2], suyo[2]) - Math.max(cara[0], suyo[0])) * Math.max(0, Math.min(cara[3], suyo[3]) - Math.max(cara[1], suyo[1]))) / ((cara[2] - cara[0]) * (cara[3] - cara[1]));
+          if (suyo[4] < cara[4] && cubre > 0.2) tapan.push(`${f.slice(5)} a las ${h}, ${vista}: ${n} tapa ${Math.round(cubre * 100)} %`);
+        }
+      }
+    }
+    v.destruye();
+    return { caras: tapan, vistos };
+  });
+  assert.ok(vistos > 180, `${que}: el perro anda por ahí (${vistos} de 208)`);
+  assert.deepEqual(caras, [], `${que}: nadie les tapa la cara`);
   await cerrar();
 }
 try {
