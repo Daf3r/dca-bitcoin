@@ -1,6 +1,6 @@
 // (813) Un vecino va a donde pasa algo, se queda mientras dura y vuelve a lo suyo: a oír la canción de la plaza, por ejemplo. Camina por donde se puede (camina.js), sin toparse con nadie (paso-libre.js), y
 // regresa a donde lo tenga su guion en ese momento, también si es de los que corren alrededor de la fuente: por eso no hay brincos ni al irse ni al volver.
-import { conGente, entre, gira, mapa, paseo, ruta, suelo } from './camina.js';
+import { conGente, entre, gira, mapa, metido, paseo, ruta, suelo } from './camina.js';
 import { pasoLibre } from './paso-libre.js';
 import { paso } from './util.js';
 
@@ -22,6 +22,7 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
      * @param {any} s @param {number[]} a @param {number[]} hacia @param {(u: number) => any} gesto @param {number} [luego] cuánto espera para salir
      */
     manda(s, a, hacia, gesto, luego = 0) {
+      if (metido(a[0], a[1], estorbos())) return null; // en la fuente o en una banca no se para nadie (816)
       const p = pasoLibre(s, { osos, otros, ahora }), T0 = ahora() + luego, vel = s.alto < 3 ? VEL_NINO : VEL, zancada = s.alto < 3 ? 1.5 : 2, de = luego ? p.loSuyo(T0 + SALE) : p.sitio(), ida = paseo(ruta(conGente(mapa(estorbos()), p.estaran(T0 + 3)), de, a), vel);
       if (!p.libre(ida, T0 + SALE)) return null;
       /** @type {any} */

@@ -31,19 +31,21 @@ function vienen({ gente, hermanos, tapa }) {
   return l;
 }
 /** Dónde se para quien viene a oír: a qué ángulo del que toca y a cuántos metros. Los niños, adelante. */
-const OYE_GRANDE = [[1.5, 3.7], [-1.5, 3.7], [-1.35, 6], [1.35, 6]], OYE_NINO = [[1.25, 3.4], [-1.25, 3.4], ...OYE_GRANDE];
+const OYE_GRANDE = [[1.5, 3.7], [-1.5, 3.7], [-1.35, 6], [1.35, 6], [-1.4, 7.6], [1.4, 7.6]], OYE_NINO = [[1.25, 3.4], [-1.25, 3.4], ...OYE_GRANDE];
 /**
  * Quiénes se acercan a oír al que toca: hasta tres, los más cercanos, a sus lados y sin taparlo. Salen caminando ya, y vuelven solos a lo suyo. Devuelve cómo van a quedar.
  * @param {any} q @param {{ gente: any[], hermanos: Set<any>, tapa: any, visitas: any }} h
  */
 function seAcercan(q, { gente, hermanos, tapa, visitas }) {
   /** @type {any[]} */
-  const l = [], frente = [q.x + sin(q.g) * 2.6, q.z + cos(q.g) * 2.6], lejos = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z);
+  const l = [], lado = deCara(q), ancho = (/** @type {any} */ k) => k.x * cos(lado) - k.z * sin(lado), frente = [q.x + sin(q.g) * 2.6, q.z + cos(q.g) * 2.6], lejos = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z);
   for (const w of gente.filter((k) => k !== q && k.quien !== 'tu' && !hermanos.has(k.s) && (lejos(k) > 5 || k.s.ronda) && lejos(k) < 28 && visitas.puede(k.s)).sort((a, b) => lejos(a) - lejos(b))) {
     if (l.length > 2) break;
     for (const [a, d] of w.alto < 3 ? OYE_NINO : OYE_GRANDE) {
       const x = q.x + sin(q.g + a) * d, z = q.z + cos(q.g + a) * d;
       if (!tapa.libre(V(x, q.y + 1.3, z), 0.8) || [...gente.filter((k) => k !== w && k.anda < 0.1), ...l].some((k) => hypot(k.x - x, k.z - z) < 2.3)) continue;
+      // Ni detrás de otro, visto desde donde se le ve la cara al que toca: vendría para que no se le viera. (816)
+      if ([...gente.filter((k) => k !== w && k.anda < 0.1 && lejos(k) < 9), ...l].some((k) => abs(ancho(k) - ancho({ x, z })) < 0.3 * (k.alto + w.alto))) continue;
       const i = l.length, gesto = (/** @type {number} */ u) => alCompas(u, i, q.s.afina ?? 0);
       if (![0, 1, 2, 3, 4, 5, 6].some((mas) => visitas.manda(w.s, [x, z], frente, gesto, 1.5 + i * 0.7 + mas) !== null)) continue; // si alguien se le cruza, sale un poco después
       l.push({ ...w, x, z, y: q.y, anda: 0, g: atan2(frente[0] - x, frente[1] - z) });
@@ -58,7 +60,7 @@ const VUELO = 6;
 const alCompas = (/** @type {number} */ u, /** @type {number} */ i, /** @type {number} */ k) => { const m = 0.24 + 0.24 * sin(u * 7.2 + i), mano = { capas: [[TOMA.junta, k], [TOMA.abre, k * m]] }; return { mece: 1.5 * (1 - 0.6 * k) * sin(u * 2.6 + i * 0.5), ladea: 0.1 * sin(u * 2.6 + i * 0.5 - 0.5), ...(k > 0.01 && { manos: [mano, mano] }) }; };
 /** De 0 a 1 entre a y b, y de vuelta entre c y d. */
 const entre = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d, /** @type {number} */ t) => paso(a, b, t) * (1 - paso(c, d, t));
-const { abs, hypot, atan2, cos, sin, max, min, PI } = Math, V = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => new T.Vector3(x, y, z), fijo = (/** @type {T.Vector3} */ p) => () => p;
+const { abs, hypot, atan2, cos, sign, sin, max, min, PI } = Math, V = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => new T.Vector3(x, y, z), fijo = (/** @type {T.Vector3} */ p) => () => p;
 /** Un punto de alguien, a tanto de su alto; se mueve con él. */
 const de = (/** @type {any} */ q, k = 0.55) => () => { const m = q.s.obj.matrixWorld.elements; return V(m[12], m[13] + q.alto * k, m[14]); };
 const corto = (/** @type {number} */ a) => atan2(sin(a), cos(a));
@@ -77,11 +79,12 @@ export const GUION = {
     if (!q) return null;
     const vienen = seAcercan(q, { gente, hermanos, tapa, visitas }), cerca = gente.filter((w) => w !== q && !hermanos.has(w.s) && !vienen.some((k) => k.s === w.s) && w.s.anda1 && hypot(w.x - q.x, w.z - q.z) < 7 && w.anda < 0.05);
     if (vienen.length + cerca.length < 1) return null;
+    // De los que oyen se mira de cerca al primero que llega; si se queda lejos (la fuente en medio), al que tiene más al lado, y a los dos juntos: con el otro, él se quedaba fuera del cuadro. (816)
     // Se busca el camino con cada quien donde va a estar, y sin ponerse por donde vienen.
     const de0 = v.reloj, viene = (/** @type {number} */ t) => vienen.flatMap((k) => { const p = visitas.donde(k.s, de0 + VUELO + t); return p ? [{ ...k, ...p }] : []; });
-    const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], o = oyen[0], g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
+    const estan = gente.map((w) => vienen.find((k) => k.s === w.s) ?? w), oyen = [...vienen, ...cerca], de1 = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z), junto = de1(oyen[0]) < 5, o = junto ? oyen[0] : oyen.reduce((n, w) => (de1(w) < de1(n) ? w : n)), g = deCara(q), m = manos(q), quieto = (/** @type {any} */ w, k = 0.6) => fijo(V(w.x, w.y + w.alto * k, w.z)), x = oyen.reduce((n, w) => n + w.x, q.x) / (oyen.length + 1), z = oyen.reduce((n, w) => n + w.z, q.z) / (oyen.length + 1);
     const cuerpo = (/** @type {number} */ t, dg = 0.1) => ({ t, a: de(q, 0.6), alto: 7.4, giro: g + dg, alza: 0.1, corre: 0.24, ve: [q] }), cuerdas = (/** @type {number} */ t, dg = 0.1, alto = 2.5) => ({ t, a: m, alto, giro: g + dg, alza: 0.14, corre: 0.16, pega: 2.4, pared: true, detalle: [q] });
-    const oye = (/** @type {number} */ t) => ({ t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen] });
+    const oye = (/** @type {number} */ t) => (junto ? { t, a: quieto(o, 0.66), alto: o.alto * 1.5, giro: mezcla(o.g, g, 0.35), alza: 0.06, corre: 0.22, ve: [o], detalle: [q] } : { t, a: quieto(o, 0.66), alto: 5, giro: g - 0.35 * sign((o.x - q.x) * cos(g) - (o.z - q.z) * sin(g)), alza: 0.06, ve: [o, q] }), juntos = (/** @type {number} */ t, /** @type {number} */ alto, /** @type {number} */ alza, dg = 0) => ({ t, a: fijo(V(x, q.y + 1.8, z)), alto, giro: g + dg, alza, corre: 0.12, ve: [q, ...oyen] });
     return {
       dura: 46, con: [q.quien, ...oyen.map((w) => w.quien)], quienes: [q.s], sigue: q.s, gente: estan, viene,
       cada(t) {

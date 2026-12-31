@@ -27,7 +27,7 @@ Un día y medio seguido, sin cerrar la página:
 | Memoria, en MB | Al abrir | 12:00 | 23:00 | 11:00 del otro día |
 |---|---|---|---|---|
 | Valle | 42 | 80 | 95 | 102 |
-| Reino | @M1 | @M2 | @M3 | @M4 |
+| Reino | 48 | 94 | 107 | 115 |
 | Remendado | 49 | 83 | 102 | 111 |
 
 El primer día sube porque se va bajando lo de cada hora: la cocina, la fogata, los juegos. Después queda casi plano. En un solo día repetido, la segunda vuelta ocupa un megabyte y medio más que la primera.

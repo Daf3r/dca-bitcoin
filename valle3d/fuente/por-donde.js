@@ -5,7 +5,9 @@ const { abs, atan2, cos, floor, min, PI, round, sin } = Math;
 export const PARTES = 32, SEGUNDOS = 12, PRISA = 2;
 const ANCHO = (2 * PI) / PARTES;
 /** Lo que cuesta moverse un lado, en segundos sin verle la cara: si da igual, no se mueve; y por un segundo de cara no le da media vuelta a la plaza. */
-const CUESTA = 0.12;
+const CUESTA = 0.14;
+/** Seguidos, sin verle la cara: hasta aquí es una vuelta de la carrera; de aquí en adelante cada segundo cuenta esto de más, porque cansa. La regla del dueño es que nunca pasen de cuatro. */
+const SEGUIDOS = 2, CANSA = 1.5;
 /** Lo que cuenta como pared: por ahí no cabe la cámara, ni de paso. */
 export const PARED = 20;
 /** Con lo que está así de cerca ya se sabe por dónde anda todo el mundo: lo que se miró de lejos se vuelve a mirar. */
@@ -46,8 +48,8 @@ export function porDonde(mira, { blanda = 0.85, tope = 0.4 } = {}) {
     },
     /** Lo que se adelanta el camino: es lo que la cámara se atrasa al girar. */
     antes: 2 / blanda,
-    /** Saliendo de ese lado: cuánto se le pierde, de 0 a 1 por cada segundo, y por dónde ir, un lado por segundo. Nada, si todavía no se ha mirado bastante. @returns {{ mal: number, ruta: [number, number][] } | null} */
-    desde(/** @type {any} */ quien, /** @type {number} */ t, /** @type {number} */ giro, giroV = 0) {
+    /** Saliendo de ese lado: cuánto se le pierde, de 0 a 1 por cada segundo, y por dónde ir, un lado por segundo. `lleva`, los segundos que ya va sin verle la cara. Nada, si todavía no se ha mirado bastante. @returns {{ mal: number, ruta: [number, number][] } | null} */
+    desde(/** @type {any} */ quien, /** @type {number} */ t, /** @type {number} */ giro, giroV = 0, lleva = 0) {
       const m = tablas.get(quien), T0 = Math.floor(t) + 1, l = [];
       for (let T = T0; m?.has(T); T++) l.push(/** @type {{ l: number[] }} */ (m.get(T)).l);
       if (l.length < 5) return null;
@@ -74,12 +76,14 @@ export function porDonde(mira, { blanda = 0.85, tope = 0.4 } = {}) {
       // La cámara es blanda: de un quite de dos segundos solo haría la mitad, y a destiempo. Se prueba con ella puesta, y al lado de irse derecho a cada lado y quedarse.
       const cuanto = (/** @type {[number, number][]} */ r) => {
         const h = 0.25, hasta1 = l.length - 1 + T0 - t;
-        let g = giro, v = giroV, n = 0;
+        let g = giro, v = giroV, n = 0, racha = lleva;
         for (let w = h; w <= hasta1; w += h) {
           v = Math.max(-tope, min(tope, v + (blanda * blanda * (enRuta(r, t + w + 2 / blanda) - g) - 2 * blanda * v) * h));
           g += v * h;
           const i = Math.max(0, min(l.length - 1, round(t + w - T0))), x = g / ANCHO, b1 = floor(x), f = x - b1, de = ((b1 % PARTES) + PARTES) % PARTES;
-          n += (l[i][de] * (1 - f) + l[i][(de + 1) % PARTES] * f) * h + (abs(v) * h * CUESTA) / ANCHO;
+          const pierde = l[i][de] * (1 - f) + l[i][(de + 1) % PARTES] * f;
+          racha = pierde > 0.7 ? racha + h : 0;
+          n += (pierde + (racha > SEGUIDOS ? CANSA : 0)) * h + (abs(v) * h * CUESTA) / ANCHO;
         }
         return n / hasta1;
       };

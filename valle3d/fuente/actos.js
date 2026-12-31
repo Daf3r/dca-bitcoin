@@ -154,6 +154,8 @@ export function actos(v) {
     const lejos = max(...h.map((/** @type {T.Vector3} */ x) => x.distanceTo(p))), andado = h.reduce((/** @type {number} */ a, /** @type {T.Vector3} */ x, /** @type {number} */ i) => a + x.distanceTo(h[i + 1] ?? p), 0);
     return lejos < 2 ? 0 : tope(lejos / 6) * tope((1.7 * lejos) / andado);
   }
+  /** (816) Está parado, pero ya se sabe que se va a mover: con el juego por empezar, quien lo mira no lo da por quieto. */
+  const yaSale = (/** @type {any} */ q) => Boolean(q.en?.mira) && [3, 6, 9, 12, 15, 18].some((w) => { const [x, z] = q.en(w); return hypot(x - q.x, z - q.z) > 1.2; });
   /** Cuántos segundos faltan para que empiece otra vez su gesto, si los repite parejo; si no se sabe, 0. */
   function empieza(/** @type {any} */ s) {
     const g = visto.get(s)?.gestos ?? [], d = g.slice(1).map((/** @type {number} */ x, /** @type {number} */ i) => x - g[i]), m = d.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / (d.length || 1);
@@ -361,7 +363,7 @@ export function actos(v) {
       probados = [];
       const deAlLado = (/** @type {any} */ s1, /** @type {string} */ clase, hasta = AL_LADO) => { const q = gente.find((w) => w.s === s1); if (!q) return []; const l = gente.filter((w) => w.s !== s1 && !(v.cartero?.horas && w.quien === 'cartero') && (c.get(w.s) ?? 'vecinos') === clase && abs(w.y - q.y) < 2.5 && v.seVa(w.s) > 20).map((w) => ({ w, d: hypot(w.x - q.x, w.z - q.z) })).filter((x) => x.d > 2), cerca = l.filter((x) => x.d < hasta); return (cerca.length ? cerca : l.filter((x) => x.d < 2 * hasta)).map((x) => x.w); }; // si al lado no hay nadie, el que quede más allá
       for (const q of l.slice(0, 6)) {
-        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', vuela = enElGlobo(q), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x, z: v.letrero.en.z, borde: v.letrero.caja()[0].x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4;
+        const { s, quien } = q, clase = c.get(s) ?? 'vecinos', vuela = enElGlobo(q), lleva = q === reparte ? { llega: /** @type {any} */ (carta).llega, x: v.letrero.en.x, z: v.letrero.en.z, borde: v.letrero.caja()[0].x } : null, quieto = !vuela && !lleva && q.anda < 0.25 && viaja(s) < 0.4 && !yaSale(q);
         // Con quién se sigue: el que más hace de los que tiene al lado.
         // El rato del cachorrito es suyo hasta el final. (816)
         const suyo = quien === de && de === 'peluche';

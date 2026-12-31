@@ -127,7 +127,8 @@ export function rueda(v, m, claves, { dura, cada, con }) {
     for (const s of ADELANTE) {
       const t1 = min(dura, t + s), i = min(claves.length - 1, max(0, claves.findIndex((c) => c.t - T0 > t1 - 4)));
       if (claves[i].paso.libre) continue; // de lejos nadie estorba
-      const son = new Set((claves[i].paso.ve ?? []).map((/** @type {any} */ x) => x.s)), no = new Set((claves[i].paso.detalle ?? []).map((/** @type {any} */ x) => x.s)), van = gente().filter((/** @type {any} */ x) => !no.has(x.s)).map((/** @type {any} */ x) => ({ ...x, x: x.x + x.rumbo.x * s, z: x.z + x.rumbo.z * s })), mios = van.filter((/** @type {any} */ x) => son.has(x.s)), { p, o, fov } = enPose(t1, q), F = camara(p, o, fov);
+      // De camino a la siguiente cuentan los que se ven en las dos: pidiéndolos a todos antes de abrirse, la cámara se iba de lado y acababa mirando nucas. (816)
+      const antes = i && t1 < claves[i].t - T0 - 1.5 ? claves[i - 1].paso.ve : null, son = new Set((claves[i].paso.ve ?? []).filter((/** @type {any} */ x) => !antes || antes.some((/** @type {any} */ y) => y.s === x.s)).map((/** @type {any} */ x) => x.s)), no = new Set((claves[i].paso.detalle ?? []).map((/** @type {any} */ x) => x.s)), van = gente().filter((/** @type {any} */ x) => !no.has(x.s)).map((/** @type {any} */ x) => ({ ...x, x: x.x + x.rumbo.x * s, z: x.z + x.rumbo.z * s })), mios = van.filter((/** @type {any} */ x) => son.has(x.s)), { p, o, fov } = enPose(t1, q), F = camara(p, o, fov);
       n += (tapa.libre(p, 1.2) ? 0 : 6) + encima(p, gente().map((/** @type {any} */ x) => ({ ...x, x: x.x + x.rumbo.x * s, z: x.z + x.rumbo.z * s }))) * 5 + tapa.cerca(F, as, hasta(claves[i].paso, claves[i].d)) * 4 + nota(F, as, mios, van) + deFaroles(F, as, exp(claves[i].d ? log(claves[i].d) : 3)) * 0.6;
       for (const x of mios) n += (1 - tapa.ve(p, x)) * 3;
     }

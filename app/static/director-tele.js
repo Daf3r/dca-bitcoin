@@ -11,7 +11,7 @@ import { FIESTA, interes, planoSiguiente } from './director-camara.js';
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
  */
 /** De cada cien segundos, cuántos toca a cada parte. */
-const DIA = { casa: 30, hermanos: 36, plaza: 23, funcion: 9, otros: 13 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 6, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
+const DIA = { casa: 30, hermanos: 37, plaza: 25, funcion: 3, otros: 11 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 4, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
 /** Lo que se recuerda para repartir, y lo que tarda en volver a apetecer lo mismo, en segundos. */
 const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 900;
 /** (810) Un lugar o un grupo no vuelve antes de esto: en la PC la tele está puesta todo el día, y lo mismo dos veces en cinco minutos cansa. Si no hay otra cosa que ver, en la portada se espera hasta tantos segundos, y entonces lo que lleve más sin verse, nunca antes de tantos. Con fiesta en la plaza se vuelve a ella más seguido: es lo que pasa ese día. */

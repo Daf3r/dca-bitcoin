@@ -36,7 +36,9 @@ Tres reglas del dueño, para todos los mapas y todos los tamaños.
 
 Con eso, `por-donde.js` mira los doce segundos que vienen desde treinta y dos lados y escoge el camino en que menos rato se les pierde la cara: la cámara empieza a girar antes que ellos.
 - Si da igual, no se mueve. Y por un segundo de cara no le da media vuelta a la plaza.
-- Cuenta también lo que se le ponga delante a él o a los que juegan con él, y lo que llene el primer plano.
+- **Desde el segundo segundo seguido sin cara, cada uno cuenta más del doble**: es la racha lo que cansa, no el total.
+- **También con el juego por empezar.** Aunque estén parados, si en menos de dieciocho segundos van a salir corriendo, ya se busca el camino (`actos.js: yaSale`). Antes se les daba por quietos y la cámara se quedaba sin camino todo el rato: en el reino, a las diez, pasaba por detrás de un palo seco y de un farol y daba casi una vuelta entera.
+- Cuenta también lo que se le ponga delante a él o a los que juegan con él, y lo que llene el primer plano. Y el final se escoge desde más lejos, que es donde acaba.
 - Se prueba con la cámara puesta, que es blanda: de un quite de dos segundos solo haría la mitad.
 - Si a otro de los que juegan se le va a ver mucho mejor, se va con ese.
 - **Si el otro está lejos, se pasa por encima de la gente**, y no por en medio.
@@ -47,6 +49,13 @@ Con eso, `por-donde.js` mira los doce segundos que vienen desde treinta y dos la
 | Valle | 84 % (58 %) | 94 % (79 %) |
 | Reino | 87 % (59 %) | 98 % (93 %) |
 | Remendado | 84 % (74 %) | 95 % (80 %) |
+
+### La canción de la plaza
+- **En la fuente no se para nadie.** Quien venía a oír escogía su sitio mirando solo a la gente y a las casas: la fuente es baja, y el globero acabó de pie dentro. Ahora el sitio se revisa con lo mismo que al caminar (`camina.js: metido`).
+- **Ni detrás de otro**, visto desde donde se le ve la cara al que toca. Si no hay un sitio así, no viene.
+- **La fuente también tapa** (`tapado.js`): la pila y, encima, los chorros. A quien estaba detrás solo se le veía la cabeza.
+- **De una mirada a la siguiente se pide ver a los que salen en las dos** (`tomas.js`). Se pedía a todos desde antes de abrirse, la cámara se iba de lado para lograrlo y la canción acababa mirando nucas.
+- Si el primero que llega queda lejos, con la fuente en medio, se mira de cerca al que el músico tiene al lado, y a los dos juntos.
 
 ## 4. El cartero con su carta y el letrero
 Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí. Por eso cuenta como una pared más (`letrero-tele.js: dePie`, `tapado.js: tabla`).

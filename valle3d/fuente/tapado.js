@@ -11,6 +11,8 @@ const X0 = -96, X1 = 84, Z0 = -34, Z1 = 146, N = 576, PASO = (X1 - X0) / N;
 const BAJO = 1.15;
 /** Y hasta dónde se busca lo bajo que hay que pasar por encima (816). */
 const LEJOS_BAJO = 5;
+/** La fuente de la plaza: dónde está y a qué altura pisa (pueblo.js: `fuente`). */
+const FUENTE = [-45.6, 104.2, 0.4];
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
 const CADA = 900, PARTES = 4;
 
@@ -149,6 +151,9 @@ function delAire(/** @type {any} */ v) {
     if (y < (dentro && medido ? llano(x, z, suelo) : altura(x, z)) + 0.2 + aire * 0.5) return true;
     // El palo seco del prado: es tan delgado que desde arriba casi no deja huella, y de cerca parte la pantalla en dos.
     if (palo) { const d = hypot(x - palo[0], z - palo[2]) / palo[3], h = (y - palo[1]) / palo[3]; if (h < 3.3 && d < (h > 1.7 ? 1.3 : 0.4) + aire) return true; }
+    // La fuente es baja y el agua se ve a través, pero a quien está detrás solo se le ve la cabeza: la pila y, encima, los chorros. (816)
+    const enPila = hypot(x - FUENTE[0], z - FUENTE[1]) - aire, sobre = y - FUENTE[2] - aire * 0.5;
+    if (sobre < 3.1 && enPila < (sobre < 1 ? 2.6 : sobre < 2.1 ? 3.7 - 1.1 * sobre : 0.65)) return true;
     // Y el letrero, si espera la carta del cartero: con la cámara de paseo está hundido, pero entonces no. (816)
     const t = tabla();
     if (t && x > t[0].x - aire && x < t[1].x + aire && abs(z - t[0].z) < 0.5 + aire && y < t[1].y + aire) return true;
