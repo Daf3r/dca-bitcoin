@@ -429,5 +429,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [922 · Medir también la tele](campamentos/922-medir-tambien-la-tele.md): `/medir` espera al valle, mide la tele quieta y de viaje, dice el mapa y separa el procesador de la tarjeta; el comparador lo lee.
 - [923 · Relevo: lo que sigue](campamentos/923-relevo-lo-que-sigue.md): lo que se sabe de abrir detrás de la foto, armar por pasos, lo que llega tarde y el ritmo parejo; qué se probó, las trampas y cómo se corren las cuentas.
 - [924 · Filmar el valle en la mitad](campamentos/924-filmar-en-la-mitad.md): los cuadros que nadie ve ya no se dibujan enteros.
+- [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

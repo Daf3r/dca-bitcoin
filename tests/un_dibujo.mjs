@@ -128,7 +128,7 @@ async function deLosPaseos([an, al, franja], ligero) {
 async function desdeLaOrilla(mapa) {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 1000, height: 700, hora: '10' });
   p.setDefaultTimeout(240_000);
-  await abrir('/?motor=svg');
+  await abrir(`/?motor=svg&mundo=${mapa}`); // en su mapa: los ratos de los hermanos son de cada uno (940)
   await p.evaluate(sinTarjeta);
   const r = await p.evaluate(async (mapa) => {
     const { montar } = await import(`/valle-3d-${mapa}.js`), { otroDia, HORA } = await import('/dia-3d.js'), lienzo = document.createElement('canvas');

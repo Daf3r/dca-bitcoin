@@ -29,6 +29,8 @@ const RONDA = 0.022;
 const SIN_CARA = 1.2, SIN_HACER = 9, CON_EL = 7, POCO = 4, PASA = 3.2;
 /** Si el otro está lejos, se pasa por encima de la gente: desde qué distancia, cuánto sube por cada metro de más, y lo más que sube. */
 const LEJOS = 4, ENCIMA = 0.4, TECHO = 4.5;
+/** (940) Cuándo mira si se va a meter en un techo, en segundos, y hasta cuánto sube para librarlo: lo más alto se rodea. */
+const AVISA = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, 3.2], SALTA = 6;
 /** El suelo de alrededor de la cámara: al borde de un barranco, el de al lado queda más alto. */
 const ORILLA = [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]];
 /** De qué lados se mira a los que están cerca, por si hay que irse con otro. */
@@ -221,6 +223,17 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
   /** Lo peor de por donde pasaría al darle la vuelta: que no le roce la espalda a nadie. */
   const alPasar = (/** @type {any} */ a, /** @type {any} */ q) => (abs(a.g - quiere) < 0.4 ? 0 : max(...[0.35, 0.68].map((u) => mal(mezcla(quiere, a.g, u), mezcla(quiereA, a.a, u), q))));
   const Y = (/** @type {T.Vector3} */ p) => (abre0 ? max(p.y, altura(p.x, p.z) + 1.1) : max(p.y, 2.2 + max(...ORILLA.map(([x, z]) => altura(p.x + x, p.z + z)))));
+  /** (940) Lo que hay que subir para no meterse en un techo por donde va a pasar en los próximos tres segundos: de lejos cuenta menos, y así empieza a subir sin tirón. Dándole la vuelta a quienes juegan va a diez metros por segundo, y la ruta se buscó con la altura que entonces se pensaba llevar:
+   * en la tortuga cruzaba la espadaña de la escuela a medio metro. `como`: cuánto se abre y cuánto sube dentro de esos segundos. */
+  function porArriba(/** @type {(w: number) => [number, number]} */ como) {
+    let n = 0;
+    for (const w of AVISA) {
+      const [abre, sube2] = como(w), { p } = toma(new T.Vector3(c.x + cv.x * w, c.y, c.z + cv.z * w), giro + giroV * w, alza + alzaV * w + sube2, abre);
+      p.y = Y(p);
+      for (let k = 0; k <= SALTA; k += 0.5, p.y += 0.5) if (tapa.libre(p, 1.9)) { n = max(n, k * (1 - paso(1.6, 3.4, w))); break; }
+    }
+    return n;
+  }
   /** De aquí en adelante, con otro: la mirada se va de uno a otro despacio, más si está lejos. */
   function sigueA(/** @type {any} */ o, /** @type {number} */ t, g = quiere) {
     antesDe = s; s = o; venia.copy(c); luego = otro = busca = mejor = null; quiere = g; alzas = talla() < CHICO ? BAJAS : ALZAS; quiereA = alzas[0]; prueba = sinCara = sinHacer = 0; ruta = null; tRuta = -9; conEl = t; cambio = t - 2.5; salto = aqui().distanceTo(c); pasa = max(PASA, salto / 4);
@@ -364,13 +377,16 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       const L = lleva ? paso(lleva.llega - 9, lleva.llega - 2, t) : 0;
       if (L > 0) { quiere = 0.1; quiereA = 0.08; }
       // Al final se aleja y sube: se ve dónde estaba y con quién. Con el gato no: de la plaza llena se sale por arriba, al volver.
-      const k = lleva || abre0 ? 0 : paso(sale0, 1, u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0, { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.75 * L)) : c, giro, alza + max(grua, finA[1] * k), mezcla(1 - (1 - GESTO) * cerca, finA[0], k) * (1 + 0.32 * L) * (quieto || abre0 ? 1 : 1 + 0.06 * sin(t * 0.26))); // y respira: aunque no haya por dónde dar la vuelta, nunca se queda quieta
+      const alejado = (/** @type {number} */ u1) => (lleva || abre0 ? 0 : paso(sale0, 1, u1)), k = alejado(u), cerca = quieto ? (dos ? paso(0.1, 0.24, u) * (1 - paso(0.4, 0.54, u)) + paso(0.6, 0.7, u) : paso(0.18, 0.42, u)) : 0;
+      const abierto = (/** @type {number} */ k1) => mezcla(1 - (1 - GESTO) * cerca, finA[0], k1) * (1 + 0.32 * L) * (quieto || abre0 ? 1 : 1 + 0.06 * sin(t * 0.26)); // y respira: aunque no haya por dónde dar la vuelta, nunca se queda quieta
+      const { p, o } = toma(L ? c.clone().setX(mezcla(c.x, lleva.x, 0.75 * L)) : c, giro, alza + max(grua, finA[1] * k), abierto(k));
       o.y += 0.2 * H * L; // y la mirada sube: abajo solo había pasto
       p.y = Y(p);
       if (antesDe) p.y += min(TECHO, ENCIMA * max(0, salto - LEJOS)) * sin(PI * tope((t - conEl) / pasa)) ** 2;
       // Lo bajo que se le viene encima se pasa por arriba, y se empieza a subir antes de llegar.
-      if (!abre0) {
-        const falta = tapa.encimaDe(p.x, p.y, p.z);
+      // (940) Con el gato también, con el aire justo: la cámara va baja, y en el reino pasaba a 70 cm de la ventana de piedra que prueban en la plaza.
+      {
+        const falta = max(tapa.encimaDe(p.x, p.y, p.z, abre0 ? 1.3 : 1.9), dt && !abre0 && !lleva && !vuela ? porArriba((w) => { const k1 = alejado(tope(u + w / dura)); return [abierto(k1), max(grua, finA[1] * k1)]; }) : 0);
         for (let i = 0; i < n && dt; i++) { subeV += (3.4 * 3.4 * (falta - sube1) - 2 * 3.4 * subeV) * h; sube1 += subeV * h; }
         p.y += sube1;
       }

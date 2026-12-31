@@ -1975,7 +1975,7 @@ export async function montar(lienzo, op) {
     r.info.reset();
     e.updateMatrixWorld();
     e.matrixWorldAutoUpdate = false; // (920) ya están: ni el reflejo ni el cuadro las vuelven a hacer
-    try { reflejaAntes(); r.render(e, cam); } finally { e.matrixWorldAutoUpdate = true; }
+    try { reflejaAntes(); r.render(e, cam); } finally { e.matrixWorldAutoUpdate = true; reflejado = -1; } // y solo vale para este cuadro: una foto que llegue enseguida mira desde otro lado
     fino?.mira(al * r.getPixelRatio());
     alPintar?.();
     if (real < 0.5) {

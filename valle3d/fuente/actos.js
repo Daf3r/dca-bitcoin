@@ -384,6 +384,8 @@ export function actos(v) {
     /** (813) Una toma de las de tomas-guion.js, con su camino ya buscado; o nada, si ahora no hay qué contar o no se ve bien de ningún lado. @param {string} cual @param {number} [cuantas] cuál de las suyas, para las pruebas @returns {Promise<(Acto & { dura: number, aparte: boolean, en: () => number }) | null>} `dura`, sin contar el vuelo (`aparte`) */
     async toma(cual, cuantas) {
       if (!(await sabe())) return null;
+      // (940) Con el gato la cámara va entre la gente: si están cambiando de una cosa a otra y todos cruzan la plaza, se espera a que lleguen.
+      for (const de = v.reloj; cual === 'gato' && v.mom?.deCamino && v.reloj - de < 20; await cuadro()) if (v.apagado) return null;
       mira();
       const { c } = clases(), g = (GUION[cual] ?? CIELO[cual])?.({ gente, hay: () => { tMira = -9; mira(); return gente; }, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), casas: { espera: () => casas.espera(gente, delPueblo(c)), salen: casas.salen }, visitas: (visitas ??= deVisita({ ...v.plaza, osos: v.osos, ahora: () => v.reloj })), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) }, cuantas);
       if (!g) return null;
