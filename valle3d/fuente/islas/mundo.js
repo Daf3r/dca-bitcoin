@@ -1,6 +1,7 @@
 // Las Islas usan los horarios y las medidas del Libro. Solo cambian las posiciones de esta costa.
 import { mezcla } from './util.js';
 import { vistaTu } from './monte.js';
+import { LETREROS as DE_SIEMPRE } from '../mundo.js';
 export * from '../mundo.js';
 export { PISA, ALZA } from './monte.js';
 
@@ -65,3 +66,10 @@ export const SUBEN = (i,w,t) => [mezcla(-36+i*2,-36+i*1.65,w**1.25)+.9*Math.sin(
 export { SUELO } from './tierra.js';
 /** (902) El huerto, un metro más cerca del camino: junto a la falda, el pasto le tapaba una esquina a la tierra. */
 export const HUERTO = { x: -3.15, z: 80.7, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [2.9, 9.4, 103.7], o: [-3, 2.5, 81.2], fov: 27 };
+/** (902) Desde el muelle el camino va sobre tablas, y ahí un letrero de etapa solo cabe en estos sitios: buscados con los rayos de tests/la_subida.mjs, lejos de los faroles y de
+ * los puestos de la tripulación, y sin que uno le tape la cifra a otro desde la portada. */
+export const LETREROS = { ...DE_SIEMPRE, entre: 8, cuida: true, raiz: 0.3, sobre: [
+  [81.3, -1.5, -0.62], [85, 1.8, -0.8], [90, 3.4, -1.02], [99.5, -1.4, 0.59], [101.5, 2.3, 0.2], [121.5, 1.4, -0.34], [129.5, 2.3, 0.73],
+  [131, -3, 0.1], [141.5, 1.6, -0.38], [151.5, -1.6, -0.1], [159, -1.8, 0.28], [164, -2.3, -0.22], [189.5, 1.4, 0], [198, 1.4, -0.24],
+  [204.5, 3, 0.89], [209.5, 1.5, -0.34], [214.5, -2.6, -0.11], [234.5, -1.4, -0.29], [244, 1.5, -1.08], [248.5, -1.5, 0.78], [257.5, -1.3, 0.59],
+] };
