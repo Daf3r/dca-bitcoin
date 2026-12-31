@@ -7,7 +7,7 @@ import { horaReloj } from './reloj-tv.js';
 import { tele } from './tresd.js';
 import { enLinea, turnoDe, turnoDeCompra, turnoDeMeta, turnosTele } from './tv-datos.js';
 
-const raiz = document.documentElement, ANCHA = () => innerWidth / innerHeight > 1.2 && innerWidth >= 1000, dia = () => window.libroCielo?.dia() ?? new Date().toISOString().slice(0, 10);
+const raiz = document.documentElement, ANCHA = (/** @type {number} */ desde) => innerWidth / innerHeight > 1.2 && innerWidth >= desde, dia = () => window.libroCielo?.dia() ?? new Date().toISOString().slice(0, 10);
 /** Lo que se queda puesta la compra que acaba de entrar, y lo que tiene que pasar para volver a volar. */
 const FIJA_MS = 40_000, META_MS = 20_000, OTRO_VUELO_MS = 10 * 60_000;
 /** El precio que se ha visto desde que se abrió la tele (o desde medianoche): de ahí sale entre cuánto y cuánto ha andado. @type {{ t: number, p: number }[]} */
@@ -56,7 +56,7 @@ function aunNo() {
   return Date.now() - empieza < 6000 ? null : false;
 }
 function enFoto() {
-  if (tele.letrero || !ANCHA() || innerWidth / innerHeight > 1.95) return false; // más ancha, la foto o el dibujo se recortan y ahí ya no hay prado
+  if (tele.letrero || !ANCHA(1000) || innerWidth / innerHeight > 1.95) return false; // más ancha, la foto o el dibujo se recortan y ahí ya no hay prado
   const fija = raiz.hasAttribute('data-fija'), host = $('montana'), camino = /** @type {SVGPathElement | null} */ (host.querySelector('#m-sendero'));
   if (raiz.hasAttribute('data-tresd') || (raiz.hasAttribute('data-espera3d') && !fija)) return aunNo(); // el valle en 3D ya viene, con el suyo
   const clave = `${innerWidth}×${innerHeight} ${R.sats} ${fija || host.querySelector('svg[role="img"]')?.getAttribute('viewBox')}`;
@@ -91,6 +91,25 @@ function encoge(/** @type {HTMLElement} */ tabla, /** @type {HTMLElement} */ fra
   frase.style.fontSize = '';
   const k = (tabla.clientWidth * 0.96) / frase.offsetWidth;
   if (k < 1) frase.style.fontSize = `${Math.floor(k * 100) / 100}em`;
+}
+
+/** (816) ¿Cabe el tercer renglón del cielo sin caer sobre un castillo, una isla o un monte? De pie, siempre: la cumbre queda debajo. A lo ancho lo dice el valle, con unos rayos por donde va
+ * ese renglón; mientras el valle llega, o donde se ve su foto, no sale. Se mira una vez por pantalla, saldo y largo: la cifra más chica lo sube. */
+let clave3 = '', sitio3 = true;
+function haySitio() {
+  if (innerWidth / innerHeight <= 1.2) return true;
+  if (!tele.cielo) return !raiz.hasAttribute('data-espera3d') && !raiz.hasAttribute('data-fija') && !raiz.hasAttribute('data-tresd');
+  const caja = $('tv-turno'), r = caja.getBoundingClientRect(), largo = Math.ceil((/** @type {Element} */ (caja.lastElementChild).getBoundingClientRect().width / innerWidth) * 20) / 20;
+  const clave = `${innerWidth}×${innerHeight} ${$('s-saldo-v').textContent} ${largo}`;
+  if (clave !== clave3) {
+    // Con lo que se corre contra las marcas (lib.js: derivaTele), a un lado y al otro.
+    const corre = 20 * Math.min(1, innerWidth / 1280), hay = tele.cielo(Math.max(0, r.left - corre), Math.max(0, r.top - corre / 2), r.left + innerWidth * largo + corre, r.top + Number.parseFloat(getComputedStyle(caja).fontSize) * 1.3 + corre / 2);
+    // La ventana acaba de cambiar y el valle aún no se ha medido: se vuelve a mirar.
+    if (hay === null) { clearTimeout(otra); otra = setTimeout(pintaLetrero, 250); return false; }
+    clave3 = clave;
+    sitio3 = hay;
+  }
+  return sitio3;
 }
 
 /** Pone al día la hora, el precio y lo que toca. `deUna`: sin girar. */
@@ -128,6 +147,7 @@ export function pintaLetrero(ahora = Date.now(), deUna = false) {
     $('tv-fija').toggleAttribute('data-alla', h % 2 === 1); // en la foto, como en el letrero, se cambian de tabla cada hora
   }
   mideSaldo();
+  if (donde === 'cielo') raiz.toggleAttribute('data-tv-corto', !haySitio()); // con la cifra ya a su tamaño
   laCarta();
 }
 
@@ -139,7 +159,7 @@ function seLee(/** @type {string} */ donde) {
 function planta(deUna = false) {
   const letrero = tele.letrero;
   if (!letrero) return;
-  const k = ANCHA() ? tele.claro?.() ?? null : null;
+  const k = ANCHA(740) ? tele.claro?.() ?? null : null;
   if (k && !deUna && (enCielo === 'cielo' || enCielo === 'foto')) { seLee(''); seVan = Date.now() + SE_VAN_MS; }
   letrero.ve(deUna || !yendose() ? k : null, deUna);
 }
@@ -190,16 +210,25 @@ export function cuentaMeta({ meta, k = '', v = '', p = '' }) {
 /** (683) Una vez por hora, desde y veinte, el cartero trae la última compra: la tabla gira cuando cuelga la carta. No sale mientras el farolero anda por ahí (de 17:30 a 18:15) ni
  * cuando la plaza descansa. La hora es la del valle, así que en todas las teles sale a la vez. */
 function laCarta() {
-  const h = window.libroCielo?.hora() ?? 0, hora = Math.floor(h), cual = `${dia()} ${hora}`;
-  if (cual === traida || !enPrado() || !R.items?.length || mandado() || h - hora < 1 / 3 || h - hora > 0.93 || h < 5 || h >= 22 || (h > 17.4 && h < 18.3)) return;
-  const salio = tele.reparte?.(() => {
+  const h = window.libroCielo?.hora() ?? 0, m = h % 1;
+  if (m < 1 / 3 || m > 0.93 || (h > 17.4 && h < 18.3)) return;
+  const alColgar = carta();
+  if (alColgar && tele.reparte?.(alColgar)) traida = estaHora();
+}
+const estaHora = () => `${dia()} ${Math.floor(window.libroCielo?.hora() ?? 0)}`;
+/** Lo que pasa en la tabla cuando cuelga la carta de esta hora, o nada si ya la trajo o no toca. La pide también el rato con un vecino: entonces sale con la cámara detrás. (811) */
+function carta() {
+  const h = window.libroCielo?.hora() ?? 0, cual = estaHora();
+  if (cual === traida || !enPrado() || !R.items?.length || mandado() || h < 5 || h >= 22) return null;
+  return () => {
+    traida = cual;
     if (!raiz.hasAttribute('data-tv') || mandado()) return;
     mandados = [{ turno: turnoDeCompra(R.items.at(-1)), hasta: Date.now() + FIJA_MS }];
     dicho = enTabla = ''; // aunque ya dijera la compra, la tabla da la vuelta con la carta
     pintaLetrero();
-  });
-  if (salio) traida = cual;
+  };
 }
+tele.carta = carta;
 
 /** ¿Se está leyendo la compra que acaba de entrar? */
 export const compraReciente = () => Boolean(mandado());
@@ -218,6 +247,7 @@ export function cierraLetrero() {
   clearTimeout(otra);
   empieza = 0;
   delete raiz.dataset.tvDatos;
+  raiz.removeAttribute('data-tv-corto');
   raiz.removeAttribute('data-tv-rotula');
   $('tv-vuelo').classList.remove('vis');
   $('tv-vuelo').hidden = true;

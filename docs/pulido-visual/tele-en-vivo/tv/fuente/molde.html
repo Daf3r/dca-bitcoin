@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es" data-mundo="__MUNDO__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; worker-src blob:">
+<title>La cámara del tiempo · __NOMBRE__ · Libro de ensayo</title>
+<style>
+@font-face{font-family:Bricolage;font-style:normal;font-weight:300 800;src:url(data:font/woff2;base64,__FUENTE__) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1f27}
+body{display:grid;place-items:center;color:#fff8df;font:500 clamp(16px,2.5vmin,28px)/1.5 Bricolage,sans-serif}
+canvas{width:min(100vw,177.77778vh);height:min(56.25vw,100vh);display:block;opacity:0;transition:opacity .5s}
+canvas.listo{opacity:1}
+main{position:absolute;text-align:center;padding:1.5rem}
+strong{display:block;font-size:1.8em;font-weight:720}
+small{display:block;color:#f9c974;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){canvas{transition:none}}
+</style>
+<canvas id="vista" width="1920" height="1080" role="img" aria-keyshortcuts="Space ArrowLeft ArrowRight R F K" aria-label="Boceto de TV en el __NOMBRE__. Un sendero se ilumina hasta el oso Tú. Llegaste al primer campamento el 14 de enero de 2026. Datos de ejemplo."></canvas>
+<main role="status"><small>Libro de ensayo · __NOMBRE__</small><strong>La cámara del tiempo</strong><span>Preparando la escena…</span></main>
+<script>__PROGRAMA__</script>
+<script type="text/plain" id="licencias">
+__AVISOS__
+</script>
+</html>

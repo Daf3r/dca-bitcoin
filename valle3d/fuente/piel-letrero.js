@@ -3,7 +3,7 @@
 const { PI } = Math, FIERRO = '#2f3540', ORO = '#ffd27a', OSCURA = '#4c2e1e';
 
 /** Los colores: los hierros, los clavos, el farol que cuelga, el pasto y las flores del pie; y las letras: la cifra y las palabras. */
-export const TONO = { fierro: FIERRO, oro: ORO, farol: FIERRO, pasto: ['#5fa84e', '#76b855', '#8fc25a'], flor: '#ff8fb0', cifra: '#fff3dc', palabra: '#f0dcb8' };
+export const TONO = { pata: OSCURA, fierro: FIERRO, oro: ORO, farol: FIERRO, pasto: ['#5fa84e', '#76b855', '#8fc25a'], flor: '#ff8fb0', cifra: '#fff3dc', palabra: '#f0dcb8' };
 /** El sobre que cuelga el cartero: su orilla y el lacre. (683) */
 export const LACRE = { borde: '#d9752f', sello: '#b3261e', sello2: '#d8463a', cinta: '#fff0cc' };
 /** Cuánto sobresalen las letras de cada tabla. */

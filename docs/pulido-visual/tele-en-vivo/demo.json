@@ -1,0 +1,365 @@
+{
+  "datos": "Escenario anio del servidor de prueba",
+  "hoy": "2026-12-12",
+  "movs": [
+    {
+      "fecha": "2025-12-17",
+      "sats": 23293,
+      "tipo": "compra",
+      "saldo": 23293
+    },
+    {
+      "fecha": "2025-12-23",
+      "sats": 19165,
+      "tipo": "compra",
+      "saldo": 42458
+    },
+    {
+      "fecha": "2025-12-31",
+      "sats": 26747,
+      "tipo": "compra",
+      "saldo": 69205
+    },
+    {
+      "fecha": "2026-01-07",
+      "sats": 26230,
+      "tipo": "compra",
+      "saldo": 95435
+    },
+    {
+      "fecha": "2026-01-14",
+      "sats": 15326,
+      "tipo": "compra",
+      "saldo": 110761
+    },
+    {
+      "fecha": "2026-01-21",
+      "sats": 19620,
+      "tipo": "compra",
+      "saldo": 130381
+    },
+    {
+      "fecha": "2026-01-27",
+      "sats": 19947,
+      "tipo": "compra",
+      "saldo": 150328
+    },
+    {
+      "fecha": "2026-02-03",
+      "sats": 24129,
+      "tipo": "compra",
+      "saldo": 174457
+    },
+    {
+      "fecha": "2026-02-10",
+      "sats": 32170,
+      "tipo": "compra",
+      "saldo": 206627
+    },
+    {
+      "fecha": "2026-02-17",
+      "sats": 25704,
+      "tipo": "compra",
+      "saldo": 232331
+    },
+    {
+      "fecha": "2026-02-25",
+      "sats": 22587,
+      "tipo": "compra",
+      "saldo": 254918
+    },
+    {
+      "fecha": "2026-03-03",
+      "sats": 31717,
+      "tipo": "compra",
+      "saldo": 286635
+    },
+    {
+      "fecha": "2026-03-10",
+      "sats": 28749,
+      "tipo": "compra",
+      "saldo": 315384
+    },
+    {
+      "fecha": "2026-03-18",
+      "sats": 30299,
+      "tipo": "compra",
+      "saldo": 345683
+    },
+    {
+      "fecha": "2026-03-24",
+      "sats": 21752,
+      "tipo": "compra",
+      "saldo": 367435
+    },
+    {
+      "fecha": "2026-04-01",
+      "sats": 21337,
+      "tipo": "compra",
+      "saldo": 388772
+    },
+    {
+      "fecha": "2026-04-08",
+      "sats": 24386,
+      "tipo": "compra",
+      "saldo": 413158
+    },
+    {
+      "fecha": "2026-04-14",
+      "sats": 21029,
+      "tipo": "compra",
+      "saldo": 434187
+    },
+    {
+      "fecha": "2026-04-22",
+      "sats": 21771,
+      "tipo": "compra",
+      "saldo": 455958
+    },
+    {
+      "fecha": "2026-04-29",
+      "sats": 30310,
+      "tipo": "compra",
+      "saldo": 486268
+    },
+    {
+      "fecha": "2026-05-06",
+      "sats": 30061,
+      "tipo": "compra",
+      "saldo": 516329
+    },
+    {
+      "fecha": "2026-05-12",
+      "sats": 23776,
+      "tipo": "compra",
+      "saldo": 540105
+    },
+    {
+      "fecha": "2026-05-20",
+      "sats": 25245,
+      "tipo": "compra",
+      "saldo": 565350
+    },
+    {
+      "fecha": "2026-05-27",
+      "sats": 26871,
+      "tipo": "compra",
+      "saldo": 592221
+    },
+    {
+      "fecha": "2026-06-02",
+      "sats": 19145,
+      "tipo": "compra",
+      "saldo": 611366
+    },
+    {
+      "fecha": "2026-06-10",
+      "sats": 22543,
+      "tipo": "compra",
+      "saldo": 633909
+    },
+    {
+      "fecha": "2026-06-16",
+      "sats": 22334,
+      "tipo": "compra",
+      "saldo": 656243
+    },
+    {
+      "fecha": "2026-06-24",
+      "sats": 20442,
+      "tipo": "compra",
+      "saldo": 676685
+    },
+    {
+      "fecha": "2026-07-01",
+      "sats": 26156,
+      "tipo": "compra",
+      "saldo": 702841
+    },
+    {
+      "fecha": "2026-07-08",
+      "sats": 17654,
+      "tipo": "compra",
+      "saldo": 720495
+    },
+    {
+      "fecha": "2026-07-15",
+      "sats": 20876,
+      "tipo": "compra",
+      "saldo": 741371
+    },
+    {
+      "fecha": "2026-07-21",
+      "sats": 18696,
+      "tipo": "compra",
+      "saldo": 760067
+    },
+    {
+      "fecha": "2026-07-28",
+      "sats": 16289,
+      "tipo": "compra",
+      "saldo": 776356
+    },
+    {
+      "fecha": "2026-08-05",
+      "sats": 18228,
+      "tipo": "compra",
+      "saldo": 794584
+    },
+    {
+      "fecha": "2026-08-11",
+      "sats": 25790,
+      "tipo": "compra",
+      "saldo": 820374
+    },
+    {
+      "fecha": "2026-08-19",
+      "sats": 22609,
+      "tipo": "compra",
+      "saldo": 842983
+    },
+    {
+      "fecha": "2026-08-25",
+      "sats": 27703,
+      "tipo": "compra",
+      "saldo": 870686
+    },
+    {
+      "fecha": "2026-09-01",
+      "sats": 37289,
+      "tipo": "compra",
+      "saldo": 907975
+    },
+    {
+      "fecha": "2026-09-08",
+      "sats": 17513,
+      "tipo": "compra",
+      "saldo": 925488
+    },
+    {
+      "fecha": "2026-09-15",
+      "sats": 22454,
+      "tipo": "compra",
+      "saldo": 947942
+    },
+    {
+      "fecha": "2026-09-22",
+      "sats": 18885,
+      "tipo": "compra",
+      "saldo": 966827
+    },
+    {
+      "fecha": "2026-09-30",
+      "sats": 26191,
+      "tipo": "compra",
+      "saldo": 993018
+    },
+    {
+      "fecha": "2026-10-06",
+      "sats": 18667,
+      "tipo": "compra",
+      "saldo": 1011685
+    },
+    {
+      "fecha": "2026-10-13",
+      "sats": 25532,
+      "tipo": "compra",
+      "saldo": 1037217
+    },
+    {
+      "fecha": "2026-10-21",
+      "sats": 19300,
+      "tipo": "compra",
+      "saldo": 1056517
+    },
+    {
+      "fecha": "2026-10-28",
+      "sats": 25396,
+      "tipo": "compra",
+      "saldo": 1081913
+    },
+    {
+      "fecha": "2026-11-04",
+      "sats": 18418,
+      "tipo": "compra",
+      "saldo": 1100331
+    },
+    {
+      "fecha": "2026-11-10",
+      "sats": 17146,
+      "tipo": "compra",
+      "saldo": 1117477
+    },
+    {
+      "fecha": "2026-11-18",
+      "sats": 17106,
+      "tipo": "compra",
+      "saldo": 1134583
+    },
+    {
+      "fecha": "2026-11-25",
+      "sats": 20617,
+      "tipo": "compra",
+      "saldo": 1155200
+    },
+    {
+      "fecha": "2026-12-01",
+      "sats": 24774,
+      "tipo": "compra",
+      "saldo": 1179974
+    },
+    {
+      "fecha": "2026-12-09",
+      "sats": 31795,
+      "tipo": "compra",
+      "saldo": 1211769
+    }
+  ],
+  "hitos": [
+    {
+      "meta": 1,
+      "fecha": "2025-12-17",
+      "saldo": 23293
+    },
+    {
+      "meta": 10000,
+      "fecha": "2025-12-17",
+      "saldo": 23293
+    },
+    {
+      "meta": 25000,
+      "fecha": "2025-12-23",
+      "saldo": 42458
+    },
+    {
+      "meta": 50000,
+      "fecha": "2025-12-31",
+      "saldo": 69205
+    },
+    {
+      "meta": 100000,
+      "fecha": "2026-01-14",
+      "saldo": 110761
+    },
+    {
+      "meta": 250000,
+      "fecha": "2026-02-25",
+      "saldo": 254918
+    },
+    {
+      "meta": 500000,
+      "fecha": "2026-05-06",
+      "saldo": 516329
+    },
+    {
+      "meta": 750000,
+      "fecha": "2026-07-21",
+      "saldo": 760067
+    },
+    {
+      "meta": 1000000,
+      "fecha": "2026-10-06",
+      "saldo": 1011685
+    }
+  ]
+}

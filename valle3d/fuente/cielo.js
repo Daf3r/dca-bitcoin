@@ -8,7 +8,7 @@ import { masLigeroEnElAgua, semilla } from './util.js';
 
 export const UC = {
   c0: { value: new T.Color() }, c1: { value: new T.Color() }, c2: { value: new T.Color() }, c3: { value: new T.Color() }, c4: { value: new T.Color() },
-  uAstro: { value: new T.Color() }, uHalo: { value: new T.Color() }, uHaloF: { value: 0.5 }, uAstroR: { value: 0.03 }, uEstrellas: { value: 0 }, uVia: { value: 0 }, uLuna: { value: 0 },
+  uAstro: { value: new T.Color() }, uHalo: { value: new T.Color() }, uHaloF: { value: 0.5 }, uAstroR: { value: 0.03 }, uEstrellas: { value: 0 }, uVia: { value: 0 }, uGiro: { value: 0 }, uLuna: { value: 0 },
   uFase: { value: 0.14 }, uGris: { value: 0 }, // la luna de esa noche (0 nueva, 0.5 llena) y lo cubierto que está
 
 };
@@ -20,7 +20,7 @@ export function cielo() {
     side: T.BackSide, depthWrite: false, uniforms: { ...U, ...UC, ...UN },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(viewMatrix))*vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: /* glsl */ `
-      varying vec3 vD; uniform vec3 c0,c1,c2,c3,c4,uAstro,uHalo,uSolVista,uNiebla; uniform vec3 uNube,uNubeS; uniform float uHaloF,uAstroR,uEstrellas,uVia,uLuna,uTiempo,uFase,uGris;
+      varying vec3 vD; uniform vec3 c0,c1,c2,c3,c4,uAstro,uHalo,uSolVista,uNiebla; uniform vec3 uNube,uNubeS; uniform float uHaloF,uAstroR,uEstrellas,uVia,uGiro,uLuna,uTiempo,uFase,uGris;
       ${RUIDO}
       void main(){
         vec3 d = normalize(vD); float e = d.y/length(d.xz);
@@ -49,16 +49,19 @@ export function cielo() {
           c = mix(c, mix(uNubeS, uNube, smoothstep(.34, .68, n*.7 + g*.35)), uGris*smoothstep(.015, .17, e)*.90);
         }
         vec3 liso = c;
+        // (809) Al volver a otro día el cielo da vueltas alrededor de lo que se mira, que queda al norte y alto.
+        float ve = e;
+        if (abs(uGiro) > .0001) { vec3 k = vec3(0., .597, -.802), q = d*cos(uGiro) + cross(k, d)*sin(uGiro) + k*dot(k, d)*(1. - cos(uGiro)); e = max(q.y, .001)/length(q.xz); az = atan(q.x, -q.z); }
         // Estrellas: una por celda, con tamaño y parpadeo propios.
-        if (uEstrellas > .001 && e > .02) {
+        if (uEstrellas > .001 && ve > .02) {
           vec2 q = vec2(az, e)*46.; vec2 i = floor(q), f = fract(q); vec2 r = azar2(i);
           float s = azar1(i + 3.1), g = length((f - .15 - r*.7)*vec2(1., 1.));
           float t = .72 + .28*sin(uTiempo*(.6 + s*1.7) + s*40.);
-          c += vec3(1., .96, .86)*smoothstep(.02 + .055*s*s*s, .0, g)*step(.42, s)*uEstrellas*t*1.6*smoothstep(.02, .16, e);
+          c += vec3(1., .96, .86)*smoothstep(.02 + .055*s*s*s, .0, g)*step(.42, s)*uEstrellas*t*1.6*smoothstep(.02, .16, ve);
         }
         // (533) La noche sin luz: la Vía Láctea, con su grieta oscura, y muchas más estrellas alrededor.
-        if (uVia > .001 && e > .02) {
-          float b = (e - .27 - .72*az)*.81 + (ruido(vec2(az*4., e*4.) + 3.) - .5)*.07, n = fbm(vec2(az*7. + 2., e*7.)*1.3), sube = smoothstep(.03, .2, e);
+        if (uVia > .001 && ve > .02) {
+          float b = (e - .27 - .72*az)*.81 + (ruido(vec2(az*4., e*4.) + 3.) - .5)*.07, n = fbm(vec2(az*7. + 2., e*7.)*1.3), sube = smoothstep(.03, .2, ve);
           float man = exp(-b*b*62.), gri = smoothstep(.0, .035, abs(b + (n - .45)*.09)), via = man*(.35 + 1.1*n)*mix(.35, 1., gri);
           c += (mix(vec3(.36,.44,.86), vec3(1.,.80,.74), exp(-b*b*420.)*.75)*via*.42)*uVia*sube;
           vec2 q = vec2(az, e)*118.; vec2 i = floor(q), f = fract(q); vec2 r = azar2(i + 9.7);

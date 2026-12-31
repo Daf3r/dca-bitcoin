@@ -136,7 +136,7 @@ async function encender(alVolver = false) {
     const v = await montar(lienzo, {
       hilo: hiloDelDetalle, nivel: calidad.nivel, alAjustar: calidad.alAjustar,
       caja: () => { const n = fuera?.marco ?? host; return [n.clientWidth, n.clientHeight]; }, pie: () => (fuera ? fuera.pie() : pie()), margen: () => (fuera?.margen ? fuera.margen() : fuera?.ventana ? undefined : margen()), hora: hora(), altitud: alt, poste: sitioPoste, campos: esc.campos.length,
-      franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: desdeLasDoce, t: sigue, alPintar: coloca, alPerder: apagar,
+      franja: lugares.altoFranja, marcas: marcas(esc).map((m) => altitud(m, esc)), letreros: letreros(esc), semanas: listaDeFaroles(), companero: companero(), cristales: cristales(), alCristal: delCristal, dia: hoyDelValle(), orilla: datosOrilla(), doce: () => tele.pasado?.doce() ?? desdeLasDoce(), t: sigue, alPintar: coloca, alPerder: apagar,
       // (468) Mientras prende los faroles de la plaza, el de la barra no está: es el mismo.
       alFarolero: (si) => raiz.toggleAttribute('data-farolero-fuera', si),
       // (872) El velo del saldo en la tele, del color del cielo de esa hora.
@@ -252,7 +252,7 @@ function alDiario() {
 /** (501) La noche de la incursión, si alguien la activó en los retratos: el valle se queda en ella a cualquier hora. */
 const incursion = () => $('montana').hasAttribute('data-incursion');
 const hora = () => (incursion() ? 'incursion' : HORA[raiz.dataset.cielo]);
-function alDia() {
+export function alDia() {
   if (!valle) { encender(); return; }
   if (!permitido()) { apagar(); return; }
   if (fuera?.quieto) { descansa(); return; }
@@ -260,7 +260,7 @@ function alDia() {
   valle.ponIncursion(incursion());
   valle.cambiaHora(hora());
   // (572) La semana del libro va en la pizarra solo aquí; en la ventanita, que flota sobre lo que uno esté haciendo, y en un día de otro año, la del pueblo.
-  const otro = fuera?.dia?.(), dia = otro ?? hoyDelValle();
+  const otro = fuera?.dia?.() ?? tele.pasado?.dia(), dia = otro ?? hoyDelValle();
   raiz.toggleAttribute('data-gato-paseo', dia.gato in DE_PASO); // (678) para la pista del cuaderno
   valle.ponDia(conPizarra(dia, alDia, otro || fuera?.ventana ? undefined : R.items));
   valle.ponOrilla(datosOrilla());
@@ -284,16 +284,17 @@ function alaTele() {
 }
 /** (687) Al llegar a un campamento la montaña crece: se arma otra, con su cumbre más arriba. En la tele se espera a que «Tú» llegue a la de siempre y acabe la fiesta, y de una a
  * otra se pasa con un fundido: su foto se queda encima mientras se arma la nueva. Desde la foto hasta que se va, el letrero no cambia (`tele.quieta`): el de abajo dice lo mismo, en el mismo sitio. */
-let espera = 0;
+let espera = 0, creciendo = false;
 /** El reloj del valle que se va: el que llega sigue desde ahí, y la cámara, la gente y las hojas no cambian de paso a medio fundido. */
 let sigue = 0;
 function creceLuego(ms = 0) {
+  if (creciendo) return; // otro aviso a media obra (llegó el precio, o los datos) le quitaba el reloj a la que se estaba armando, y su cámara venía andando debajo de la foto
   clearTimeout(espera);
   tele.crece = true;
   espera = setTimeout(async () => {
     if (valle && suelta && (raiz.hasAttribute('data-tv-vuela') || raiz.hasAttribute('data-fiesta-hito') || valle.tele.cartero?.aLaVista)) { creceLuego(500); return; }
     let foto = null;
-    tele.quieta = true;
+    tele.quieta = creciendo = true;
     for (let i = 0; i < 80 && valle?.tele.letrero && !valle.tele.letrero.quieto; i++) await new Promise((ya) => { setTimeout(ya, 50); }); // si la tabla iba girando, que acabe
     if (valle && suelta && !document.hidden) {
       const { width, height, clientWidth, clientHeight } = lienzo;
@@ -308,7 +309,11 @@ function creceLuego(ms = 0) {
     tele.crece = false;
     sigue = 0;
     foto?.classList.add('va');
-    setTimeout(() => { foto?.remove(); tele.quieta = false; }, 1800);
+    setTimeout(() => {
+      foto?.remove();
+      tele.quieta = creciendo = false;
+      if (valle && suelta && sitio().esc.campos.join() !== puesto) creceLuego(); // si en ese rato llegó a otro campamento, ahora sí
+    }, 1800);
   }, ms);
 }
 /** El valle se para si no se ve. En un teléfono, también mientras la página se desliza, como el dibujo (efectos.js: `data-desliza`): retoma
@@ -355,7 +360,8 @@ alCambiar.avisa = () => rot?.otraVez(); // (697) llegó el precio y su tabla mid
 $('m-fauna').addEventListener('visita', alDia);
 new ResizeObserver(() => { rot?.otraVez(); valle?.mide(); }).observe(host);
 document.addEventListener('pointermove', (e) => {
-  if (valle && !fuera?.ventana && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  // (810) En la tele la cámara no sigue al ratón: un ratón quieto en una esquina dejaba cada toma corrida hasta cinco metros.
+  if (valle && !fuera?.ventana && !raiz.hasAttribute('data-tv') && e.pointerType === 'mouse') valle.raton((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }, { passive: true });
 // ── (521) Al guardar una compra se va a la orilla ──
 /** El paseo que pidió la hoja y aún no sale: `antes`, cuándo; `d0`, la orilla de antes de la compra; `llego`, `aviso` y `acabo`, a quién decírselo. @type {any} */

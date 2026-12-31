@@ -57,7 +57,9 @@ function recorrido([q, inicio, rumbo, pasos, saludos], portal, talla) {
     desde = sale;
     return parte;
   });
+  let ultimo = 0;
   function en(u, s) {
+    ultimo = u;
     const reloj = ((u % (IDA * 2)) + IDA * 2) % (IDA * 2),
       vuelta = reloj > IDA,
       v = (vuelta ? IDA * 2 - reloj : reloj) - 1;
@@ -102,6 +104,14 @@ function recorrido([q, inicio, rumbo, pasos, saludos], portal, talla) {
     }
     return h;
   }
+  // (815) Dónde estará dentro de `w` segundos: la cámara de la tele se aparta antes de que pase.
+  en.luego = w => {
+    const reloj = (((ultimo + w) % (IDA * 2)) + IDA * 2) % (IDA * 2),
+      v = (reloj > IDA ? IDA * 2 - reloj : reloj) - 1,
+      k = etapas.find(p => v < p.sale) ?? etapas.at(-1),
+      [x, z] = k.tramo.en(v - k.t);
+    return { x: portal ? x - max(0, x + 36) * 0.308 : x, z };
+  };
   return [portal ? inicio[0] - max(0, inicio[0] + 36) * 0.308 : inicio[0], inicio[1], rumbo, en, { suyo: true }];
 }
 export function paseos(de) {

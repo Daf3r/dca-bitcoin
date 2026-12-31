@@ -1,5 +1,5 @@
 // (711) De Navidad al 6 de enero los Reyes vienen por el frente de la plaza. En el paseo de la tele, cada uno sale entero o no sale, todos los días y con cualquier forma de
-// pantalla, y ni la placa del saldo ni el cartel los tapan. Se veía media corona entre un maguey y el cartel. En los tres mapas y sin pintar un píxel.
+// pantalla, y el nombre de la fiesta (807), que es lo único que sale encima, no los tapa. Se veía media corona entre un maguey y el cartel. En los tres mapas y sin pintar un píxel.
 //   node tests/reyes_en_la_tele.mjs            · MUNDO=reino, para uno solo
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -11,7 +11,7 @@ delete process.env.MUNDO; // el mapa se pide como lo pide una persona
 const s = await servidor('hoy'), b = await chromium.launch();
 
 async function mira(/** @type {string} */ mundo) {
-  const { p, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, dia: '2026-12-28', hora: 15, config: { tresd: '3d' } });
+  const { p, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, dia: '2026-12-28', hora: 18.5, config: { tresd: '3d' } });
   p.setDefaultTimeout(100_000);
   for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;') }); });
@@ -45,17 +45,17 @@ async function mira(/** @type {string} */ mundo) {
   assert.equal(deReyes.length, 65, `${que}: los trece días, con cinco pantallas (${deReyes.length})`);
   assert.deepEqual(deReyes.filter((x) => x.cortados).map((x) => `${x.f} a ${x.forma.join('×')}: ${x.cortados}`), [], `${que}: nadie sale cortado`);
   assert.ok(deReyes.filter((x) => x.f >= '2026-12-28').every((x) => x.dentro === 3), `${que}: desde el 28 se ven los tres`);
-  // Y en la app, con la placa y el cartel puestos.
+  // Y en la app, a la hora de las posadas, con el nombre puesto.
   await p.evaluate(() => /** @type {any} */ (window).__valle.tele.letrero?.ve('a', true));
   const versiones = await p.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes('/tresd.js')) ?? '');
   await p.evaluate(async (/** @type {string} */ q) => (await import(q)).tele.ir('plaza', 0.01), versiones);
   await p.waitForSelector('#tv-cartel[data-reyes] h2');
   const { reyes, tapan } = await p.evaluate(() => {
     const caja = (/** @type {string} */ q) => { const r = /** @type {Element} */ (document.querySelector(q)).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-    return { reyes: /** @type {any} */ (window).__valle.tele.reyes, tapan: [caja('.escena > .saldo'), caja('#tv-cartel > div')] };
+    return { reyes: /** @type {any} */ (window).__valle.tele.reyes, tapan: [caja('#tv-cartel > div')] };
   });
   assert.equal(reyes.length, 3);
-  for (const [i, c] of tapan.entries()) for (const r of [...reyes, tapan[1 - i]]) assert.ok(r[2] <= c[0] || r[0] >= c[2] || r[3] <= c[1] || r[1] >= c[3], `${que}: ${i ? 'el cartel' : 'la placa'} no tapa nada (${c.map(Math.round)} y ${r.map(Math.round)})`);
+  for (const c of tapan) for (const r of reyes) assert.ok(r[2] <= c[0] || r[0] >= c[2] || r[3] <= c[1] || r[1] >= c[3], `${que}: el nombre no tapa nada (${c.map(Math.round)} y ${r.map(Math.round)})`);
   await cerrar();
 }
 try {

@@ -18,7 +18,7 @@ El modo TV del libro enseña datos a la familia, incluidos los años, movimiento
 
 El mando se ofrece en pantalla y por teclado. Al salir, cambiar de movimientos o comenzar la fiesta de una compra se retiran la lámina, el texto y los temporizadores. Los periodos sin visibilidad no se descuentan del pase. El movimiento respeta los efectos y la animación de la montaña se pausa detrás del álbum.
 
-A las 18:01 de El Salvador el puesto de la plaza baja la persiana y los faroles se encienden, una vez por tarde con la tele visible. Acompañan la escena el osezno de la mochila y el de la carta. Con efectos reducidos se ve la plaza ya iluminada. No se cambia el horario del atardecer ni el de los dibujos de cada diez minutos.
+A las 18:01 de El Salvador el puesto de la plaza baja la persiana y los faroles se encienden, una vez por tarde con la tele visible. Acompañan la escena el osezno de la mochila y el de la carta. Con efectos reducidos se ve la plaza ya iluminada. No se cambia el horario del atardecer ni el de los dibujos de cada diez minutos. Con el valle en 3D se mueve solo la luz ([816](816-nada-estorba-en-la-tele.md), punto 5).
 
 ## Prueba de salida en Chromium · 12 dic 2026
 

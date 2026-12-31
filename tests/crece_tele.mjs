@@ -28,6 +28,8 @@ const APUNTA = () => {
   const mira = () => {
     const c = document.querySelector('.v3-calco'), x = [raiz.dataset.tvVuela && `vuela:${raiz.dataset.tvVuela}`, raiz.dataset.fiestaHito && 'fiesta', c && (c.classList.contains('va') ? 'se funde' : 'foto encima'), w.__valle !== primero && 'nueva'].filter(Boolean).join(' + ') || 'en calma';
     if (l.at(-1) !== x) l.push(x);
+    // A media obra llegan más avisos, como cuando entra el precio: no le quitan el reloj a la montaña que se está armando.
+    if (l.includes('fiesta') && w.__valle === primero && !raiz.dataset.fiestaHito) document.dispatchEvent(new CustomEvent('libro:montana'));
     if (c && !w.__dura) w.__dura = getComputedStyle(c).transitionDuration;
     const t = w.__valle.tele;
     if (t.letrero?.en && (c ? !letreros.nuevo && Number(getComputedStyle(c).opacity) < 0.95 : w.__valle === primero)) letreros[c ? 'nuevo' : 'foto'] = { dice: t.letrero.dicho, quieto: t.letrero.quieto, en: [...w.__valle.proyecta('cima').slice(0, 2), ...t.caja] };
@@ -70,6 +72,19 @@ try {
   await abrir('/#tv');
   await p.waitForFunction(() => /** @type {any} */ (window).__valle?.tele.letrero?.en);
   assert.deepEqual(await p.evaluate(() => { const w = /** @type {any} */ (window); return [w.__leidos, w.__doble]; }), [true, undefined], 'la hora y el precio se van del cielo antes de que brote el letrero: nada se lee dos veces');
+  // (816) El letrero está en el otro claro, porque había alguien detrás: la montaña nueva lo hereda, que en el fundido se ven los dos a la vez.
+  await p.evaluate(async () => {
+    const w = /** @type {any} */ (window), { tele } = await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/tresd.js')) ?? ''), v = w.__valle;
+    tele.ir('plaza', 0.01);
+    while (v.enPortada || v.tele.va < 1) await new Promise((ya) => requestAnimationFrame(ya));
+    v.tele.actos();
+    v.tele.mirones.mira();
+    const [a, z] = v.tele.letrero.caja('a').map((/** @type {any} */ q) => q.toArray()), gente = v.tele.mirones.gente, antes = gente.splice(0, gente.length, { quien: 'alguien', x: (a[0] + z[0]) / 2, y: a[1], z: a[2] - 4, alto: 3, anda: 0 });
+    w.__claro = v.tele.claro;
+    gente.splice(0, 1, ...antes);
+    tele.ir('portada', 0.01);
+  });
+  await p.waitForFunction(() => { const w = /** @type {any} */ (window), v = w.__valle; return w.__claro === 'b' && v.enPortada && v.tele.va === 1 && v.tele.letrero.puesto && v.tele.letrero.en?.claro === 'b'; });
   entro = true;
   await p.evaluate(APUNTA);
   await p.evaluate(async (sats) => {

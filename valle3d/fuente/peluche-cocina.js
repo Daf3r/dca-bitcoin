@@ -186,7 +186,7 @@ export function guiones({ pieza, lleva, cinne, de, reloj, copas, invita, ronda, 
     P = puestos(de, nav); llega = -Infinity;
     desde = parseFloat(dato) || 0; D = desde ? (acaba(desde) - desde) * 3600 : SUELTA; l = turnos(D);
     if (!G) {
-      G = new T.Group(); loza = vajilla(G, QUIENES); palo = hecho(cucharon); G.add(palo);
+      G = new T.Group(); G.visible = false; loza = vajilla(G, QUIENES); palo = hecho(cucharon); G.add(palo); // no se ve hasta que se reparte: el cucharón, sin quien lo lleve, mide 39 metros
       trago = hecho((m) => m.sin(() => { sopa(m, 5.4); })); trago.position.set(0, 39.6, 3.4); trago.rotation.x = PI / 2; palo.add(trago);
       laOlla = hecho(olla); laOlla.add(enSeco(vapor(0, OLLA.sopa + 0.05, 0, 6))); G.add(laOlla);
     }

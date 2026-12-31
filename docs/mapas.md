@@ -38,7 +38,7 @@ Sirve de lista para darlo por terminado. Lo que no exista en un mapa, se escribe
 | **Las fiestas** | Navidad, Año Nuevo, Reyes, Semana Santa, agosto y septiembre, con adornos de ese mundo; y la fiesta del hito |
 | **El tiempo** | Lluvia, tormenta, noche sin luz, luna llena, eclipse y las dos estaciones |
 | **La luz** | Sus colores para las diez luces del día, de la madrugada a la noche |
-| **El modo TV** | El encuadre con el saldo despejado, el letrero, los paseos, «Un rato con…», el recuerdo donde el saldo vuelve atrás y las tomas del día. Ningún lugar vuelve antes de unos diez minutos |
+| **El modo TV** ([qué pide, pieza por pieza](campamentos/805-la-parrilla-de-la-tele.md#el-modo-tv-en-un-mapa-nuevo)) | El encuadre con el saldo despejado, el letrero, los paseos, «Un rato con…», el recuerdo donde el saldo vuelve atrás y las tomas del día. Ningún lugar vuelve antes de unos diez minutos |
 | **El Modo ambiental** | Sus vistas y el sonido de cada lugar |
 | **La interfaz** | Su foto y su nombre en Apariencia, sus fotos de la app, su letrero y su foto fija para cuando no hay 3D |
 

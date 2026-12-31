@@ -92,6 +92,8 @@ function cierra(M, e, precio, hondo = 0) {
     else if (d < R) M[i + j * NX] = max(M[i + j * NX], min(precio, 1 + 1.6 * (1 - (d - CUERPO) / 0.7)));
   }
 }
+/** (816) ¿Quedaría metido en algo quien se pare ahí? `estorbos`, lo que haya sacado la escena. */
+export const metido = (x, z, estorbos = []) => [...FIJOS, ...estorbos].some((e) => (e.length === 4 ? hypot(max(e[0] - x, 0, x - e[1]), max(e[2] - z, 0, z - e[3])) : hypot(x - e[0], z - e[1]) - e[2]) < CUERPO);
 let base = null;
 /** El mapa de hoy: lo de siempre, más lo que haya sacado la escena. */
 export function mapa(estorbos = []) {

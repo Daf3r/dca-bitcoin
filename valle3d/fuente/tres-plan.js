@@ -2,7 +2,7 @@
 // uno, de qué talla y qué hace, así que todos los aparatos ven lo mismo. Salen a tiempo para llegar, en fila y dejando aire entre uno y otro.
 import { gira, paseo } from './camina.js';
 import { ATAJO, caminoDe, CARTA, conCirco, conPortal, cuestaArriba, dentroDe, DETRAS, DIA, enPuerta, enVezDe, HOMBROS, llegada, NIDO, pisoAbajo, POR, porDetras, RATOS, rodea, RODEOS, rutaACamino, saludar, TALLA } from './tres-lugares.js';
-import { mezcla, paso, tope } from './util.js';
+import { mezcla, paso, recientes, tope } from './util.js';
 
 const { PI, abs, hypot, max, min, sin } = Math;
 export const TRES = ['camisita', 'chiquitin', 'guia'];
@@ -115,7 +115,7 @@ export const ratoEn = (r, tu, lejos) => (r === 'saludan' ? saludar(tu, lejos) ??
 const conTu = (tu, lejos) => `${tu.toFixed(1)}${lejos ? ` ${lejos.camisita.toFixed(1)} ${lejos.guia.toFixed(1)} ${lejos.casa ?? ''}` : ''}`;
 /** Cómo queda `q` al acabar un rato, si después va a `sig`: en su sitio, y a veces volteado hacia otro lado (`fin`, lo que giró). */
 export const alFinal = (R, sig, q) => { const [x, z, r] = R.estan[q]; return [x, z, r + (R.fin?.[sig]?.[q]?.gira ?? 0)]; };
-const viajes = new Map();
+const viajes = recientes(90);
 /**
  * De un rato a otro, en segundos contados desde que sale el primero: { tramos: { quién: [...] }, dura, puerta: [se abre, se cierra] }.
  * Con las dos tallas de por medio van por el atajo; si no, andando. `tu`, en qué metro del camino está «Tú»: no le pasan por encima (`rodea`) y, si está junto a la bodega, entran y salen por detrás de las casas (`porDetras`).
@@ -209,13 +209,14 @@ function arma(clave, de, a, tu, lejos, esquiva) {
   return v;
 }
 
-const H = 3600, planes = new Map();
+const H = 3600, planes = recientes(6); // cada día es otro, y también cada sitio de «Tú»: en la tele, cada recuerdo
 /**
  * El plan de un día: por cada uno, sus tramos de las cero a las veinticuatro; cuándo se abre la trampilla y cuándo la puerta de la bodega. `ratos`: los que caben ese día, como `DIA`; con `['arriba', null, null]`, en cuanto acaba el de antes se van a casa (`alaCasa`).
  */
 export function planDelDia(todos = DIA, tu = 0, lejos = undefined) {
   const ratos = todos.flatMap(([r, ...h]) => { const s = enVezDe(r, tu); return s ? [[s, ...h]] : []; }), clave = JSON.stringify(ratos) + (ratos.some(([r]) => r === 'saludan') ? conTu(tu, lejos) : '') + (tu < 100 ? ` ~${tu.toFixed(1)}` : '') + (conCirco() ? ' circo' : '') + (conPortal() ? ' portal' : '');
-  if (planes.has(clave)) return planes.get(clave);
+  const ya = planes.get(clave);
+  if (ya) return ya;
   const l = [], tramos = Object.fromEntries(TRES.map((q) => [q, []])), puertas = [], portones = {}, viajes = [], cargas = [], s1 = (h) => (h === null ? null : h * H), AFUERA = 0.75;
   // Entre un rato y el que sigue van derecho; si falta mucho, o si lo que sigue es en su manta, pasan por su casa.
   for (const [r, a, b] of ratos) {

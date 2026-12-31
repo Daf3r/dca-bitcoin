@@ -9,6 +9,10 @@ import { simplifica } from '../../app/static/detalle-3d.js';
 const HOLGURA = 0.6, HOLGURA_OSO = 0.2;
 const M = new T.Matrix4(), V = new T.Vector3();
 const crudo = (a) => (a.isInterleavedBufferAttribute ? null : a.array);
+/** (810) Quien tira una pieza llama a `dispose` de la forma que tiene puesta, y muchas veces es la de lejos: la entera se quedaba en la tarjeta para siempre. En la tele, cada recuerdo dejaba así su
+ * letrero, y el teleférico, cada cabina de la que alguien se bajó. Si se tira una de las dos, se van las dos. Uno solo para todos los valles, y no los sujeta: una forma puede ser de varios. */
+const abiertos = new Set();
+const alTirar = (ev) => { for (const f of abiertos) f(ev.target); };
 
 /** (879) De `piel` (util.js), lo que separa una pieza de otra: su material y su veta. El canto y la altura sobre el suelo cambian poco a poco y van con el vértice que se queda; si contaran, no se juntaría nada.
  * En un oso, además, en qué parte de la vuelta de la manga cae cada punto. @returns {[Float32Array, number]} */
@@ -67,13 +71,10 @@ export function detalles(e, cam, abre) {
     if (!l) return;
     if (q.o.geometry === l) q.o.geometry = q.g;
     q.l = null;
-    const quedan = usos.get(l) - 1;
-    if (quedan) usos.set(l, quedan);
-    else {
-      if (guardadas.get(q.g)?.[0] === l) guardadas.delete(q.g);
-      usos.delete(l);
-      l.dispose();
-    }
+    const van = usos.get(l);
+    if (van > 1) { usos.set(l, van - 1); return; }
+    if (guardadas.get(q.g)?.[0] === l) guardadas.delete(q.g);
+    if (usos.delete(l)) l.dispose(); // si ya no estaba, la tiró otro (`tiran`)
   }
   function usa(q, l, eps) {
     if (q.l !== l) {
@@ -84,6 +85,7 @@ export function detalles(e, cam, abre) {
     q.eps = eps;
     guardadas.set(q.g, [l, eps]);
     ojo.x = 1e9;
+    l.addEventListener('dispose', alTirar);
   }
   function retira(q) {
     q.fuera = true;
@@ -92,6 +94,14 @@ export function detalles(e, cam, abre) {
     if (solo?.[0] === q) solo = null;
     for (const [n, x] of espera) if (x === q) espera.delete(n);
   }
+  /** Alguien tiró esta forma. La de lejos que se suelta aquí ya no está en `usos`. */
+  function tiran(g) {
+    if (g.userData.entera) { if (usos.delete(g)) g.userData.entera.dispose(); return; }
+    let cambio = false;
+    for (const q of hechas) if (q.g === g && !q.fuera) { retira(q); cambio = true; }
+    if (cambio) limpia();
+  }
+  abiertos.add(tiran);
   const limpia = () => {
     for (const l of [hechas, cola]) for (let i = l.length - 1; i >= 0; i--) if (l[i].fuera) l.splice(i, 1);
   };
@@ -163,6 +173,7 @@ export function detalles(e, cam, abre) {
       if (n * (o.isInstancedMesh ? o.count : 1) < 600 || o.userData.entera) return;
       g.computeBoundingSphere();
       const nueva = { o, g, s: g.boundingSphere, n, oso: Boolean(o.isSkinnedMesh), l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
+      g.addEventListener('dispose', alTirar);
       sabe.set(o, nueva);
       hechas.push(nueva);
       cola.push(nueva);
@@ -215,6 +226,7 @@ export function detalles(e, cam, abre) {
     usa(si) { activa = si; ojo.x = 1e9; if (!si) for (const q of hechas) if (q.o.geometry === q.l) q.o.geometry = q.g; },
     cierra() {
       viva = activa = false;
+      abiertos.delete(tiran);
       hilo?.terminate();
       hilo = null;
       for (const q of hechas) retira(q);

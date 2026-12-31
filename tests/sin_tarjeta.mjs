@@ -2,7 +2,7 @@
  * está dónde. Se pasa entera a `p.evaluate`. */
 export function sinTarjeta() {
   const GL = WebGL2RenderingContext, SABE = {
-    getParameter: (k) => (k === GL.VERSION ? 'WebGL 2.0' : k === GL.SHADING_LANGUAGE_VERSION ? 'WebGL GLSL ES 3.00' : k === GL.SCISSOR_BOX || k === GL.VIEWPORT ? new Int32Array(4) : k === GL.MAX_SAMPLES ? 4 : 4096),
+    getParameter: (k) => (k === GL.VERSION ? 'WebGL 2.0' : k === GL.SHADING_LANGUAGE_VERSION ? 'WebGL GLSL ES 3.00' : k === GL.SCISSOR_BOX || k === GL.VIEWPORT ? new Int32Array(4) : k === GL.MAX_SAMPLES ? 4 : k === GL.MAX_VERTEX_ATTRIBS ? 16 : 4096),
     getProgramParameter: (_, k) => (k === GL.ACTIVE_UNIFORMS || k === GL.ACTIVE_ATTRIBUTES ? 0 : true), getShaderParameter: () => true, getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
     getContextAttributes: () => ({ alpha: false, antialias: true, depth: true, stencil: false }), checkFramebufferStatus: () => GL.FRAMEBUFFER_COMPLETE, getProgramInfoLog: () => '', getShaderInfoLog: () => '', getShaderSource: () => '',
     getError: () => 0, isContextLost: () => false, getSupportedExtensions: () => [], getExtension: () => finge({}),

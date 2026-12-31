@@ -75,15 +75,31 @@ export function vecinos() {
   c.setIndex(filo);
   lejos.add(malla(g, piel), malla(c, linea));
   G.add(lejos, cerca);
+  // (809) En un recuerdo, quien estaría encima de «Tú» o de los hermanos ese día no sale: de lejos se le quitan sus triángulos; de cerca, no se le ve.
+  let fuera = [];
+  const enteras = [g, c].map((q) => ({ q, l: q.index.array.slice(), de: null })), dueno = (q, i) => { const x = q.attributes.position.getX(i) * K, z = q.attributes.position.getZ(i) * K; return aqui.reduce((a, p, n) => { const d = Math.hypot(p.x - x, p.z - z); return d < a[1] ? [n, d] : a; }, [0, Infinity])[0]; };
+  G.userData.aparta = (pisan) => {
+    const antes = fuera.some(Boolean);
+    fuera = aqui.map((p) => pisan.some(([r, alto]) => Math.hypot(p.x - r.x, p.z - r.z) < 0.5 * (alto + 3.4) + 1 && Math.abs(p.y - 2 - r.y) < 5));
+    if (!antes && !fuera.some(Boolean)) return;
+    for (const e of enteras) {
+      e.de ??= Uint8Array.from({ length: e.l.length / 3 }, (_, i) => dueno(e.q, e.l[i * 3]));
+      let n = 0;
+      e.de.forEach((k, i) => { if (!fuera[k]) for (let j = 0; j < 3; j++) e.q.index.array[n++] = e.l[i * 3 + j]; });
+      e.q.index.needsUpdate = true;
+      e.q.setDrawRange(0, n);
+    }
+  };
   G.update = (cam) => {
     // Lo grande que se ve, no solo lo cerca que está: así también cuenta el zoom.
     const d = Math.min(...aqui.map((p) => p.distanceTo(cam.position))) * Math.tan(((cam.fov ?? 40) * Math.PI) / 360), si = d < 34;
     if (si) {
       if (!vivos.length) for (const s of deVerdad()) { s.obj.traverse((o) => o.layers.set(1)); cerca.add(s.obj); vivos.push(s); if (s.quien === 'jardinera') { agua = riego(s); agua.layers.set(1); cerca.add(agua); } }
       const t = U.uTiempo.value;
-      for (const s of vivos) s.anima(t, contesta(s.quien, U.uTu.value, t));
+      vivos.forEach((s, i) => { s.obj.visible = !fuera[i]; if (s.obj.visible) s.anima(t, contesta(s.quien, U.uTu.value, t)); });
       cerca.updateMatrixWorld(true); // ya en su sitio este mismo cuadro
       agua.cae(t + FASE(5) * 3.1); // la hora de sus gestos (gestos.js)
+      if (fuera[5]) agua.visible = false;
     }
     cerca.visible = si; lejos.visible = !si;
   };

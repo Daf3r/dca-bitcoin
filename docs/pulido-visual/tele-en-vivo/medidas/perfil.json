@@ -1,0 +1,214 @@
+{
+ "mallas": [
+  {
+   "nivel": "foto",
+   "pieza": "telar",
+   "vert": 32621,
+   "tri": 51504,
+   "mallas": 1,
+   "sombras": 1,
+   "bytes": 1613864,
+   "tam": [
+    520,
+    483,
+    96
+   ]
+  },
+  {
+   "nivel": "foto",
+   "pieza": "atril",
+   "vert": 6430,
+   "tri": 10728,
+   "mallas": 3,
+   "sombras": 1,
+   "bytes": 321568,
+   "tam": [
+    400,
+    476.5,
+    54
+   ]
+  },
+  {
+   "nivel": "foto",
+   "pieza": "torrecita",
+   "vert": 133484,
+   "tri": 262240,
+   "mallas": 4,
+   "sombras": 4,
+   "bytes": 6912800,
+   "tam": [
+    61.9,
+    85.4,
+    53.7
+   ]
+  },
+  {
+   "nivel": "foto",
+   "pieza": "losa",
+   "vert": 14651,
+   "tri": 28480,
+   "mallas": 1,
+   "sombras": 1,
+   "bytes": 756920,
+   "tam": [
+    335.1,
+    66.9,
+    153.1
+   ]
+  },
+  {
+   "nivel": "vivo",
+   "pieza": "telar",
+   "vert": 15279,
+   "tri": 18048,
+   "mallas": 1,
+   "sombras": 1,
+   "bytes": 719448,
+   "tam": [
+    520,
+    483,
+    96
+   ]
+  },
+  {
+   "nivel": "vivo",
+   "pieza": "atril",
+   "vert": 2878,
+   "tri": 3848,
+   "mallas": 3,
+   "sombras": 1,
+   "bytes": 138208,
+   "tam": [
+    400,
+    476.5,
+    54
+   ]
+  },
+  {
+   "nivel": "vivo",
+   "pieza": "torrecita",
+   "vert": 6468,
+   "tri": 11904,
+   "mallas": 4,
+   "sombras": 4,
+   "bytes": 330144,
+   "tam": [
+    61.9,
+    85.4,
+    53.5
+   ]
+  },
+  {
+   "nivel": "vivo",
+   "pieza": "losa",
+   "vert": 1421,
+   "tri": 2592,
+   "mallas": 1,
+   "sombras": 1,
+   "bytes": 72392,
+   "tam": [
+    333.8,
+    66.9,
+    152.5
+   ]
+  }
+ ],
+ "peso": [
+  {
+   "mapa": "valle",
+   "grupo": "telar",
+   "incremento": 2168,
+   "gzip": 1239,
+   "original": 803409,
+   "estimado": 804648
+  },
+  {
+   "mapa": "valle",
+   "grupo": "atril",
+   "incremento": 1635,
+   "gzip": 879,
+   "original": 803409,
+   "estimado": 804288
+  },
+  {
+   "mapa": "valle",
+   "grupo": "torrecita+losa",
+   "incremento": 2237,
+   "gzip": 1254,
+   "original": 803409,
+   "estimado": 804663
+  },
+  {
+   "mapa": "valle",
+   "grupo": "telar+atril+torrecita+losa",
+   "incremento": 5109,
+   "gzip": 2724,
+   "original": 803409,
+   "estimado": 806133
+  },
+  {
+   "mapa": "reino",
+   "grupo": "telar",
+   "incremento": 2175,
+   "gzip": 1135,
+   "original": 870541,
+   "estimado": 871676
+  },
+  {
+   "mapa": "reino",
+   "grupo": "atril",
+   "incremento": 1643,
+   "gzip": 805,
+   "original": 870541,
+   "estimado": 871346
+  },
+  {
+   "mapa": "reino",
+   "grupo": "torrecita+losa",
+   "incremento": 2245,
+   "gzip": 1161,
+   "original": 870541,
+   "estimado": 871702
+  },
+  {
+   "mapa": "reino",
+   "grupo": "telar+atril+torrecita+losa",
+   "incremento": 5117,
+   "gzip": 2608,
+   "original": 870541,
+   "estimado": 873149
+  },
+  {
+   "mapa": "remiendo",
+   "grupo": "telar",
+   "incremento": 2152,
+   "gzip": 1151,
+   "original": 874437,
+   "estimado": 875588
+  },
+  {
+   "mapa": "remiendo",
+   "grupo": "atril",
+   "incremento": 1622,
+   "gzip": 809,
+   "original": 874437,
+   "estimado": 875246
+  },
+  {
+   "mapa": "remiendo",
+   "grupo": "torrecita+losa",
+   "incremento": 2224,
+   "gzip": 1244,
+   "original": 874437,
+   "estimado": 875681
+  },
+  {
+   "mapa": "remiendo",
+   "grupo": "telar+atril+torrecita+losa",
+   "incremento": 5094,
+   "gzip": 2706,
+   "original": 874437,
+   "estimado": 877143
+  }
+ ]
+}

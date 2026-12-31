@@ -1173,6 +1173,8 @@ Object.assign(PRENDAS, encimaTu);
 /** Lo suelto: de qué hueso cuelga y por dónde se mece. */
 const SUELTOS = { globero: [MANO_D, [33, 52, 14]], osezno: [MANO_D, [31, 74, 21]], pescador: [MANO_D, [38, 80, 74]], panadera: [CUERPO, [0, 20, 22]], cartero: [MANO_D, [22.5, 37.4, 27.4]], farolero: [MANO_D, [40, 60, 19]], ...sueltosMundo(MANO_D) };
 
+/** (807) Todos los osos que se han hecho. La cámara de la tele busca aquí a quién mirar (actos.js): quien se añada mañana entra solo. @type {WeakRef<any>[]} */
+export const HECHOS = [];
 /**
  * Un oso listo para vivir: `obj` va a la escena y `anima(t, …)` lo mueve (gestos.js). `fase` evita que todos hagan lo mismo a la vez. `con`: las prendas
  * que no se va a quitar (517): cosidas a él, no cuestan un dibujo más. Si se da, lo que lleva siempre en la mano va también cosido, o no va.
@@ -1249,7 +1251,9 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     if (palma && palma.k !== k) mueveDedos(palma, k);
   };
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); b[FALDA].userData.tela = cuerpo.geometry.userData.vuelo; };
-  return { obj, anima, viste, guarda, suelta, da, cambia, abre, quien, alto, suelto: b[SUELTO], huesos: b };
+  const s = { obj, anima, viste, guarda, suelta, da, cambia, abre, quien, alto, suelto: b[SUELTO], huesos: b };
+  HECHOS.push(new WeakRef(s));
+  return s;
 }
 /** Los que llegan después, en su propio archivo (aparte.js), se cosen con lo mismo. */
 export const llegan = (visten) => visten({ ...COSE, PELO, NARIZ, PATA_I, PATA_D, mofle, caraZ, hocicoZ, ovalo, linea, montanita, trazo, v3, VESTIR, SENTADOS, PRENDAS, SUELTOS });
