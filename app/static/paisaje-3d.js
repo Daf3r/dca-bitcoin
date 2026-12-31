@@ -162,6 +162,8 @@ async function encender(alVolver = false) {
     avisa(false);
   }
 }
+/** (922) El valle que se está viendo y su lienzo, para medirlo (medir-valle.js). */
+export const elValle = () => (valle && lienzo ? { valle, lienzo } : null);
 /** Vuelve el dibujo de siempre, con sus botones donde estaban. */
 function apagar() {
   const estaba = valle, de = fuera;
