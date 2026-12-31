@@ -67,8 +67,11 @@ export function relojDeCine(hora, desde = 0) {
     if (window.__tapa?.haciendo) await window.__aguarda(60); // el mapa de lo que tapa llega en una décima, no en un cuadro
   };
   // Lo que no se va a mirar no se pinta: la escena corre igual, y la tarjeta (o quien haga de ella) descansa.
+  // (920) Con `'fuera'` se pinta solo lo que no va a la pantalla: las sombras y el reflejo que usará el cuadro que sí se mira.
+  const enlaza = WebGL2RenderingContext.prototype.bindFramebuffer;
+  WebGL2RenderingContext.prototype.bindFramebuffer = function (a, b) { if (a !== this.READ_FRAMEBUFFER) this.__fuera = Boolean(b); enlaza.call(this, a, b); };
   for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear']) {
     const f = WebGL2RenderingContext.prototype[k];
-    WebGL2RenderingContext.prototype[k] = function (...a) { if (!window.__aciegas || window.__tapa?.pinta) f.apply(this, a); };
+    WebGL2RenderingContext.prototype[k] = function (...a) { if (!window.__aciegas || (this.__fuera && window.__aciegas === 'fuera') || window.__tapa?.pinta) f.apply(this, a); };
   }
 }

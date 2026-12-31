@@ -9,7 +9,7 @@ El mapa completo, documento por documento, está en [docs/indice.md](docs/indice
 
 | Vas a tocar | Lee antes |
 |---|---|
-| La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md); la calidad automática, [506](docs/campamentos/506-abrir-mas-rapido.md) |
+| La escena, el arranque, el desplazamiento o una animación | [escena.md](docs/escena.md) (con las reglas completas) y [rendimiento.md](docs/rendimiento.md) (**una pieza 3D nueva**: su última sección, y el [920](docs/campamentos/920-el-valle-no-repite-cuentas.md)); la calidad automática, [506](docs/campamentos/506-abrir-mas-rapido.md) |
 | El motor WebGL (`motor.js`, `sierra.js`, `macizo.js`, `relieve.js`) | [72](docs/campamentos/72-motor-y-sierra.md), [73](docs/campamentos/73-la-sierra.md), [74](docs/campamentos/74-el-macizo.md), [437, la luz](docs/campamentos/437-la-luz-del-valle.md) |
 | El valle en 3D, un guion de la plaza o una fiesta en 3D | [438](docs/campamentos/438-el-valle-en-3d.md), [los guiones](docs/valle-3d-guiones.md), [467](docs/campamentos/467-de-una-escena-a-otra-a-pie.md) (cómo caminan), [468](docs/campamentos/468-detalles-vivos.md) (animales, luces, nieve y todo lo que depende de la hora exacta), [LEEME](valle3d/LEEME.md) |
 | El color del suelo, la luna, las estrellas, un apagón, la laguna en verano o el adorno de las tarjetas | [530](docs/campamentos/530-verde-en-invierno-dorado-en-verano.md) a [535](docs/campamentos/535-los-menus-cambian-con-la-estacion.md) |

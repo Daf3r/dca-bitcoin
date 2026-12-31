@@ -137,6 +137,7 @@ export function mate(op = {}, trozos = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${liso ? '' : PONE_F}\n${trozos.color || trozos.normal ? `vec3 nm = normalize((vec4(normal, 0.)*viewMatrix).xyz);\n${trozos.color || ''}\n${trozos.normal ? `${trozos.normal}\nnormal = normalize((viewMatrix*vec4(nm, 0.)).xyz);` : ''}` : ''}`)
       .replace('#include <opaque_fragment>', `${LUMBRE.replace('LUMBRE_F', trozos.lumbre || '1.55')}\n${trozos.seco ? '' : MOJADO}\n${trozos.brillo || ''}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
-  m.customProgramCacheKey = () => JSON.stringify(trozos);
+  let clave = ''; // (920) la pide Three por cada pieza y en cada cuadro
+  m.customProgramCacheKey = () => (clave ||= JSON.stringify(trozos));
   return reconocerMaterial(m, trozos);
 }

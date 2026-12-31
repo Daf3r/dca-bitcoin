@@ -424,6 +424,11 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
 - [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
 - [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.
+- [920 · El valle no repite cuentas](campamentos/920-el-valle-no-repite-cuentas.md): las matrices que ya no se rehacen, el reflejo antes del cuadro, cómo se comprobó que nada se queda congelado y qué se cubrió.
+- [921 · El agua, mientras la cámara viaja](campamentos/921-el-agua-mientras-la-camara-viaja.md): el reflejo que se quedaba quieto en el viaje y cada cuántos cuadros se rehace.
+- [922 · Medir también la tele](campamentos/922-medir-tambien-la-tele.md): `/medir` espera al valle, mide la tele quieta y de viaje, dice el mapa y separa el procesador de la tarjeta; el comparador lo lee.
+- [923 · Relevo: lo que sigue](campamentos/923-relevo-lo-que-sigue.md): lo que se sabe de abrir detrás de la foto, armar por pasos, lo que llega tarde y el ritmo parejo; qué se probó, las trampas y cómo se corren las cuentas.
+- [924 · Filmar el valle en la mitad](campamentos/924-filmar-en-la-mitad.md): los cuadros que nadie ve ya no se dibujan enteros.
 - [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [941 · Los cinco en la plaza](campamentos/941-los-cinco-en-la-plaza.md): barquitos, rayuela, baño y serenata, y **dos ratos de unos cuantos con Puppy**; el valle y la tortuga. Dónde está cada cosa y qué pasa al venir de la siesta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
