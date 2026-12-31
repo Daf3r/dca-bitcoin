@@ -4,6 +4,13 @@ export * from '../milpa-plano.js';
 
 // Esas dos raíces caían sobre las tablas. Corremos las plantas enteras al talud tras el bordillo.
 export function alBorde({mag = [], matas, hierbas, flores},altura) {
+  // (901) El sorteo común deja cada flor a la altura del pasto de al lado. En una ladera quedaba en el aire, hasta 25 cm.
+  for (const flor of flores) flor[1] = Math.min(flor[1], altura(flor[0], flor[2]) - .02);
+  // Dos matas crecían dentro de la pared de su casa. Salen a un lado, con la misma raíz.
+  for (const [a, b, x, z] of [[-23.802, 65.436, -23.802, 64.42], [-34.333, 63.45, -32.3, 62.7]]) {
+    const mata = matas.find(([u,, w]) => Math.hypot(u - a, w - b) < .01);
+    if (mata) mata.splice(0, 3, x, mata[1] + altura(x, z) - altura(a, b), z);
+  }
   brotes({ matas, hierbas, flores }, altura);
   // Las matas bajas conservan su color y su escala. Las que salían por los
   // cajones de los cinco pasan al borde del ruedo con su misma profundidad.

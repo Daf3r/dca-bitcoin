@@ -2,6 +2,8 @@
 // Cada hilada lleva su propia largura y contrajunta. Los clavos y las vetas se apagan cuando son menores que un píxel.
 export const SUELO_DE_PLAZA = {
   cabeza: 'uniform float uAcabado;',
+  // (901) El grano es de madera, a lo largo de la tabla. Sin esto se marcaba en las tablas el lomo de los adoquines del valle.
+  adoquin: '0.', capa: 'CAPA_MADERA', veta: '1.',
   color: /* glsl */ `
     vec2 p = vMundo.xz + vec2(46.1,-89.);
     float fila = floor(p.y/.55);

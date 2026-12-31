@@ -49,11 +49,16 @@ export const MAR = {
   espuma: 'c += (.06+.13*(1.-uNoche))*uBrillo*smoothstep(.75,.93,ruido(q*.89+o*.6+t*.047))*(1.-smoothstep(.4,2.,abs(e)))*(1.-lejos);',
 };
 export const ALMENDRO = { en: [2.8, 97.6], pericos: [[3, 8.25, 98.9], [1.5, 8.2, 98.6], [4.4, 8.25, 98.6]], libre: [[2.8, 97.6, 3.8], [-15.4, 95.6, 3.4], [-13.7, 92.6, 4.2]] };
+// (901) Un árbol redondo crecía alrededor del palo de las velas.
+export const SEPARA_RAICES = [[25.378, 84.925, 3, 0], [42.32, 61.288, 205, -85, .05]];
 export const GATO = {
   tejado: { en: [-30.35, 6.15, 91.5, .05], baja: [[-30.35, 4.903, 89.6], [-30.35, .42, 87.4]], via: [] },
   rosada: { en: [-22.2, 6.526, 68.62, .1], baja: [[-22.2, 5, 66.6], [-22.2, 1.18, 64.2]], via: [] },
   estacion: { en: [78.36,29.36,-15.49,.1], baja: [[77.6,29.434,-15.23],[77,29.508,-14.91],[76.5,29.581,-14.67],[75.83,29.654,-14.32],[75.35,29.728,-14.12],[75.06,29.8,-14]], via: [[74.6,-14],[72,-13.8]], llano: 29.8 },
-  cabana: { en: [-18.7,22.26,15.2,.3], via: [[-20.1,13],[-19.9,10.8],[-17.2,8.8]], llano: 21.9 },
+  // (901) Delante del torno, en el borde de las tablas: donde estaba, el torno le quedaba encima. Baja al pasto y dobla por fuera de la pared.
+  cabana: { en: [-18.21,22.9,16.01,.3], baja: [[-18.35,22.578,16.75],[-20.13,22.253,15.73],[-20.53,21.994,14.93]], via: [[-20.8,14],[-20.73,13]], llano: 21.95 },
+  // La orilla de la laguna baja más que en el valle: el segundo brinco va donde ya hay arena.
+  barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [27.6, 0.3, 101.9]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
 };
 // Los farolitos trazan el espacio entre las torres del puerto y la primera isla.
 export const SUBEN = (i,w,t) => [mezcla(-36+i*2,-36+i*1.65,w**1.25)+.9*Math.sin(t*.8+i*2),mezcla(4.5,40+i%3*4,w),mezcla(101,30,w)];

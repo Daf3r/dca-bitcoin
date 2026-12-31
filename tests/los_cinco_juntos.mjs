@@ -34,7 +34,7 @@ for (const mapa of MAPAS) {
   const P = await piezas(mapa), n = NOMBRE(mapa);
   P.juegos();
   const SUYOS = JUEGOS.filter((/** @type {string} */ j) => P.REVISA.JUEGOS[j]);
-  assert.equal(SUYOS.length, JUEGOS.length - 3, `${n}: solo tiene ${SUYOS}`); // los otros tres son los propios de los otros mapas
+  assert.equal(SUYOS.length, JUEGOS.length - 4, `${n}: solo tiene ${SUYOS}`); // los otros cuatro son los propios de los otros mapas
   // ── Los juegos ── cada quien llega caminando al punto donde empieza: si no coinciden, brincaría.
   for (const j of SUYOS) {
     const S = P.SITIOS(j);
