@@ -16,7 +16,16 @@ export const CAMBIOS = [
     items: [
       'El agua del lago acompaña a la cámara cuando viaja. Antes su reflejo se quedaba quieto y saltaba al llegar.',
       'El valle le pide menos trabajo a tu computadora, y se ve igual.',
-      'También hay un mapa nuevo, la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
+    ],
+  },
+  {
+    id: '2026-12-wz-navidad-de-los-hermanos',
+    items: [
+      'En Navidad y fin de año, los hermanos y Puppy ya no se quedan en la cumbre: bajan a jugar.',
+      'Mientras el pueblo barre, estrena o se toma la foto, ellos corren en el prado y van al muelle.',
+      'Al mediodía de esos días tienen dos juegos más.',
     ],
   },
   {
