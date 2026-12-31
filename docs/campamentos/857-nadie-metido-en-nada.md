@@ -13,6 +13,7 @@ La película del día entero (856) enseñó algo que ninguna prueba veía: en la
 | Agosto | El lanchero, en su escalera, con el toldo metido en el chaleco | La escalera, medio metro a la izquierda |
 | 14 y 15 de septiembre, **en los cuatro mapas** | La cuerda de los banderines le cruzaba el sombrero al músico, que tocaba en su sitio de siempre | Dos pasos adelante mientras dura la patria (`guiones.js: patria`) |
 | Los barquitos y el 1 de mayo | Una mata de zacate en la bota de quien espera ahí | Ahí ya no crece (`flora-suya.js`) |
+| La carrera de los hermanos, a las 11:54 entre semana | La de la camisita corría por encima del canasto de sal; de mayo a noviembre, por la red de secar | Los dos van en el bordo de atrás de la salina, y el bordo de adelante ya no acaba en escalones (`lanchas.js: salinas`) |
 
 Lo de septiembre venía del código compartido y se corrigió en el valle, el reino, el remendado y la tortuga ([antes y ahora](../pulido-visual/mapa-tortuga/mas-pro/38-la-cuerda-de-septiembre.jpg)). Los otros roces son de piezas que solo tiene este mapa.
 
