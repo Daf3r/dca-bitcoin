@@ -1,6 +1,6 @@
 # 903 · Las fotos de las islas
 
-Donde no hay 3D, y en cada tarjeta que enseña un lugar, la app pone una foto del valle. Cada mapa lleva las suyas con el mismo nombre en su carpeta (`app/static/islas/`), y ahí va solo lo que sale distinto del valle. [656]
+Donde no hay 3D, y en cada tarjeta que enseña un lugar, la app pone una foto del valle. Cada mapa lleva las suyas con el mismo nombre en su carpeta (`app/static/islas/`), y ahí va solo lo que sale distinto del valle. [656] Son 738 fotos, 52 MB.
 
 ## Cómo se hacen
 Desde `valle3d/`:
@@ -29,6 +29,14 @@ La lista es [`valle3d/tomas-islas.json`](../../valle3d/tomas-islas.json), una to
 Lo que ondea en cada lámina cae en otro lugar, y eso va en [`valle3d/vivas-islas.json`](../../valle3d/vivas-islas.json). La cascada de la cumbre no sale en esa lámina, así que ahí no se mueve nada.
 
 Las banderas del valle repiten cada 2.03 s. Las de las islas llevan otro ritmo (`velamen.js`: 1.7 y 3.1), y su vuelta justa es de 3.7 s: va en `onda`, y `postales.mjs` les acomoda la segunda onda mientras se retratan. Entre el último cuadro y el primero no se nota la costura.
+
+## La foto fija
+En las islas «Tú» anda casi arriba en cuanto llega al barco, y eso pide dos cosas que los otros mapas no necesitan (`foto-fija.js`):
+
+- **En el teléfono la foto no sube** para destaparle la cara a quien atiende el puesto: metería a «Tú» en el saldo. La cara queda debajo de la tabla, y si no alcanza, la foto se amplía lo justo (un 3 % a 320 × 640).
+- **El botón de la cima** va a la misma altura que su cifra; con la letra grande bajan los dos, enteros, por debajo del saldo.
+
+El último tramo cruza la cubierta: de 1M a 10M se avanza mucho y se sube poco. `la_foto_fija` lo mide así en este mapa.
 
 ## Una piedra de sombrero
 En la portada y en la tele, una piedra del cerro le quedaba al pescador justo encima, como un casco. Está en la lista de lo que no se siembra (`vegetacion.js: DE_PASO`), con su sitio exacto: en los otros mapas ahí no hay nada y no cambian.
