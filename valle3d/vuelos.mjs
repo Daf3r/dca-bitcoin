@@ -1,7 +1,7 @@
 // (681) Desde dónde se mira a «Tú» cuando entra una compra, en cualquier punto del camino. La cámara no lo decide en la tele: se mide aquí, contra todo lo que hay
 // levantado en el mapa, y queda escrito en `vuelo-plano.js` (cada mundo, el suyo). Cada dos metros de camino se prueban unos cientos de sitios y se queda el que lo deja
 // ver entero, con cielo detrás de la cifra, sin nada pegado a la cámara y con el vuelo libre desde la portada.
-//   node vuelos.mjs [--mira] [--todo] [carpeta]     · MUNDO=reino|remiendo|tortuga; con `--mira` no escribe, solo dice; con carpeta, una hoja de fotos
+//   node vuelos.mjs [--mira] [--todo] [carpeta]     · MUNDO=reino|remiendo|tortuga|islas; con `--mira` no escribe, solo dice; con carpeta, una hoja de fotos
 // (686) El tramo cuyas tomas siguen valiendo se queda como está: solo se busca de nuevo donde algo se puso en medio. Con `--todo`, el plano entero.
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';

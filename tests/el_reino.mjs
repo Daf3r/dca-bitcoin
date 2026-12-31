@@ -50,7 +50,7 @@ try {
   await cerrar();
   // (656) En el monitor, la cifra y su renglón se acaban antes de la montaña con cualquier importe: en el reino empieza unos 60 px a la izquierda del centro, y su bandera, unos 100.
   const mil = await servidor('mil');
-  for (const mundo of ['valle', 'reino', 'remiendo', 'tortuga']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
+  for (const mundo of ['valle', 'reino', 'remiendo', 'tortuga', 'islas']) for (const width of [1100, 1366, 1440, 1600, 1920, 2560]) {
     const q = await pagina(b, mil.url, { width, height: Math.round(width * 0.5625), hora: 10 });
     await q.p.goto(`${mil.url}/?mundo=${mundo}`);
     await q.p.waitForFunction(() => document.querySelector('.sd-gan'));

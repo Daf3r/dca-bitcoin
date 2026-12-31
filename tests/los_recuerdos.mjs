@@ -38,5 +38,5 @@ const { leeRecuerdos } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 const leido = leeRecuerdos(antes), ultimo = antes.split(':');
 assert.deepEqual([leido.cuentas.join('.'), leido.prendidos.map((p) => p.join('_')).join('.')], ultimo);
-for (const mapa of ['remiendo', 'tortuga']) assert.ok(propios(mapa).length % 6 === 0 && new Set(propios(mapa).map((l) => l.id)).size > 7, `${mapa}: sus seis lugares y sus hitos`);
+for (const mapa of ['remiendo', 'tortuga', 'islas']) assert.ok(propios(mapa).length % 6 === 0 && new Set(propios(mapa).map((l) => l.id)).size > 7, `${mapa}: sus seis lugares y sus hitos`);
 console.log(`691 · Los recuerdos de la mochila: ${cambios} mochilas distintas en ocho años, siempre con sitio, y se leen igual en el valle.`);

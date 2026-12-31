@@ -129,4 +129,4 @@ async function corre(mapa) {
   }
   console.log('OK cocina, con y sin fiesta en', cuadros, 'cuadros');
 }
-for (const mapa of ['reino', '', 'remiendo', 'tortuga']) await corre(mapa);
+for (const mapa of ['reino', '', 'remiendo', 'tortuga', 'islas']) await corre(mapa);

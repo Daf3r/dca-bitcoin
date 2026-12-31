@@ -191,7 +191,7 @@ window.mide = async (flota) => {
 };`;
 const b = await chromium.launch();
 try {
-  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado'], ['tortuga', 'la montaña tortuga']]) {
+  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado'], ['tortuga', 'la montaña tortuga'], ['islas', 'las islas del cielo']]) {
     const antes = process.env.MUNDO;
     process.env.MUNDO = mundo;
     const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'error' });

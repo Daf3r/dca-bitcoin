@@ -46,7 +46,7 @@ async function vueltas(/** @type {string} */ mundo, /** @type {string} */ donde)
   await cerrar();
 }
 
-for (const m of UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga']) for (const d of ['la portada', 'la tele']) await vueltas(m, d);
+for (const m of UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga', 'islas']) for (const d of ['la portada', 'la tele']) await vueltas(m, d);
 await b.close();
 s.parar?.();
 console.log(mal ? `✗ ${mal} sin cumplir` : '✓ un solo motor');

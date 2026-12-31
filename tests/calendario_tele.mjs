@@ -74,7 +74,7 @@ async function recorre(/** @type {string} */ mundo) {
   await cerrar();
 }
 const t0 = Date.now();
-await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga']).map(recorre));
+await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga', 'islas']).map(recorre));
 await b.close();
 s.parar?.();
 console.log(mal ? `calendario_tele: ${mal} mal` : `calendario_tele: bien (${((Date.now() - t0) / 1000).toFixed(0)} s)`);

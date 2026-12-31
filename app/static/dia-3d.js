@@ -385,6 +385,10 @@ export const MOMENTOS = {
   cenamar: ['Nochebuena en la playa', 'Es la mesa de siempre con más manos. El lanchero llegó a tiempo.'],
   misamar: ['Misa del gallo frente al mar', 'Está abierto el portón. Entre un canto y otro se oyen las olas.'],
   docemar: ['Las doce en la playa', 'Se abrazan, alzan los brazos y miran al cielo.'],
+  // (901) Las tres visitas de la tripulación a la plaza, en las islas del cielo.
+  reglaDelMuelle: ['Hasta dónde llegó el agua', 'Ferran bajó del barco a clavar la marca en la regla del muelle. El de la camisita la sostiene.'],
+  panDeTurno: ['El último pan de la hornada', 'El cocinero del barco bajó con su masa. Puppy le da la vuelta al último pan y se lo devuelve.'],
+  cuentoDeBruma: ['La última página vuela', 'Runa hizo una avioneta con el marcapáginas. Puppy bate las patas para que llegue más lejos.'],
 };
 /** (848) La tortuga: el árbol de su plaza es un almendro, y el 31 barre el lanchero. */
 const delArbol = (t) => (MUNDO === 'tortuga' ? t.replace('de la ceiba', 'del almendro').replace('la ceiba', 'el almendro') : t);

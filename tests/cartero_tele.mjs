@@ -58,7 +58,7 @@ const DEL_REINO = [['abrepuertas', 5.4], ['vidrio', 9.4], ['anuncio', 11.4], ['g
 const DEL_ARRECIFE = [['nidos', 5.4], ['marea', 6.4], ['vivero', 9.4], ['lanchas', 10.4], ['cocofrio', 12.4], ['hamaca', 13.4], ['cepillada', 15.4], ['equilibrio', 16.4], ['tendedero', 17.4], ['plancha', 18.6], ['frascos', 19.4]];
 const b = await chromium.launch();
 try {
-  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga']).map(async (mundo) => {
+  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga', 'islas']).map(async (mundo) => {
     process.env.MUNDO = mundo; // `build` lo lee al llamarlo
     const n = mundo || 'valle', { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);

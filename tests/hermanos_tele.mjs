@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo', 'tortuga'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
+const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo', 'tortuga', 'islas'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {

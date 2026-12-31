@@ -242,8 +242,9 @@ function rosa(m) {
       r = i % 2 ? 0.074 : i % 4 ? 0.16 : 0.225;
     return new T.Vector2(Math.cos(a) * r, Math.sin(a) * r);
   });
-  m.pon(new T.ShapeGeometry(new T.Shape(puntas)), LONA, { z: 0.045 });
-  m.cil(0.041, 0.041, 0.045, LATON, { z: 0.063, rx: Math.PI / 2, n: 7 });
+  m.pon(new T.ShapeGeometry(new T.Shape(puntas)), LONA, { z: 0.018 });
+  // El botón de latón atraviesa la estrella y se mete en la loza. (901) Antes las dos piezas quedaban en el aire, a centímetro y medio.
+  m.cil(0.041, 0.041, 0.106, LATON, { z: 0.033, rx: Math.PI / 2, n: 7 });
 }
 export const KIOSCO = {
   perfil: (R) => [
