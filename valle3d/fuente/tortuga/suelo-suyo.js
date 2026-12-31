@@ -48,9 +48,9 @@ export function sembrado(x, z, { camino, rio }) {
   return paso(0.565, 0.64, fbm(x * 0.085 + 31, z * 0.105 + 12, 3)) * paso(24, 34, z) * paso(0.2, 0.7, camino(x, z) - 1.8) * paso(1.6, 3.2, rio(x, z)) * (1 - paso(-13, -20, x) * paso(84, 88, z) * paso(125, 122, z)) * paso(127, 122.5, z);
 }
 export const mojado = (_x, _z, d) => Math.max(paso(4.2, 1.7, d.bajo), paso(1.75, 0.95, d.alto), paso(2.3, 0.5, d.laguna), paso(2.6, 1.2, d.arroyo));
-/** Junto al mirador de la perla, el descanso ensancha las gradas hacia afuera: ahí se para, con el valle detrás. */
+/** Junto al mirador de la perla, el descanso ensancha las gradas hacia afuera: ahí se para, con el valle detrás. Al llegar se va haciendo a un lado en cinco metros: en tres, parecía un brinco. */
 export const seAparta = (p, s, paradas) => {
-  const u = tope(1 - Math.abs(s - paradas[2] - 4.5) / 3), q = 1.5 * u * u * (3 - 2 * u);
+  const d = s - paradas[2] - 4.5, u = tope(1 + (d < 0 ? d / 5 : -d / 3)), q = 1.5 * u * u * (3 - 2 * u);
   p.x += 0.16 * q; p.z += 0.99 * q;
   return p;
 };

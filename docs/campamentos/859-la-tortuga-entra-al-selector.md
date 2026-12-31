@@ -4,7 +4,7 @@ Lote 31, cierre. El dueño la aprobó el 31 de diciembre de 2026. Ya se escoge e
 
 ## Encenderla
 - `app/static/mapa.js`: sin `obra: true`, y `desde` en el día en que entra a `main`. Ahí empiezan sus propias paradas.
-- `app/static/cambios.js`: su novedad, arriba. Cuenta también lo del cuaderno (853) y lo de la tele, porque la tarjeta enseña solo la primera y todo se despliega junto.
+- `app/static/cambios.js`: su novedad, arriba. Son cuatro frases y caben enteras también con el teléfono acostado (844 × 390); seis no cabían.
 - Las pruebas que contaban tres mapas cuentan cuatro.
 
 ## La tele, en la tortuga
@@ -23,6 +23,8 @@ Se unió con la tele en vivo (800 a 816). Lo que hacía falta aquí:
 
 ## Lo que se encontró
 **Las tortugas que anidan dejaban algo en memoria cada vez que volvían.** Cada visita hacía su malla de nuevo, y la versión de lejos de la anterior se quedaba en la tarjeta. En un día no se nota; con la tele abierta una semana, sí. Ahora se guarda la misma tortuga y vuelve a salir (`anidan.js: enCarne`). Lo encontró `tele_no_crece` con `MUNDO=tortuga`.
+
+**Al bajar del 69 % al 64 %, «Tú» parecía brincar.** Junto al mirador de la perla se hace metro y medio a un lado para que se le vea, y lo hacía en tres metros de camino. Ahora empieza cinco metros antes, siempre sobre el descanso (`suelo-suyo.js: seAparta`). Lo encontró `subida_3d`, que ya mira los cuatro mapas.
 
 ## Qué se midió
 Con `MUNDO=tortuga`: `tomas_tele`, `tele_en_vivo`, `director_camara`, `cuotas_tele`, `cielo_tele`, `tele_no_crece`, `tele_3d`, `hermanos_tele`, `reyes_en_la_tele` y `un_solo_motor`, todas bien. Lo más que dibuja la tele son 297 llamadas de 320. Ningún tope subió.

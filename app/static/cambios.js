@@ -14,12 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wz-montana-tortuga',
     items: [
-      'Hay un mapa nuevo: la montaña tortuga. Se llama Marea, y el camino sube por su caparazón.',
-      'Fluffy, su cría, anda por la playa. Tócala y te responde.',
-      'El pueblo está a la orilla del mar, con diez vecinos. De noche, otras tortugas salen a poner sus huevos.',
-      'Se escoge en «Tu cuenta», en Apariencia.',
-      'El cuaderno de campo ahora es solo para mirar: dice a qué hora anda cada animal y te lleva a verlo.',
-      'La tele se acerca a quien anda en algo, y cada tanto el saldo vuelve atrás.',
+      'Un mapa nuevo: la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
+      'Se llama Marea. Fluffy, su cría, anda por la playa: tócala y te responde.',
+      'De noche, otras tortugas salen a la arena a poner sus huevos.',
+      'El cuaderno de campo dice a qué hora anda cada animal y te lleva a verlo.',
     ],
   },
   {
