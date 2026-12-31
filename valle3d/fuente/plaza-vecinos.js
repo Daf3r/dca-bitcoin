@@ -19,7 +19,7 @@ const toca = (t) => ({ toca: 1, mece: 0.7 * sin(t * 1.6) });
 
 /** Qué hace cada quien en cada actividad; dónde, en plaza-lugares.js (`VECINOS`). */
 const HACEN = {
-  flota: { abuela: aplaude('flota', 0, -0.1), osezna: curiosea('flota', 0), osezno: curiosea('flota', 3.1), cartero: aplaude('flota', 2, -0.3) },
+  flota: { osezna: curiosea('flota', 0), osezno: curiosea('flota', 3.1), cartero: aplaude('flota', 2, -0.3) },
   rayuela: { osezna: curiosea('rayuela', 0), osezno: curiosea('rayuela', 3.1), cartero: aplaude('rayuela', 2, -0.3), musico: toca },
   tina: { abuela: aplaude('tina', 0), osezna: curiosea('tina', 0), osezno: curiosea('tina', 3.1), cartero: aplaude('tina', 2, -0.4), musico: toca },
   patita: { osezna: curiosea('patita', 0), osezno: curiosea('patita', 3.1), cartero: aplaude('patita', 2, -0.3), musico: toca },

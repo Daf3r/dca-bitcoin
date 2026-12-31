@@ -123,9 +123,11 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
 const PLAZA = [['siestaTres', 'siesta', 13.5, 14 + 5 / 12], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
 /** Esa hora, en múltiplos de cinco minutos. @param {number} h @param {(n: number) => number} f */
 const deCinco = (h, f) => f(h * 12) / 12;
+/** (941) Se van un minuto antes de que empiece lo que sigue: hasta entonces el pueblo no cambia de sitio, que se cruzarían con todos. También el cartero: los ve llegar al buzón y va detrás. @param {number} b @param {[string, number, number]} [sigue] */
+const hastaQueSalen = (b, sigue) => (sigue && sigue[1] - b < 0.2 ? Math.max(b, sigue[1]) : b);
 /** Los vecinos se acercan a verlos unos minutos antes, que no se queden mirando una plaza vacía; después de la siesta, sin pasar por otro momento. (941)
  * Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
-export const conEllos = (momento, ratos, h, mundo = '') => ratos.find(([r, a, b]) => EN_LA_PLAZA_LOS_CINCO.includes(r) && h > deCinco(a - (a === TOCA_PLAZA[2] ? 0.08 : 0.02), Math.floor) - 0.001 && h < deCinco(b, Math.ceil) - 0.001)?.[0] ?? PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
+export const conEllos = (momento, ratos, h, mundo = '') => ratos.find(([r, a, b], i) => EN_LA_PLAZA_LOS_CINCO.includes(r) && h > deCinco(a - (a === TOCA_PLAZA[2] ? 0.08 : 0.02), Math.floor) - 0.001 && h < deCinco(hastaQueSalen(b, ratos[i + 1]), Math.ceil) - 0.001)?.[0] ?? PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
 /** (732) La hora en que el cachorrito cocina en la plaza la cena que luego les sube, y en lugar de qué: de las pupusas; en el remendado, donde a esa hora mandan los faroles y el martillo, un rato antes. Solo si hay cena.
  * @type {Record<string, [number, number, string]>} */
 const COCINA = { '': [17.75, 18.75, 'pupusas'], remiendo: [17, 17.75, 'vuelta'] };

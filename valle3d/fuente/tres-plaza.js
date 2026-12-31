@@ -5,7 +5,7 @@ import { suelo } from './camina.js';
 import { arma, EN_MANO } from './enseres.js';
 import { trompos } from './enseres-dia.js';
 import { TOMA as V } from './gestos.js';
-import { vecinosEn } from './plaza-lugares.js';
+import { ACTOS, vecinosEn } from './plaza-lugares.js';
 import { CARTERO, delPan, HOJEA, LEE, lectura, MESA, PAN, PASA, RATOS, SIESTA } from './tres-lugares.js';
 import { Modelo, paso } from './util.js';
 
@@ -113,7 +113,8 @@ export function conLosTres({ pieza, lleva, de, reloj, hoy, sombra, meta }, PISO)
     reparten: () => {
       // La abuela mira la llegada desde la otra sombra. Deja libre el paso entre el farol y la ceiba.
       const s = sombra(), abuela = [-41.8, 95.9, 0.36, ...s.estan.abuela.slice(3)];
-      return { ...s, estan: { ...s.estan, abuela, cartero: enElBuzon, maestra: enSuPuerta } };
+      // (941) Si venían de lo suyo en la plaza, ellos llegan primero, y el cartero les da la vuelta.
+      return { ...s, rodean: (de) => (ACTOS[de] ? Object.entries(RATOS.cartero.estan).map(([q, [x, z]]) => [x, z, q === 'guia' ? 1.9 : 1.6]) : s.rodean?.(de) ?? []), estan: { ...s.estan, abuela, cartero: enElBuzon, maestra: enSuPuerta } };
     },
     /** (680) En el reino las cartas se reparten en la calle del castillo: en la plaza, lo de siempre, sin el cartero. */
     arribaCartas: () => { const s = sombra(), { cartero: _, ...estan } = s.estan; return { ...s, estan, fuera: [...(s.fuera ?? []), 'cartero'] }; },

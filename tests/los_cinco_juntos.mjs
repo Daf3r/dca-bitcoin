@@ -21,7 +21,7 @@ const C = ctx.libroCielo, { build } = await import('../valle3d/mundos.mjs'), { m
 const piezas = async (mundo) => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar
   const { outputFiles } = await build({
-    stdin: { contents: "export { vida } from './vida.js'; export { CLAROS, visitas as claro } from './visitas.js'; export { PALO, RAMAS } from './prado.js'; export { Vector3 } from 'three'; export { SUELO } from './peluche-paso.js'; export { tres } from './tres.js'; export { compania, visten } from './peluche.js'; export { llegan } from './osos.js'; export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { enJuego, L, REVISA, sumaPlaza, va } from './juegos.js'; export { ACTOS } from './en-la-plaza.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+    stdin: { contents: "export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { vecinosEn } from './plaza-lugares.js'; export { CLAROS, visitas as claro } from './visitas.js'; export { PALO, RAMAS } from './prado.js'; export { Vector3 } from 'three'; export { SUELO } from './peluche-paso.js'; export { tres } from './tres.js'; export { compania, visten } from './peluche.js'; export { llegan } from './osos.js'; export { planDelDia } from './tres-plan.js'; export { conCirco, conPortal, PLANO, RATOS } from './tres-lugares.js'; export { R, SITIO } from './juntos-lugares.js'; export { SITIOS } from './juegos.js'; export { planDe } from './peque-dia.js'; export { juegos } from './los-juegos.js'; export { donde } from './tres-plan.js'; export { vegetacion } from './vegetacion.js'; export { enJuego, L, REVISA, sumaPlaza, va } from './juegos.js'; export { ACTOS } from './en-la-plaza.js'; export { TALA, TALA_CIRCO } from './tres-lugares.js'; export * from './posa.js';", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
     write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error', nodePaths: [fileURLToPath(new URL('../valle3d/node_modules', import.meta.url))],
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
@@ -68,6 +68,10 @@ for (const mapa of MAPAS) {
   const pisa = (/** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ q, /** @type {string} */ que) => { for (const p of plantas) { if (Math.abs(p[0] - x) > 3 || Math.abs(p[1] - z) > 3 || (P.conCirco() && P.TALA_CIRCO.some((/** @type {number[]} */ [a, b, r]) => Math.hypot(p[0] - a, p[1] - b) < r))) continue; const d = Math.hypot(p[0] - x, p[1] - z) - p[2] - 0.3 * P.L[q]; if (d < p[3]) { p[3] = d; p[4] = `${q}, ${que}`; } } };
   const nuevo = (/** @type {string} */ c) => !vistos.has(c) && vistos.add(c);
   for (const j of SUYOS) for (const q of Object.keys(P.L)) for (let u = 0, t = P.REVISA.JUEGOS[j].T; u < t; u += 0.1) { const e = P.REVISA.JUEGOS[j].va[q].en(u); pisa(e.x, e.z, q, j); }
+  /** (941) El pueblo, mientras están en lo suyo en la plaza: quien se corre a verlos y quien sigue en su puesto; con el portal, el globero no está, y ahí no se pisa. Cuánto mide cada quien, y las cosas de la plaza (las bancas y el perro). */
+  const PUEBLO = { panadera: [-33.4, 97.6, 3.55], abuela: [-38.8, 97.9, 3.19], globero: [-25.9, 101.2, 3.55], maestra: [-21.7, 100.2, 3.41], musico: [-52.4, 101.2, 3.55], cartero: [0, 0, 3.55], osezna: [0, 0, 2.56], osezno: [0, 0, 2.66] }, CASI = 0.15;
+  const quienEsta = (/** @type {string} */ r, /** @type {string} */ f) => { const l = P.vecinosEn(r, f); return Object.entries(PUEBLO).flatMap(([q, [x, z, alto]]) => (q === 'globero' && C.navidad(f) ? [] : [[q, l[q]?.[0] ?? x, l[q]?.[1] ?? z, 0.3 * alto]])).concat(P.FIJOS.filter((/** @type {number[]} */ e) => e.length === 3 && e[1] > 98 && e[0] > -43).map((/** @type {number[]} */ [x, z, r2]) => ['una cosa', x, z, r2 - CASI]), C.navidad(f) ? [['el portal', -23.6, 107.6, 1.9 - CASI]] : []); };
+  let conAlguien = [9, ''], cruzan = 0;
   let juegan = 0, visto = 0, peor = [99, ''], roce = [0, ''], cruce = [9, ''], anda = 0, dias = 0, sentados = [0, ''], hueco = [0, ''], quietos = [1, ''], corriendo = 0, seVa = 0;
   for (const f of DIAS) {
     const ratos = ratosDe(C, f, {}, mapa), hoy = ratos.map(([r]) => r).filter((r) => SUYOS.includes(r));
@@ -83,9 +87,10 @@ for (const mapa of MAPAS) {
     for (const d of k.dias) for (const g of d) if (g.w?.falta > roce[0]) roce = [g.w.falta, `${d.q}, el ${f} a las ${hora(g.t0)}`];
     /** Dónde anda uno de los dos: de camino o en su sitio; jugando ya se contó. */
     const suyo = (/** @type {any} */ d, /** @type {number} */ s) => { const g = d.find((/** @type {any} */ x) => s >= x.t0 && s < x.t1), r = g?.r; if (g?.w) return g.w.en(s); const { c0, dura } = plan.ratos[r] ?? {}; return !r || (SUYOS.includes(r) && s > c0 + 1 && s < c0 + dura - 1.5) ? null : P.R[r].estan[d.q]; };
-    for (const v of plan.viajes) if (nuevo(`${v[3]} ${v[2]} ${JSON.stringify(v[4])}`)) for (let s = v[0] - 1; s < v[1] + 30; s += 0.2) {
+    for (const v of plan.viajes) if (nuevo(`${v[3]} ${v[2]} ${C.navidad(f)} ${JSON.stringify(v[4])}`)) for (let s = v[0] - (EN_PLAZA.includes(v[3]) ? 9 : 1); s < v[1] + 30; s += 0.2) {
       const Q = [...TRES.flatMap((q) => { const { d } = P.donde(plan, q, s); return d?.x === undefined || d.y > 25 ? [] : [[q, d.x, d.z]]; }), ...k.dias.flatMap((/** @type {any} */ d) => { const e = suyo(d, s); return e ? [[d.q, e[0], e[1]]] : []; })];
       for (const [q, x, z] of Q) if (TRES.includes(q)) pisa(x, z, q, `de ${v[3]} a ${v[2]}`);
+      for (const [r, si] of /** @type {[string, boolean][]} */ ([[v[2], true], [v[3], s < v[1]]])) if (si && EN_PLAZA.includes(r)) for (const [o, a, b, ancho] of quienEsta(r, f)) for (const [q, x, z] of Q) { const d = Math.hypot(x - a, z - b) - ancho - 0.3 * P.L[q]; cruzan++; if (d < conAlguien[0]) conAlguien = [d, `${q} y ${o}, de ${v[3]} a ${v[2]}, el ${f} a las ${hora(s)}`]; }
       Q.forEach(([q, x, z], i) => { for (const [o, a, b] of Q.slice(i + 1)) { const n = Math.hypot(x - a, z - b) / (0.3 * (P.L[q] + P.L[o])); if (n < cruce[0]) cruce = [n, `${q} y ${o}, de ${v[3]} a ${v[2]}, el ${f} a las ${hora(s)}`]; } });
     }
     for (const d of k.dias) for (const g of d) if (g.w && nuevo(`${d.q} ${g.t0 | 0} ${g.w.largo}`)) for (let s = g.t0; s < g.t1; s += 0.25) { const e = g.w.en(s); if (e) pisa(e[0], e[1], d.q, `el ${f} a las ${hora(s)}`); }
@@ -127,6 +132,7 @@ for (const mapa of MAPAS) {
   // Los cinco, de un rato a otro: de camino y mientras esperan (a 0.97 están, sentados, en el muelle).
   assert.ok(cruce[0] > 0.95, `${n}: se enciman, a ${Number(cruce[0]).toFixed(2)} cuerpos: ${cruce[1]}`);
   assert.ok(roce[0] < 0.5, `${n}: de camino les faltan ${Number(roce[0]).toFixed(2)} m de aire (${roce[1]})`);
+  assert.ok(!EN_PLAZA.length || (cruzan > 1000 && Number(conAlguien[0]) > -0.02), `${n}: al llegar a la plaza o al irse se meten en alguien: ${(-100 * Number(conAlguien[0])).toFixed(0)} cm, ${conAlguien[1]}`);
   assert.ok(mapa !== 'remiendo' || seVa > 0, 'en el remendado, Puppy ya no se va a cocinar a media tarde');
   ok(`${n}: de un rato a otro nadie se topa con nadie`);
   const enMedio = plantas.filter((p) => p[3] < -0.1).map((p) => `[${p[0].toFixed(2)}, ${p[1].toFixed(2)}] (${p[4]})`);

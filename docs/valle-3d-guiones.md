@@ -679,10 +679,10 @@ Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Puppy | El más chico | Los vecinos |
 |---|---|---|---|---|---|---|---|
-| `flota` | Alrededor de la fuente | Sopla su barquito | Igual, y se tapa | Igual, y se seca | Sopla de más y moja a todos | Igual | La abuela, los oseznos y el cartero miran |
+| `flota` | Alrededor de la fuente | Sopla su barquito | Igual, y se tapa | Igual, y se seca | Sopla de más y moja a todos | Igual | Los oseznos y el cartero miran |
 | `rayuela` | De (−41.2, 106.7) a (−28.6, 106.7) | Salta primero | Salta y aplaude | Salta con cuidado | Salta con las orejas al aire | Cae afuera, sentado, y se ríe | Los oseznos y el cartero animan |
 | `tina` | (−34.6, 105.7) | Echa agua con la cubeta | Espera con la toalla y lo seca | Lo cepilla | En la tina; se sacude | Pompas de jabón | La abuela y los oseznos miran |
-| `serenata` | Medio círculo en (−36, 105) | Maraca | Pandereta | Tambor | Platillos; entra tarde | Marimba | El músico les enseña; la abuela y los oseznos aplauden |
+| `serenata` | Medio círculo en (−36, 105) | Maraca | Pandereta | Tambor | Platillos; entra tarde | Marimba | El músico les enseña; la abuela, junto al farol, y los oseznos bailan |
 | `patita` | (−38.4, 106.6) | Le enseña a dar la patita | Pelota con el guía | Pelota con el chiquitín | Aprende | Lo abraza y no lo suelta | Los oseznos miran |
 | `arrullo` | (−36.2, 104.5) | Calla a los oseznos | Le presta su bufanda | Lo carga dormido | Duerme en brazos | Se duerme contra su pierna | Los oseznos, callados |
 
