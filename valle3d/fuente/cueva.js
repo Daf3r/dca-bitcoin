@@ -7,6 +7,7 @@ import { paseo } from './camina.js';
 import { UA } from './agua.js';
 import { ALZA, bulto, camina, cimiento as asienta, honda, labra, PIEL_CUEVA, pisoDe } from './cueva-obra.js';
 import { AFUERA } from './cueva-luz.js';
+import { SUYA } from './cueva-suya.js';
 import { TOMA } from './gestos.js';
 import { GUIJAS } from './guijas.js';
 import { U, mate, RUIDO } from './materiales.js';
@@ -62,8 +63,9 @@ function arma() {
   const cimiento = (q, s) => asienta(m, q, s);
 
   // ── Los cristales ──
-  const cr = { p: [], c: [] }, k = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), w = new T.Vector3();
+  const cr = { p: [], c: [], n: [] }, k = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), w = new T.Vector3();
   const racimo = (cual, [x, y, z, s, cuelga], menos = 1) => {
+    if (SUYA.racimo) return SUYA.racimo(cr, cual, [x, y, z, s, cuelga], menos);
     const a = semilla(70 + cual * 13), t = s * menos * (cuelga ? 0.8 : 1), pon = (dx, dz, r, h, lado, cae) => {
       const e = cuelga ? -cae : cae;
       q.setFromEuler(eu.set(e * cos(lado), 0, -e * sin(lado)));
@@ -96,6 +98,8 @@ function escena({ hechos, sigue }, estrecha) {
     u.uCris.value[i].set(X + x, y + (cuelga ? -1 : 1) * 1.15 * s * q, z, 0);
     u.uCol.value[i].set(i < n ? COLORES[i] : '#8d9bb8').multiplyScalar(1 / (1 + 0.035 * max(0, n - 3)));
   }
+  // La poza, medida desde donde se arma la cueva: su centro y sus radios.
+  const donde = { x: X, cx: X + POZA[0] * angosta + (1 - angosta) * 0.9, cz: POZA[1], rx: POZA[2] * angosta, rz: POZA[3] };
   const piedra = mate({ uniforms: u }, {
     seco: true, cabeza: `${CRISTAL} ${RUIDO} ${PIEL_CUEVA.cabeza}`, color: PIEL_CUEVA.color, normal: PIEL_CUEVA.normal,
     brillo: `vec3 nc = normalize((vec4(normal, 0.)*viewMatrix).xyz), sc = vec3(0.);
@@ -106,7 +110,7 @@ function escena({ hechos, sigue }, estrecha) {
       float lj = length(uLint.xyz - vMundo), ve = clamp(dot(sc, vec3(.33)) + 1.6*uLint.w/(1. + lj*lj*.3), 0., 1.2);
       // Un oso no flota: su sombra, justo debajo.
       vec2 qp = (vMundo.xz - uPies)/vec2(1.02, .86); if (vMundo.y < 1.) { float so = 1. - .72*exp(-dot(qp, qp)*1.5); outgoingLight *= so; sc *= so; }
-      outgoingLight += diffuseColor.rgb*sc; ${PIEL_CUEVA.brillo}
+${SUYA.pared(donde)}      outgoingLight += diffuseColor.rgb*sc; ${PIEL_CUEVA.brillo}
       // Puntitos de mica que brillan donde hay luz.
       vec3 ce = floor(vMundo*3.4), en = fract(vMundo*3.4) - .5; float su = azar1(ce.xy + ce.z*17.3);
       if (su > .93) outgoingLight += vec3(.85, .92, 1.)*ve*smoothstep(.16, .02, length(en - (vec3(su*70. - floor(su*70.), fract(su*331.), fract(su*773.)) - .5)*.5))*max(.35 + .65*sin(uTiempo*(.7 + fract(su*91.)) + su*400.), 0.);`,
@@ -117,12 +121,13 @@ function escena({ hechos, sigue }, estrecha) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(cr.p, 3));
   g.setAttribute('cual', new T.Float32BufferAttribute(cr.c, 3));
-  g.computeVertexNormals();
+  if (cr.n.length) g.setAttribute('normal', new T.Float32BufferAttribute(cr.n, 3));
+  else g.computeVertexNormals();
   if (hay) G.add(new T.Mesh(g, new T.ShaderMaterial({
     uniforms: { ...U, ...u },
     vertexShader: `attribute vec3 cual; varying vec3 vC, vN, vMundo, vCol; varying float vVivo; ${CRISTAL}
       void main(){ vC = cual; vec4 q = modelMatrix*vec4(position, 1.); vMundo = q.xyz; vN = normalize(mat3(modelMatrix)*normal); int i = int(cual.x + .5); vCol = uCol[i]; vVivo = uCris[i].w; gl_Position = projectionMatrix*viewMatrix*q; }`,
-    fragmentShader: `varying vec3 vC, vN, vMundo, vCol; varying float vVivo; uniform float uTiempo; ${CRISTAL} ${RUIDO}
+    fragmentShader: SUYA.cristal(`varying vec3 vC, vN, vMundo, vCol; varying float vVivo; uniform float uTiempo; ${CRISTAL} ${RUIDO}
       void main(){
         vec3 V = normalize(cameraPosition - vMundo), N = normalize(vN), l = uLint.xyz - vMundo; float d = length(l), fr = pow(1. - abs(dot(N, V)), 2.4);
         vec3 claro = mix(vCol, vec3(1.), .58), c = vCol*(.07 + .13*vC.z);
@@ -135,7 +140,7 @@ function escena({ hechos, sigue }, estrecha) {
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`,
+      }`),
   })));
 
   // La cascada por dentro: la misma agua, con la luz del día o de la luna detrás.
@@ -167,7 +172,7 @@ function escena({ hechos, sigue }, estrecha) {
         w += onda(p, vec2(${X + 4.4}, 7.4), mod(uTiempo, 5.3))*.7 + onda(p, vec2(${X + 2.7}, 10.6), mod(uTiempo + 2.4, 7.1))*.7;
         vec3 R = reflect(V, normalize(vec3(w.x*.10, 1., w.y*.16))), c = vec3(.012, .045, .085)*(.7 + .8*ruido(p*.9 + w*2.));
         float fr = .25 + .75*pow(1. - max(R.y, 0.), 3.);
-        for (int i = 0; i < ${CUANTOS}; i++) { if (uCris[i].w < .01) continue; vec3 l = uCris[i].xyz - vMundo; float s = max(dot(l, R), 0.); vec3 q = (l - R*s)*vec3(1., .62, 1.); float d2 = dot(q, q); c += uCol[i]*uCris[i].w*(exp(-d2*1.5)*.95 + .09/(1. + d2*1.3))*fr*1.35; }
+${SUYA.poza(donde)}        for (int i = 0; i < ${CUANTOS}; i++) { if (uCris[i].w < .01) continue; vec3 l = uCris[i].xyz - vMundo; float s = max(dot(l, R), 0.); vec3 q = (l - R*s)*vec3(1., .62, 1.); float d2 = dot(q, q); c += uCol[i]*uCris[i].w*(exp(-d2*1.5)*.95 + .09/(1. + d2*1.3))*fr*1.35; }
         { vec3 l = uLint.xyz - vMundo; float s = max(dot(l, R), 0.); vec3 q = l - R*s; c += vec3(1., .62, .25)*uLint.w*(exp(-dot(q, q)*9.)*1.6 + .10/(1. + dot(q, q)*2.))*fr; }
         if (R.z < -.01) { vec3 h = vMundo - R*(vMundo.z/R.z); float x = abs(h.x - ${X}.); c += mix(uEspuma, uRio*1.2, .7)*smoothstep(2.6, 1.8, x)*smoothstep(4.9, 3.8, h.y)*(.45 + .55*ruido(vec2(h.x*3.2, h.y*.4 + uTiempo*2.)))*fr*.9; }
         vec2 en = (p - vec2(${(X + POZA[0] * angosta + (1 - angosta) * 0.9).toFixed(3)}, ${POZA[1].toFixed(3)}))/vec2(${(POZA[2] * angosta).toFixed(3)}, ${POZA[3].toFixed(3)}); float e = length(en), hon = mix(.86, .07, smoothstep(.42, 1.02, e)), cl = exp(-hon*2.9);
@@ -218,13 +223,14 @@ function escena({ hechos, sigue }, estrecha) {
   G.add(luz);
 
   // ── Las luces y el farolero ──
-  const contra = new T.DirectionalLight('#fff', 1), farol = new T.PointLight('#ffb25c', 7.5, 18, 1.15), ambiente = new T.HemisphereLight('#8796d8', '#2d2745', 0.62), cara = new T.DirectionalLight('#cdd6ff', 0.34);
+  const contra = new T.DirectionalLight('#fff', 1), farol = new T.PointLight('#ffb25c', 7.5, 18, 1.15), ambiente = new T.HemisphereLight(...SUYA.cielo, 0.62), cara = new T.DirectionalLight('#cdd6ff', 0.34);
   contra.position.set(X + 0.5, 5, -9);
   contra.target.position.set(X, 1, 8);
   cara.position.set(X + 5, 6, 24);
   cara.target.position.set(X, 1, 6);
   e.add(contra, contra.target, ambiente, cara, cara.target);
   G.add(farol);
+  const vive = SUYA.vive?.(G, { ...donde, cx: donde.cx - X, y: AGUA });
   const s = oso('farolero', { alto: ALTO, fase: 0.4 });
   G.add(s.obj);
   // Cuándo despierta cada uno: cuando el farolero le pasa por delante; los del techo y los del fondo, al final, de uno en uno.
@@ -240,6 +246,7 @@ function escena({ hechos, sigue }, estrecha) {
       s.obj.position.set(x, 0.05, z);
       s.obj.rotation.y = mezcla(rumbo, mira, k);
       // Al llegar sube el farol para que se vean todos; después saluda y, cada tanto, vuelve a levantarlo.
+      vive?.(t);
       const v = t - llega, cada = v > 9 ? (v - 9) % 15 : -1, alza = v > 9 ? paso(0, 0.9, cada) * (1 - paso(3.2, 4.2, cada)) : paso(0.5, 1.4, v) * (1 - paso(3.4, 4.4, v)), hola = v > 9 ? 0 : paso(4.7, 5.2, v) * (1 - paso(7, 7.6, v));
       // Mira cada cristal cuando se enciende a su lado.
       const ve = [0, 1].reduce((q, i) => q + (i < hay && w > 0 ? Math.sign(NACEN[i][0]) * paso(cuando[i] - 0.3, cuando[i] + 0.4, t) * (1 - paso(cuando[i] + 1.1, cuando[i] + 1.9, t)) : 0), 0);

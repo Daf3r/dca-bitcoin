@@ -34,7 +34,7 @@ export const COCINA = {
   /** El día que viene el sombrerero del tren, el globero lo recibe más cerca de la fuente. */
   conVisita: [-20.9, 108.2, -0.8],
   /** En diciembre, ahí está el portal: se queda en su sitio de diciembre (momentos.js). */
-  enDiciembre: { globero: [-8.8, 101.8] },
+  enDiciembre: { globero: [-8.8, 99.2] },
   /** Y quien quedaba detrás del portal, visto desde la portada, se cambia de sitio: la osezna come y pide del lado de su hermano, la abuela se arrima al carrito y el cartero se va al otro lado. */
   diciembre: { comen: { osezno: [-34.3, 105.35, 0.55], osezna: [-36.9, 103.9, 0.6], abuela: [-28.3, 100.9, -0.35] }, piden: { osezna: [-33.1, 102.75, -1, PISO + OLLA.en[1] + OLLA.alto + 0.09] }, quedan: { cartero: [-21.9, 100.4, -0.5] } },
 };

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { carga, medidas } from './medidas_3d.mjs';
 
-for (const mundo of ['', 'reino', 'remiendo']) {
+for (const mundo of ['', 'reino', 'remiendo', 'tortuga']) {
   const { T, Modelo, fuente, banca, adoquines, semilla } = await carga(
     mundo,
     `

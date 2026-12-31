@@ -1,6 +1,6 @@
 // (673) Los tres hermanos andan por el valle (con `?hermanos=0` se quedan en la cumbre): bajan de la cumbre por el atajo, caminan entre los vecinos y vuelven. Con el valle de verdad y sin pintar un píxel, cuadro a cuadro en cada
 // viaje, se mira que nunca se vean a la vez de grandes y de chicos, que nadie se meta en nadie ni salte de un sitio a otro, que lleguen a la hora y que los de siempre no estén de más.
-//   MUNDO=reino node tests/los_tres_hermanos.mjs     en el reino (680); y MUNDO=remiendo, en el mundo remendado (686)
+//   MUNDO=reino node tests/los_tres_hermanos.mjs     en el reino (680); MUNDO=remiendo, en el mundo remendado (686); y MUNDO=tortuga, en la montaña tortuga (830), donde el de la camisita cruza toda la repisa y «Tú» sube más despacio
 //   node tests/los_tres_hermanos.mjs [AAAA-MM-DD[@altitud] …]     otros días
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -69,7 +69,7 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
  * Una compra mientras lo saludan: «Tú» sube de una altitud a otra. Devuelve lo más cerca que pasa cada quien de cada quien (1 es tocarse), lo más que se mueve uno de los tres en un cuadro y cuánto le falta a «Tú», al llegar, para
  * quedar mirando a donde se mira en ese sitio. Con [0, 0], de donde no caben a su lado, y lo saludan desde su nieve, a donde sí. El tercer número es a qué hora: mientras vienen a saludarlo, a punto de irse o ya de vuelta (693).
  */
-const sube = (/** @type {import('playwright').Page} */ p, /** @type {[number, number, number?][]} */ compras) => p.evaluate(async (COMPRAS) => {
+const sube = (/** @type {import('playwright').Page} */ p, /** @type {[number, number, number?][]} */ compras) => p.evaluate(async ([COMPRAS, DURA]) => {
   const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
   const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), sale = [];
   let a = /** @type {any} */ (null), seg = 7.7 * 3600, t = 0;
@@ -92,7 +92,7 @@ const sube = (/** @type {import('playwright').Page} */ p, /** @type {[number, nu
     v.ponDia({ ...otroDia(`2026-11-${10 + i}`, h), deUna: true }); // cada una, otro día: quien ya corrió a su casa no vuelve a salir
     anda(1.5);
     v.sube(hasta, 2600);
-    anda(14, () => {
+    anda(DURA, () => {
       const e = v.hermanos?.sitios ?? {};
       for (const q of ['guia', 'camisita', 'chiquitin']) if (!e[q] || e[q].dentro) delete eran[q]; // en el hoyo o en la bodega cambia de sitio sin que se vea
       for (const [q, x] of /** @type {[string, any][]} */ (Object.entries(e))) { if (x.dentro) continue; if (eran[q]) salto = Math.max(salto, Math.hypot(...x.p.map((/** @type {number} */ n, /** @type {number} */ k) => n - eran[q][k]))); eran[q] = x.p; }
@@ -105,7 +105,7 @@ const sube = (/** @type {import('playwright').Page} */ p, /** @type {[number, nu
   }
   v.destruye();
   return sale;
-}, compras);
+}, /** @type {const} */ ([compras, process.env.MUNDO === 'tortuga' ? 22 : 14]));
 try {
   const abre = async (/** @type {string} */ ruta) => {
     const { p, cerrar } = await pagina(b, s.url, { width: 390, height: 844, hora: '10', config: { tresd: '3d' } });
@@ -113,8 +113,8 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(s.url + ruta);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-    // Los diez del reino bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
-    if (process.env.MUNDO === 'reino') { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
+    // Los diez del mapa bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
+    if (/^(reino|tortuga)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
     return { p, cerrar };
   };
   const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);
@@ -139,6 +139,7 @@ try {
   const T = (/** @type {number} */ h, /** @type {number} */ x) => h + x / 3600, MALA = /** @type {Record<string, [number, number, number][]>} */ ({
     '': [[0.28, 0.36, T(7.5, -20)], [0.5, 0.9, T(7.5, -12)], [0.4, 0.5, T(7.5, -30)], [0.15, 0.35, T(8, 705)], [0.4, 0.6, T(8, 751)], [0.5, 0.95, T(8, 757)]],
     reino: [[0.37, 0.87, T(7.5, -47)], [0.26, 0.34, T(7.5, -95)], [0.65, 0.8, T(7.5, -6)], [0.56, 0.71, T(8, 747)], [0.6, 0.78, T(8, 4)]],
+    tortuga: [[0.848, 0.99, T(7.5, -32)], [0.698, 0.738, T(8, 240)], [0.533, 0.883, T(7.5, -20)], [0.6, 0.78, T(8, 4)]],
     remiendo: [[0.2, 0.7, T(7.5, -44)], [0.24, 0.54, T(7.5, -15)], [0.57, 0.99, T(7.5, -5)], [0.66, 0.7, T(8, 675)], [0.4, 0.62, T(8, 778)]],
   })[process.env.MUNDO ?? ''];
   const COMPRAS = /** @type {[number, number, number?][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93], [0, 0], ...MALA]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);

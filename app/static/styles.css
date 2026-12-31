@@ -9025,7 +9025,7 @@ html:is([data-tv],[data-reposo],[data-tv-duerme]) #m-fauna { display: none; }
 html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67, #192941); }
 #fa-animal { margin: 0 -16px 6px; aspect-ratio: 3/2; overflow: clip; background: #1b4a4b; }
 #fa-animal .foto { width: 100%; height: 100%; }
-#fa-ficha p, #fa-cab h3 { margin: 0; }
+#fa-ficha p { margin: 0; }
 #fa-ficha #fa-desc, #fa-ficha #fa-nombre { color: #fff8e9; }
 #fa-sitio { font-weight: 630; font-size: .85rem; color: #ffe3ac; line-height: 1.35; }
 #fa-nombre { font: 650 1.42rem/1.08 var(--serif); margin: 4px 0 0; overflow-wrap: anywhere; }
@@ -9035,37 +9035,26 @@ html[data-cielo="noche"] #fa-ficha { background: linear-gradient(135deg, #2f4c67
   background: #0d2c3a; border: 1px dashed #79a9a6; padding: 7px 10px;
   border-radius: 12px; color: #ffe5ac; font-weight: 650; font-size: .93rem; font-variant-numeric: tabular-nums;
 }
-#fa-ficha #fa-luz[hidden] { display: none; }
-#fa-luz .pz { --pz:38px; }
-#fa-luz[data-noche="false"] .pz { background-position:var(--pz-alba); }
-#fa-marca { margin-top: 4px; border: 1px solid transparent; min-height: var(--toque); font-weight: 680; border-radius: 15px; color: #24222b; background: #ffbf69; padding: 8px; }
-#fa-marca[data-tipo="quitar"] { color: #fff8e9; background: transparent; border-color: #8bbdc0; }
-#fa-marca:focus-visible { outline: 3px solid #fff9e7; outline-offset: 2px; }
-#fa-cab { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 9px; flex-wrap: wrap; gap: 6px; }
-#fa-cab h3 { font: 600 1.2rem var(--serif); }
-#fa-cuenta { font-size: .88rem; color: var(--txt2); font-weight: 600; font-variant-numeric: tabular-nums; }
-#fa-lista { display: grid; grid-template-columns: repeat(5, minmax(44px,1fr)); gap: 7px; }
+#fa-luz .pz { --pz:38px; flex: none; }
+#fa-ver { margin-top: 4px; border: 1px solid transparent; min-height: var(--toque); font-weight: 680; border-radius: 15px; color: #24222b; background: #ffbf69; padding: 8px; }
+#fa-ver[hidden] { display: none; }
+#fa-ver:focus-visible { outline: 3px solid #fff9e7; outline-offset: 2px; }
+#fa-todos { margin: 20px 0 10px; font: 600 1.2rem var(--serif); }
+#fa-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
 #fa-lista button {
   position: relative; display: block; padding: 0; min-height: var(--toque); overflow: clip;
   background: var(--s2); border: 0; border-radius: 14px; margin: 0; color: var(--txt); cursor: pointer;
 }
-/* Lo que falta por anotar se ve apagado: el álbum se va llenando de color. */
-#fa-lista i { display: block; aspect-ratio: 5/4; background: #3f6b52 url("foto-especies.webp") calc(var(--n)*100%/14) 0/1500% 100%; filter: saturate(.4) brightness(.95); }
-#fa-lista :is([data-visto],[data-ahora],[aria-pressed="true"]) i { filter: none; }
-#fa-lista span { display: none; }
+#fa-lista i { display: block; aspect-ratio: 5/4; background: #3f6b52 url("foto-especies.webp") calc(var(--n)*100%/14) 0/1500% 100%; }
+#fa-lista span { display: block; padding: 6px 6px 8px; font: 600 .84rem/1.25 var(--sans); text-align: center; text-wrap: balance; }
 #fa-lista [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--txt); }
 #fa-lista button:focus-visible { outline: 3px solid var(--naranja-txt); outline-offset: 3px; }
-#fa-lista [data-visto]::after {
-  content: "✓"; position: absolute; top: 5px; right: 5px; color: #102d37; background: #9fefbc;
-  font: 800 13px/17px var(--sans); width: 17px; height: 17px; border-radius: 50%;
-}
 #fa-lista button[data-ahora]::before {
   content: ""; position: absolute; z-index: 1; width: 11px; height: 11px; top: 6px; left: 6px; background: #ffd257; border-radius: 50%; box-shadow: 0 0 0 3px #17322f99;
 }
-#fa-aviso { margin: 12px 0 0; color: var(--txt2); font-size: .88rem; line-height: 1.45; }
 @media (max-width: 370px) {
   #fa-hoja { padding: 10px; }
-  #fa-lista { gap: 5px; }
+  #fa-lista { gap: 8px; }
   #d-pueblo .an-cab { padding-inline: 14px 8px; }
   #pu-fauna svg { display: none; }
   #d-pueblo .an-cab h2 { font-size: 1.12rem; }
@@ -9592,6 +9581,10 @@ html:not([data-tv]) .saldo-v em[data-vivo="1"]::before { margin-right:0; }
   html[data-fija]:not([data-pestanas], [data-tv]) .saldo-d { margin-top:4px; row-gap:0; line-height:1.2; }
   /* El tramo alto del sendero remendado sube por la derecha. */
   html[data-fija][data-mundo="remiendo"]:not([data-pestanas], [data-tv]) .saldo-d { max-width:76%; }
+}
+/* (852) En la tortuga el sendero pasa justo por debajo del saldo. */
+@media (max-height:680px) and (max-width:420px) and (orientation:portrait) {
+  html[data-fija][data-mundo="tortuga"]:not([data-pestanas], [data-tv]) .saldo-d { margin-top:0; row-gap:0; line-height:1.05; }
 }
 /* En horizontal la barra comparte la columna del saldo. Reservar el ancho
    completo de la unidad, incluidos el borde y la flecha, aun con letra grande. */
@@ -14294,6 +14287,8 @@ html:not([data-efectos="ninguno"]) .dc-sec > [data-llave]::before { transition: 
 .d-cuenta .dc-op-tema button:focus-visible { outline-offset: 5px; }
 /* (656, 692) El mapa: tres tarjetas por renglón desde 360 px, y dos en lo más angosto o con letra muy grande; cada una, con su nombre entero. */
 .dc-op-mapa > div { grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); align-items: start; }
+/* (852) Con cuatro, la última no se queda sola: dos y dos, y donde caben, las cuatro en un renglón. */
+.dc-op-mapa > div:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dc-op-mapa i { background-position: 50% 40%; }
 .dc-op-mapa button span { max-width: 100%; padding-inline: 6px; border-radius: 14px; text-align: center; text-wrap: balance; }
 html:not([data-efectos="ninguno"]) .dc-op-mapa i { transition: transform var(--m-medio) var(--m-llega); }
@@ -14857,6 +14852,10 @@ html[data-cielo="noche"] .mo-espalda { filter: brightness(.8) saturate(.92) hue-
 .mo-espalda > .mo-cuenta { width: 3.61%; translate: -50% -50%; }
 .mo-espalda > .mo-cordon { left: 40.64%; top: 64.38%; width: 24%; height: 2.42%; }
 .mo-espalda > .mo-vuelta-1 { top: 67.06%; background-position-x: 100%; }
+/* (834) En la tortuga cuelgan más grandes, porque la raya lleva su cola, y el cordón va por abajo. */
+html[data-mundo="tortuga"] .mo-espalda > .mo-cosa { width: 10.47%; }
+html[data-mundo="tortuga"] .mo-espalda > .mo-cordon { left: 40.44%; top: 89.02%; width: 23.83%; height: 1.94%; }
+html[data-mundo="tortuga"] .mo-espalda > .mo-vuelta-1 { top: 91.67%; }
 /* Lo que falta se ve apenas, y solo si se pregunta por ello. */
 .mo-espalda > [data-falta] { opacity: 0; }
 .mo-espalda > [data-falta][data-mira] { opacity: .5; }
@@ -15052,6 +15051,7 @@ html:is([data-tresd], [data-espera3d], [data-fija]) :is(.guia-mini, #t-tramo[dat
 #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 17%; --eq-y: 32.3%; left: calc(51.8% + var(--eq-x) * var(--eq-k) - 6.5%); bottom: calc(10.9% + var(--eq-y) * var(--eq-k)); }
 html[data-mundo="reino"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 20.5%; --eq-y: 37.4%; }
 html[data-mundo="remiendo"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 18.4%; --eq-y: 47%; }
+html[data-mundo="tortuga"] #eq-retrato[data-mapa][data-sube="buho"] .eq-sube { --eq-x: 18.2%; --eq-y: 40.6%; }
 #eq-retrato:is(:not([data-sube]), [data-sube=""]) .eq-sube { display: none; }
 html[data-cielo="noche"] .eq-sube { filter: brightness(.8) saturate(.92) hue-rotate(6deg); }
 @media (min-width: 1000px) and (min-height: 620px), (min-width: 610px) and (max-height: 520px) {
@@ -15359,16 +15359,17 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
 .foto-paseo-2 { background-image: url("foto-paseo-2.webp"); }
 .foto-paseo-3 { background-image: url("foto-paseo-3.webp"); }
 .foto-paseo-4 { background-image: url("foto-paseo-4.webp"); }
-@media (min-width: 1000px) and (min-height: 620px) {
+@media (min-width: 1000px) and (min-height: 710px) {
   #d-fauna { width: min(76rem, calc(100vw - 48px)); }
-  #fa-hoja { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 26px; padding: 20px 26px 24px; }
-  #fa-ficha { grid-row: 1/span 4; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; padding: 0 24px 24px; gap: 12px; }
-  #fa-ficha #fa-animal { margin: 0 -24px 8px; height: 100%; aspect-ratio: auto; min-height: 17rem; }
+  /* La ficha se queda a la vista al deslizar, con su foto entera (853): por eso su ancho sale del alto que hay, y debajo caben el texto y el botón. */
+  #fa-hoja { display: grid; grid-template-columns: clamp(20rem, (94dvh - 27rem) * 1.5, 54%) minmax(0, 1fr); gap: 0 26px; padding: 20px 26px 24px; }
+  #fa-ficha { grid-row: 1/span 9; align-self: start; position: sticky; top: 0; padding: 0 24px 24px; gap: 12px; }
+  #fa-ficha #fa-animal { margin: 0 -24px 8px; }
   #fa-ficha #fa-nombre { font-size: 2rem; }
   #fa-ficha #fa-sitio { font-size: .95rem; }
   #fa-ficha #fa-desc { font-size: 1.06rem; }
   #fa-hoja > :not(#fa-ficha) { grid-column: 2; }
-  #fa-cab { margin-top: 2px; }
+  #fa-paseo[hidden] + #fa-tortugas:not([hidden]), #fa-paseo[hidden] + #fa-tortugas[hidden] + #fa-todos { margin-top: 0; }
   #fa-paseo { margin: 0 0 16px; }
   /* Abierto, el paseo ocupa toda la hoja; al plegarlo vuelven la ficha y el álbum. */
   #fa-hoja:has(#fa-paseo[open]) > :not(#fa-paseo) { display: none; }
@@ -15376,9 +15377,7 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #fa-paseo[open] { margin: 0; }
   #fa-paseo[open] #fa-pista { font-size: 1.12rem; text-align: center; margin: 18px 0 14px; }
   #fa-paseo[open] #fa-seguir { width: min(22rem, 100% - 28px); margin: 0 auto 20px; }
-  #fa-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
-  #fa-lista i { aspect-ratio: 16/9; background-size: 1500% auto; background-position-y: 14%; }
-  #fa-lista span { display: block; padding: 7px 8px 8px; font: 600 .86rem/1.25 var(--sans); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fa-lista { gap: 12px; }
 }
 /* 457 · «Dos años en el valle» crece con el monitor, sin que la hoja pase del alto de la ventana. */
 @media (min-width: 1000px) and (min-height: 620px) {
@@ -15386,12 +15385,12 @@ html[data-cielo="noche"] [class*="foto-lugar-"] { background-color: #1c3558; }
   #db-calendario span { font-size: .9rem; }
   #d-grabado:not([data-serie]) { width: clamp(32rem, (100dvh - 16rem) * 1.03, min(56rem, 100vw - 48px)); }
 }
-@media (min-width: 610px) and (max-width: 999px), (min-width: 610px) and (max-height: 619px) {
+@media (min-width: 610px) and (max-width: 999px), (min-width: 610px) and (max-height: 709px) {
   #d-fauna { width: min(46rem, calc(100vw - 32px)); }
-  #fa-ficha { grid-template-columns: 46% minmax(0, 1fr); padding: 0 18px 0 0; column-gap: 20px; align-content: center; }
-  #fa-ficha #fa-animal { grid-row: 1/span 6; margin: 0; height: 100%; aspect-ratio: auto; min-height: 15rem; }
+  #fa-ficha { grid-template-columns: 52% minmax(0, 1fr); padding: 0 18px 0 0; column-gap: 20px; align-content: center; }
+  #fa-ficha #fa-animal { grid-row: 1/span 6; margin: 0; width: 100%; min-height: 100%; }
   #fa-ficha > :first-child + div { padding-top: 16px; }
-  #fa-ficha #fa-marca { margin-bottom: 16px; }
+  #fa-ficha > :is(#fa-ver, #fa-luz:has(+ [hidden])) { margin-bottom: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-efectos="todos"]:not([data-ligero]) #d-fauna:is([open], [data-se-va]) #fa-animal .foto { animation: fa-llega .7s ease-out, foto-respira 20s .7s ease-in-out infinite alternate; }
@@ -17713,6 +17712,24 @@ html[data-adorno="picado"] { --borde: url("borde-picado.webp"); --borde-ancho: 1
 @media (max-width: 480px) { #ga-fotos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (forced-colors: active) { #ga-fotos > * { border: 1px solid CanvasText; } #ga-fotos i { forced-color-adjust: none; } }
 
+/* (853) «Las tortugas», en el cuaderno de la montaña tortuga: arriba, cuál sube hoy; debajo, las siete con su foto y cuándo vienen. Marea va a lo ancho. */
+#fa-tortugas { margin-top: 20px; }
+#tt-t { margin: 0; font: 600 1.2rem var(--serif); }
+#tt-hoy { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 8px 14px 8px 10px; border-radius: 14px; background: var(--s2); font-weight: 600; font-size: .96rem; line-height: 1.4; text-wrap: pretty; }
+#tt-hoy .pz { --pz: 38px; flex: none; }
+#tt-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+#tt-fotos .foto { display: block; width: 100%; height: auto; border-radius: 14px; background-color: var(--s2); }
+#tt-fotos div { padding: 8px 2px 0; }
+#tt-fotos :is(b, span) { display: block; }
+#tt-fotos b { font: 650 1.08rem/1.2 var(--serif); }
+#tt-fotos span { margin-top: 1px; color: var(--txt2); font-weight: 600; font-size: .84rem; }
+#tt-fotos p { margin: 4px 0 0; font-size: .88rem; line-height: 1.4; text-wrap: pretty; }
+#tt-fotos li:first-child { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+#tt-fotos li:first-child div { padding: 0; }
+#tt-fotos li:first-child b { font-size: 1.4rem; }
+#tt-ver { margin: 16px 0 0; }
+@media (min-width: 610px) { #tt-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 /* (606) La pesca: en el cuaderno, una foto de cada cosa y la sombra de lo que falta; en el recorrido, el cartel del minuto y su botón grande. */
 .pez-foto { display: block; background: url("foto-peces.webp") calc(var(--n) * 100% / 9) 0 / 1000% 200%; }
 #fa-pesca { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
@@ -18076,4 +18093,8 @@ html:not([data-epoca="lluviosa"]) .flor-lluvia { display: none; }
     & #h-via > i::after { transition: transform var(--m-medio) var(--m-cambia); }
   }
 }
+/* (854) La baranda del muelle de la tortuga es más alta que la del puente: postes y sogas (valle3d/fotos.py). */
+html[data-mundo="tortuga"] :is(.red-tren, #red-muelle)::after { height: calc(1.45 * var(--m)); }
+html[data-mundo="tortuga"] #red-muelle::after { top: calc(4.25 * var(--m)); }
+
 :root { --fin-estilos: 1; }

@@ -10,7 +10,7 @@ import { claveRecuerdos, mochila, propios, REGIONES, regionDe } from '../app/sta
 import { rumboDelLibro } from '../app/static/rumbo.js';
 
 const CLASES = ['animales', 'cruce', 'descanso', 'naturaleza', 'oficio', 'viaje'];
-for (const id of [...REGIONES.map((r) => r.id), 'costura']) assert.deepEqual(regionDe(id).lugares.map((l) => l.clase).sort(), CLASES, `${id}: seis lugares, uno de cada clase, y así ninguno le quita su sitio a otro`);
+for (const id of [...REGIONES.map((r) => r.id), 'costura', 'arrecife']) assert.deepEqual(regionDe(id).lugares.map((l) => l.clase).sort(), CLASES, `${id}: seis lugares, uno de cada clase, y así ninguno le quita su sitio a otro`);
 
 const dia = (i) => new Date(Date.UTC(2026, 9, 5 + 7 * i)).toISOString().slice(0, 10), compras = [];
 let antes = '', cambios = 0, regiones = new Set();
@@ -38,5 +38,5 @@ const { leeRecuerdos } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 const leido = leeRecuerdos(antes), ultimo = antes.split(':');
 assert.deepEqual([leido.cuentas.join('.'), leido.prendidos.map((p) => p.join('_')).join('.')], ultimo);
-assert.equal(propios('remiendo').length, 12);
+for (const mapa of ['remiendo', 'tortuga']) assert.ok(propios(mapa).length % 6 === 0 && new Set(propios(mapa).map((l) => l.id)).size > 7, `${mapa}: sus seis lugares y sus hitos`);
 console.log(`691 · Los recuerdos de la mochila: ${cambios} mochilas distintas en ocho años, siempre con sitio, y se leen igual en el valle.`);

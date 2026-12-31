@@ -1,6 +1,6 @@
 // (803) Desde dónde se mira «Cuesta abajo»: lo que rueda, a la vista de arriba abajo, sin que una casa, un muro o un árbol se le ponga delante, y sin que la cámara dé tirones. Se mide contra todo lo
 // levantado en el mapa y queda escrito en `bajada-plano.js`, cada mundo el suyo: tres sitios donde pararse, y la tele escoge el que en ese momento no tenga a nadie.
-//   node bajada.mjs [--mira]     · MUNDO=reino|remiendo; con `--mira` no escribe
+//   node bajada.mjs [--mira]     · MUNDO=reino|remiendo|tortuga; con `--mira` no escribe
 import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';

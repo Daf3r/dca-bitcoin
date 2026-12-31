@@ -3,9 +3,10 @@
 import * as T from 'three';
 import { mate } from './materiales.js';
 import { postes } from './ribera.js';
+import { SUYA } from './tablas-suyas.js';
 import { Modelo } from './util.js';
 
-const TABLA = '#a8683a', TABLA2 = '#96592f', PASADA = '#8d5a34', CREMA = '#fff3dc', ORO = '#ffd27a';
+const { tabla: TABLA, tabla2: TABLA2, pasada: PASADA } = SUYA, CREMA = '#fff3dc', ORO = '#ffd27a';
 const AN = 5.1, H1 = 1.62, H2 = 0.92, Y1 = 2.75, Y2 = 1.42; // la tabla grande y la chica, y a qué altura van
 /** Lo que mide el letrero de lado a lado, con su techito. */
 export const ANCHO = AN + 0.5;

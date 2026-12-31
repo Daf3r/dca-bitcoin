@@ -272,7 +272,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   }
   /** (655, 657) Mientras está el portal, el de los globos se pone del otro lado del camino, a la derecha del árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
    * izquierda, el cartero. Ahí no tapa el árbol, no estorba a quien sube y el farolero hace su ronda sin toparse con él (659). Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
-  const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 101.8), 101.8) };
+  const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 99.2), 99.2) }; // (857) detrás de donde se posa el globo: las mañanas que sale, la canasta le quedaba encima
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
     const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, vano, suya, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
@@ -465,7 +465,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
           if (w.a?.sube) P.unshift(w.de, ...(w.a.vano?.via ?? []));
           if (w.b?.sube) P.push(...(w.b.vano?.via.slice().reverse() ?? []), w.hacia);
           const L = largoDe(P);
-          w.vel = tranquilo ? (chico ? 1.59 : 1.94) : tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : 3.8) * (prisa ? 1.7 : 1);
+          w.vel = tranquilo ? (chico ? 1.59 : 1.94) : tope(L / 8.5, chico ? 2.5 : 2.3, w.a?.sube || w.b?.sube ? 2.8 : v.s.trote ?? 3.8) * (prisa ? 1.7 : 1);
           w.via = paseo(P, w.vel, tranquilo ? 0.82 : undefined);
           w.T = t0 + w.via.dura;
           llega = mezcla(llega, w.T, k2 > 1 ? 0.6 : 1);
@@ -768,7 +768,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     }
     if (viejas.some((x) => t < x.t + 0.5)) vieja.guion.mueve?.(t - vieja.nace, t);
     for (const { o, t: c, suelta } of viejas) if (suelta) o.visible = false; else crece(o, 1 - paso(c, c + 0.45, t));
-    for (const { o, t: c, suelta } of nuevas) if (suelta) o.visible = t >= c; else crece(o, paso(c, c + 0.55, t));
+    for (const { o, t: c, suelta } of nuevas) if (suelta) o.visible = t >= c; else crece(o, paso(c, Math.min(c + (o.userData.tarda ?? 0.55), Math.max(c + 0.55, fin)), t)); // (846) `tarda`: lo muy grande crece despacio, mientras llegan los que lo van a usar
     alumbra(paso(viaje.ini + 0.8, viaje.ini + 2.6, t));
     if (t < fin) return;
     for (const v of vuelan) { if (v.b) v.s.hace = v.b.hace; v.s.obj.visible = Boolean(v.b); }
@@ -802,7 +802,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
       }
     },
     /** (665) Los ratos que llegan después, en su propio archivo (aparte.js), con sus invitados. Reciben los de siempre, para sumarse a ellos en vez de copiarlos. `deUna`: con el movimiento reducido no hay cuadros en los que llegar, y aparecen en su sitio. */
-    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos, fino: f, turnos = f?.turnos }, deUna) { if (f) fino = f; if (turnos) turnosDelMapa = turnos; if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
+    suma({ guiones, invitan, prenden = [], anchos = {}, juegan: ratos, fino: f, turnos = f?.turnos }, deUna) { if (f) fino = f; if (turnos) turnosDelMapa = turnos; if (ratos?.has(puesto) && !ahora) coloca(puesto); for (const k of prenden) conFaroles.add(k); Object.assign(ANCHO, anchos); const mas = guiones({ pieza, lleva, enCabeza, cinne, invita, reloj, cosas, de, copas, chispa, brinda, pasaFuente, ronda: gente.ronda, GUION: { ...GUION }, extra: (o) => G.add(o), prestado: (k, o) => { if (!cosas.has(k)) cosas.set(k, o); return o; }, foto, hoy, luz }); Object.assign(GUION, mas); Object.assign(INVITA, invitan); if (ahora && (mas[puesto] || ratos?.has(puesto))) { if (deUna) coloca(puesto); else suman = puesto; } },
     /** (666) Si en lo que toca los faroles los prende alguien de la plaza: cuánto alumbra cada uno, en el orden de la ronda (luces.js). */
     get prende() { return !conFaroles.has(puesto) ? null : ahora?.guion.prende?.() ?? APAGADOS; },
     /** De camino de un momento a otro. */

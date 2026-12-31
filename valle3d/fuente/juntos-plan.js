@@ -149,13 +149,16 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
   const d = Object.assign(l, { q });
   if (!chico) {
     const baja1 = (s) => { porTrampilla('baja', max(t + 5, s)); }, sube1 = (s) => { porTrampilla('sube', max(t, s)); queda('casa'); };
-    /** A media tarde, con el juego empezado: se va en un descanso, cuando ya no cabe otra vuelta antes de encender el fogón, y los demás siguen. */
+    /** A media tarde, con el juego empezado: se va en un descanso, cuando ya no cabe otra vuelta antes de encender el fogón, y los demás siguen. (832) Si no es un juego, ellos ni se mueven: se va a su hora. */
     const seVa = () => {
-      const r = en, { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u;
-      let s = fuego - 45;
-      while (s > t && u(s) >= u(s - 0.5)) s -= 0.5; // aquí empieza la última vuelta: se va en el descanso de antes, que todos están en su sitio
-      s = max(t + 1, s - 5.5);
-      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } })) }, [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], { r0: mira(r), sale: s, llega: s + 30, espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
+      const r = en, J = RATOS[r], { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u;
+      const P = [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], largo = P.reduce((n, p, i) => n + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
+      let s = fuego - (J.prado ? 45 : max(45, largo / CORRE + 20));
+      if (J.prado) {
+        while (s > t && u(s) >= u(s - 0.5)) s -= 0.5; // aquí empieza la última vuelta: se va en el descanso de antes, que todos están en su sitio
+        s = max(t + 1, s - 5.5);
+      }
+      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: J.prado ? (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } : () => { const [a, b] = (q === 'peque' ? R[r] : J).estan[q], [x = a, , z = b] = J.asiento?.[q] ?? []; return [x, z]; } })) }, P, { r0: mira(r), sale: s, llega: s + (J.prado ? 30 : largo / CORRE + 2), espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
     };
     // Lo que sigue ya no depende de los tres: cocina en la plaza, si se le va a ver; vuelve con su amigo; baja por la charola, y al final sube a dormir.
     if (fuego && t < apaga) {

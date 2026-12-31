@@ -34,7 +34,7 @@ const SE_TURNAN = new Set([
   'lluvia', 'chubasco', 'posada', 'cuentos', 'obra', 'ensayo', 'barquitos', 'villancico',
   // Los cinco vuelven casi todos los días. Pueden salir en el álbum, pero no desplazan a las fiestas.
   'reparten', 'arribaCartas', 'comen', 'siestaTres', 'cocina',
-]), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal']);
+]), SIN_FOTO = new Set(['noche', 'fogata', 'misa', 'silencio', 'misareal', 'misamar']);
 /**
  * (603) La foto del día de una fecha: a qué hora la tomó (`h`), qué pasaba en la plaza (`m`) y en qué segundo del valle (`t`). Si ese día hubo
  * algo especial, es eso; si no, cada día un rato distinto.

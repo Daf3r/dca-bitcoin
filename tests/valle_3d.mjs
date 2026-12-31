@@ -360,6 +360,7 @@ async function comoAndan(b) {
   assert.deepEqual([ligero.telefono.sembrado, ligero.telefono.vecinos], [ligero.pc.sembrado, ligero.pc.vecinos], 'en el teléfono no falta nada');
   // (Los triángulos de osos, casas y enseres; el bosque es el mismo en los dos.)
   assert.ok(ligero.telefono.triangulos < ligero.pc.triangulos * 0.95, `el teléfono no dibuja menos: ${JSON.stringify(ligero)}`);
+  // (854) El camino de la tortuga es más largo y ahí caben los veintiocho; que no se peguen se mide igual.
   // (489) Los letreros del camino: con muchas etapas, solo los que caben; ninguno encima de otro ni de «Tú», y salen conforme se pasa.
   const avisos = await p.evaluate(async () => {
     const V = await import('/valle-3d.js'), lienzo = document.createElement('canvas'); document.body.append(lienzo);
@@ -376,7 +377,7 @@ async function comoAndan(b) {
   });
   tramo('los letreros');
   assert.deepEqual([avisos.sinNada, avisos.vacio], [0, 0]);
-  assert.ok([0, 6, 13, 20, 27].every((i) => avisos.cuales.includes(i)) && avisos.cuales.length > 8 && avisos.cuales.length < 20, `campamentos, principales y el último, siempre: ${avisos.cuales}`);
+  assert.ok([0, 6, 13, 20, 27].every((i) => avisos.cuales.includes(i)) && avisos.cuales.length > 8 && avisos.cuales.length < (process.env.MUNDO === 'tortuga' ? 29 : 20), `campamentos, principales y el último, siempre: ${avisos.cuales}`);
   assert.ok(avisos.cerca > 2.4, `dos letreros pegados: ${avisos.cerca.toFixed(1)}`);
   assert.ok(avisos.miras.every((d) => d > 5 && d < 17), `la cámara, cerca de cada uno: ${avisos.miras.map((d) => d.toFixed(0))}`);
   assert.ok(avisos.pasados[0] === 0 && avisos.pasados[1] > 2 && avisos.pasados[1] < avisos.pasados[2] && avisos.pasados[2] === avisos.cuales.length, `salen conforme se pasa: ${avisos.pasados}`);

@@ -49,8 +49,8 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
   const uNocheC = { value: new T.Color(noche).multiplyScalar(fuerza) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uNocheC, uCuerda: { value: cuerda } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPaseo; varying vec3 vMundo; ' + (LUZ_PROPIA.pareja ?? '') + 'varying float vAz;').replace('#include <fog_vertex>', 'vec4 mm = vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmm = instanceMatrix*mm;\n#endif\nvMundo = (modelMatrix*mm).xyz; vAz = fract(sin(floor((vMundo.x - uPaseo*step(200., vMundo.z))*.7)*12.9 + floor(vMundo.z*.5)*7.3)*437.5);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo; ${LUZ_PROPIA.pareja ?? ''}varying float vAz; uniform vec3 uNocheC, uLuz; uniform float uCuerda; ${NIEBLA} ${LUZ}${LUZ_PROPIA.cabeza}`)
       .replace('#include <opaque_fragment>', `float en = smoothstep(vAz*.5, vAz*.5 + .35, uFaroles);
         // Lo que de día es claro (faroles, vitrales) conserva su color al encenderse; el vidrio oscuro se vuelve ámbar.
         vec3 enc = uNocheC*(.86 + .14*vAz); float claro = 1.;
@@ -97,8 +97,8 @@ const AGUAS = {
       c += uBrillo*smoothstep(.80, .92, ruido(vec2(vS.x*2.2 + uTiempo*.3, vS.y*2.6 - uTiempo*1.6)))*.30*(1. - vT);
       c = mix(c, uEspuma, smoothstep(.80, 1., s + (ruido(vec2(vS.y*1.6, uTiempo*.6 + vS.x*9.)) - .5)*.25)*.55);`,
 };
-/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860); `gradas`, quien arma el tramo de abajo a su manera (reino/canal.js). */
-export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel, gradas } = {}) {
+/** El río entero. `agua`, lo suyo (AGUAS); `cae`, cuánto se pone blanca en cada punto de una cinta (0, si nada), `hueco`, lo oscuro de la cueva (boca-cueva.js), `ancho`, el de cada tramo donde empieza y donde acaba; `penas`, las piedras de más, en la misma malla, y `piel`, su grano (860); `gradas`, quien arma el tramo de abajo a su manera (reino/canal.js). (830) `tonos` y `piedra`, las del borde de la poza; `techo`, las de la boca de la cueva, y `mas`, lo que un mapa le pone al arroyo. */
+export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1, b0, b1] = [0.42, 0.8, 0.8, 0.95], penas = (_m) => {}, piel, gradas, piedras: tonos = ['#8197a6', '#6b8294'], piedra = roca, techo, mas } = {}) {
   const G = new T.Group();
   const m = new T.ShaderMaterial({
     uniforms: { ...U, ...UA }, side: T.DoubleSide,
@@ -171,9 +171,10 @@ export function rio({ agua = AGUAS, cae: blanca = () => 0, hueco, ancho: [a0, a1
   for (let i = 0; i < 15; i++) {
     const an = -0.4 + (i / 15) * 6.283, R = 3.0 + az() * 0.5, x = b.x + 0.2 + Math.cos(an) * R, z = b.z + Math.sin(an) * R, s = 0.42 + az() * 0.5;
     if (Math.cos(an - Math.atan2(rioBajo[2].p.z - b.z, rioBajo[2].p.x - b.x)) > 0.72) continue; // por ahí sale el agua
-    pi.pon(roca(i), az() < 0.5 ? '#8197a6' : '#6b8294', { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
+    pi.pon(piedra(i), tonos[az() < 0.5 ? 0 : 1], { x, y: b.y + 0.1, z, s: Math.sin(an) < -0.2 ? s * 1.9 : s, ry: az() * 6 });
   }
-  boca(pi, roca, hueco); // (552) la entrada de la cueva
+  mas?.(pi, G, m, bajo);
+  boca(pi, roca, hueco, techo); // (552) la entrada de la cueva
   penas(pi);
   const piedras = new T.Mesh(pi.geometria(), mate({}, piel));
   piedras.castShadow = piedras.receiveShadow = true;
@@ -244,12 +245,12 @@ export function prisma(w, h, d) {
   const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(w / 2, 0), new T.Vector2(0, h)]);
   return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2);
 }
-/** Las ventanas que se han puesto, con su centro, hacia dónde dan, lo que miden, su escala, a cuánto del centro queda el vidrio y si terminan en arco: las de las casas las usa la tele (ventanas-vivas.js). @type {Map<string, { p: T.Vector3, n: T.Vector3, w: number, h: number, e: number, z: number, arco: boolean }>} */
+/** Las ventanas que se han puesto, con su centro, hacia dónde dan, lo que miden, su escala, a cuánto del centro queda el vidrio y si terminan en arco o son redondas: las de las casas las usa la tele (ventanas-vivas.js). @type {Map<string, { p: T.Vector3, n: T.Vector3, w: number, h: number, e: number, z: number, arco: boolean, redonda: boolean }>} */
 export const VENTANAS = new Map();
-/** Apunta una ventana. @param {T.Matrix4} M donde está, con su giro */
-export function apuntaVentana(M, w, h, z = 0.034, arco = false) {
+/** Apunta una ventana. @param {T.Matrix4} M donde está, con su giro @param {boolean} [redonda] */
+export function apuntaVentana(M, w, h, z = 0.034, arco = false, redonda = false) {
   const e = M.getMaxScaleOnAxis(), p = new T.Vector3().setFromMatrixPosition(M);
-  VENTANAS.set(p.toArray().map((q) => q.toFixed(1)).join(), { p, n: new T.Vector3().setFromMatrixColumn(M, 2).normalize(), w: w * e, h: h * e, e, z, arco });
+  VENTANAS.set(p.toArray().map((q) => q.toFixed(1)).join(), { p, n: new T.Vector3().setFromMatrixColumn(M, 2).normalize(), w: w * e, h: h * e, e, z, arco, redonda });
 }
 /** Ventana con marco, cruz y vidrio que se enciende. */
 export function ventana(m, v, x, y, z, w, h, marco, o = {}) {

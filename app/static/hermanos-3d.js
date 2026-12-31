@@ -32,18 +32,20 @@ const RATOS = [
 ];
 /** (767) A qué juegan los cinco en el prado. Los que no se pueden sin Puppy; los que salen igual cuando ya se fue a cocinar, que son los de la última hora; y el que solo sale con viento, de octubre a febrero. `propio`: el de cada mapa. */
 export const RONDAS_DEL_PRADO = ['aro', 'cesta', 'ola', 'alas', 'espejo'];
-const CON_PUPPY = ['lleva', 'pelota', 'bandeja', ...RONDAS_DEL_PRADO], SIN_EL = ['carrera', 'escondidas', 'hombros', 'propio'], VIENTO = 'barrilete', PROPIO = { '': 'cuerda', reino: 'espadas', remiendo: 'retazos' };
+const CON_PUPPY = ['lleva', 'pelota', 'bandeja', ...RONDAS_DEL_PRADO], SIN_EL = ['carrera', 'escondidas', 'hombros', 'propio'], VIENTO = 'barrilete', PROPIO = { '': 'cuerda', reino: 'espadas', remiendo: 'retazos', tortuga: 'surf' };
 /** Todos los juegos, con su nombre en el valle. */
 export const JUEGOS = [...CON_PUPPY, 'carrera', 'escondidas', 'hombros', VIENTO, ...Object.values(PROPIO)];
 /** A qué se juega ese día, cada vez que toca: van rotando por la fecha y ninguno se repite. Los días del circo el prado es suyo. @param {string} f @param {string} [mundo] @returns {string[]} */
 export function juegosDe(f, mundo = '') {
   if (semanaDelCirco(f)) return [];
   const n = Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5), veces = RATOS.filter(([r]) => r === 'juegan').length - 1, libres = [...(/-(1[0-2]|0[12])-/.test(f) ? [VIENTO] : []), ...SIN_EL], tarde = libres[n % libres.length], otros = [...CON_PUPPY, ...libres].filter((r) => r !== tarde), sale = n * 3 + Math.floor(n / 7);
-  return [...Array.from({ length: veces }, (_, i) => otros[(sale + i) % otros.length]), tarde].map((r) => (r === 'propio' ? PROPIO[/** @type {''} */ (mundo)] : r));
+  return [...Array.from({ length: veces }, (_, i) => otros[(sale + i) % otros.length]), tarde].map((r) => (r === 'propio' ? PROPIO[/** @type {''} */ (mundo)] ?? PROPIO[''] : r));
 }
-/** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686).
+/** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686). En la tortuga, la poza que deja la marea y, al atardecer, las tortuguitas que salen del nido (832).
  * @type {Record<string, Record<string, string>>} */
-const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' }, remiendo: { pesca: 'telar', escuela: 'capitas' } };
+const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' }, remiendo: { pesca: 'telar', escuela: 'capitas' }, tortuga: { pesca: 'pozas', atardecer: 'nacen' } };
+/** (834) A qué hora llegan, si en ese mapa no es la de siempre. En la tortuga la mesa está en medio de la plaza y a la vista: servida y sola cinco minutos se veía olvidada, así que salen al ponerla y llegan al minuto. @type {Record<string, Record<string, number>>} */
+const LLEGAN = { tortuga: { comen: 12 + 4 / 15 } };
 /** Arriba de qué está el gato mientras lo buscan. @type {Record<string, string>} */
 const GATO_EN = { reino: 'pozo', remiendo: 'carrete' };
 /** Los que son la segunda mitad de otro: la última carta es de las que repartieron, y la siesta es la de después de comer. Si ese día no hubo lo primero, los vecinos están en medio y no hay a qué ir. @type {Record<string, string>} */
@@ -69,7 +71,7 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
   const alAlba = tarde ? tarde + 0.4 : 0;
   l.push(['despiertan', alAlba, Math.max(5, alAlba) + 0.5]);
   const juegos = juegosDe(f, mundo), caben = RATOS.filter(([r, a, b, momentos]) => cabe(a, b, momentos) && !(r === 'juegan' && !juegos.length)), hay = new Set(caben.map(([r]) => r)), conLibros = hay.has('cartero') && hay.has('libreria') && EN_EL_MAPA[mundo]?.libreria !== '',
-    salen = /** @type {[string, number, number][]} */ (caben.filter(([r, a]) => (!SIGUE_A[r] || hay.has(SIGUE_A[r])) && !(r === 'juegan' && a === DESPUES && conLibros)).flatMap(([r, a, b]) => { const suyo = r === 'juegan' ? juegos[RATOS.filter(([x, de]) => x === r && de < a).length] : EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a === DESPUES && !hay.has('cartero') && r === 'juegan' && cabe(11.5, a, CORRIENTE) ? 11.5 : a, b]] : []; })), moja = mojado(15) || mojado(16.2),
+    salen = /** @type {[string, number, number][]} */ (caben.filter(([r, a]) => (!SIGUE_A[r] || hay.has(SIGUE_A[r])) && !(r === 'juegan' && a === DESPUES && conLibros)).flatMap(([r, a, b]) => { const suyo = r === 'juegan' ? juegos[RATOS.filter(([x, de]) => x === r && de < a).length] : EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a === DESPUES && !hay.has('cartero') && r === 'juegan' && cabe(11.5, a, CORRIENTE) ? 11.5 : LLEGAN[mundo]?.[r] ?? a, b]] : []; })), moja = mojado(15) || mojado(16.2),
     cena = /** @type {Rato[]} */ ([18.75, 19.1, 19.4].some((h) => mojado(h) || C.geminidas(f, h)) ? [] : [['cenan', CENA, 19 + 1 / 3, enLaPlaza((h) => momentoEn(C, f, h, hoy), mundo)]]);
   for (const r of /** @type {Rato[]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 22, 24] : moja ? ['duermen', 22, 24] : ['cuento', 21, 22]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.

@@ -37,10 +37,10 @@ for (const f of fs.readdirSync(new URL('../app/static/', import.meta.url)).filte
   }
   console.log(`ok   ${f}: ${dice.join(', ')}`);
 }
-/** Lo que cada mapa puede pesar de más, en KB. El del mundo remendado lo puso su encargo; el del reino es lo que pesa hoy, con aire. */
-const DE_MAS = { reino: 168, remiendo: 120 }, pesa = (/** @type {string} */ f) => gzipSync(fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url))).length / 1024;
+/** Lo que cada mapa puede pesar de más, en KB. El del mundo remendado y el de la montaña tortuga los puso su encargo; el del reino es lo que pesa hoy, con aire. */
+const DE_MAS = { reino: 168, remiendo: 120, tortuga: 120 }, pesa = (/** @type {string} */ f) => gzipSync(fs.readFileSync(new URL(`../app/static/${f}`, import.meta.url))).length / 1024;
 for (const [mundo, tope] of Object.entries(DE_MAS)) {
-  const mas = pesa(`valle-3d-${mundo}.js`) - pesa('valle-3d.js') + pesa(`${mundo}.bin`);
+  const mas = pesa(`valle-3d-${mundo}.js`) - pesa('valle-3d.js') + (mundo === 'tortuga' ? 0 : pesa(`${mundo}.bin`)); // la tortuga se dibuja entera al abrir: no trae mallas guardadas
   assert.ok(mas < tope, `${mundo} se baja ${mas.toFixed(1)} KB más que el valle de siempre; el tope son ${tope}`);
   console.log(`ok   ${mundo}: ${mas.toFixed(1)} KB más que el valle de siempre (tope, ${tope})`);
 }

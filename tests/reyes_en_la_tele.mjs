@@ -59,6 +59,6 @@ async function mira(/** @type {string} */ mundo) {
   await cerrar();
 }
 try {
-  for (const m of UNO === undefined ? ['', 'reino', 'remiendo'] : [UNO]) await mira(m);
-  console.log('OK 711 · los Reyes salen enteros en el paseo de la tele, los trece días y en los tres mapas');
+  for (const m of UNO === undefined ? ['', 'reino', 'remiendo', 'tortuga'] : [UNO]) await mira(m);
+  console.log('OK 711 · los Reyes salen enteros en el paseo de la tele, los trece días y en todos los mapas');
 } finally { s.parar(); await b.close(); }

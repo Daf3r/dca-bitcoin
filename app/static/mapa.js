@@ -9,6 +9,7 @@ export const MAPAS = [
   { id: 'valle', nombre: 'El valle de siempre' },
   { id: 'reino', nombre: 'El reino de la montaña' },
   { id: 'remiendo', nombre: 'El mundo remendado', desde: '2026-12-27' },
+  { id: 'tortuga', nombre: 'La montaña tortuga', desde: '2026-12-31' },
 ];
 /** Los que se pueden escoger. */
 export const LISTOS = MAPAS.filter((m) => !m.obra);
@@ -16,3 +17,7 @@ export const LISTOS = MAPAS.filter((m) => !m.obra);
 export const MAPA = MAPAS.find((m) => m.id === globalThis.document?.documentElement.dataset.mundo) ?? MAPAS[0];
 /** ¿Las fotos son del reino de la montaña? */
 export const REINO = globalThis.document?.documentElement.dataset.mundo === 'reino';
+/** Cómo se llama en cada mapa la parcela que el valle siembra de maíz: en el botón, con su artículo y para volver a ella. */
+export const PARCELA = { reino: ['Trigal', 'El trigal', 'al trigal'], tortuga: ['Salinas', 'Las salinas', 'a las salinas'] }[MAPA.id] ?? ['Milpa', 'La milpa', 'a la milpa'];
+/** Lo que cruza el tren. */
+export const CRUZA = MAPA.id === 'tortuga' ? 'el mar' : 'el lago';

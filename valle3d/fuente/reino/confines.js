@@ -66,3 +66,5 @@ export function fondoDeFranja(rp, loma, retrato) {
   };
   return { media, rellano, alta: { cresta, abajo: '#7d9f98', arriba: '#9ab5b1', barranco: 1 }, obra: enLaBruma(m) };
 }
+/** Aquí los pinos de la otra orilla son los del valle. */
+export { copaLejana, FRANJA } from '../confines.js';

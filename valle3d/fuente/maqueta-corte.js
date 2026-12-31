@@ -2,6 +2,7 @@
 // no el dibujo: un recorte en el sombreador lo pagarían todas las vistas en el iPhone. El suelo se parte justo por la línea; de lo demás (árboles,
 // matas, sillares) se queda lo que cabe entero, así que nada sale cortado por la mitad.
 import * as T from 'three';
+import { SUYA } from './maqueta-suya.js';
 import { mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { VUELTA_VELERO } from './mundo.js';
 import { AGUA, altura } from './terreno.js';
@@ -153,6 +154,7 @@ function afuera(x, z, B) {
   if (a > 0 && b > 0) return [(sign(x - CX) * a) / l, (sign(z - CZ) * b) / l];
   return a > b ? [sign(x - CX), 0] : [0, sign(z - CZ)];
 }
+const K = SUYA.capas;
 /** Las capas de la tierra, como en una maqueta de escuela: zacate, tierra negra, barro con piedritas, talpetate claro y roca. */
 export const materialCanto = (UA) => mate({ vertexColors: false, uniforms: UA }, {
   cabezaV: 'attribute vec2 corte; varying vec2 vCorte;', vertice: 'vCorte = corte;', seco: true,
@@ -169,16 +171,16 @@ export const materialCanto = (UA) => mate({ vertexColors: false, uniforms: UA },
     } else {
       // Cada capa ondea por su lado y sigue un poco la forma del suelo.
       float bajoAgua = step(vCorte.x, ${(AGUA - 0.15).toFixed(2)}), y = mix(hondo, 1.5 - vMundo.y, .42) + (ruido(vec2(a*.10, 2.)) - .5)*2.6 + (ruido(vec2(a*.41, 9.)) - .5)*.8, g = ruido(vec2(a*2.6, vMundo.y*2.6));
-      vec3 negra = vec3(.150, .090, .055), barro = vec3(.420, .205, .095), clara = vec3(.560, .380, .205), roca = vec3(.262, .252, .262);
+      vec3 negra = vec3(${K.negra}), barro = vec3(${K.barro}), clara = vec3(${K.clara}), roca = vec3(${K.roca});
       vec3 c = mix(negra, barro, smoothstep(1.7, 2.0, y));
       c = mix(c, clara, smoothstep(5.0, 5.3, y)); c = mix(c, barro*.72, smoothstep(6.6, 6.8, y)*smoothstep(7.5, 7.3, y)); c = mix(c, roca, smoothstep(9.3, 9.6, y));
-      if (vCorte.y > 1.5) c = mix(c, mix(barro*.8, roca*1.3, smoothstep(2.2, 3.0, hondo + (g - .5))), smoothstep(.9, 1.3, hondo));
+      if (vCorte.y > 1.5) c = mix(c, mix(barro*.8, vec3(${K.peña})*1.3, smoothstep(2.2, 3.0, hondo + (g - .5))), smoothstep(.9, 1.3, hondo));
       c *= .86 + .24*g; c *= 1. - .16*smoothstep(.40, .5, abs(fract(y*.72 + ruido(vec2(a*.2, 4.))*.4) - .5));
       // Piedritas metidas en el barro, y guijarros más grandes en la roca.
       vec2 q = vec2(a, vMundo.y*1.35)*mix(.72, .42, step(9.4, y)), i = floor(q), r = azar2(i); float d = length((fract(q) - .28 - r*.44)*vec2(1., 1.25)), t = .10 + .17*r.x, hay = step(.52, azar1(i + 5.))*step(2.3, y);
-      c = mix(c, mix(vec3(.62, .57, .50), vec3(.36, .37, .41), r.y)*(1.12 - .5*smoothstep(-.2, .2, .28 + r.y*.44 - fract(q.y))), hay*smoothstep(t, t*.78, d));
+      c = mix(c, mix(vec3(${K.piedra}), vec3(${K.guijarro}), r.y)*(1.12 - .5*smoothstep(-.2, .2, .28 + r.y*.44 - fract(q.y))), hay*smoothstep(t, t*.78, d));
       // El zacate asoma en el filo; bajo el agua, arena.
-      vec3 filo = mix(mix(vec3(.170, .330, .105), vec3(.46, .36, .13), uSeca), vec3(.74, .60, .38), bajoAgua);
+      vec3 filo = mix(mix(vec3(${K.filo}), vec3(${K.seco}), uSeca), vec3(${K.fondo}), bajoAgua);
       c = mix(c, filo, smoothstep(.62, .42, hondo + (g - .5)*.5 + (ruido(vec2(a*1.1, 7.)) - .5)*.34));
       diffuseColor.rgb = c*mix(uTinte, vec3(1.), .35);
     }`,

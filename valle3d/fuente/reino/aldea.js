@@ -8,6 +8,7 @@ import { altura } from './terreno.js';
 import { mezcla, obra, semilla } from './util.js';
 
 export * from './pizarra.js';
+export const REFUGIO = null; // la cabaña de las postales es la de troncos, como en el valle
 const { PI, floor, abs, atan2 } = Math;
 const MAD = '#8a5230', CREMA = '#f3e6c8', VINO = '#8a2f45', FLORES = ['#8f7ad0', '#ffffff', '#e2ad45'];
 

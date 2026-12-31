@@ -4,10 +4,11 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mate, U } from './materiales.js';
 import { LETREROS } from './mundo.js';
+import { SUYA } from './tablas-suyas.js';
 import { altura, camino, enLargo, lejosDelCamino, lejosDelRio, lejosDeRellanos } from './terreno.js';
 import { Modelo, semilla } from './util.js';
 
-const TABLA = '#a8683a', TABLA2 = '#96592f', POSTE = '#7a4526', TINTA = '#fff3dc', ORO = '#ffce5a';
+const { tabla: TABLA, tabla2: TABLA2, poste: POSTE } = SUYA, TINTA = '#fff3dc', ORO = '#ffce5a';
 const AN = 2.7, AL = 1.16, ALTO = 2.55; // la tabla, y a qué altura queda su centro
 const CELDA = [352, 152], COLS = 4;
 
@@ -100,7 +101,7 @@ export function letreros(todos, largos, troncos, tu) {
       for (const x of [-1, 1]) m.esfera(0.045, '#3b2a24', { x: x * (AN / 2 - 0.17), y: ALTO + AL * 0.23, z: 0.15, sz: 0.5, n: 6 });
       // Las piedras que lo calzan; en la peña empinada va clavado sin ellas, que rodarían.
       const cuesta = Math.abs(altura(p.x, p.z + 1) - p.y) + Math.abs(altura(p.x + 1, p.z) - p.y);
-      if (cuesta < 1.2) for (const [x, z, r] of [[-0.24, 0.1, 0.2], [0.22, 0.16, 0.16], [0.05, -0.36, 0.18]]) m.pon(new T.IcosahedronGeometry(r, 0), '#8f9b9c', { x, y: altura(p.x + x, p.z + z) - p.y + 0.05, z, sy: 0.75, ry: x * 9 });
+      if (cuesta < 1.2) for (const [x, z, r] of [[-0.24, 0.1, 0.2], [0.22, 0.16, 0.16], [0.05, -0.36, 0.18]]) m.pon(new T.IcosahedronGeometry(r, 0), SUYA.piedra, { x, y: altura(p.x + x, p.z + z) - p.y + 0.05, z, sy: 0.75, ry: x * 9 });
       const g = new T.PlaneGeometry(AN, AL), u = g.attributes.uv, col = i % COLS, fila = Math.floor(i / COLS);
       for (let j = 0; j < u.count; j++) u.setXY(j, (col + u.getX(j)) / COLS, 1 - (fila + 1 - u.getY(j)) / filas);
       g.setAttribute('hueso', new T.Float32BufferAttribute(new Float32Array(4).fill(hueso(q.s, p.y)), 1));

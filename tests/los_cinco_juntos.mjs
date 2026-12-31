@@ -1,6 +1,6 @@
 // (766) Los cinco juntos (los tres hermanos, el más chico y Puppy), contado sin dibujar nada, día por día y en los tres mapas: a qué juegan, que nadie se tope con nadie de camino, cuánto se ve a Puppy y cuánto rato
 // andan o juegan. Todo sale de la fecha y la hora, así que se cuenta igual que se ve.
-//   node tests/los_cinco_juntos.mjs
+//   node tests/los_cinco_juntos.mjs     MUNDO=tortuga, solo en la montaña tortuga (830), que en el CI va aparte
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { VAN_LOS_CINCO } from '../app/static/arriba-3d.js';
 import { semanaDelCirco } from '../app/static/en-el-pueblo.js';
 
-const MAPAS = ['', 'reino', 'remiendo'], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
+const MAPAS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo'] : [process.env.MUNDO], H = 3600, NOMBRE = (/** @type {string} */ m) => m || 'valle', TRES = ['guia', 'camisita', 'chiquitin'];
 const ok = (/** @type {string} */ que) => console.log(`ok   ${que}`), hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice(11, 19);
 /** @type {any} */
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
@@ -34,7 +34,7 @@ for (const mapa of MAPAS) {
   const P = await piezas(mapa), n = NOMBRE(mapa);
   P.juegos();
   const SUYOS = JUEGOS.filter((/** @type {string} */ j) => P.REVISA.JUEGOS[j]);
-  assert.equal(SUYOS.length, JUEGOS.length - 2, `${n}: solo tiene ${SUYOS}`); // los otros dos son los propios de los otros mapas
+  assert.equal(SUYOS.length, JUEGOS.length - 3, `${n}: solo tiene ${SUYOS}`); // los otros tres son los propios de los otros mapas
   // ── Los juegos ── cada quien llega caminando al punto donde empieza: si no coinciden, brincaría.
   for (const j of SUYOS) {
     const S = P.SITIOS(j);
@@ -175,7 +175,7 @@ for (const mapa of MAPAS) {
   ok(`${n}: si les falta un camino, se quedan los dos en su tablado y los tres siguen en lo suyo`);
   // ── Va aparte ── lo de los juegos no llega con la portada.
   const lee = (/** @type {string} */ x) => readFileSync(new URL(`../app/static/${x}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-los-juegos');
-  assert.ok(suyo.length < 52_000 && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
+  assert.ok(suyo.length < (mapa === 'tortuga' ? 54_000 : 52_000) /* (833) trae dos ratos más de Puppy: la poza y las tortuguitas */ && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
   ok(`${n}: los juegos van aparte y pesan ${(suyo.length / 1000).toFixed(0)} KB`);
 }
 console.log('OK los cinco juntos');

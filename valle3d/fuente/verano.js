@@ -27,7 +27,7 @@ const NADA_EN_MANO = [null, null], FASES = [VUELA, SALE, NADA, SUBE, SECA, VUELV
 function clavado(t, s, w, n, recoge) {
   const i = FASES.findLastIndex((x) => w >= x), k = i < 0 ? 1 : paso(FASES[i], FASES[i] + (i === 0 || i === 2 ? 0.58 : 0.34), w), antes = k < 1 ? fase(t, s, w, n, i - 1) : null, h = fase(t, s, w, n, i);
   const gesto = antes ? { ...funde(antes, h, max(k, 1e-4)), propio: true, monta: h.monta, zanco: (k < 0.5 ? antes : h).zanco } : h;
-  if (n % 2 === 0 && w > VUELA - 0.24 && w < VUELA + 0.4) gesto.despega = (b, f) => recoge(w - VUELA, b, f);
+  if (n % 2 === 0 && w > VUELA - 0.24 && w < VUELA + 0.4) gesto.despega = (b, f, alza) => recoge(w - VUELA, b, f, alza);
   return gesto;
 }
 /** Por dónde va y qué hace en la fase `q` (−1, en la fila). `n`, qué vuelta es: una va de bomba y la otra de cabeza. */

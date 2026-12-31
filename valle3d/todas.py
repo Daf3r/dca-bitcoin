@@ -125,6 +125,10 @@ for n in (t['nombre'] for t in json.load(open(propios)) if 'cada' in t) if os.pa
     for hora, si in (('dia', ''), ('amanecer', '[data-cielo="amanecer"]'), ('atardecer', '[data-cielo="atardecer"]'), ('noche', '[data-cielo="noche"]')):
         for luces, y in (('', ''), ('-navidad', '[data-navidad]')):
             nuevas.append(f'{f"html{y}{si} " if y + si else ""}.{n} {{ background-image: url("{n}-{hora}{luces}.webp"); }}')
+# (852) Y los animales que solo hay en él.
+fauna = os.path.join(AQUI, f'fauna-{MUNDO}.json')
+for t in json.load(open(fauna)) if os.path.exists(fauna) else ():
+    nuevas.append(f'.{t["nombre"]} {{ background-image: url("{t["nombre"]}.webp"); }}')
 if not MIRA:
     with open(os.path.join(DEL_MUNDO, 'medidas.css'), 'w', encoding='utf-8') as f:
         f.write(f'/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */\n' + '\n'.join(nuevas) + '\n')

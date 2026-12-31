@@ -17,6 +17,7 @@ export async function carga(mapa, otras = '') {
       export { obra, olvida } from './util.js';
       export { mallaTerreno } from './terreno.js';
       export { faroles } from './faroles.js';
+      import './aparte.js'; // primero, como en montar.js: el tren lo pide mientras se arma lo demás (876)
       export { sitios } from './postes.js';
       export { refugios, caminoEncendido } from './ladera.js';
       export { enSolar, enObra } from './obra.js';

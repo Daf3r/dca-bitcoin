@@ -47,6 +47,7 @@ float oso(vec2 p){
 }
 void main(){
   // Las que terminan en arco: lo de arriba, redondo.
+  if (uArco < 0. && dot(vQ, vQ) > 1.) discard; // las redondas
   if (uArco > 0.) { vec2 q = vec2(vQ.x, max((vQ.y - (1. - uArco))/uArco, 0.)); if (dot(q, q) > 1.) discard; }
   // De adentro sale luz tibia, más clara donde está la lámpara.
   float l = 1.08 - .34*length(vQ - vec2(.3, .45));
@@ -102,7 +103,7 @@ export function ventanasVivas(v) {
       }
       s.pedida = v.reloj + (apaga > 0.9 ? 8 : 0); s.luz = luz; // lo que se apagó no vuelve a prenderse a la vista de nadie
       m.visible = luz > 0.004;
-      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uLado.value = lado; u.uBoca.value = boca; u.uApaga.value = apaga; u.uT.value = v.reloj % 1000; u.uArco.value = de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
+      u.uLuz.value = min(1, luz); u.uX.value = x; u.uGorro.value = gorro; u.uBrazo.value = brazo; u.uBaja.value = baja; u.uLibro.value = libro; u.uAbre.value = abre; u.uLado.value = lado; u.uBoca.value = boca; u.uApaga.value = apaga; u.uT.value = v.reloj % 1000; u.uArco.value = de.redonda ? -1 : de.arco ? de.w / de.h : 0; u.uAs.value = de.w / de.h;
       u.uVe.value = 1 - paso(1.35, 1.6, Math.abs(x));
     },
     quita() { for (const { m } of son) { m.removeFromParent(); m.material.dispose(); } forma.dispose(); son.length = 0; },

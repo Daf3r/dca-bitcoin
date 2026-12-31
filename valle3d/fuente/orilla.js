@@ -11,13 +11,14 @@ import { banderin, cartel } from './carteles.js';
 import { detenido } from './detenido.js';
 import { CAMPO } from './orilla-campo.js';
 import { LUGARES } from './orilla-lugares.js';
+import { alBorde, deObra, ESPUMA, FLOTA, FONDO, honda, LOMO, playa, REG } from './orilla-suelo.js';
 import { FOCOS, luces, ponNavidad, senda as sendero } from './lugares.js';
 import { LAMPARAS, mate, NIEBLA, RUIDO, U } from './materiales.js';
 import { AHORRA } from './mundo.js';
 import { oso } from './osos.js';
 import { GRUESO, P } from './plantas.js';
 import { aguaViva, hojasMate } from './pueblo.js';
-import { capucha, plantaDe } from './orilla-mundo.js';
+import { arbolito, capucha, farol, plantaDe } from './orilla-mundo.js';
 import { TALLER_ORILLA } from './mundo.js';
 import { SENDA } from './ribera.js';
 import { tela, viste as conTintes } from './tinta.js';
@@ -31,23 +32,11 @@ export const X0 = 18, Z0 = 217;
 /** Los lugares de una etapa miden el doble que los de una parada (app/static/orilla.js: HITO). */
 const hito = (q) => q?.ancho > 18;
 const AGUA = -0.3, ZA = -11, ZB = 34, K = 0.86; // el agua, hasta dónde va el suelo (hacia el lago y hacia la cámara) y lo ancho del sendero junto al de la montaña
-const tonos = (...l) => l.map((c) => new T.Color(c));
 
-/**
- * Las regiones. `V`: el prado; `tierra`: los ramales; `alto`: cuánto sube la orilla; `siembra`: lo que crece,
- * [planta, cuántas, desde y hasta qué z, tamaño menor y mayor, sitio, tonos].
- */
-const REG = {
-  lago: {
-    alto: 0, V: tonos('#6f9f5c', '#8fb467', '#b7c67c', '#578a5c'), tierra: tonos('#e0b577', '#c08f55'), roca: tonos('#a8a698', '#7d8088'),
-    siembra: [['pino', 3, -5.4, -1.5, 0.9, 1.4, 'borde'], ['arbol', 3, -4.5, 5, 0.72, 0.95, 'borde'], ['junco', 9, -7, -5.6, 0.7, 1.1, 'agua'], ['mata', 12, -5, 24, 0.6, 1.1], ['hierba', 90, -5.6, 26, 0.8, 1.4],
-      ['flor', 14, -4.5, 24, 0.9, 1.5, '', '#ff7f6a'], ['flor', 14, -4.5, 24, 0.9, 1.5, '', '#fff4de'], ['flor', 12, -4.5, 24, 0.9, 1.5, '', '#ffd05e'], ['flor', 12, -4.5, 24, 0.9, 1.5, '', '#c79bea'], ['piedra', 12, -7, 22, 0.16, 0.42]],
-  },
-};
 /** Una región que todavía no está hecha enseña el prado del lago. */
 const region = (r) => REG[r] ?? REG.lago;
-const PERFIL = tabla([[-14, -2.6], [-10, -1.5], [-7.4, -0.32], [-6.2, 0.18], [-3.5, 0.55], [0, 0.66], [4, 0.46], [7, 0.12], [8.6, 0.02], [10.5, 0.1], [16, 0.5], [34, 0.9]]);
-const ARENA = new T.Color('#e9cf95'), FONDO = new T.Color('#3f8f8c'), S1 = new T.Color(), S2 = new T.Color(), ROCA = new T.Color(), TIERRA = new T.Color(), BORDE = new T.Color();
+const PERFIL = tabla(LOMO);
+const S1 = new T.Color(), S2 = new T.Color(), ROCA = new T.Color(), TIERRA = new T.Color(), BORDE = new T.Color();
 /** El agua de la orilla, de una poza o de un arroyo, y hasta qué metro llega la brasa del sendero. Lo comparten todos los lugares. */
 const AG = { a: { value: new T.Color() }, b: { value: new T.Color() }, luz: { value: new T.Color() } }, uHasta = { value: 0 };
 
@@ -69,7 +58,7 @@ const materiales = () => (MAT ??= {
         vec3 c = mix(b, a, smoothstep(.1, 1.7, vH)); c = mix(c, vT.rgb*mix(vec3(1.), luz*1.05, .5)*mix(1., .42, uNoche), vT.a);
         float r = ruido(vP.xz*vec2(.5, 3.2) + vec2(uTiempo*.05, -uTiempo*.16)), q = ruido((vP.xz + vec2(0., 40.))*vec2(.9, 5.) - vec2(uTiempo*.07, uTiempo*.12));
         c += luz*(smoothstep(.72, .80, r)*.22 + smoothstep(.80, .86, q)*.25)*mix(1., .26, uNoche);
-        c = mix(c, mix(luz, vec3(1.), .5), smoothstep(.20, .08, vH + (q - .5)*.10)*.75*mix(1., .5, uNoche));
+        c = mix(c, mix(luz, vec3(1.), .5), ${ESPUMA}*mix(1., .5, uNoche));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -87,7 +76,7 @@ const materiales = () => (MAT ??= {
   }),
 });
 const PASO = 0.4, CAMA = [[-1.2, -0.7], [-1.16, 0.06], [-1.02, 0.17], [-0.74, 0.17], [-0.7, 0.1], [0, 0.1], [0.7, 0.1], [0.74, 0.17], [1.02, 0.17], [1.16, 0.06], [1.2, -0.7]], E = (l) => l.map(([s, y]) => [s * K, y * K]);
-const PIEDRA = tonos(SENDA.piso, SENDA.canto), RAYA = 0.82;
+const PIEDRA = [SENDA.piso, SENDA.canto].map((q) => new T.Color(q)), RAYA = 0.82;
 const LLEVA = { pescador: 'cana', osezno: 'palo', abuela: 'baston' };
 /** En Navidad, gorro solo para quien va con la cabeza libre; con sombrero, gorra, flor o moño, bufanda. */
 const ABRIGO = { osezno: 'gorro', astronomo: 'gorro', osezna: 'bufandaVerde', dama: 'bufandaVerde' };
@@ -151,7 +140,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     c.copy(junta(S1, (r, o) => o.copy(r.V[0]).lerp(r.V[1], paso(0.32, 0.6, n)).lerp(r.V[2], paso(0.56, 0.78, n) * 0.75).lerp(r.V[3], paso(0.55, 0.8, g) * 0.3)));
     junta(ROCA, (r, o) => o.copy(g > 0.5 ? r.roca[0] : r.roca[1]));
     c.lerp(ROCA, paso(0.72, 1, inclina + (g - 0.5) * 0.4) * paso(-0.2, 0.4, y));
-    c.lerp(ARENA, paso(0.34, 0.06, y + (g - 0.5) * 0.18) * paso(-3.4, -5, z));
+    playa(c, x, z, y, { n, g });
     junta(TIERRA, (r, o) => o.copy(r.tierra[0]));
     junta(BORDE, (r, o) => o.copy(r.tierra[1]));
     const s = abs(z - camino) + (g - 0.5) * 0.24, d = min(s - 1.18, alRamal(p, lx, z) + (g - 0.5) * 0.2 - 0.52);
@@ -180,13 +169,13 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   function contexto(q, O) {
     const m = new Modelo(), v = new Modelo(), h = new Modelo(), y = (x, z) => suelo(q.x + x, z);
     return {
-      m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra, hojas: materiales().hojas, brilla: materiales().luz,
+      m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra, hojas: materiales().hojas, brilla: materiales().luz, agua: materiales().agua,
       hal: (...a) => q.halos.push(a), lamp: (...a) => q.lamparas.push(a), extra: (o) => { O.add(o); return o; }, en: (o, f) => m.en(o, () => v.en(o, () => h.en(o, f))),
       luces: (pts, cae, cada, k) => luces(m, v, pts, cae, cada, k),
       /** Lo que se mueve: `f(t, dt)` en cada cuadro. */
       vive: (f) => q.vive.push(f),
       /** (667) «Tú» en este lugar: en qué metro va, del centro (`lx`) que está en `x0`, qué hace (`g`), hace cuánto (`w`) y qué tanto sigue en ello (`k`, de 1 a 0 al irse). `leDa` le pone algo en una patita mientras está. */
-      tu: q.tu, hora: () => laHora, leDa: (...a) => { q.da.push(a); a[1].visible = false; },
+      tu: q.tu, hecho: Boolean(q.hecho), hora: () => laHora, leDa: (...a) => { q.da.push(a); a[1].visible = false; },
       oso(quien, x, z, o = {}) {
         // Junto a un hito, los oseznos están en el hito: nadie sale dos veces.
         if (!hito(q) && /^osezn/.test(quien) && (hito(lista[q.i - 1]) || hito(lista[q.i + 1]))) return null;
@@ -238,16 +227,16 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       const r = GRUESO[cual] ?? 0.08, n = Math.round(cuantas * (q.w / 18) * (r < 0.1 ? fino : 1) * (p?.menos?.[cual] ?? 1));
       for (let k = 0, t = 0; k < n && t < n * 40; t++) {
         const lx = (az() * 2 - 1) * (medio - 0.5), z = mezcla(z0, z1, az()), s = mezcla(s0, s1, az());
-        if (donde === 'borde' && abs(lx) < medio * 0.66) continue;
+        if (donde && donde !== 'agua' && abs(lx) < medio * 0.66) continue;
         const y = c.y(lx, z);
-        if (donde === 'agua' ? y > 0.15 || y < -0.62 : y < (p?.agua?.(lx, z) ?? AGUA) + 0.32) continue;
+        if (donde === 'agua' || donde === 'esquina' ? y > 0.15 || y < honda(cual) : y < (p?.agua?.(lx, z) ?? AGUA) + 0.32) continue;
         // En los pasos de una región a otra, cada planta en la suya.
         const R = regiones(q.x + lx, z);
         if (R.length > 1 && R[0][1] < 0.5 + (az() - 0.5) * 0.5) continue;
         if (!libre(q, lx, z, r * s) || (r > 0.2 && puesto.some(([a, b, d]) => hypot(a - lx, b - z) < d + r * s))) continue;
         // (664) Los árboles que pone cada mundo abren más que el pino: el que quedaría metido en el arbolito de Navidad, esos días no sale.
         const [a, b] = navidad(q), topa = nav && !p?.sinArbol && plantaDe(q.id, cual) && hypot(a - lx, b - z) < 2.4;
-        planta[cual](topa ? new Modelo() : cual === 'piedra' ? c.m : c.h, lx, y, z, s, az, tono);
+        planta[cual](topa ? new Modelo() : deObra(cual) ? c.m : c.h, lx, donde ? max(y, FLOTA) : y, z, s, az, tono, c);
         if (r > 0.2) puesto.push([lx, z, r * s]);
         k++;
       }
@@ -255,7 +244,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     // Las piedras de la orilla del sendero.
     for (let x = -medio; x < medio; x += 0.95 + az() * 0.9) for (const l of [-1, 1]) if (az() < 0.62) {
       const lx = x + az() * 0.3, z = senda(q.x + lx) + l * (1.36 + az() * 0.1), y = c.y(lx, z);
-      if (y > AGUA + 0.15 && abs(c.piso(lx) - y) < 0.5 && !(p?.estorba ?? []).some(([a, b, k]) => k > 0.4 && hypot(lx - a, z - b) < k)) P.piedra(c.m, lx, y - 0.02, z, 0.13 + az() * 0.1, az, ['#d6d0bd', '#b9b7a8']);
+      if (y > AGUA + 0.15 && abs(c.piso(lx) - y) < 0.5 && !(p?.estorba ?? []).some(([a, b, k]) => k > 0.4 && hypot(lx - a, z - b) < k)) alBorde(c.m, lx, y, z, az);
     }
   }
   /** Los faroles, a los lados, y en Navidad un arbolito de luces. */
@@ -263,14 +252,17 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     const { m, v, h } = c, F = tela('farolDeOrilla', '#2b3f4c'), pts = faroles(q);
     for (const [x, z] of pts) {
       const y = c.y(x, z);
-      m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }); if (capucha) capucha(m, x, y, z); else m.cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });
-      v.cil(0.12, 0.19, 0.38, '#fff3d0', { x, y: y + 2.32, z, n: 6 });
+      if (farol) farol(m, v, x, y, z);
+      else {
+        m.cil(0.13, 0.1, 0.18, F, { x, y: y + 0.06, z, n: 10 }).cil(0.055, 0.045, 2.1, F, { x, y: y + 1.05, z, n: 8 }).cil(0.13, 0.19, 0.05, F, { x, y: y + 2.12, z, n: 6 }); if (capucha) capucha(m, x, y, z); else m.cil(0.26, 0.06, 0.2, F, { x, y: y + 2.6, z, n: 6 }).esfera(0.055, '#ffce5a', { x, y: y + 2.74, z, n: 8 });
+        v.cil(0.12, 0.19, 0.38, '#fff3d0', { x, y: y + 2.32, z, n: 6 });
+      }
       c.hal(x, y + 2.35, z, 1.5);
       c.lamp(x, y + 2.35, z + 0.3, 5.2);
     }
     if (!nav || q.p?.sinArbol) return;
     const [x, z] = navidad(q), y = c.y(x, z);
-    P.pino(h, x, y, z, 1.05, () => 0.5);
+    if (arbolito) arbolito(m, x, y, z, 1.05); else P.pino(h, x, y, z, 1.05, () => 0.5);
     c.en({ x, y, z, s: 1.05 }, () => {
       for (let i = 0; i < 40; i++) { const t = i / 40, a = i * 0.92, b = 0.72 + t * 3, r = mezcla(0.98, 0.2, t) * (0.9 + 0.12 * (1 - (((b - 0.55) / 0.72) % 1))); v.esfera(0.085, FOCOS[i % 5], { x: cos(a) * r, y: b, z: sin(a) * r, n: 7 }); }
       const e = new T.Shape();
@@ -288,7 +280,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
     }
     // Donde el lugar pone su propio piso (tablas, piedras), la cama se interrumpe.
     for (const [a, b] of tramos(q.p?.sinCama)) {
-      const cama = barrido(pts, E(CAMA), a, b, false), s = cama.attributes.uv, col = new Float32Array(s.count * 3);
+      const cama = barrido(pts, E(SENDA.cama ?? CAMA), a, b, false), s = cama.attributes.uv, col = new Float32Array(s.count * 3);
       for (let i = 0; i < s.count; i++) PIEDRA[abs(s.getX(i)) > 0.72 * K && abs(s.getX(i)) < 1.1 * K ? 1 : 0].toArray(col, i * 3);
       c.m.pon(cama, col);
       if (SENDA.losas) { SENDA.losas(c.m, pts, a, b, q.x0, PASO, K); continue; }

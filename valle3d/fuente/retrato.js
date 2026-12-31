@@ -2,6 +2,7 @@
 // manos y movimientos. No entra en la app: `node retratos.mjs`.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { hay } from './aparte.js';
 import { arma } from './enseres.js';
 import { BODEGA } from './bodega.js';
 import { CASA } from './casa.js';
@@ -62,6 +63,8 @@ const borde = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ c
 borde.renderOrder = -9;
 // (735) El cachorrito y su vajilla, los de este mapa: en la app llegan en su propio archivo.
 llegan(visten);
+// (831) Y quienes solo viven en este mapa, si los hay.
+for (const n of ['los-diez', 'los-guardianes']) if (hay(n)) llegan(hay(n).visten);
 const DEL_CHEF = { tazon: (r) => hecho((m) => { tazon(m, r); }), sopa: (r) => hecho(sopa, r), cuchara: (l) => hecho(cuchara, l) };
 const hechos = new Map(), RECUERDO = { recuerdo };
 /** (691) Un recuerdo de la mochila de «Tú», aparte y en su sitio: `prendas: [["recuerdo", "descanso_faro_lago"]]`. Con `solo`, el oso no se ve, pero tapa. */
@@ -114,7 +117,7 @@ const cosa = ({ que, con = [], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 
   const g = new T.Group();
   // `mano:ramo`: lo que un vecino lleva en la patita en sus fiestas (605).
   if (que.startsWith('mano:')) g.add(EN_MANO_ANO[que.slice(5)](...con)(1));
-  else g.add((SUYA[window.lista]?.[que] ?? DEL_CHEF[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? NUBES[que] ?? BORDES[que])(...con));
+  else g.add((SUYA[window.lista]?.[que] ?? DEL_CHEF[que] ?? UTILERIA[que] ?? CASA[que] ?? RECUERDO[que] ?? MUELLE[que] ?? LUNA[que] ?? RELOJ[que] ?? FAROLITOS[que] ?? MOSTRADOR[que] ?? BODEGA[que] ?? CUARTOS[que] ?? SUELTAS[que] ?? RED[que] ?? SELLOS[que] ?? GALERIA[que] ?? NUBES[que] ?? BORDES[que] ?? hay('los-diez')?.COSAS?.[que])(...con));
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
   g.scale.setScalar(s);
@@ -161,14 +164,17 @@ window.retrata = (lista, { an = 600, al = 600, x = 0, y = 50, d = 420, sube = 0.
     o.obj.rotation.y = q.ry ?? 0;
     o.obj.rotation.z = q.rz ?? 0; // acostado: los peces del cuaderno (606)
     const manos = q.manos?.map(toma), puestas = [];
-    if (q.guarda) o.guarda(true);
+    if (q.guarda) { o.guarda(true); o.huesos[0].userData.tiene = 0; }
     for (const [l, c] of q.da ?? []) puestas.push(o.da(l, cosa(c), manos[l]));
     for (const c of q.junto ?? []) { const g = cosa(c); o.obj.add(g); puestas.push(g); }
+    // (831) `suyo`: en su puesto, con lo que no se lleva cuando camina (el carretón, la tabla, la red).
+    const D = q.suyo && hay('los-diez'), cosaSuya = D?.SUYAS?.[q.quien] && (o.cosaSuya ??= D.SUYAS[q.quien]());
+    if (cosaSuya) { D.deja(o, cosaSuya); o.obj.add(cosaSuya); puestas.push(cosaSuya); }
     // (656) Primero a otra hora: a menos de dos décimas de la toma anterior, el mismo oso seguiría a medio gesto (gestos.js los enlaza).
     o.anima((q.t ?? 1) - 9);
-    o.anima(q.t ?? 1, { ...q.pose, ...(manos && { manos }) });
+    o.anima(q.t ?? 1, { ...(q.suyo && { puesto: 1 }), ...q.pose, ...(manos && { manos }) });
     E.add(o.obj);
-    o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) o.guarda(false); };
+    o.limpia = () => { for (const g of puestas) g.removeFromParent(); if (q.guarda) { o.guarda(false); o.huesos[0].userData.tiene = 1; } };
     return o;
   });
   // `lugar`: lo que no gira con ningún oso (el taller), en sus medidas y desde el centro.

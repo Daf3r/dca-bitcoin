@@ -249,8 +249,8 @@ ok('en el valle no hay ratos de los diez y en el reino hay otros, y todos los os
 {
   const lee = (/** @type {string} */ f) => readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8'), pide = new Set([...lee('valle-3d-los-diez.js').matchAll(/require\("([^"]+)"\)/g)].map((q) => q[1])), valle = lee('valle-3d-remiendo.js');
   assert.ok(pide.size > 5, 'no se lee qué pide el archivo de los diez');
-  const presta = valle.match(/\{(?:"?[\w./-]+"?:\{[^{}]*\},?)*three:\{[^{}]*\}(?:,"?[\w./-]+"?:\{[^{}]*\})*\}/)?.[0] ?? '';
-  for (const q of pide) assert.ok(presta.includes(`"${q}":{`) || presta.includes(`${q}:{`), `el valle no presta «${q}»`);
+  const presta = valle.match(/\{(?:"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\),?)*three:\(\)=>\(\{[^{}]*\}\)(?:,"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\))*\}/)?.[0] ?? '';
+  for (const q of pide) assert.ok(presta.includes(`"${q}":()=>({`) || presta.includes(`${q}:()=>({`), `el valle no presta «${q}»`);
   ok(`el valle presta las ${pide.size} piezas que pide el archivo de los diez`);
 }
 console.log('OK');

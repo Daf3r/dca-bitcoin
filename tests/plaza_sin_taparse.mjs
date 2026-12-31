@@ -23,7 +23,7 @@ try {
     await p.addInitScript(appSinTarjeta);
     await p.goto(`${s.url}/?mundo=${mundo}`);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
-    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA, ratos, SOLO }) => {
+    const r = await p.evaluate(async ({ DIAS, HORAS, PARTE, DURA, ratos, SOLO, CONCHA }) => {
       const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
       const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js')));
       const monta = async (/** @type {number} */ an, /** @type {number} */ al) => {
@@ -76,7 +76,8 @@ try {
                 return (lado / 33) ** 2 + (alto / (alto > 0 ? 38 : 29)) ** 2 < 1 || (alto < -14 && q[1] > o.y && lado < 27);
               });
               // (726) El portal, medido pieza por pieza: 2.25 m a cada lado y un techo a dos aguas, hondo abajo y con la cumbrera a 3.25 m. La vista lo cruza por su fondo, por en medio o por delante.
-              const portal = m.navidad && [-1.6, -0.8, 0, 0.8, 1.6].some((dz) => { const q = pasa(-23.6, 107.6 + dz); return q && Math.abs(q[0] + 23.6) < 2.25 && q[1] - PISO < 3.25 - 0.62 * Math.abs(dz); });
+              // (854) El de la tortuga es una concha de pie, más chica: 2.4 m en medio y redonda hacia los lados (tortuga/donde-nace.js).
+              const portal = m.navidad && (CONCHA ? (() => { const q = pasa(-23.65, 107.3), d = q ? (q[0] + 23.65) / 1.85 : 1; return q && d * d < 1 && q[1] - PISO < 2.4 * Math.sqrt(1 - d * d); })() : [-1.6, -0.8, 0, 0.8, 1.6].some((dz) => { const q = pasa(-23.6, 107.6 + dz); return q && Math.abs(q[0] + 23.6) < 2.25 && q[1] - PISO < 3.25 - 0.62 * Math.abs(dz); }));
               if (de || portal) { tapados++; const n = de?.n ?? 'el portal'; quien.set(n, (quien.get(n) ?? 0) + 1); }
             }
             // (669) El fanal de un farol es angosto: nunca tapa un tercio de la cara, pero en medio de ella o de lo que lleva en las manos también estorba. Solo de quien sale en pantalla.
@@ -96,7 +97,7 @@ try {
         v.destruye();
       }
       return { momentos: momentos.size, tapan };
-    }, { DIAS, HORAS, PARTE, DURA, ratos: mundo !== 'valle', SOLO: process.env.MOMENTO ?? '' });
+    }, { DIAS, HORAS, PARTE, DURA, ratos: mundo !== 'valle', SOLO: process.env.MOMENTO ?? '', CONCHA: mundo === 'tortuga' });
     assert.ok(r.momentos > 15, `${mundo}: ${r.momentos} momentos`);
     for (const x of r.tapan.sort((p, q) => q.s - p.s)) {
       const dice = `${mundo}, ${x.m} (${x.cuando}): ${x.de} le tapa a ${x.n} ${x.de === 'un farol' ? 'la cara o las manos' : `el ${Math.round(x.parte * 100)} % de la cara`} ${x.s} s seguidos, desde la ${x.cam}`;

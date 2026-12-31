@@ -185,13 +185,13 @@ const POLAR = (p) => { const a = Math.atan2((p.x - C.x) * LADO, p.z - C.z); retu
 /**
  * El vuelo hasta allá arriba, o de vuelta: primero se acerca a la cumbre y después le da la vuelta por el lado de su asiento, sin dejar de mirar a los tres.
  * @param {{ p: T.Vector3, o: T.Vector3, fov: number, aire: number }} a @param {{ p: T.Vector3, o: T.Vector3, fov: number, aire: number }} b
- * @param {number} k @param {boolean} sube
+ * @param {number} k @param {boolean} sube @param {boolean} [antes] si se acerca antes de dar la vuelta: así pasa por dentro de lo que hay detrás del asiento
  */
-export function vuelo(a, b, k, sube) {
+export function vuelo(a, b, k, sube, antes = LADO < 0) {
   if (!sube) [a, b, k] = [b, a, 1 - k];
   if (k <= 0) return { ...a, p: a.p.clone(), o: a.o.clone() };
   if (k >= 1) return { ...b, p: b.p.clone(), o: b.o.clone() };
-  const [ga, ra] = POLAR(a.p), [gb, rb] = POLAR(b.p), r = exp(mezcla(log(ra), log(rb), LADO < 0 ? k * (1.5 - 0.5 * k * k) : k)), /* por el poniente se acerca antes: así pasa por dentro de la punta del respaldo */ g = mezcla(ga, gb, paso(0.3, 1, k)), ellos = new T.Vector3(C.x, C.y + 3, C.z);
+  const [ga, ra] = POLAR(a.p), [gb, rb] = POLAR(b.p), r = exp(mezcla(log(ra), log(rb), antes ? k * (1.5 - 0.5 * k * k) : k)), g = mezcla(ga, gb, paso(0.3, 1, k)), ellos = new T.Vector3(C.x, C.y + 3, C.z);
   const y = mezcla(a.p.y, b.p.y, paso(0, 0.75, k)), o = a.o.clone().lerp(ellos, paso(0, 0.45, k)).lerp(b.o, paso(0.6, 1, k));
   return { p: new T.Vector3(C.x + sin(g) * r * LADO, y, C.z + cos(g) * r), o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k) };
 }

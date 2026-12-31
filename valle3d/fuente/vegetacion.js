@@ -6,6 +6,7 @@ import { deHojas, florido, pino, redondo } from './arboleda.js';
 import { roca } from './camino.js';
 import { aLienzo, enPlano, F, OJO } from './encuadre.js';
 import { maguey } from './flora.js';
+import { SUYA } from './flora-suya.js';
 import { mate } from './materiales.js';
 import { sinMatas } from './monte.js';
 import { cultivo, EN_SURCO, VERDES_DEL_SURCO } from './cultivo.js';
@@ -54,6 +55,7 @@ export const FLOR = ALMENDRO.en;
 /** Los colores de cada floración. */
 const FLORES = { maquilishuat: ['#ff93c4', '#ffb0d6', '#ff7fb6'], fuego: ['#ff5a30', '#ff7a35', '#f0452a'] };
 export function mata(sola) {
+  if (SUYA) return SUYA.plantas.mata();
   const m = new Modelo();
   follaje(m, 0, 0.3, 0, 0.62, ['#93a493', '#ffffff'], 1, true);
   follaje(m, 0.5, 0.2, 0.12, 0.44, ['#93a493', '#f4f4f0'], 2, true);
@@ -74,11 +76,13 @@ function brizna(ancho, alto, dobla) {
   return g;
 }
 function hierba() {
+  if (SUYA) return SUYA.plantas.hierba(brizna);
   const m = new Modelo(), az = semilla(4);
   for (let i = 0; i < 8; i++) m.pon(brizna(0.05, 0.42 + az() * 0.34, 0.12 + az() * 0.2), ['#7fae50', i % 2 ? '#a9d06c' : '#c4e58a'], { ry: (i / 8) * 6.283, rx: 0.1 + az() * 0.3, x: (az() - 0.5) * 0.26, z: (az() - 0.5) * 0.26 });
   return m.geometria();
 }
 function flor() {
+  if (SUYA) return SUYA.plantas.flor();
   const m = new Modelo();
   m.cil(0.02, 0.02, 0.42, '#4f8f45', { y: 0.2, n: 4 });
   m.pon(brizna(0.05, 0.3, 0.14), '#5aa04f', { ry: 1 }).pon(brizna(0.05, 0.26, 0.14), '#4f9447', { ry: 4 });
@@ -87,6 +91,7 @@ function flor() {
   return m.geometria();
 }
 function junco() {
+  if (SUYA) return SUYA.plantas.junco();
   const m = new Modelo(), az = semilla(24);
   for (let i = 0; i < 6; i++) {
     const x = (az() - 0.5) * 0.7, z = (az() - 0.5) * 0.5, h = 1.3 + az() * 0.8, k = (az() - 0.5) * 0.3;
@@ -97,14 +102,16 @@ function junco() {
   return m.geometria();
 }
 
-const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
-/** `lista`: [x, y, z, escala, color, alto]. */
-export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05, gira = 6.283 } = {}) {
+const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color(), QL = new T.Quaternion(), NL = new T.Vector3(), ARRIBA = new T.Vector3(0, 1, 0);
+/** `lista`: [x, y, z, escala, color, alto]. `ladera`: cuánto se acuesta con el suelo, de 0 a 1; `recto`: sin girar. */
+export function siembra(geo, mat, lista, { sombra = true, capa = 0, ladeo = 0.05, gira = 6.283, ladera = 0, recto = false } = {}) {
   // Con los vértices iguales juntos, la gráfica calcula cada uno una vez: una mata de pasto, 80 en vez de 144. (490)
   const az = semilla(lista.length + 3), im = new T.InstancedMesh(mergeVertices(geo), mat, lista.length);
   lista.forEach(([x, y, z, s, c, alto = 1], i) => {
-    E.set((az() - 0.5) * ladeo, az() * gira, (az() - 0.5) * ladeo);
-    im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E), S.set(s, s * alto, s)));
+    E.set((az() - 0.5) * ladeo, recto ? 0 : az() * gira, (az() - 0.5) * ladeo);
+    Q.setFromEuler(E);
+    if (ladera) Q.premultiply(QL.setFromUnitVectors(ARRIBA, NL.set(altura(x - 0.7, z) - altura(x + 0.7, z), 1.4 / ladera, altura(x, z - 0.7) - altura(x, z + 0.7)).normalize()));
+    im.setMatrixAt(i, M.compose(V.set(x, y, z), Q, S.set(s, s * alto, s)));
     im.setColorAt(i, C.set(c || '#ffffff'));
   });
   im.castShadow = sombra;
@@ -152,7 +159,7 @@ export function vegetacion(franjas = 1) {
     ocupado.push([x, z, r]);
     return true;
   };
-  const VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], OTONO = ['#ffb53d', '#f5a02e', '#ffc85c'];
+  const { verdes: VERDES, otono: OTONO, piedras: GRIS, cantos: CANTOS } = SUYA ?? { verdes: ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], otono: ['#ffb53d', '#f5a02e', '#ffc85c'], piedras: ['#93a5ad', '#7d929e', '#a3aca6'], cantos: ['#a9b4b2', '#93a3a8', '#bfc3b6'] };
   ocupado.push(...ALMENDRO.libre);
   // Nada tapa el camino, el río ni los refugios vistos desde la portada.
   const vistos = [...camino.filter((_, i) => i % 2 === 0).map((n) => [n.p, 17]), ...rioAlto.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...rioBajo.filter((_, i) => i % 3 === 0).map((n) => [n.p, 6]), ...Array.from({ length: 60 }, (_, i) => { const p = enVia(i / 59); return [new T.Vector3(p.x, p.y - 1.5, p.z), 14]; }), ...[-1, 2, 4].map((k) => [new T.Vector3(-39.5, VIA + k, 22.6), 26]), ...Object.values(rellanos).flatMap((p) => [[p, 26], [new T.Vector3(p.x, p.y + 3, p.z), 26]])].map(([p, m]) => [...aLienzo(p), OJO.z - p.z, m]);
@@ -171,7 +178,7 @@ export function vegetacion(franjas = 1) {
     const s = mezcla(1.12, 0.62, alto) * (0.72 + az() * 0.62);
     if (!libre(x, z, s * 0.8) || tapa(x, y, z, s * 0.9, s * 4.4) || !cabe(x, z, s * mezcla(0.95, 1.2, az()))) continue;
     if (y < 14 && az() < 0.24) arboles[i % 2].push([x, y - 0.05, z, s * 0.98, az() < 0.3 ? OTONO[i % 3] : VERDES[i % 5]]);
-    else pinos.push([x, y - 0.12, z, s, C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22).getStyle(), 0.95 + az() * 0.4]);
+    else pinos.push([x, y - 0.12, z, s, SUYA?.tonoPino(az) ?? C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.60 + az() * 0.22).getStyle(), 0.95 + az() * 0.4]);
   }
   // El bosque espeso de la derecha y el de detrás del pueblo.
   for (let i = 0; i < 2600; i++) {
@@ -181,7 +188,7 @@ export function vegetacion(franjas = 1) {
     const s = 1.25 + az() * 1.0;
     if (!libre(x, z, 1) || tapa(x, y, z, s * 0.9, s * 4.6) || !cabe(x, z, s * 0.78)) continue;
     if (az() < 0.3) arboles[i % 2].push([x, y - 0.05, z, s * 0.92, az() < 0.42 ? OTONO[i % 3] : VERDES[i % 5]]);
-    else cerca.push([x, y - 0.12, z, s, C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22).getStyle(), 1.05 + az() * 0.45]);
+    else cerca.push([x, y - 0.12, z, s, SUYA?.tonoPino(az) ?? C.setHSL(0.41 + az() * 0.05, 0.24, 0.50 + az() * 0.22).getStyle(), 1.05 + az() * 0.45]);
   }
   // Árboles puestos a mano en el pueblo.
   for (const [x, z, s, c] of [[-63.6, 78, 1.5, 0], [-56.6, 80, 1.25, 1], [-48.4, 78.5, 1.35, 2], [-33.2, 79.2, 1.2, 4], [-26, 80, 1.3, 1], [-18.6, 84, 1.25, 3], [-17.2, 92.4, 1.05, 0], [-65, 93.4, 1.3, 2], [-40.8, 70, 1.4, 1], [-25.6, 63, 1.5, 0], [-17.6, 74, 1.4, 4], [-56.8, 62.5, 1.35, 3], [-48.8, 60.8, 1.25, 0]])
@@ -189,10 +196,11 @@ export function vegetacion(franjas = 1) {
   // Los cafetos, en surcos.
   for (let z = 40.5; z < 57; z += 2.17) for (let x = -112; x < -38; x += 1.55) {
     const a = x + (az() - 0.5) * 0.4, b = z + ruido(x * 0.12, 3) * 1.2;
-    if (az() < 0.94) cafe.push([a, altura(a, b) - 0.12, b, 0.9 + az() * 0.3, VERDES_DEL_SURCO[Math.floor(az() * 3)]]);
+    if (az() < (SUYA?.surcos ?? 0.94)) cafe.push([a, altura(a, b) - 0.12, b, 0.9 + az() * 0.3, VERDES_DEL_SURCO[Math.floor(az() * 3)]]);
   }
   // Matas sueltas por la ladera y al pie de los árboles.
-  for (let i = 0; i < 1500; i++) {
+  SUYA?.matas({ az, altura, libre, pendiente, cabe, matas });
+  for (let i = 0; i < (SUYA ? 0 : 1500); i++) {
     const x = mezcla(-75, 95, az()), z = mezcla(20, 116, az()), y = altura(x, z);
     if (y < 0.3 || y > 20 || (enPueblo(x, z) > 0.02 && z > 86) || !libre(x, z, 0.3) || pendiente(x, z) > 0.9) continue;
     const g = fbm(x * 0.11 + 40, z * 0.11, 2);
@@ -206,6 +214,7 @@ export function vegetacion(franjas = 1) {
     if (y < 0.05 || y > 9 || lejosDelCamino(x, z) < 1.4 || lejosDelRio(x, z) < 1.2 || aLaguna(x, z) < 1.5) continue;
     if (x < -16.5 && z > 86 && z < 117) continue;
     const g = fbm(x * 0.16 + 9, z * 0.16, 2), prim = paso(108, 116, z);
+    if (SUYA) { SUYA.alPie({ x, y, z, g, prim, az, hierbas, flores }); continue; }
     if (g + prim * 0.16 < 0.54) continue;
     hierbas.push([x, y - 0.03, z, 0.62 + az() * 0.75, ['#6fa64c', '#7fb354', '#639a48', '#93bf5e'][i % 4]]);
     if (az() < 0.09 + prim * 0.13) flores.push([x + 0.3, y, z + 0.1, 0.85 + az() * 0.8, FL[Math.floor(az() * 6)]]);
@@ -215,7 +224,7 @@ export function vegetacion(franjas = 1) {
     const x = mezcla(-60, 95, az()), z = mezcla(8, 121, az()), y = altura(x, z);
     if (y < 0.1 || y > 44 || (enPueblo(x, z) > 0.02 && z > 58) || !libre(x, z, 0.2) || az() > 0.2 + paso(12, 24, y) * 0.35) continue;
     const t = 0.25 + az() ** 2 * 1.0;
-    piedras[i % 3].push([x, y - 0.08 - Math.min(1.9, pendiente(x, z) * 0.6) * t, z, t, y > 40 ? '#e8f0f8' : ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
+    piedras[i % 3].push([x, y - 0.08 - Math.min(1.9, pendiente(x, z) * 0.6) * t, z, t, y > 40 ? '#e8f0f8' : GRIS[i % 3]]);
   }
   // Cantos a los dos lados del río: le dan cauce.
   for (const [cinta, w, cada] of [[rioAlto, 0.98, 2], [rioBajo, 1.22, 2]]) cinta.forEach((n, i) => {
@@ -224,14 +233,15 @@ export function vegetacion(franjas = 1) {
       if (az() < 0.24) continue;
       const a = w + az() * 0.34, x = n.p.x + n.w.x * a * l, z = n.p.z + n.w.z * a * l;
       if (n.p.y > 41 || lejosDeRellanos(x, z) < 0.5) continue;
-      piedras[Math.floor(az() * 3)].push([x, altura(x, z) - 0.06, z, 0.17 + az() * 0.24, ['#a9b4b2', '#93a3a8', '#bfc3b6'][Math.floor(az() * 3)]]);
+      piedras[Math.floor(az() * 3)].push([x, altura(x, z) - 0.06, z, 0.17 + az() * 0.24, CANTOS[Math.floor(az() * 3)]]);
     }
   });
   // La orilla de la laguna.
-  const juncos = [], P = playa;
+  const juncos = [], P = playa, van = [];
   for (let i = 0; i < P.length; i++) {
     const [x, z] = P[i];
     if (lejosDelRio(x, z) < 1.6) continue;
+    if (SUYA) { SUYA.orilla({ i, x, z, az, altura, agua: AGUA, piedras, juncos, van }); continue; }
     if (az() < 0.40) piedras[i % 3].push([x + az(), altura(x, z) - 0.05, z, 0.28 + az() * 0.45, '#a9aea2']);
     if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42) juncos.push([x + (az() - 0.5) * 1.3, Math.max(altura(x, z), AGUA - 0.2) - 0.05, z + (az() - 0.5) * 0.9, 0.7 + az() * 0.3, '#ffffff']);
   }
@@ -243,11 +253,11 @@ export function vegetacion(franjas = 1) {
   }
   for (const [px, py, s] of [[1868, 858, 2.3], [1932, 846, 2.8], [1805, 872, 1.3], [1130, 868, 0.8], [900, 870, 0.9], [560, 868, 0.7], [86, 870, 1.0], [2030, 862, 3]]) {
     const p = enPlano(px, py, 0.3);
-    piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, '#8d8fa6']);
+    piedras[Math.round(px) % 3].push([p.x, altura(p.x, p.z) - 0.25, p.z, s, SUYA?.frente ?? '#8d8fa6']);
   }
-  agrupa(pinos, { libre, tapa });
+  agrupa(pinos, { libre, tapa, cerca });
   // Nada alto bajo el cable del teleférico ni delante de sus estaciones, y nada en los claros donde se paran los animales.
-  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (enClaro(x, z, r * s) || reservaAnterior(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
+  const quita = (l, r, alto) => { for (let i = l.length - 1; i >= 0; i--) { const [x, y, z, s] = l[i]; if (SUYA?.estorba(x, z, r * s, alto) || enClaro(x, z, r * s) || reservaAnterior(x, z, r * s) || enEscuela(x, z, r * s, alto > 2) || enLosas(x, z) || enCampo(x, z, r * s) || enSolar(x, z, r * s) || enHuerto(x, z, r * s) || enCirco(x, z, r * s) || enEstacion(x, z, r * s) || estorba(x, y, z, r * s, alto * s)) l.splice(i, 1); } };
   for (const l of [pinos, cerca, ...arboles]) quita(l, 1, 4.6);
   for (const l of [matas, ...piedras, mag]) quita(l, 0.7, 1);
   // (766) Ni una mata donde juegan los hermanos (juegos.js) ni por donde caminan: las atravesaban. Si cambia un camino, `tests/los_cinco_juntos.mjs` dice cuáles. Se quedan en la lista, sin tamaño: si se sacan, todas las demás giran.
@@ -280,15 +290,16 @@ export function vegetacion(franjas = 1) {
   }
   alBorde?.({ matas, juncos, hierbas, flores }, altura);
   // (530) En la época seca el pasto se dora entero, las matas a medias y los árboles redondos un poco; los pinos y el cafetal siguen verdes.
-  const pi = mate(), ho = hojasMate(), nor = hojasMate({ nervio: '' }), penca = hojasMate({ nervio: 'fibra' }), pasto = hojasMate({ seco: 1, nervio: '' }), monte = hojasMate({ seco: 0.62 }), copa = deHojas(0.34), bosque = deHojas(0, 'aguja'), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l), franjas)), arbol = siembra(florido(), deHojas(0), [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]]), suelo = petalos(240, 5.2);
-  const menudo = [enFranjas(siembra(mata(), monte, matas), franjas), enFranjas(siembra(cultivo(() => mata(true)), ho, cafe, EN_SURCO), franjas), siembra(maguey(), penca, mag)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
+  const como = SUYA?.siembra ?? {}, pi = mate(), ho = hojasMate(SUYA ? { seco: 0.62 } : undefined), nor = hojasMate({ nervio: '' }), penca = hojasMate({ nervio: 'fibra' }), pasto = hojasMate({ seco: 1, nervio: '' }), monte = hojasMate({ seco: 0.62 }), copa = deHojas(0.34), pinar = deHojas(0, 'aguja'), copas = arboles.map((l, i) => enFranjas(siembra(redondo(i * 2 + 1), copa, l, como.redondo), franjas)), arbol = siembra(florido(), SUYA ? ho : deHojas(0), [[FLOR[0], altura(...FLOR) - 0.05, FLOR[1], 2.35, VERDES[1]]], como.florido), suelo = petalos(240, 5.2);
+  const menudo = [enFranjas(siembra(mata(), monte, matas, como.mata), franjas), enFranjas(siembra(SUYA?.plantas.surco() ?? cultivo(() => mata(true)), ho, cafe, como.surco ?? EN_SURCO), franjas), siembra(SUYA?.plantas.maguey() ?? maguey(), penca, mag, como.maguey)], magueyes = menudo.at(-1), suyo = enPlano(708, 846, 0.3), alFrente = [40, 8, -120].map((px, i) => enPlano(px, [856, 838, 850][i], 0.3)), cuales = [[suyo], alFrente].map((l) => mag.flatMap(([x, , z], i) => (l.some((q) => Math.hypot(x - q.x, z - q.z) < 0.5) ? [i] : []))), enteros = mag.map((_, i) => { const m = new T.Matrix4(); magueyes.getMatrixAt(i, m); return m; }), chico = new T.Matrix4();
   /** (683, 711) En la tele no se ven, del todo o en parte (de 0 a 1), el maguey que queda justo detrás de quien cuelga la carta, que le asomaba por encima de la gorra, ni los del frente
    * de la plaza: por ahí vienen los Reyes, y tapaban a quien estuviera detrás. */
   G.userData.sinMagueyes = (...cuanto) => { cuales.forEach((l, j) => { for (const i of l) magueyes.setMatrixAt(puesto(magueyes, i), chico.copy(enteros[i]).scale(V.setScalar(1 - cuanto[j]))); }); magueyes.instanceMatrix.needsUpdate = true; };
   const agua = siembra(junco(), nor, juncos, { capa: 0 });
   agua.userData.flota = suelo.userData.flota = true; // los juncos siguen el agua y los pétalos se dibujan sobre el piso
-  G.add(...menudo, enFranjas(junta(siembra(pino(9), bosque, pinos), siembra(pino(9), bosque, cerca)), franjas), ...copas, agua, ...piedras.map((l, i) => siembra(roca(i * 2), pi, l, { ladeo: 0.6 })));
-  const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1 });
+  const bosque = junta(siembra(pino(9), pinar, pinos, como.pino), siembra(pino(9), pinar, cerca, como.pino));
+  G.add(...menudo, enFranjas(bosque, franjas), ...copas, agua, ...piedras.map((l, i) => siembra(SUYA?.plantas.piedra(i) ?? roca(i * 2), pi, l, como.piedra ?? { ladeo: 0.6 })));
+  const h = enFranjas(siembra(hierba(), pasto, hierbas, { sombra: false, capa: 1 }), franjas), f = siembra(flor(), nor, flores, { sombra: false, capa: 1, ...como.flor });
   // El pasto y las flores tienen el tallo corto. Basta con enterrar 12 mm de raíz.
   for (const planta of [h, f]) planta.traverse(o => { o.userData.raizCorta = true; });
   G.add(h, f, arbol, suelo);
@@ -309,7 +320,7 @@ export function vegetacion(franjas = 1) {
   G.userData.juncos = agua;
   G.userData.troncos = [...pinos, ...cerca, ...arboles.flat()];
   G.userData.bajos = [...matas, ...piedras.flat(), ...mag];
-  G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s]) => ({ x, y, z, s }));
+  G.userData.pinos = [...pinos, ...cerca].map(([x, y, z, s], i) => ({ x, y, z, s, ...(SUYA?.prende && { esta: (M) => bosque.getMatrixAt(i, M) }) }));
   G.userData.cuenta = { pinos: pinos.length + cerca.length, arboles: arboles.flat().length, matas: matas.length + cafe.length, hierbas: hierbas.length, flores: flores.length, piedras: piedras.flat().length };
   return G;
 }

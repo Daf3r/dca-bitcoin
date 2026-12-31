@@ -1,5 +1,7 @@
 # 80 · El cuaderno de campo
 
+> **Desde el [853](853-las-tortugas-del-cuaderno.md) ya no se anota nada**: el cuaderno dice a qué hora anda cada animal y lleva a verlo. Lo de abajo cuenta cómo nació.
+
 **15 de 15 ideas visibles.** Se puede pulsar la visita a la derecha del pueblo o abrir «El pueblo» y elegir «Fauna». La pista cambia según la especie y se conserva la primera fecha de cada anotación. Tocar otro dibujo permite consultar sus hábitos. Solo se anota al animal que está presente. Se puede deshacer. El registro es opcional y compartido en ese navegador, ajeno a la cuenta y a sus copias de seguridad. El modo ambiental muestra el animal sin cargar el cuaderno.
 
 ## Una visita por franja

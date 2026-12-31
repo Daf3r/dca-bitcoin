@@ -11,6 +11,7 @@ const nuevos = ['aro', 'cesta', 'ola', 'alas', 'espejo'];
 assert.deepEqual(RONDAS_DEL_PRADO, nuevos);
 assert.ok(nuevos.every(r => VAN_LOS_CINCO.includes(r)), 'La cámara y el cartel tienen que contar a los cinco');
 const entrada = `
+  import './aparte.js'; // primero, que aquí ya lo trae todo: si no, los lugares de los tres se dan la vuelta
   export { JUNTOS } from './con-ellos.js';
   export { L, REVISA } from './juegos.js';
   export { tres } from './tres.js';
@@ -18,7 +19,7 @@ const entrada = `
   export { llegan } from './osos.js';
   export { juegos } from './los-juegos.js';
   export { Vector3, Matrix4 } from 'three';`;
-for (const mapa of ['', 'reino', 'remiendo']) {
+for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
   const nombre = mapa || 'valle', veces = new Map();
   for (let d = 0; d < 365; d++) {
     const f = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);

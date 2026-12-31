@@ -16,7 +16,7 @@
 
 La primera firma en la cumbre, la primera piedrita y la primera carta abierta se calculan de nuevo al abrir el anuario. Cada fecha se convierte a la hora de El Salvador antes de elegir el año. La carta se puede leer desde su ilustración. El resto de las cartas abiertas se ordenan de más reciente a más antigua. No se copia su texto al anuario ni se anticipan las selladas. Se cuentan las marcas que todavía figuran en el libro.
 
-La primera visita es la de la fauna del valle. Se usa la primera anotación que queda en el cuaderno de campo de ese dispositivo, con su fecha y especie. Si hay varias en un día, se indica el número de especies. No se consultan ni guardan entradas de personas al libro. Borrar una anotación en el cuaderno también la quita de los recuerdos. Las huellas tienen sus propias ilustraciones, se excluyen del documento impreso y no afectan a los totales ni al recuento de medallas.
+La primera visita es la de la fauna del valle. Se usa la primera anotación que queda en el cuaderno de campo de ese dispositivo, con su fecha y especie. Si hay varias en un día, se indica el número de especies. No se consultan ni guardan entradas de personas al libro. Desde el 853 el cuaderno ya no escribe anotaciones: aquí salen las que alguien tenía de antes. Las huellas tienen sus propias ilustraciones, se excluyen del documento impreso y no afectan a los totales ni al recuento de medallas.
 
 ## Vuelta al álbum
 

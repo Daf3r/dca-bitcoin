@@ -8,7 +8,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
-PROPIOS = 'alfiletero telar relojes gata cierre jardin dedal puntada'  # (692) los que solo tiene el mundo remendado (`orilla-remiendo.json`)
+PROPIOS = {'remiendo': 'alfiletero telar relojes gata cierre jardin dedal puntada', 'tortuga': 'hamaca golfina vela tortuguitas rayas poza aleta perla'}.get(
+    os.environ.get('MUNDO', ''), '')  # (692, 852) los que solo tiene ese mapa (`orilla-<mundo>.json`)
+# (852) Las quince del cuaderno, en el orden de `arte-fauna.js`. En la montaña tortuga, tres de la costa toman el lugar de tres del monte (`fauna-tortuga.json`).
+FAUNA = 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()
+DE_COSTA = {'ardilla': 'garza', 'conejo': 'pelicano', 'rana': 'punche'} if os.environ.get('MUNDO') == 'tortuga' else {}
 # nombre: calidad, luz, color y recorte (x0, y0, x1, y1). El recorte de Constancia corre al oso para que la cámara y el lucero no lo tapen.
 FOTOS = {
     **{f'visita-{l}': (80, 1.1 if l in ('faro', 'nido') else 1, 1, None) for l in ('faro molino embarcadero garzas vado ninfas arco escalinata tren cristal nido cabina ' + PROPIOS).split()},
@@ -44,9 +48,11 @@ FOTOS = {
     'guia-dia': (72, 1, 1, None), 'guia-tarde': (72, 1, 1, None), 'guia-noche': (72, 1.1, 1.02, None),
     'privado': (74, 1.12, 1.02, None),
     # El cuaderno de campo y su paseo de noche (fauna.json).
-    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana') else 1, 1, None)
-       for k in 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()},
+    **{f'fauna-{k}': (74, 1.16 if k in ('buho', 'luciernagas', 'cusuco') else 1.06 if k in ('conejo', 'rana', 'pelicano', 'punche') else 1, 1, None)
+       for k in FAUNA + list(DE_COSTA.values())},
     **{f'paseo-{k}': (74, 1.12, 1.02, None) for k in '1234'},
+    # (853) Las siete tortugas del cuaderno, solo en su mapa (fauna-tortuga.json).
+    **{f'tortuga-{k}': (78, 1, 1, None) for k in 'mama cria lejana golfina prieta carey baule'.split()},
     # «Dos años en el valle»: el refugio en sus cinco etapas (bosques.json).
     **{f'bosque-{f}-{h}': (74, 1.12 if h == 'noche' else 1, 1, None) for f in range(5) for h in ('dia', 'noche')},
     # El lago desde la orilla, con siete cielos (500): «El cielo de hoy» y las ventanas de los refugios (vistas.json).
@@ -156,13 +162,20 @@ if all(os.path.exists(os.path.join(sys.argv[1], f'foto-{n}.png')) for n in TIRA)
 # Las miniaturas del cuaderno de campo: las quince especies de 250 × 200 en una tira, con el recorte centrado en el animal (sobre 396 de ancho).
 RECORTES = {'venado': (85, 22, 250), 'buho': (72, 38, 200), 'gallina': (85, 45, 200), 'colibri': (75, 45, 230), 'ardilla': (72, 35, 200),
             'torogoz': (70, 22, 200), 'abeja': (60, 6, 202), 'mariposa': (100, 25, 200), 'perro': (70, 22, 220), 'gato': (80, 18, 210),
-            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250)}
+            'bandada': (90, 20, 250), 'conejo': (75, 20, 210), 'rana': (85, 40, 210), 'luciernagas': (80, 45, 270), 'cusuco': (60, 40, 250),
+            'garza': (60, 10, 290), 'pelicano': (39, 8, 318), 'punche': (40, 14, 310)}
+if DE_COSTA:  # (853) en la montaña tortuga las tomas son otras, y cada animal queda en otro punto de su foto
+    RECORTES |= {'venado': (156, 26, 240), 'buho': (73, 15, 210), 'gallina': (22, 24, 255), 'colibri': (85, 0, 230), 'ardilla': (93, 4, 210),
+                 'torogoz': (113, 33, 230), 'abeja': (56, 0, 202), 'mariposa': (100, 12, 210), 'perro': (90, 36, 230), 'gato': (71, 2, 220),
+                 'bandada': (65, 14, 300), 'conejo': (101, 10, 220), 'rana': (87, 16, 215), 'luciernagas': (166, 40, 230), 'cusuco': (56, 12, 250)}
+QUINCE = [DE_COSTA.get(n, n) for n in FAUNA]
 # (785) Al retomar una sola foto se recompone la tira con los originales
 # webp de las quince. No se vuelve a comprimir una tira ya recortada.
-if (any(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in RECORTES)
-        and all(os.path.exists(os.path.join(APP, f'foto-fauna-{n}.webp')) for n in RECORTES)):
-    tira = Image.new('RGB', (250 * len(RECORTES), 200))
-    for i, (n, (x, y, w)) in enumerate(RECORTES.items()):
+if (any(os.path.exists(os.path.join(sys.argv[1], f'foto-fauna-{n}.png')) for n in QUINCE)
+        and all(os.path.exists(os.path.join(APP, f'foto-fauna-{n}.webp')) for n in QUINCE)):
+    tira = Image.new('RGB', (250 * len(QUINCE), 200))
+    for i, n in enumerate(QUINCE):
+        x, y, w = RECORTES[n]
         k = 720 / 396
         caja = [round(v * k) for v in (x, y, x + w, y + w * .8)]
         tira.paste(Image.open(os.path.join(APP, f'foto-fauna-{n}.webp')).convert('RGB').crop(caja).resize((250, 200), Image.LANCZOS), (250 * i, 0))
@@ -280,11 +293,27 @@ if os.path.exists(os.path.join(sys.argv[1], 'foto-via-dia.png')) and all(map(os.
     def barrote(x):
         r, g, b = (sum(v) / 12 for v in zip(*(dia.getpixel((x, y)) for y in range(637, 649))))
         return max(0, min(255, round((r + g - 268) * 5)))
-    mascara = Image.new('L', (1254, 45), 255)
-    for x in range(1254):
-        mascara.paste(barrote(x), (x, 7, x + 1, 31))
+    alta = 627
+    if os.environ.get('MUNDO') == 'tortuga':  # (854) aquí es un muelle: postes y dos sogas, que caen a un paso fijo, con tres boyas. Lo que asoma arriba lleva una franja más alta (styles.css: `.red-tren::after`)
+        alta, k = 612, 4
+        postes = [-24, 54.7, 126, 204.7, 283.3, 355, 433.5, 512, 584.2, 663.3, 742.5, 815, 894.5, 974.5, 1048, 1128.5, 1208, 1288]
+        mascara = Image.new('L', (1254 * k, (672 - alta) * k), 0)
+        lapiz, en = ImageDraw.Draw(mascara), lambda x, y: (x * k, (y - alta + 0.0033 * (x - 75)) * k)
+        lapiz.polygon([en(0, 651), en(1254, 651), (1254 * k, 60 * k), (0, 60 * k)], fill=255)
+        for i, x in enumerate(postes):
+            lapiz.rectangle((*en(x - 4, 616.5), *en(x + 4, 652)), fill=255)
+            if x in (742.5, 815, 1128.5):
+                lapiz.ellipse((*en(x - 7, 624), *en(x + 7, 641)), fill=255)
+            q = (postes[i + 1] - x) / 3 if i + 1 < len(postes) else 0
+            for arriba, baja, grueso in ((620.2, 624.2, 2.8), (633, 636, 2.6)):
+                lapiz.line([en(x, arriba), en(x + q, baja), en(x + 2 * q, baja), en(x + 3 * q, arriba)], fill=255, width=round(grueso * k), joint='curve')
+        mascara = mascara.resize((1254, 672 - alta), Image.LANCZOS)
+    else:
+        mascara = Image.new('L', (1254, 45), 255)
+        for x in range(1254):
+            mascara.paste(barrote(x), (x, 7, x + 1, 31))
     for ruta in VIA:
-        tira = Image.open(ruta).convert('RGB').crop((0, 627, 1254, 672))
+        tira = Image.open(ruta).convert('RGB').crop((0, alta, 1254, 672))
         tira.putalpha(mascara)
         tira.save(ruta.replace('.webp', '-baranda.webp'), quality=80, alpha_quality=90, method=6)
     print('baranda')

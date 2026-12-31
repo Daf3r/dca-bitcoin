@@ -1,80 +1,47 @@
-// Las visitas se pueden mirar sin anotarlas. Se guarda solo la primera
-// fecha de cada especie y, desde el 194, el minuto del valle. Todo en este aparato.
-import { especies } from './arte-fauna.js';
-import { $ } from './estado.js';
+// Los animales del valle, para mirarlos: su foto, qué hacen y a qué hora andan. Aquí no hay nada que llenar (853). Lo que alguien anotó cuando se podía
+// (`libro.fauna.vistas`) sigue guardado en su aparato: el cuaderno ni lo enseña ni lo toca, y el Anuario lo lee.
+import { delMapa, horarioFauna } from './arte-fauna.js';
+import { $, reducido } from './estado.js';
 import { foto } from './foto.js';
-import { fechaLarga } from './lib.js';
+import { MAPA } from './mapa.js';
 import { alIrse } from './ventanas.js';
 
-const CLAVE = 'libro.fauna.vistas', LUZ = 'libro.fauna.luz';
-const luz = {};
-let soloSesion = false;
-const ventana = $('d-fauna'), lista = $('fa-lista'), visita = $('m-fauna');
-const accion = $('fa-marca'), aviso = $('fa-aviso');
-const ids = Object.keys(especies), vistas = {};
+const ventana = $('d-fauna'), lista = $('fa-lista'), visita = $('m-fauna'), ver = $('fa-ver');
+const especies = delMapa(), ids = Object.keys(especies);
+const VER = { gallina: 'Verla', ardilla: 'Verla', abeja: 'Verla', mariposa: 'Verla', rana: 'Verla', garza: 'Verla', bandada: 'Verlos', luciernagas: 'Verlas' };
 let seleccion = null;
-const actual = () => visita.hidden ? '' : visita.dataset.visita;
-function leer() {
-  if (soloSesion) return;
-  try {
-    const datos = JSON.parse(localStorage.getItem(CLAVE));
-    // Las fechas siguen en su formato original, incluso si el suplemento se daña.
-    let horas;
-    try { horas = JSON.parse(localStorage.getItem(LUZ)); } catch { /* solo fechas */ }
-    for (const id of ids) {
-      const f = datos?.[id];
-      if (typeof f === 'string' && /^\d{4}-\d\d-\d\d$/.test(f) && Number.isFinite(Date.parse(f)) &&
-          new Date(f).toISOString().slice(0, 10) === f) vistas[id] = f;
-      else delete vistas[id];
-      const minuto = horas?.[id]?.minuto;
-      if (vistas[id] && horas?.[id]?.fecha === f && Number.isInteger(minuto) && minuto >= 0 && minuto < 1440)
-        luz[id] = { fecha:f, minuto };
-      else delete luz[id];
-    }
-  } catch { /* disponible sin almacenamiento */ }
-}
+/** Quién anda ahora en el claro. A ratos el claro es de otros, y entonces no se ve a nadie. */
+const actual = () => (visita.hidden || visita.style.visibility === 'hidden' ? '' : visita.dataset.visita);
 
-/** Primera fecha anotada en este cuaderno. Si hubo varias aves o
- * animales ese día no sabemos cuál llegó antes. */
+/** La primera fecha que se anotó en este aparato. Si hubo varios animales ese día no sabemos cuál llegó antes. */
 export function primeraVisita() {
-  leer();
-  const fecha = Object.values(vistas).sort()[0];
+  let datos;
+  try { datos = JSON.parse(localStorage.getItem('libro.fauna.vistas')); } catch { /* sin almacenamiento */ }
+  const buena = (f) => typeof f === 'string' && /^\d{4}-\d\d-\d\d$/.test(f) && Number.isFinite(Date.parse(f)) && new Date(f).toISOString().slice(0, 10) === f;
+  const vistas = ids.filter((id) => buena(datos?.[id])), fecha = vistas.map((id) => datos[id]).sort()[0];
   if (!fecha) return null;
-  const igual = ids.filter(id=>vistas[id]===fecha);
+  const igual = vistas.filter((id) => datos[id] === fecha);
   const nombre = igual.length === 1 ? especies[igual[0]][0] : `${igual.length} especies`;
   return { fecha, nombre, svg:foto(`fauna-${igual[0]}`,[1,1]) };
 }
 
 function dibujar() {
-  const [nombre, sitio, pista] = especies[seleccion], presente = actual();
-  const donde = vistas[seleccion] ? `Visto el ${fechaLarga(vistas[seleccion])}` : sitio;
+  const [nombre, sitio, pista] = especies[seleccion], presente = actual(), anda = seleccion === presente;
   $('fa-nombre').textContent = nombre;
-  $('fa-sitio').textContent = seleccion === presente ? 'Ahora en el valle' : sitio;
-  $('fa-desc').textContent = vistas[seleccion] ? `${pista} ${donde}.` : pista;
-  const apunte = luz[seleccion], sello = $('fa-luz');
-  const epoca = vistas[seleccion] ? window.libroCielo.epoca(vistas[seleccion]) : visita.dataset.epoca;
+  $('fa-sitio').textContent = anda ? 'Ahora en el valle' : sitio;
+  $('fa-desc').textContent = pista;
+  $('fa-hora').textContent = horarioFauna(seleccion, visita.dataset.epoca, MAPA.id);
   if ($('fa-animal').dataset.cual !== seleccion) {
     $('fa-animal').dataset.cual = seleccion;
     $('fa-animal').innerHTML = foto(`fauna-${seleccion}`,[3,2]);
   }
-  sello.hidden = !apunte;
-  if (apunte) {
-    const { minuto } = apunte;
-    const dos = n=>String(n).padStart(2,'0');
-    sello.dataset.noche = String(minuto < 360 || minuto >= 1080);
-    $('fa-hora').textContent = `${dos(Math.floor(minuto/60))}:${dos(minuto%60)} · Época ${epoca}`;
-  }
-  accion.textContent = vistas[seleccion] ? 'Quitar del cuaderno' :
-    seleccion === presente ? 'Anotar avistamiento' : presente ? `Ver ahora · ${especies[presente][0]}` : 'El valle descansa';
-  accion.dataset.tipo = vistas[seleccion] ? 'quitar' : seleccion === presente ? 'anotar' : 'ahora';
-  accion.disabled = !presente && !vistas[seleccion];
-  $('fa-cuenta').textContent = `${Object.keys(vistas).length} de ${ids.length}`;
+  ver.hidden = !anda;
+  ver.textContent = `${VER[seleccion] ?? 'Verlo'} en el valle`;
   for (const b of lista.children) {
     const id = b.dataset.especie;
     b.setAttribute('aria-pressed', String(id === seleccion));
     b.toggleAttribute('data-ahora', id === presente);
-    b.toggleAttribute('data-visto', Boolean(vistas[id]));
-    b.setAttribute('aria-label', `${especies[id][0]}${id === presente ? ', ahora en el valle' : ''}${vistas[id] ? ', anotado' : ''}`);
+    b.setAttribute('aria-label', `${especies[id][0]}${id === presente ? ', ahora en el valle' : ''}`);
   }
 }
 
@@ -122,25 +89,24 @@ paseo.addEventListener('toggle',()=>{
 });
 function abrir() {
   if (ventana.open) return;
-  leer();
-  seleccion = actual() || ids.find((id) => vistas[id]) || ids[0];
+  seleccion = actual() || ids[0];
   lista.innerHTML = ids.map((id) =>
     `<button type="button" data-especie="${id}" title="${especies[id][0]}"><i></i><span>${especies[id][0]}</span></button>`).join('');
   ids.forEach((_, n) => lista.children[n].style.setProperty('--n', String(n)));
-  aviso.textContent = 'Elige un animal para conocer su horario. Tus notas se guardan en este dispositivo.';
   dibujar();
   ofrecerPaseo();
   ventana.showModal();
   $('fa-hoja').scrollTop = 0;
+  if (MAPA.id === 'tortuga') suelta('./cuaderno-tortugas.js', (m) => m.pintaTortugas($('fa-tortugas'), (lugar) => { ventana.close(); suelta('./recorrido.js', (r) => r.recorrer(lugar)); })); // (853)
   suelta('./cuaderno-gato.js', (m) => m.pintaGato($('fa-gato'), () => ventana.close()));
   suelta('./cuaderno-pesca.js', (m) => m.pintaPesca($('fa-pesca'), () => ventana.close()));
 }
 
-/** Las hojas sueltas, el gato (600) y la pesca (606): se piden al abrir el cuaderno. */
-async function suelta(ruta, pinta) {
+/** Lo que se pide solo al usarlo: las hojas de las tortugas (853), del gato (600) y de la pesca (606), y el recorrido. */
+async function suelta(ruta, usa) {
   const url = new URL(ruta, import.meta.url);
   url.search = new URL(import.meta.url).search;
-  try { pinta(await import(url.href)); } catch { /* el cuaderno sigue sin ella */ }
+  try { usa(await import(url.href)); } catch { /* el cuaderno sigue sin ella */ }
 }
 lista.addEventListener('click', (e) => {
   const id = e.target.closest('[data-especie]')?.dataset.especie;
@@ -150,30 +116,13 @@ lista.addEventListener('click', (e) => {
   $('fa-hoja').scrollTop = 0;
   $('fa-nombre').focus({ preventScroll: true });
 });
-accion.addEventListener('click', () => {
-  if (accion.dataset.tipo === 'ahora') {
-    if (actual()) seleccion = actual();
-    dibujar();
-    return;
-  }
-  const quitar = accion.dataset.tipo === 'quitar';
-  if (!quitar && actual() !== seleccion) { dibujar(); return; }
-  if (quitar) {
-    delete vistas[seleccion];
-    delete luz[seleccion];
-  } else {
-    const fecha = window.libroCielo.dia();
-    vistas[seleccion] = fecha;
-    luz[seleccion] = {fecha,minuto:Math.min(1439,Math.floor(window.libroCielo.hora()*60+1e-7))};
-  }
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(vistas));
-    if (Object.keys(luz).length) localStorage.setItem(LUZ, JSON.stringify(luz));
-    else localStorage.removeItem(LUZ);
-    soloSesion = false;
-    aviso.textContent = quitar ? 'Se quitó la anotación de este dispositivo.' : `Anotaste un avistamiento de ${especies[seleccion][0].toLowerCase()}.`;
-  } catch { soloSesion = true; aviso.textContent = 'El cambio solo se conservará durante esta visita.'; }
-  dibujar();
+// Se cierra el cuaderno y la cámara va a él. Sin el valle en 3D está dibujado en la portada, y basta con volver ahí.
+ver.addEventListener('click', () => {
+  ventana.close();
+  if (document.documentElement.hasAttribute('data-tresd')) { suelta('./recorrido.js', (m) => m.recorrer('claro')); return; }
+  if ($('d-pueblo').open) $('d-pueblo').close();
+  visita.scrollIntoView({ block: 'center', behavior: reducido() ? 'instant' : 'smooth' });
+  visita.focus({ preventScroll: true });
 });
 $('fa-nombre').tabIndex = -1;
 $('fa-cerrar').addEventListener('click', () => ventana.close());

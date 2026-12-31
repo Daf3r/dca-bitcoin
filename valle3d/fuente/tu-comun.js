@@ -168,12 +168,12 @@ export function visteTu(m, { base, enRopa }, t, peana = true, { suelta = false, 
   const [a, b = a] = t.mangas, brazo = (manga) => ({ manga, puno: t.puno, ...(t.manga && { largo: t.manga }) });
   base(m, { orejas: 'lado', cejas: false, pantalon: '#28375a', bota: '#8a4a24', canaMas: 6, ...t.base, brazos: [brazo(a), { ...brazo(b), codo: [26.5, 34, 6], agarra: { p: [28.2, 32.6, 18.6], eje: [13.1, 64, 8] }, fija: true }] }, () => {
     t.ropa(m);
-    for (const l of [-1, 1]) cinta(m, enRopa, [[1.18 * l, 28], [0.9 * l, 34], [0.8 * l, 42], [0.98 * l, 48.6], [1.6 * l, 50.8], [2.3 * l, 48.6], [2.6 * l, 44]], 1.8, '#c4622a', 0.9, 24, 7);
-    mochila(m, t);
-    if (recuerdos) ponRecuerdos(m, recuerdos);
+    const correas = () => { for (const l of [-1, 1]) cinta(m, enRopa, [[1.18 * l, 28], [0.9 * l, 34], [0.8 * l, 42], [0.98 * l, 48.6], [1.6 * l, 50.8], [2.3 * l, 48.6], [2.6 * l, 44]], 1.8, '#c4622a', 0.9, 24, 7); }, carga = () => { mochila(m, t); if (recuerdos) ponRecuerdos(m, recuerdos); };
+    // (834) Donde se la quita, la mochila y sus correas llevan cada una su hueso, después de lo que ya va suelto encima (`seQuita`: cuántas piezas son).
+    if (suelta && t.seQuita) { [carga, correas].forEach((f, i) => enOtroHueso(m, CUERPO, PIEZA + t.seQuita + i, () => { m.hueso = CUERPO; f(); })); m.piezas.push(null, null); } else { correas(); carga(); }
   });
   if (echado) enOtroHueso(m, CABEZA, SUELTO, () => t.gorro(m)); else t.gorro(m);
-  // En la orilla del mundo remendado a veces la guarda: ahí va en el hueso de la falda, que con pantalón no se usa (remiendo/detenido.js).
+  // En la orilla del mundo remendado a veces la guarda: ahí va en el hueso de la falda, que con pantalón no se usa (en-su-parada.js).
   m.hueso = suelta ? FALDA : FIJO;
   const vara = suelta ? (t.mano(m), -1) : pieza(m, new T.Matrix4(), t.mano);
   m.deOso = deTodos;
