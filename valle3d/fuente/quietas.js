@@ -6,7 +6,7 @@
 // Lo escondido también se mira: los osos que se dibujan juntos (una-pieza.js) usan los huesos de cuerpos ocultos, y saltárselos los dejaba atrás.
 import { Object3D } from 'three';
 
-const P = Object3D.prototype, deThree = P.updateMatrix, quita = P.remove;
+const P = Object3D.prototype, deThree = P.updateMatrix, quita = P.remove, copia = P.copy;
 
 P.updateMatrix = function updateMatrix() {
   if (this.pivot) { deThree.call(this); return; } // con un eje corrido la cuenta es otra: se deja la de Three
@@ -21,10 +21,10 @@ P.updateMatrix = function updateMatrix() {
   this.matrixWorldNeedsUpdate = true;
 };
 
-/** Su sitio en el mundo, si cambió el suyo o el de quien la lleva. Dice si la rehízo. */
+/** Su sitio en el mundo, si cambió el suyo o el de quien la lleva; también si quien la lleva se movió al contestar por otra pieza y esta todavía no lo sabe. Dice si la rehízo. */
 const enElMundo = (/** @type {any} */ o, /** @type {boolean} */ fuerza) => {
   const padre = o.parent;
-  if (!fuerza && !o.matrixWorldNeedsUpdate && o.llevaYa === padre) return false; // (cambiar de quien la lleva también la mueve)
+  if (!fuerza && !o.matrixWorldNeedsUpdate && o.llevaYa === padre && (padre === null || padre.faltanHijos !== true)) return false; // (cambiar de quien la lleva también la mueve)
   if (o.matrixWorldAutoUpdate === true) { if (padre === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(padre.matrixWorld, o.matrix); }
   o.matrixWorldNeedsUpdate = false;
   o.llevaYa = padre;
@@ -33,6 +33,9 @@ const enElMundo = (/** @type {any} */ o, /** @type {boolean} */ fuerza) => {
 
 /** Lo que se quita y vuelve al mismo sitio pudo perderse un movimiento de quien lo lleva: se rehace al volver. */
 P.remove = function remove(/** @type {any[]} */ ...l) { for (const o of l) if (o) o.llevaYa = undefined; return quita.apply(this, l); };
+
+/** Copiada de otra, trae la matriz de la otra: lo que recordaba ya no vale. */
+P.copy = function copy(/** @type {any} */ de, /** @type {boolean} */ hijos) { copia.call(this, de, hijos); this.sitioYa = this.llevaYa = undefined; return this; };
 
 P.updateMatrixWorld = function updateMatrixWorld(/** @type {boolean} */ fuerza) {
   if (this.matrixAutoUpdate) this.updateMatrix();
@@ -46,7 +49,7 @@ P.updateWorldMatrix = function updateWorldMatrix(/** @type {boolean} */ padres, 
   const padre = this.parent, sube = padres === true && padre !== null && padre.updateWorldMatrix(true, false) === true;
   if (this.matrixAutoUpdate) this.updateMatrix();
   const otra = enElMundo(this, fuerza || sube);
-  if (otra) this.faltanHijos = true; // lo que ella lleva todavía no lo sabe: se le dirá en la próxima vuelta entera
+  if (otra) this.faltanHijos = true; // lo que ella lleva todavía no lo sabe: lo sabrá si alguien pregunta por ello, y si no, en la próxima vuelta entera
   if (hijos === true) {
     const l = this.children, suyas = this.faltanHijos === true;
     for (let i = 0; i < l.length; i++) l[i].updateWorldMatrix(false, true, suyas);

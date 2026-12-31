@@ -79,7 +79,7 @@ try {
   const retrata = async (h) => {
     // De noche no se retrata lo dormido más que una vez por hora.
     const llego = await p.evaluate(([n, ms]) => window.__corre(n, ms, window.__quieta), [Math.round(480e3 / PASO), PASO]);
-    await p.evaluate(async () => { window.valle?.ahorra?.(true); await window.__corre(200, 20); for (let i = 0; i < 3; i++) { window.__aciegas = false; await window.__pasa(20); } window.__aciegas = true; });
+    await p.evaluate(async () => { window.valle?.ahorra?.(true); await window.__corre(200, 20); for (let i = 0; i < 3; i++) { window.__aciegas = i < 2 && 'fuera'; await window.__pasa(20); } window.__aciegas = true; });
     const f = `${reloj(h).replace(':', '')}.jpg`, aqui = await p.evaluate(() => ({ seg: window.__seg(), ...window.__visto.at(-1) }));
     await p.screenshot({ path: join(carpeta, f), type: 'jpeg', quality: 90 });
     fotos.push({ h, foto: f, a: reloj(DESDE + aqui.seg / 3600), que: aqui.que, momento: aqui.momento, llego });
