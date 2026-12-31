@@ -12,6 +12,7 @@ La película del día entero (856) enseñó algo que ninguna prueba veía: en la
 | La Cruz de Mayo | El músico, dentro del borde de la fuente; las palmas de la cruz, en la oreja de la maestra | Los tres, a un lado |
 | Agosto | El lanchero, en su escalera, con el toldo metido en el chaleco | La escalera, medio metro a la izquierda |
 | 14 y 15 de septiembre, **en los cuatro mapas** | La cuerda de los banderines le cruzaba el sombrero al músico, que tocaba en su sitio de siempre | Dos pasos adelante mientras dura la patria (`guiones.js: patria`) |
+| 14 y 15 de septiembre, en la tortuga | La banderita del osezno le tapaba la cara al de los corales. Las pruebas miden caras contra cuerpos, no contra lo que se lleva en la mano: se vio en la foto del mes | Un paso a la derecha |
 | Los barquitos y el 1 de mayo | Una mata de zacate en la bota de quien espera ahí | Ahí ya no crece (`flora-suya.js`) |
 | La carrera de los hermanos, a las 11:54 entre semana | La de la camisita corría por encima del canasto de sal; de mayo a noviembre, por la red de secar | Los dos van en el bordo de atrás de la salina, y el bordo de adelante ya no acaba en escalones (`lanchas.js: salinas`) |
 

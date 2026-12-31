@@ -78,7 +78,7 @@ export function nacimiento(m, v, ve, x, y, z, ry, s) {
   ve.en(o, () => estrella(ve, 0.52, 0.22, 0.16, { y: 4.15, z: -0.35 }, 1.75));
 }
 /** (857) Las dos de la plaza van pegadas al frente del quiosco: donde las pone el valle, aquí quedaban metidas en el cartero, la maestra y la panadera. */
-const AL_FRENTE = { '-46.6': [-45.5, 99.15], '-42.3': [-43.3, 99.2] };
+const AL_FRENTE = { '-46.6': [-45.5, 99.15], '-42.3': [-42.95, 99.1] };
 /** Una pascua en su maceta de concha, con hojas de dos aguas. */
 export const pascua = hecho('hoja', function pascua(m, x, y, z, s, semi) {
   const az = semilla(semi), hoja = (a, alza, l, w, c, y0, [ox, oz] = [0, 0]) => m.en({ x: ox, z: oz, y: y0, ry: a }, () => m.pon(new T.OctahedronGeometry(1.12, 1), c, { z: l * 0.5 * cos(alza), y: l * 0.5 * sin(alza), rx: -alza, sx: w, sy: 0.04, sz: l * 0.55 }));
