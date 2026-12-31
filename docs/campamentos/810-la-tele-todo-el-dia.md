@@ -6,19 +6,28 @@ El dueño deja el modo TV abierto en la computadora casi todo el día: 1920 × 1
 
 | De 5:00 a 18:30, en % | Valle | Reino | Remendado |
 |---|---|---|---|
-| La portada | 34.6 | @RP | 34.3 |
-| Los hermanos y Puppy | 26.7 | @RF | 26.9 |
-| La plaza y los vecinos | 22.2 | @RZ | 22.3 |
-| La orilla, la laguna, el tren y «Tú» | 14.0 | @RO | 14.2 |
-| Recuerdos y tomas | 2.4 | @RT | 2.3 |
+| La portada | 34.3 | 34.7 | @MP |
+| Los hermanos y Puppy, con quien viene a verlos | 27.8 | 25.6 | @MF |
+| La plaza y los vecinos | 22.9 | 18.2 | @MZ |
+| Las historias de la tarima que flota | — | 5.5 | — |
+| La orilla, la laguna, el tren y «Tú» | 12.8 | 12.9 | @MO |
+| Recuerdos y tomas | 2.3 | 3.1 | @MT |
 
 - La portada nunca baja de un tercio, y no pasan más de 83 segundos sin ella (`director-tele.js: SIN_CASA`).
 - Los hermanos y Puppy quedan entre 25 y 35 de cada cien, contando todo. Se quedaban en 16: el arreglo está en el [811](811-un-rato-con-alguien.md).
-- De noche manda la portada, con 42 de cada cien, y la plaza, con 28.
+- La plaza se queda en una de cada cinco. En el reino le quitaban sitio las historias de la tarima, que ahora salen menos.
+- De noche manda la portada, con 42 de cada cien. Le sigue la plaza: 28 en el valle y 23 en el reino.
 
 **Un lugar no vuelve antes de unos diez minutos** (`NO_VUELVE`). En un día se ven unos 890 planos, de cerca de cien clases, y la mitad tarda más de un cuarto de hora en repetirse. Lo que sí vuelve antes es la vista entera de la plaza y la de la laguna, que son el descanso entre un acto y otro.
 
 **Si no hay tiempo para una escena completa antes de que cambie el turno**, no empieza: se escoge otra.
+
+## Antes y ahora
+A 1920 × 1080: a las 10:05 (un recuerdo), un rato con los hermanos y la canción de la plaza. Antes, la tele iba al sitio y encima ponía el saldo y un letrero que lo explicaba. Ahora se acerca a quien está haciendo algo y no lleva nada encima.
+
+![El valle](../pulido-visual/tele-en-vivo/antes-ahora-valle.webp)
+![El reino](../pulido-visual/tele-en-vivo/antes-ahora-reino.webp)
+![El remendado](../pulido-visual/tele-en-vivo/antes-ahora-remiendo.webp)
 
 ## Cuánto ocupa
 

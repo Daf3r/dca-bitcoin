@@ -11,7 +11,7 @@ import { FIESTA, interes, planoSiguiente } from './director-camara.js';
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
  */
 /** De cada cien segundos, cuántos toca a cada parte. */
-const DIA = { casa: 30, hermanos: 37, plaza: 25, funcion: 3, otros: 11 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 4, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
+const DIA = { casa: 30, hermanos: 36, plaza: 25, funcion: 3, otros: 11 }, EN_FIESTA = { casa: 27, hermanos: 12, plaza: 48, funcion: 5, otros: 8 }, NOCHE = { casa: 42, hermanos: 20, plaza: 17, funcion: 4, otros: 18 }, SE_FUERON = { casa: 28, hermanos: 14, plaza: 8, funcion: 6, otros: 44 };
 /** Lo que se recuerda para repartir, y lo que tarda en volver a apetecer lo mismo, en segundos. */
 const VENTANA = 1500, AL_ABRIR = 600, OLVIDA = 900;
 /** (810) Un lugar o un grupo no vuelve antes de esto: en la PC la tele está puesta todo el día, y lo mismo dos veces en cinco minutos cansa. Si no hay otra cosa que ver, en la portada se espera hasta tantos segundos, y entonces lo que lleve más sin verse, nunca antes de tantos. Con fiesta en la plaza se vuelve a ella más seguido: es lo que pasa ese día. */
@@ -37,12 +37,12 @@ const { exp, max, min } = Math;
 /** De quién es cada cosa. Lo que no se conoce es de «otros», y se va a ver. @param {string} clase */
 const parteDe = (clase) => ({ hermanos: 'hermanos', vecinos: 'plaza', plaza: 'plaza', funcion: 'funcion', casa: 'casa' })[clase] ?? 'otros';
 
-/** Lo que toca a cada parte ahora, sumando uno. Lo que hoy no hay se reparte entre los demás. @param {PasaTele} d @returns {Record<string, number>} */
+/** Lo que toca a cada parte ahora, sumando uno. Lo que hoy no hay se reparte entre los demás, y lo de las historias que flotan (solo en el reino) es de la plaza. @param {PasaTele} d @returns {Record<string, number>} */
 export function cuotas(d) {
   const w = interes(d), afuera = max(w.escuela, w.laguna, w.playa) > 2.3, noche = d.h >= 19, base = { ...(FIESTA.has(d.momento ?? '') || d.cohetes ? EN_FIESTA : afuera ? SE_FUERON : noche ? NOCHE : DIA) };
   const vivo = (/** @type {string} */ k) => max(0, ...d.actos.filter((a) => parteDe(a.clase) === k).map((a) => a.viveza));
   base.hermanos *= min(1, vivo('hermanos') * 1.12);
-  if (!vivo('funcion')) base.funcion = 0;
+  if (!vivo('funcion')) { base.plaza += base.funcion; base.funcion = 0; }
   const casa = base.casa, resto = base.hermanos + base.plaza + base.funcion + base.otros, queda = 100 - casa;
   return { casa: casa / 100, ...Object.fromEntries(['hermanos', 'plaza', 'funcion', 'otros'].map((k) => [k, (base[/** @type {'casa'} */ (k)] / resto) * (queda / 100)])) };
 }
