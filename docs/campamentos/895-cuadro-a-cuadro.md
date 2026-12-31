@@ -87,7 +87,7 @@ El ensayo completo conserva su minuto de apertura, el orden de seis tandas y el 
 El generador admite como referencia el árbol original en `ORIGEN_895` y como candidato el experimento de las uniones y la calle en `VILLA_895`. Exige el mismo ayudante de detalle, la misma biblioteca de Three y los mismos mapas en el mismo orden. El HTML empaqueta ambos motores. La referencia se construye desde su propio código, sin depender de que el candidato imite la versión anterior.
 
 ```bash
-ORIGEN_895=../referencia VILLA_895=../candidato MARCA_895=b74d8ba6 \
+ORIGEN_895=../referencia VILLA_895=../candidato MARCA_895=3465d8c8 \
   node docs/campamentos/895/sondas/generar.mjs > ../cotejo-895.html
 ```
 
@@ -96,3 +96,9 @@ ORIGEN_895=../referencia VILLA_895=../candidato MARCA_895=b74d8ba6 \
 - La duración medida de la apertura se informa aparte. Los ocho segundos posteriores se cuentan desde que vuelve `montar`, por lo que una portada que tarda más no gana por tener menos segundos a la vista. Se distingue el primer segundo, el intervalo del segundo 1 al 4 y del 4 al 8. Un intervalo se asigna por su inicio, incluso si termina al otro lado del corte.
 - El exceso sobre 10 o 16 ms es la suma de `max(0, intervalo − umbral)`, en milisegundos. Un tirón muy largo puede ser peor que varios pequeños. Se revisan tanto esa suma como la primera entrega y el tiempo hasta retirar la foto. Aceptar una mejora de apertura exige que no traslade el coste al primer cuadro visible ni empeore la espera inicial.
 - El menú permite volver a los 90 segundos completos con cada variante. En un cotejo corto se invalida la apertura si alcanzaría el cambio de clima, si faltan intervalos de algún tramo o si cambia el tamaño o la calidad. La ventana abreviada nunca se informa como una medición de las seis tandas.
+
+### Tras la integración del lote A
+
+La primera referencia de los ensayos de arranque fue `b74d8ba6`. La nueva comparación parte de `3465d8c8`, con el mismo código de la sonda en `43aed452`. El identificador que lleva el texto se pasa en `MARCA_895`. Para comparar, comprobar además los dos árboles de entrada. No se deben juntar en una misma serie bases diferentes o la ventana de ocho segundos con la de noventa.
+
+El HTML de ida y vuelta con la referencia nueva se comprobó sin conexión, con reloj y consulta de GPU simulados. Hubo 24 altas y 24 cierres, 696 consultas cerradas, ninguna anidada y ningún lienzo al terminar. Se descargó el texto y se revisó que contiene las mismas 24 aperturas que el resumen. Se comprobó el selector a 390 px. Las duraciones de esta verificación no sirven para decidir sobre el rendimiento.

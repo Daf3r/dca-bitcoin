@@ -1,0 +1,109 @@
+# 897 · Al deslizar la portada
+
+Investigación en `decb32c2`. El primer tramo importante está donde el saldo sale por arriba. El navegador avisa a `app/static/minicab.js:10–13`. La cabecera pequeña entra con `data-minicab` en la raíz de la página y sale al volver. En una ventana de escritorio, `styles.css:3036–3043` cambia además `--pe-top`, una propiedad que se hereda. Cambiar una propiedad en la raíz puede obligar al navegador a recorrer gran parte de la página.
+
+El resultado que se puede atribuir en este entorno es el trabajo de estilo observado en Chromium. **No pude comprobar** que ese coste explique por sí solo la caída de cuadros en la computadora del dueño. Un recuento de nodos no es un tiempo de composición. En esta prueba no hay una tarjeta dedicada.
+
+## Cómo se aísla
+
+[Recorrido](897/sondas/deslizar.mjs) · [Lectura de la traza](897/sondas/trazas.mjs)
+
+Desde la raíz, con las dependencias de la app y las pruebas. Las pruebas levantan el servidor local con un año de datos ficticios. Los archivos de traza deben quedar fuera del repositorio.
+
+```bash
+export ZONA=arriba PASOS=24 NIVEL=3 CONTINUO=1 CALIENTA=1
+CASOS=normal,sinviaje,normal,sinestilo,normal,sinfranja,normal,observadores,normal \
+  TRAZAS=/tmp/897-general node docs/campamentos/897/sondas/deslizar.mjs valle
+CASOS=normal,sinmini,normal \
+  TRAZAS=/tmp/897-cabecera node docs/campamentos/897/sondas/deslizar.mjs valle
+CASOS=normal,local,normal,local,normal \
+  TRAZAS=/tmp/897-herencia node docs/campamentos/897/sondas/deslizar.mjs valle
+```
+
+- El recorrido calienta la página y vuelve arriba entre variantes. Hace una ida y una vuelta por los mismos 24 puntos. La posición máxima es de 940 px en la ventana de 1920 × 1080. Se comprueba la posición efectiva, el nivel y el lienzo. No se mezcla con salir de la portada, donde el motor puede pausarse a propósito.
+- `CONTINUO=1` conserva el estado de deslizamiento durante el gesto. Solo se retiene la devolución de `soltar` de `efectos.js` y se la ejecuta antes del siguiente tramo. En este equipo un paso puede durar más que la pausa de 200 ms de la app. Dejar que venza cada vez introduce decenas de cambios artificiales. Para medir ese caso por separado se omite la opción.
+- En `DIBUJO=logico` se ejecuta el motor con el sustituto de WebGL de las pruebas. En `superficie` se crea el contexto y se mantienen la superficie y sus borrados, sin rasterizar las mallas del valle. En `completo` se dibuja también la geometría. No se infieren tiempos de una PC de juego de ninguna de esas ejecuciones.
+- La traza CDP marca los dos extremos del gesto. Se registra la cantidad de nodos recalculados en cada actualización de estilo, eventos de disposición, repintado, capas, rasterizado y composición, cambios de ancho y alto, avisos de visibilidad y tamaño y cuadros de la cámara principal. El JSON comprimido guarda solo una selección de intervalos con tiempos relativos e hilos renumerados, sin URL, imágenes ni valores de la interfaz.
+
+## Qué separa cada variante
+
+| Variante | Intervención solo en el navegador de prueba | Límite de la conclusión |
+|---|---|---|
+| `sinviaje` | Detiene el cambio de vista que pide la página. | Modifica el movimiento. Sirve para identificar trabajo de la cámara. |
+| `sinestilo` y `sinfranja` | Retiran la marca de la franja o su oyente. | No equivalen a un ajuste aceptable si eliminan el viaje. |
+| `observadores` | No entrega los avisos de tamaño y visibilidad a sus manejadores. | Al salir de la portada también impediría la pausa correcta. |
+| `sinmini` | Solo retiene los avisos del módulo de la minicabecera. | Desaparece la cabecera. Se usa como diagnóstico. |
+| `local` | Conserva los avisos y la cabecera. Impide cambiar la herencia de `--pe-top` en la portada de escritorio con menú inferior. | Se comprueban el espacio de anclaje y las posiciones de barra y pestañas en ambos estados. La regla no se ensaya en la tele ni en vistas sin pestañas. |
+
+Los consumidores de la variable están en `styles.css:3138–3139,3197`. En escritorio con el menú inferior otras reglas fijan ya las posiciones y el espacio de anclaje (`styles.css:14002` en adelante). Los números de línea del JavaScript servido se pueden desplazar al quitar los comentarios. Para localizar al observador se conserva el nombre del módulo.
+
+## Primer aislamiento
+
+Con el motor lógico, sin dejar la portada y en una misma pestaña del Valle, se midieron **5 760 → 1 767 → 5 756** nodos recalculados al retirar y devolver solo los avisos de `minicab.js`. En los tres casos se hicieron 26 dibujos principales, 24 cambios de posición, cero escrituras de tamaño del lienzo y cero avisos de `ResizeObserver`. El total de entradas de visibilidad fue 10 → 8 → 10. Los dos cambios de la minicabecera explican casi cuatro mil recálculos en esta página.
+
+El control anterior retiraba todos los observadores y pasaba de 5 762 a 1 717 y de vuelta a 5 746. Aislar el módulo explica casi toda esa diferencia sin culpar a todos los observadores. Quitar una cabecera funcional no sería un arreglo admisible. La prueba útil es conservar la cabecera y cambiar solo la propagación de la variable.
+
+## Retirar la herencia y devolverla
+
+Chromium 161.0.8219.4 en Linux, motor lógico, nivel 3 fijo. Secuencia en la misma página. «Estilo» acumula los nodos afectados, una vez por cada recálculo. Una misma tarjeta puede contar varias veces. «Disposición» y «Pintura» cuentan eventos del navegador.
+
+| Paso | Regla | Estilo | Disposición | Pintura | RasterTask | Dibujos principales | Cambios de minicabecera | Cambios de lienzo |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| A | Original | 5 746 | 13 | 62 | 72 | 26 | 2 | 0 |
+| B | Local | 1 806 | 12 | 61 | 66 | 26 | 2 | 0 |
+| A | Original | 5 778 | 14 | 63 | 74 | 26 | 2 | 0 |
+| B | Local | 1 820 | 11 | 56 | 61 | 26 | 2 | 0 |
+| A | Original | 5 774 | 14 | 61 | 72 | 26 | 2 | 0 |
+
+El primer B queda un 68,7 % por debajo de la media de los dos A que lo rodean. En los cinco tramos hubo 24 cambios de posición, diez avisos de visibilidad entregados y cero de tamaño. Se conservaron el desplazamiento y los dos cambios de cabecera. El segundo B tuvo una llamada adicional a pausa, por lo que se conserva como repetición con esa salvedad. La atribución principal se hace con los tres primeros pasos.
+
+Se comprobaron los estilos calculados tanto con la cabecera como sin ella. En la regla original `--pe-top` pasa de 8 px a `calc(49px + 0px)`. En la prueba se queda en 8 px. En ambas, el margen superior del desplazamiento es 72 px, la barra está a 982 px y las pestañas a 0 px. El cambio en la raíz se propagaba incluso donde las reglas de escritorio ya fijaban los tres valores efectivos.
+
+No se puede traducir el porcentaje a cuadros por segundo. El número de capas con contenido varió de 14 a 17 y los triángulos acumulados del motor variaron entre pasadas. La reducción de recálculos tiene una intervención y dos retiradas, pero esos dibujos no sirven para atribuirle una ganancia de GPU.
+
+### Cómo contrastarlo en una pantalla rápida
+
+1. Abrir la portada con datos de prueba. Mantener la ventana por encima de 1 100 × 560, el menú inferior, la misma calidad y hora. Desactivar en la grabación de rendimiento las capturas de pantalla para no guardar el libro.
+2. En «Rendimiento» grabar la ida y vuelta que cruza la minicabecera. Contar cuadros tardíos y mirar en el hilo principal «Recalcular estilo» y «Disposición». En el compositor revisar los cuadros parcialmente presentados. Anotar resolución, escala y nivel.
+3. En «Elementos» buscar la regla de escritorio `html[data-minicab]` que cambia `--pe-top`. Desmarcar temporalmente esa única propiedad. Repetir el gesto y volver a marcarla para una tercera grabación. La observación de visibilidad, el viaje y la minicabecera siguen funcionando.
+4. Solo se atribuirían los tirones a la regla si bajan al retirarla y regresan al devolverla, sin cambio de calidad, tamaño ni viaje. Verificar enlaces internos, foco de teclado, zoom, la frontera de escritorio y vuelta desde la tele antes de proponer el cambio de estilo. El ajuste del laboratorio se deshace al terminar y no hay cambios en el CSS de la app.
+
+## Repetición en los cuatro mapas
+
+Se repitió el viaje con la minicabecera activa y dos cambios de estado por recorrido. A conserva la regla original. B restringe el selector en memoria para que la propiedad heredada se mantenga constante en el escritorio con el menú inferior. A de vuelta restaura el selector inicial antes de repetir el gesto. Cada columna de tres valores sigue ese orden. La reducción compara B con la media de las dos A.
+
+| Paisaje | Nodos recalculados A → B → A | Reducción | Disposición | Pintura | RasterTask | Commit |
+|---|---:|---:|---:|---:|---:|---:|
+| Valle | 5 747 → 1 784 → 5 780 | 69,0 % | 13 → 11 → 14 | 63 → 56 → 62 | 73 → 57 → 73 | 50 → 51 → 50 |
+| Reino | 5 755 → 1 832 → 5 772 | 68,2 % | 13 → 12 → 13 | 60 → 60 → 62 | 79 → 65 → 80 | 51 → 50 → 50 |
+| Remiendo | 5 744 → 1 841 → 5 776 | 68,0 % | 13 → 13 → 13 | 62 → 57 → 64 | 67 → 56 → 71 | 51 → 50 → 50 |
+| Tortuga | 5 782 → 1 824 → 5 760 | 68,4 % | 13 → 11 → 13 | 63 → 58 → 61 | 78 → 62 → 78 | 51 → 50 → 50 |
+
+En las doce trazas hubo 24 pasos, 26 dibujos principales, 17 capas con contenido al inicio del gesto y diez avisos de visibilidad solicitados y entregados. No se redimensionó el lienzo de 1056 × 594 ni aparecieron avisos de tamaño. Se mantuvieron el relleno superior para desplazarse (72 px) y las posiciones de barra y pestañas (982 y 0 px). Dos controles, el inicial del Reino y el final de Remiendo, llamaron una vez al método que reevalúa la pausa. Esa versión del contador no distinguía entre activarla y quitarla. No se perdió un dibujo ni se marcó la escena como oculta. En Valle y Tortuga no hubo esas llamadas y el efecto se repitió.
+
+La caída en los recálculos aparece en los cuatro mapas. La cantidad de eventos de composición varía poco y los eventos de rasterizado no miden cuántos píxeles pintó la GPU. En particular, el recorte de `Paint` puede representar una superficie sin límites. Se excluye de toda cuenta de píxeles. El navegador intervino el gesto en una ventana de escritorio con menú inferior. Las reglas de teléfono, tele o menús distintos quedan fuera de esa conclusión.
+
+### Reproducir y comprobar cada traza
+
+```bash
+sitio=$(mktemp -d)
+for m in valle reino remiendo tortuga; do
+  ZONA=arriba PASOS=24 NIVEL=3 CONTINUO=1 CALIENTA=1 DIBUJO=logico \
+    CASOS=normal,local,normal TRAZAS="$sitio/$m" \
+    node docs/campamentos/897/sondas/deslizar.mjs "$m" > "$sitio/$m.jsonl" || exit 1
+  node docs/campamentos/897/sondas/comparar.mjs "$sitio/$m.jsonl" "$sitio/$m" || exit 1
+done
+```
+
+[El cotejo](897/sondas/comparar.mjs) vuelve a leer cada archivo comprimido, cuenta los eventos y revisa las posiciones, las dimensiones y las dos transiciones de la cabecera. Las doce trazas anteriores conservan la suma de nodos por recorrido en el JSONL. La versión actual añade el número de nodos de cada evento de estilo en la traza y separa las peticiones de detener la escena. Un intento con superficie WebGL no llegó a abrir el paisaje en 360 segundos con varias sesiones simultáneas. No se contó como un gesto ni como una medida de tiempo de arranque.
+
+
+### Dónde cambia la regla
+
+El escritorio con menú inferior fija el espacio superior y las posiciones en `app/static/styles.css:14002–14022`. La propiedad que se hereda solo se usa en `3138–3139` y `3197`. En `3039` la regla corresponde a escritorio. En `3042` ya hay una condición distinta para teléfono. Se cotejaron `styles.css`, `efectos.js` y `minicab.js` entre `decb32c2` y `3465d8c8` sin diferencias.
+
+[La prueba de los bordes](897/sondas/bordes.mjs) usa toda la hoja de estilos, una estructura HTML mínima y datos ficticios. Se ejecuta con `node docs/campamentos/897/sondas/bordes.mjs` desde la raíz. Solo se interviene en una ventana de al menos 1100 × 560. En ese ámbito el selector de la prueba es `html[data-minicab]:is([data-tv],:not([data-pestanas]))`. Se conservan las reglas para la tele y las pantallas sin menú. El alcance del cambio propuesto debe seguir condicionado también por la altura.
+
+En Chromium 161.0.8219.4 se compararon 13 tamaños de 320 a 1920 px, incluidos 1099, 1100 y 1101 de ancho y 559 y 560 de alto. Se cruzaron tres tamaños de letra con la presencia del menú, la tele y la cabecera. Las 312 combinaciones conservaron las medidas de los elementos, los márgenes de desplazamiento, el destino de foco y la posición al volver al CSS original. La variable cambió en los 15 casos previstos. En las cinco ventanas de escritorio se comprobó también el salto con Tab antes, durante y después, con la letra más grande.
+
+El control negativo extendió por error deliberado el ajuste a la tele. La prueba detectó los 15 cambios de valores efectivos de la regla. Esto verifica que las comparaciones distinguen un ajuste con demasiado alcance. El HTML mínimo no reproduce el control remoto, el zoom real del navegador, el teclado de iOS ni un viaje de cámara. Esos comportamientos se deben comprobar en la app antes de integrar una propuesta.
