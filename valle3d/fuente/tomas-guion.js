@@ -232,7 +232,7 @@ export const GUION = {
     return {
       dura: T3 + 20.5, con: [],
       cada(t) { vidrios.pon(a, hace.lee(t)); vidrios.pon(b0, hace.pasa(t - T1 - 0.2, false)); vidrios.pon(b1, hace.pasa(t - T1 - 2.8, true)); vidrios.pon(c, hace.apaga(t - T3 + 0.6)); },
-      pasos: [en(0, a.p, 4.6, { giro: -0.3 }), en(9, a.p, 3.5, { firme: true }), ...porArriba, en(T1, medio, 5, { corre: 0.1 }), en(T2, medio, 4.6, { corre: 0.1, giro: 0.02 }), en(T3, c.p, 3.8, suya), en(T3 + 9.2, c.p, 3.5, { firme: true, ...suya }), { t: T3 + 20.5, a: fijo(V(c.p.x + 5, 8.5, c.p.z)), alto: 25, giro: -0.1, alza: 0.13, fov: 38, libre: true }],
+      pasos: [en(0, a.p, 4.6, { giro: -0.3 }), en(9, a.p, 2.7, { firme: true }), ...porArriba, en(T1, medio, 4.6, { corre: 0.1, giro: 0.18 }), en(T2, medio, 4.3, { corre: 0.1, giro: 0.04 }), en(T3, c.p, 3.8, suya), en(T3 + 9.2, c.p, 2.8, { firme: true, ...suya }), { t: T3 + 20.5, a: fijo(V(c.p.x + 5, 8.5, c.p.z)), alto: 25, giro: -0.1, alza: c.p.y > 4.5 ? 0.18 : 0.13, fov: 38, libre: true }],
     };
   },
   /** (815) Buenas noches: las ventanas que quedaban se apagan una por una. Quien corre la cortina es el mismo de la casa que despierta al alba («Casa por casa»), y la última es la de la librería. Queda el valle, con sus faroles y sus estrellas. */
@@ -249,7 +249,7 @@ export const GUION = {
       },
       pasos: [
         { t: 0, a: fijo(V(...TECHOS)), alto: 25, giro: 0.06, alza: 0.26, fov: 36, libre: true },
-        en(8, 9.4, 1.2, { alza: 0.42, corre: 0.32, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 3.6, 0.1, { firme: true }),
+        en(8, 9.4, 1.2, { alza: 0.42, corre: 0.32, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 2.9, 0.1, { firme: true }),
         // Por encima de los faroles, mientras se van apagando las demás.
         { t: 27, a: fijo(V(-46, 4, 97)), alto: 16, giro: -0.05, alza: 0.36, libre: true, fija: true }, { t: 31.5, a: fijo(V(-30, 3.6, 96)), alto: 14.5, giro: -0.03, alza: 0.38, libre: true, fija: true },
         { t: 35, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.7, giro: -0.01, alza: 0.25, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.2, giro: 0.04, alza: 0.23, fov: 34, libre: true, fija: true },
