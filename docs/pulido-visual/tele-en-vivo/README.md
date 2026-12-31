@@ -10,6 +10,12 @@ Este documento manda sobre los demás de la carpeta. [El encargo de Codex](encar
 
 ![La tira de fechas en la app](app/concepto.webp)
 
+**El segundo grupo de ideas** (campamento [815](../../campamentos/815-la-noche-y-el-lago.md)), una toma por renglón: la luna en el agua, la cabina del teleférico, las ventanas de noche, la pesca y el pueblo que apaga sus luces; en el remendado, además, la cena de los cinco, que quedó a la vista con el [878](../../campamentos/878-lo-que-seguia-liso.md) y aquí solo se revisó.
+
+| El valle | El reino | El mundo remendado | La montaña tortuga |
+|---|---|---|---|
+| ![](grupo-2-valle.webp) | ![](grupo-2-reino.webp) | ![](grupo-2-remiendo.webp) | ![](grupo-2-tortuga.webp) |
+
 ## Lo que ya está decidido
 - El cielo limpio, solo con el saldo, y el letrero del prado con el vuelo de la compra ([680](../../campamentos/680-la-tele-despejada.md), [681](../../campamentos/681-el-vuelo-de-la-compra.md)). No se vuelve a preguntar.
 - Los planos abiertos ([710](../../campamentos/710-la-tele-de-mas-lejos.md)): la tele no debe sentirse con un acercamiento.
