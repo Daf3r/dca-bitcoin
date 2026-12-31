@@ -17,5 +17,7 @@
   "foto-fondo-alba-alta": {"p": [-120, 20, 126], "o": [4, 32, 8], "fov": 50},
   "foto-fondo-alba-navidad-alta": {"p": [-120, 20, 126], "o": [4, 32, 8], "fov": 50},
   "foto-fondo-noche-alta": {"p": [34, 14, 164], "o": [31, 31, 40], "fov": 62},
-  "foto-fondo-noche-navidad-alta": {"p": [34, 14, 164], "o": [31, 31, 40], "fov": 62}
+  "foto-fondo-noche-navidad-alta": {"p": [34, 14, 164], "o": [31, 31, 40], "fov": 62},
+  "foto-paseo-3": {"p": [5.2, 3.2, 13.6], "o": [-3.2, 3.15, -2.2], "reparto": {"osos": [{"quien": "farolero", "alto": 3.1, "p": [1.9, 0.18, 2.2], "ry": -0.35, "t": 2}], "cosas": [{"que": "animal", "con": ["buho", {"alto": 1.9, "fase": 0.4}], "p": [-6.8, 5.24, -5.12], "r": [0, 0.3, 0]}]}},
+  "foto-paseo-4": {"p": [-3.4, 5.0, 3.6], "o": [-7.3, 6.0, -5.1], "reparto": {"cosas": [{"que": "animal", "con": ["buho", {"alto": 1.9, "fase": 0.4}], "p": [-6.8, 5.24, -5.12], "r": [0, 0.3, 0]}]}}
 }

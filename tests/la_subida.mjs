@@ -12,7 +12,7 @@ const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { conso
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 // Lo que solo tiene un mundo se mira si lo trae: cada archivo de su carpeta, con lo que se toma de él.
-const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': 'engalana', 'fiestas-reino.js': 'colgaderos, sitiosDePano', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta' };
+const FUENTE = fileURLToPath(new URL('../valle3d/fuente', import.meta.url)), SUYO = { 'gente.js': 'deVerdad', 'engalana.js': 'engalana', 'fiestas-reino.js': 'colgaderos, sitiosDePano', 'taller.js': 'ANCLAS', 'decorado.js': 'PUESTA', 'gestos-mundo.js': 'contesta', 'puestos.js': 'PUESTOS' };
 const LO_SUYO = process.env.MUNDO ? `${Object.entries(SUYO).filter(([de, que]) => existsSync(join(FUENTE, String(process.env.MUNDO), de)) && readFileSync(join(FUENTE, String(process.env.MUNDO), de), 'utf8').includes(que.split(',')[0])).map(([de, que]) => `export { ${que} } from './${process.env.MUNDO}/${de}'; `).join('')}export { momentos } from './momentos.js'; export { vida } from './vida.js'; export { FIJOS } from './camina.js'; export { HUERTO } from './mundo.js'; ` : '';
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
   stdin: { contents: LO_SUYO + "export { GATO, LETREROS } from './mundo.js'; export * from './terreno.js'; export { OCULTOS } from './monte.js'; export * as CIMA from './otra-orilla.js'; export { refugios, caminoEncendido, rio, caras } from './ladera.js'; export { sitios } from './postes.js'; export * as G from './globo.js'; export { CABINA, enElCable, ESTACION } from './teleferico.js'; export * as T from 'three';", resolveDir: FUENTE },
@@ -141,7 +141,8 @@ if (v.LETREROS.sobre.length) {
     const piso = id === 'estacion' ? y - v.ESTACION.y - 0.06 /* las tablas del andén */ : toca([x, y + 1, z], [0, -1, 0], 3) - 1, ve = cams.map((o) => [0.5, 0.9, 1.3].flatMap((h) => [-0.35, 0, 0.35].map((a) => libre(o, W.set(x + a, y + h, z).clone()))).filter(Boolean).length);
     cumple(abs(piso) < 0.2 && ve[0] > 5, `el gato, en «${id}», pisa firme (${piso.toFixed(2)} m) y se ve (${ve.join(' y ')} de 9)`);
   }
-  const caras = v.caras().map((/** @type {number[]} */ c) => new T.Vector3(...c)), malos = [];
+  // (902) En las islas la tripulación va y viene: cuentan sus puestos.
+  const caras = (v.PUESTOS?.filter((/** @type {any} */ q) => q.rincon !== 'bodega').map((/** @type {any} */ q) => [q.x, q.y + 0.74 * q.talla, q.z]) ?? v.caras()).map((/** @type {number[]} */ c) => new T.Vector3(...c)), malos = [];
   for (const [s, lado, sube] of v.LETREROS.sobre) {
     const { p, i } = enLargo(s), { w } = v.camino[i], n = hypot(w.x, w.z), x = p.x + (w.x / n) * lado, y = p.y + sube, z = p.z + (w.z / n) * lado;
     if (abs(toca([x, y + 1, z], [0, -1, 0], 3) - 1) > 0.15) malos.push(`${s}: no pisa`);

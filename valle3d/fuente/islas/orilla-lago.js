@@ -82,21 +82,24 @@ const hojaL = (m, x, z, r, ry, y = -0.27, tono = ['#3f8f55', '#7cc063']) => {
   m.pon(g, new Float32Array(col), { x, y, z, ry });
 };
 
-const GRAMA = ['#8cc265', '#a9d06e', '#78b65c', '#98ca68'], GRAMAO = '#5f9f4e', ROCAT = ['#dba583', '#c98a70', '#b06f63', '#e3b793', '#96606a'], PRADOS = ['#d9a9ea', '#f4a9c2', '#f7d273'];
-/** Un pedazo de isla. Arriba, grama con manchas de flores; a los lados, la roca por capas. `perfil`: [cuánto baja del filo, qué parte del radio], de arriba abajo; `cuadra`, 2 es un óvalo y 5 una losa de esquinas redondas. Devuelve el alto de un punto de arriba y dónde queda el filo hacia la cámara. */
-export function terron(m, { x, y, z, rx, rz, perfil, sube = 0.3, s = 1, n = 28, vaiven = 1, prados = 0.5, cuadra = 2, aspera = 0.24 }) {
+const GRAMA = ['#78b65c', '#a9d06e'], GRAMAO = '#5f9f4e', ROCAT = ['#dba583', '#c98a70', '#b06f63', '#e3b793', '#96606a'], PRADOS = ['#d9a9ea', '#f4a9c2', '#f7d273'];
+/** Un pedazo de isla. Arriba, grama; a los lados, la roca por capas. `perfil`: [cuánto baja del filo, qué parte del radio], de arriba abajo; `cuadra`, 2 es un óvalo y 5 una losa de esquinas redondas. Devuelve el alto de un punto de arriba y dónde queda el filo hacia la cámara. */
+export function terron(m, { x, y, z, rx, rz, perfil, sube = 0.3, s = 1, n = 28, vaiven = 1, cuadra = 2, aspera = 0.24 }) {
   const onda = (a) => 1 + vaiven * (0.055 * sin(2 * a + s) + 0.045 * sin(3 * a + s * 2.1) + 0.028 * sin(5 * a + s * 3.3)), borde = (a) => onda(a) / (abs(cos(a)) ** cuadra + abs(sin(a)) ** cuadra) ** (1 / cuadra), alto = (k) => sube * (1 - min(1, k) ** 2);
   const anillos = [[alto(0), 0, 0], [alto(0.36), 0.36, 0], [alto(0.7), 0.7, 0], [0, 1, 0], [-0.2, 1.045, 1], ...perfil.map(([d, k]) => [d, k, 2])], fin = perfil.at(-1)[0], pos = [], col = [], K = new T.Color();
   const P = (j, i) => { const [d, k, t] = anillos[j], a = (i / n) * 2 * PI, q = t < 1 ? 1 : 1 + (ruido(cos(a) * 2.6 + s * 5, sin(a) * 2.6 + d * 1.1 + 9) - 0.5) * (t > 1 ? aspera : aspera * 0.4) * (k > 0.1 ? 1 : 0), b = borde(a) * k * q; return [x + cos(a) * rx * b, y + d + (t > 1 && j < anillos.length - 1 ? (ruido(a * 2 + s, d * 3) - 0.5) * 0.26 : 0) * (i % n === 0 ? 0 : 1), z + sin(a) * rz * b]; };
-  const cara = (A, B, C, tono) => { pos.push(...A, ...B, ...C); for (let i = 0; i < 3; i++) K.toArray(col, col.length); void tono; };
+  // (902) La grama cambia de tono poco a poco, en cada esquina. Pintada por triángulos se veía a cuadros, y las flores eran un parche rosado y otro amarillo.
+  const cara = (A, B, C, t) => { pos.push(...A, ...B, ...C); for (const [a, , b] of [A, B, C]) { if (!t) K.set(GRAMA[0]).lerp(CB.set(GRAMA[1]), paso(0.2, 0.8, ruido(a * 0.9 + s, b * 0.9))); K.toArray(col, col.length); } };
   for (let j = 1; j < anillos.length; j++) for (let i = 0; i < n; i++) {
-    const A = P(j - 1, i), B = P(j - 1, (i + 1) % n), C = P(j, (i + 1) % n), D = P(j, i), t = anillos[j][2], u = ruido(A[0] * 0.9 + s, A[2] * 0.9 + j), w = ruido(i * 0.7 + s * 3, j * 1.7);
-    if (t === 0) K.set(ruido(D[0] * 0.55 + s * 11, D[2] * 0.8 + 4) > 1 - prados * 0.62 ? PRADOS[floor(u * 2.99)] : GRAMA[floor(u * 3.99)]); else if (t === 1) K.set(GRAMAO); else K.set(ROCAT[(floor((anillos[j][0] / fin) * 4.4 + w * 1.3)) % 5]);
-    K.multiplyScalar(0.95 + w * 0.1); if (j > 1) cara(A, B, C); if (anillos[j][1] > 0.02 || j < 2) cara(A, C, D);
+    const A = P(j - 1, i), B = P(j - 1, (i + 1) % n), C = P(j, (i + 1) % n), D = P(j, i), t = anillos[j][2], w = ruido(i * 0.7 + s * 3, j * 1.7);
+    if (t === 1) K.set(GRAMAO); else K.set(ROCAT[(floor((anillos[j][0] / fin) * 4.4 + w * 1.3)) % 5]);
+    K.multiplyScalar(0.95 + w * 0.1); if (j > 1) cara(A, B, C, t); if (anillos[j][1] > 0.02 || j < 2) cara(A, C, D, t);
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); m.pon(g, new Float32Array(col));
   return { alto: (X, Z) => { const a = Math.atan2((Z - z) / rz, (X - x) / rx); return y + alto(hypot((X - x) / rx, (Z - z) / rz) / borde(a)); }, filo: (X, e = 1) => { const u = max(-1, min(1, (X - x) / rx)), w = (1 - abs(u) ** cuadra) ** (1 / cuadra); return z + rz * w * onda(Math.atan2(w, u)) * e; } };
 }
+/** Las flores de un pedazo de isla: [x, z, tono]. */
+const flores = (m, t, az, L) => { for (const [x, z, k] of L) P.flor(m, x, t.alto(x, z) - 0.03, z, 1.5, az, PRADOS[k]); };
 let PRISMA = null; const TONOSC = ['#6fdcf0', '#45b4e6', '#8f9cf0', '#b08cf0', '#5fcbea', '#b9f0fb'];
 /** Un racimo de cristales que cuelga (o nace, con `arriba`): da su propia luz, como los de las islas grandes. */
 export function cristales(v, x, y, z, s, semi, n = 4, arriba = false) {
@@ -137,6 +140,7 @@ const garzas = {
       }));
       for (const [a, l, d] of [[-2.2, 1.3, 0.2], [-1.2, 1.7, 0.1], [2.5, 1.2, 0.1], [3.3, 0.9, -0.3]]) { const z = t.filo(X + a, 1.02); h.tubo([[X + a, Y + 0.02, z - 0.1], [X + a + 0.08, Y - 0.35, z + 0.1], [X + a + d * 0.4, Y - l, z - 0.1]], (k) => 0.055 - 0.035 * k, '#6fae62', { n: 5, tramos: 7 }); }
       for (const [a, b, s] of [[-2.3, 0.9, 0.62], [2.4, 0.9, 0.7], [-0.4, 1.7, 0.5]]) P.helecho(h, X + a, t.alto(X + a, Z + b), Z + b, s, az);
+      flores(m, t, az, [[-2.9, 0.2, 0], [-1.6, 1.5, 1], [-1.2, 1.2, 2], [1.2, 1.6, 0], [1.7, 1.2, 2], [3, 0.1, 1], [-2.2, -0.7, 2]].map(([a, b, k]) => [X + a, Z + b, k]));
       // El herraje donde se agarran los cabos.
       for (const [a, b] of [[3.0, 0.9], [-3.1, 0.6]]) m.pon(new T.TorusGeometry(0.2, 0.055, 6, 16), VLATON, { x: X + a, y: Y - 0.05, z: Z + b, ry: 0.5 * Math.sign(a) });
     }, (G, t) => { G.position.y = 0.075 * sin(t * 0.55); G.rotation.set(0, 0, 0.006 * sin(t * 0.41 + 1)); });
@@ -165,12 +169,13 @@ const vado = {
   haz(c) {
     const { m, h, v, az } = c, Y = 4.15, Z = -5.3;
     // El islote de donde baja el agua: nace en una pocita, corre por su canalito y cae al vado.
-    const t = terron(m, { x: 0, y: Y, z: Z, rx: 3.9, rz: 2.35, sube: 0.36, s: 5.2, vaiven: 0.7, prados: 0.6, perfil: [[-0.6, 0.97], [-1.15, 0.76], [-1.8, 0.5], [-2.5, 0.24], [-3.0, 0.04]] }), F = t.filo(0, 1.05);
+    const t = terron(m, { x: 0, y: Y, z: Z, rx: 3.9, rz: 2.35, sube: 0.36, s: 5.2, vaiven: 0.7, perfil: [[-0.6, 0.97], [-1.15, 0.76], [-1.8, 0.5], [-2.5, 0.24], [-3.0, 0.04]] }), F = t.filo(0, 1.05);
     cristales(v, -1.25, Y - 1.75, Z + 0.9, 1.15, 4, 4); cristales(v, 1.45, Y - 1.7, Z + 0.9, 1.05, 6, 4); cristales(v, -2.7, Y - 0.85, Z + 0.95, 0.85, 7, 3); cristales(v, 2.8, Y - 0.85, Z + 0.95, 0.9, 9, 3);
     caida(c, [[0, Y + 0.42, Z - 0.9], [0, Y + 0.38, Z + 0.4], [0.02, Y + 0.14, F - 0.12], [0.04, Y - 0.35, F + 0.2], [0.02, Y - 2.2, F + 0.34], [0, -0.32, F + 0.42]], (k) => 1.35 + k * 0.7, 26); espuma(m, 0, -0.28, F + 0.6, 1.5, 0.6, 30);
     for (const s of [-1, 1]) for (const [k, a] of [[-0.6, 0.3], [0.15, 0.26], [0.95, 0.3], [1.7, 0.27]]) m.pon(roca((k * 3 + 4) | 0), ['#c98a70', '#ecc9a4'], { x: s * (0.92 + az() * 0.1), y: t.alto(s * 0.9, Z + k) + 0.06, z: Z + k, s: a, ry: k * 7 + s });
     copita(m, h, -2.35, t.alto(-2.35, Z - 0.1) - 0.05, Z - 0.1, 1.25, 0); copita(m, h, 2.5, t.alto(2.5, Z - 0.3) - 0.05, Z - 0.3, 1.35, 1); copita(m, h, 1.55, t.alto(1.55, Z + 0.7) - 0.05, Z + 0.7, 0.8, 3); follaje(h, -1.4, t.alto(-1.4, Z + 1.1) + 0.1, Z + 1.1, 0.36, COPAS[2], 1, true);
     for (const [a, l] of [[-3.0, 1.1], [-1.9, 1.6], [1.8, 1.4], [2.9, 1.0]]) { const z = t.filo(a, 1.02); h.tubo([[a, Y + 0.02, z - 0.1], [a + 0.08, Y - 0.4, z + 0.08], [a, Y - l, z - 0.08]], (k) => 0.055 - 0.035 * k, '#6fae62', { n: 5, tramos: 7 }); }
+    flores(m, t, az, [[-3.2, 0.3, 2], [-2.8, 1.1, 1], [-1.9, 1.5, 0], [2, 1.4, 2], [3, 0.6, 0], [3.3, -0.3, 1]].map(([a, b, k]) => [a, Z + b, k]));
     // Sujeto por dos cabos a los norays de la orilla.
     for (const [s, x, z] of [[-1, -4.9, 1.0], [1, 5.0, 0.8]]) { const y = c.y(x, z), a = [s * 3.2, Y - 0.12, t.filo(s * 3.2, 0.98)]; noray(m, x, y, z, 1.1); m.pon(new T.TorusGeometry(0.2, 0.055, 6, 16), VLATON, { x: a[0], y: a[1] - 0.1, z: a[2] + 0.12, ry: s * 0.6 }); cabo(m, [a[0], a[1] - 0.25, a[2] + 0.12], [x, y + 0.62, z], 0.16); }
     for (const [x, z, s] of [[-3.2, 1.5, 0.7], [3.1, 3.1, 0.62], [-2.9, 4.6, 0.5], [3.4, -0.6, 0.8], [3.3, 11.6, 0.55], [-1.9, 12.4, 0.6], [4.6, 15.8, 0.7], [-0.9, 17.5, 0.55]]) m.pon(roca((s * 10) | 0), ['#b06f63', '#e8c09c'], { x, y: c.y(x, z) + 0.1, z, s, ry: s * 9 });
@@ -228,7 +233,7 @@ const escalinata = {
     const { m, h, v, az, H } = c, y = H + 0.66, Z = -3.2, N = 6, A = 1.18, D0 = 11.6, IN = 1.36;
     const top = y + N * A, zp = Z + D0 / 2 + 1.7, zt = Z + (D0 - (N - 1) * IN * 1.45) / 2 - 0.1, ne = 26, zE = (f) => mezcla(zp, zt, f);
     // La pirámide de siempre, en cinco cuerpos de la roca de las islas, cada uno con su grama; el filo queda siempre detrás de las gradas.
-    const T5 = [[9.9, 5.9], [8.4, 5.0], [6.9, 4.1], [5.4, 3.2], [3.9, 2.3]].map(([rx, rz], i) => { const f = (i + 1) / 5; return terron(m, { x: 0, y: mezcla(y, top, f) - 0.04, z: zE(f) - rz - 0.4, rx, rz, sube: 0.06, s: 3.1 + i * 2.3, n: 40, vaiven: 0.22, cuadra: 5, aspera: 0.07, prados: i < 4 ? 0.62 : 0.2, perfil: [[-0.5, 1.0], [-0.95, 1.035], [-1.5, 1.06]] }); });
+    const T5 = [[9.9, 5.9], [8.4, 5.0], [6.9, 4.1], [5.4, 3.2], [3.9, 2.3]].map(([rx, rz], i) => { const f = (i + 1) / 5; return terron(m, { x: 0, y: mezcla(y, top, f) - 0.04, z: zE(f) - rz - 0.4, rx, rz, sube: 0.06, s: 3.1 + i * 2.3, n: 40, vaiven: 0.22, cuadra: 5, aspera: 0.07, perfil: [[-0.5, 1.0], [-0.95, 1.035], [-1.5, 1.06]] }); });
     const suelo = (i) => mezcla(y, top, (i + 1) / 5) + 0.02;
     // Los tableros con su greca, en los cuerpos de siempre.
     for (const i of [1, 3]) for (const s of [-1, 1]) { const x = s * 3.0, z = T5[i].filo(x, 1.035) + 0.1, Y = suelo(i) - 0.74; m.bloque(1.2, 0.58, 0.1, VTURQO, { x, y: Y, z, rx: -0.12, r: 0.04 }); m.tubo([[-0.44, -0.17], [-0.44, 0.17], [-0.08, 0.17], [-0.08, -0.04], [0.16, -0.04], [0.16, 0.17], [0.45, 0.17], [0.45, -0.17]].map(([a, b]) => [x + a, Y + b, z + 0.07 - b * 0.12]), 0.04, VLONA, { n: 5, tramos: 42 }); }

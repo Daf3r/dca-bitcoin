@@ -182,15 +182,16 @@ export function casco(
       [0.92, 0.66, 0.33, 0, -0.1].map((y) => [proa * (L + 0.06 + (1 - y) * H * lanza), y * puntal(1, H) - arrufo * H * (1 - y), 0]),
     );
   m.tubo(K, 0.13, ROBLE, { n: 5, tramos: 26 });
+  // (902) El timón queda por debajo de la borda: más alto, le salía por encima del toldo a la casa de al lado.
   if (timon)
     m.placa(
       new T.Shape(
         [
           [0, -0.1],
           [0.62, -0.16],
-          [0.56, H * 0.5],
-          [0.2, H * 0.92],
-          [0, H * 0.92],
+          [0.56, H * 0.42],
+          [0.2, H * 0.66],
+          [0, H * 0.66],
         ].map(([a, b]) => new T.Vector2(a, b)),
       ),
       0.1,

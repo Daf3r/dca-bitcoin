@@ -14,9 +14,15 @@ La revisión que quedaba pendiente del [900](900-islas-del-cielo.md): lugar por 
 | Tres faroles de la subida quedaban detrás de un pasamanos o de un poste | Van del otro lado del camino: `islas/postes.js: DEL_OTRO` |
 | Una cabina del teleférico pasaba a 24 cm de la loma | El cable cuelga menos: `islas/teleferico.js: carro` |
 | Entre las tablas y la popa de los techos con forma de casco se veía el valle por una rendija | La popa sigue la misma curva: `islas/casas.js: popa` |
+| Una piedra del cerro le quedaba al pescador de sombrero, en la portada y en la tele | No se siembra: `fuente/vegetacion.js: DE_PASO` |
+| Junto al arroyo se veía un triángulo café con los bordes rectos | La roca de las lomas bajas asoma rota y poco: `islas/tierra.js` |
+| Al toldo rojo de la plaza le salía una punta amarilla por arriba: era el timón del techo de al lado | El timón queda por debajo de la borda: `islas/casas.js: casco` |
+| En la garza y en la cascada de la orilla, la grama se veía a cuadros, con un triángulo rosado y otro amarillo | Los tonos se corren poco a poco y las flores son flores: `islas/orilla-lago.js: terron` |
+| En el teléfono, el letrero de «Tú» se quedaba sin sitio cerca de la cumbre: contaba como caras los 21 puestos del barco, casi todos vacíos | Cuenta solo a quien está de verdad: `islas/ladera.js: caras` |
 
 ## Qué se miró
 - **Las 105 escenas de la plaza**, de día, a media llegada y ya puestas (`hojas.mjs`): nadie encima de nadie.
 - **Cómo se mueven**, cuadro por cuadro (`movimiento.mjs --fino`), en las islas y en el valle: los vecinos dan lo mismo en los dos, y los tres momentos del puerto salen sin un aviso.
+- **Dieciocho lugares del mapa, de día, de noche y con lluvia** (`MUNDO=islas node rincones.mjs`): con la lluvia crece la cascada, escurre el casco y la tripulación se mete bajo techo.
 - **La subida entera** (`MUNDO=islas node tests/la_subida.mjs`): los 70 faroles y la cara de «Tú» se ven desde el monitor y desde el teléfono; ni el globo ni las cabinas rozan nada.
 - **Por dentro** (`tests/islas_del_cielo.mjs`): las manos y los útiles de la tripulación, sus tres visitas, la orilla que llega de una vez y la cámara de cada rincón.

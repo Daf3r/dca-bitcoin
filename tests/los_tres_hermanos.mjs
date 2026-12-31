@@ -14,7 +14,7 @@ const hora = (/** @type {number} */ x) => new Date(x * 1000).toISOString().slice
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 /** Anda los viajes de esos días y cuenta lo que se vio. */
-const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} */ dias) => p.evaluate(async (DIAS) => {
+const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} */ dias) => p.evaluate(async ([DIAS, ARRIBA]) => {
   const w = /** @type {any} */ (window), pide = (/** @type {string} */ n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${n}`)) ?? '';
   const { otroDia } = await import(pide('dia-3d.js')), V = await import(w.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), TRES = ['guia', 'camisita', 'chiquitin'], sale = [];
   for (const cual of DIAS) {
@@ -52,7 +52,7 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
           r.dos.cuadros++;
           for (const [n, c, alto] of gente) if (n !== q && Math.abs(c[1] - x.p[1]) < 2) { const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) / (0.3 * (alto + x.alto)), k = `${q} con ${n}`; if (h < (x.p[2] > 60 ? 1 : 0.5) && !(r.dos.roces[k]?.[0] < h)) r.dos.roces[k] = [h, seg]; }
           const y = dosAntes?.[q], d = y && Math.hypot(...x.p.map((/** @type {number} */ n, /** @type {number} */ i) => n - y.p[i])) / 0.1;
-          if (d) { const k = x.p[1] > 30 ? 'brinca' : 'anda'; if (!(r.dos.rapido[k]?.[0] > d)) r.dos.rapido[k] = [d, seg, q]; }
+          if (d) { const k = x.p[1] > ARRIBA ? 'brinca' : 'anda'; if (!(r.dos.rapido[k]?.[0] > d)) r.dos.rapido[k] = [d, seg, q]; }
         }
         // Se va o llega adentro: en lo oscuro de una puerta, detrás de las casas o, arriba, por la trampilla.
         for (const q of dosAntes ? ['peluche', 'peque'] : []) if (Boolean(con[q]) !== Boolean(dosAntes[q])) { const [x, , z] = (con[q] ?? dosAntes[q]).p; if (z > 72 && Math.hypot(x + 33.6, z - 87) > 0.8) r.dos.magia.push([q, seg, x, z]); }
@@ -64,7 +64,7 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
     sale.push(r);
   }
   return sale;
-}, dias);
+}, /** @type {const} */ ([dias, process.env.MUNDO === 'islas' ? 24 : 30])); // (904) desde qué altura es la cumbre: la isla de los tres queda a 30.1
 /**
  * Una compra mientras lo saludan: «Tú» sube de una altitud a otra. Devuelve lo más cerca que pasa cada quien de cada quien (1 es tocarse), lo más que se mueve uno de los tres en un cuadro y cuánto le falta a «Tú», al llegar, para
  * quedar mirando a donde se mira en ese sitio. Con [0, 0], de donde no caben a su lado, y lo saludan desde su nieve, a donde sí. El tercer número es a qué hora: mientras vienen a saludarlo, a punto de irse o ya de vuelta (693).
@@ -114,7 +114,7 @@ try {
     await p.goto(s.url + ruta);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
     // Los diez del mapa bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
-    if (/^(reino|tortuga|islas)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
+    if (/^(reino|tortuga)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
     return { p, cerrar };
   };
   const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);
@@ -143,7 +143,7 @@ try {
     islas: [[0.28, 0.36, T(7.5, -20)], [0.5, 0.9, T(7.5, -12)], [0.4, 0.6, T(8, 751)], [0.6, 0.78, T(8, 4)]],
     remiendo: [[0.2, 0.7, T(7.5, -44)], [0.24, 0.54, T(7.5, -15)], [0.57, 0.99, T(7.5, -5)], [0.66, 0.7, T(8, 675)], [0.4, 0.62, T(8, 778)]],
   })[process.env.MUNDO ?? ''];
-  const COMPRAS = /** @type {[number, number, number?][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93], [0, 0], ...MALA]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
+  const COMPRAS = /** @type {[number, number, number?][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93], .../** @type {[number, number][]} */ (process.env.MUNDO === 'islas' ? [] : [[0, 0]]) /* (904) en las islas lo saludan siempre desde la suya */, ...MALA]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
   for (const { de, hasta, h, solo, cerca, salto, chueco } of ellos) {
     if (solo) { cumple(hasta < 0.9 && salto < 1.2, `si «Tú» pasa de donde no caben a donde sí (${de.toFixed(3)} a ${hasta.toFixed(3)}), no aparecen de golpe a su lado: lo más que se mueve uno en un cuadro, ${salto.toFixed(2)} m`); continue; }
     cumple(salto < 4, `${h === 7.7 ? '' : `a las ${hora(h * 3600).slice(0, 8)}, `}al subir de ${de} a ${hasta} ninguno salta de un sitio a otro: ${salto.toFixed(2)} m en un cuadro`);

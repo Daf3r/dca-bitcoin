@@ -5,7 +5,6 @@ import { astillero } from './astillero.js';
 import { U } from './materiales.js';
 import { campamentos } from './campamentos.js';
 import { logros, reunir } from './alcanzados.js';
-import { PUESTOS } from './puestos.js';
 import { islotes } from './islotes.js';
 import { escalas, marcarRumbo } from './escalas.js';
 import { farolas } from './farolas.js';
@@ -15,7 +14,8 @@ import { aguasAltas, pecesDeLuna } from './laguna-alta.js';
 
 export { rio } from './rio-vivo.js';
 export const caminoEncendido = aguasAltas;
-export const caras = () => PUESTOS.filter(p=>p.rincon!=='bodega').map(p=>[p.x,p.y+.74*p.talla,p.z]);
+// (902) La tripulación va y viene, y sus caras las da quien la mueve (guardia-islas.js). Aquí iban los 21 puestos, casi todos vacíos, y el letrero de «Tú» se quedaba sin sitio.
+export const caras = () => [];
 
 // Una instancia por escena, incluso con la tele y las herramientas de fotos abiertas a la vez.
 const montajes=new WeakMap();

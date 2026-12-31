@@ -22,6 +22,7 @@ La lista es [`valle3d/tomas-islas.json`](../../valle3d/tomas-islas.json), una to
 - **El árbol en flor** es el de la isla del campamento, y los osos van debajo, corridos para que ningún farol les quede en la cara.
 - **La cima del mapa de metas** mira un poco más a la izquierda: por la orilla asomaba una tira de globo.
 - **La foto alta de la tarde** es de otro segundo: a los 33.1 pasaba el globo por delante de los hermanos.
+- **El paseo de la noche** (`foto-paseo-3` y `-4`): el búho se posa en el techo de la caseta de aquí. Con las medidas del valle quedaba en el aire.
 
 ## Las láminas que se mueven
 Lo que ondea en cada lámina cae en otro lugar, y eso va en [`valle3d/vivas-islas.json`](../../valle3d/vivas-islas.json). La cascada de la cumbre no sale en esa lámina, así que ahí no se mueve nada.
