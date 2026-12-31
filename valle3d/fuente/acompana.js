@@ -369,8 +369,9 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       p.y = Y(p);
       if (antesDe) p.y += min(TECHO, ENCIMA * max(0, salto - LEJOS)) * sin(PI * tope((t - conEl) / pasa)) ** 2;
       // Lo bajo que se le viene encima se pasa por arriba, y se empieza a subir antes de llegar.
-      if (!abre0) {
-        const falta = tapa.encimaDe(p.x, p.y, p.z);
+      // (940) Con el gato también, con el aire justo: la cámara va baja, y en el reino pasaba a 70 cm de la ventana de piedra que prueban en la plaza.
+      {
+        const falta = tapa.encimaDe(p.x, p.y, p.z, abre0 ? 1.3 : 1.9);
         for (let i = 0; i < n && dt; i++) { subeV += (3.4 * 3.4 * (falta - sube1) - 2 * 3.4 * subeV) * h; sube1 += subeV * h; }
         p.y += sube1;
       }
