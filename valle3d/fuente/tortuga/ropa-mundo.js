@@ -97,7 +97,7 @@ export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, cor
     },
     /** Globero: el mismo chaleco rojo y un gorro de gajos, como una pelota de playa; camisa de manga corta, bermuda de poza, sandalias y cinco globos de pez. */
     globero(m) {
-      deTela(m, { orejas: 'ala', bigote: true, brazos: [{ manga: CAL, puno: POZA, largo: 0.5 }, { manga: CAL, puno: POZA, largo: 0.5, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1] }] }, () => {
+      deTela(m, { orejas: 'ala', bigote: true, brazos: [{ manga: CAL, puno: POZA, largo: 0.5 }, { manga: CAL, puno: POZA, largo: 0.5, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1], palmas: true }] }, () => {
         sandalias(m, '#e0503a'); bermuda(m, POZA, CAL); prenda(m, CAL, 15);
         saco(m, '#e0503a', { abre: 0.24, y0: 15.4, escote: 33, filo: '#b93a28' });
         for (const y of [22, 29, 36]) boton(m, 0, y, 1.5, MIEL, 0.3);
@@ -154,7 +154,7 @@ export function vistenMundo({ base, prenda, falda, sombrero, lentes, bigote, cor
     /** Osezno: camiseta de agua a rayas, bermuda de poza con su cordón, descalzo, anteojitos de nadar en la frente y el rehilete hecho de conchas. */
     osezno(m) {
       const R = { rayas: [CAL, '#e0503a'], vueltas: 3, manga: CAL, largo: 0.62 };
-      deTela(m, { boca: 'diente', copete: true, cejas: '#d2ab8c', brazos: [R, { ...R, codo: [28, 35, 7], agarra: { p: [31, 43, 19], eje: [0, 1, 0] } }] }, () => {
+      deTela(m, { boca: 'diente', copete: true, cejas: '#d2ab8c', brazos: [R, { ...R, codo: [28, 35, 7], agarra: { p: [31, 43, 19], eje: [0, 1, 0] }, palmas: true }] }, () => {
         prenda(m, CAL, 20); rayada(m, [CAL, '#e0503a'], 4); bermuda(m, POZA, MIEL);
         m.torno([[anchoTorso(20) + 1.6, 19.4], [anchoTorso(21) + 2.9, 20.2], [anchoTorso(24) + 2.8, 24], [anchoTorso(24.6) + 1.4, 24.8]], POZA2, { sz: SZ, n: 28 });
         m.sin(() => { for (const l of [-1, 1]) m.tubo([[0, 22.4, 23.6], [2.8 * l, 19.6, 22.3], [3.4 * l, 15.4, 21.6]], 0.7, CAL, { n: 5, tramos: 6 }); });

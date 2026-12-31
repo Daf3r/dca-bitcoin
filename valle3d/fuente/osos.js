@@ -145,7 +145,7 @@ const v3 = (a) => new T.Vector3(...a);
  * Una patita: palma, tres dedos y el pulgar, con sus almohadillas. `F` es la muñeca, `Y` hacia dónde van los dedos y `Z` hacia dónde
  * mira la palma; `cierra` va de 0 (abierta) a 1 (el puño alrededor de lo que agarra).
  */
-function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05) {
+function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05, palmas = cierra < 0.6) {
   const antes = m.m, base = new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z).setPosition(F), k = -l;
   m.m = antes.clone().multiply(base);
   m.hueso = l < 0 ? MANO_I : MANO_D;
@@ -161,9 +161,11 @@ function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05) {
   for (const x of [-4.3, 0, 4.3]) dedo([x, 6.4 - Math.abs(x) * 0.28, 0.2], x * abanico * (1 - cierra), 0.12 + cierra * 1.15, 0.25 + cierra * 2.25, 3.1 + cierra * 1.3, 2.2 + cierra * 0.7, 2.75);
   m.tubo([[k * 4.6, 0.8, 1], [k * (8.2 - cierra * 1.6), 3 + cierra * 1.6, 2.2 + cierra * 2.2], [k * (9.6 - cierra * 5.6), 5.6 + cierra * 0.6, 3 + cierra * 4]].map((q) => q.map((v) => v * gr)), 2.6 * gr, PIEL_M, { n: 9, tramos: 5 });
   m.palma?.(gr, cierra);
-  if (cierra < 0.6 && !m.guante) m.sin(() => {
-    m.esfera(1, ALMOHADA, { y: 2.2 * gr, z: 4.35 * gr, sx: 4 * gr, sy: 3 * gr, sz: 1.3 * gr, n: 14 });
-    for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1) * gr, z: (c[2] + Math.cos(a) * 2.1) * gr, sx: 1.7 * gr, sy: 1.8 * gr, sz: 0.95 * gr, rx: a, n: 10 });
+  // (817) Con el puño cerrado, las almohadillas se guardan: así esa patita puede abrirse después.
+  const w = Math.max(0.02, 1 - paso(0.6, 0.85, cierra)), q = gr * w;
+  if (palmas && !m.guante) m.sin(() => {
+    m.esfera(1, ALMOHADA, { y: 2.2 * gr, z: 4.35 * q, sx: 4 * q, sy: 3 * q, sz: 1.3 * q, n: 14 });
+    for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1 * w) * gr, z: (c[2] + Math.cos(a) * 2.1 * w) * gr, sx: 1.7 * q, sy: 1.8 * q, sz: 0.95 * q, rx: a, n: 10 });
   });
   m.m = antes;
 }
@@ -171,15 +173,17 @@ const mueveDedos = (q, k) => {
   q.k = k;
   q.en.forEach((v, j) => { for (let x = 0; x < q.de[j].length; x++) v.array[q.i + x] = q.de[j][x] + (q.a[j][x] - q.de[j][x]) * k; v.clearUpdateRanges(); v.addUpdateRange(q.i, q.de[j].length); v.needsUpdate = true; });
 };
-/** (681) La patita izquierda con los dedos estirados y separados, para quien saluda de cerca: en qué puntos de la malla empieza, cómo están y a dónde van. Nulo si no casan. */
-function deParEnPar(g, { brazos: [{ f, giro }] }) {
-  const eje = (x, y, z) => new T.Vector3(x, y, z).applyQuaternion(giro), { position: p, normal: n, skinIndex: h } = g.attributes;
-  const hecha = (cierra, abanico) => { const m = new Modelo(); m.detalle = g.userData.detalle; mano(m, -1, f, eje(0, 1, 0), eje(0, 0, 1), cierra, 1, abanico); const a = m.geometria().attributes; return [a.position.array, a.normal.array]; };
-  const de = hecha(0.42), a = hecha(-0.06, 0.12);
-  let i = 0;
-  while (i < p.count && h.getX(i) !== MANO_I) i++;
-  return de[0].length === a[0].length && [0, de[0].length - 3].every((k) => Math.abs(p.array[i * 3 + k] - de[0][k]) < 0.01) ? { g, i: i * 3, de, a, en: [p, n], k: 0 } : null;
+/** (817) Una patita (`i`: 0 izquierda, 1 derecha) con los dedos como se pidan: en qué puntos de la malla empieza y cómo van con cada cierre. Nulo si no casan. */
+function dedosDe(g, { brazos }, i) {
+  const { f, giro, cierra = 0.42, gr = 1, palmas = true } = brazos[i], eje = (x, y, z) => new T.Vector3(x, y, z).applyQuaternion(giro), { position: p, normal: n, skinIndex: h } = g.attributes;
+  const hecha = (c, abanico) => { const m = new Modelo(); m.detalle = g.userData.detalle; mano(m, i ? 1 : -1, f, eje(0, 1, 0), eje(0, 0, 1), c, gr, abanico, palmas); const a = m.geometria().attributes; return [a.position.array, a.normal.array]; };
+  const de = hecha(cierra);
+  let j = 0;
+  while (j < p.count && h.getX(j) !== (i ? MANO_D : MANO_I)) j++;
+  return [0, de[0].length - 3].every((k) => Math.abs(p.array[j * 3 + k] - de[0][k]) < 0.01) ? { g, i: j * 3, de, hecha, suyo: cierra, en: [p, n], k: 0 } : null;
 }
+/** (681) La patita izquierda con los dedos estirados y separados, para quien saluda de cerca. */
+const deParEnPar = (g, art) => { const q = dedosDe(g, art, 0); return q && { ...q, a: q.hecha(-0.06, 0.12) }; };
 /**
  * Un brazo: pelo, manga hasta donde llegue, puño y patita. La postura de reposo sale de `codo` y de una de estas dos: `mano` (la muñeca,
  * con `dedos` y `palma` si hacen falta) o `agarra: { p, eje }`, el punto y la dirección del palo que rodea con el puño.
@@ -243,10 +247,10 @@ function brazo(m, l, o = {}) {
     }
   }
   m.guante = o.guante; m.palma = o.enPalma; m.hierro = o.hierro;
-  mano(m, l, F, Y, Z, cierra, gr);
+  mano(m, l, F, Y, Z, cierra, gr, undefined, o.palmas);
   m.guante = m.palma = null;
   const giro = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z));
-  (m.brazos ??= [])[l < 0 ? 0 : 1] = { h, c, f: F, giro, fija: o.fija, elastico: o.elastico };
+  (m.brazos ??= [])[l < 0 ? 0 : 1] = { h, c, f: F, giro, fija: o.fija, elastico: o.elastico, cierra, gr, palmas: !o.guante && (o.palmas ?? cierra < 0.6) };
   if (o.elastico) m.demas = true;
 }
 const DEDOS = [[-5.4, 3.4], [0, 5.6], [5.4, 3.4]];
@@ -629,7 +633,7 @@ const VESTIR = {
     sombrero(m, { ala: '#e3b355', copa: '#edc56e', cinta: '#3f8a63', de: 'paja', r1: 43, alto: 19, alza: (a, v) => -v * v * 2.2 + Math.sin(a * 3) * 0.8 * v });
   },
   globero(m) {
-    base(m, { orejas: 'ala', bigote: true, pantalon: '#1c7280', bota: '#7a3b26', brazos: [{ manga: '#fff6e6', puno: ROJO }, { manga: '#fff6e6', puno: ROJO, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1] }] }, () => {
+    base(m, { orejas: 'ala', bigote: true, pantalon: '#1c7280', bota: '#7a3b26', brazos: [{ manga: '#fff6e6', puno: ROJO }, { manga: '#fff6e6', puno: ROJO, codo: [28, 38, 5], agarra: { p: [33, 52, 14], eje: [0.15, 1, 0.05] }, dedos: [0.2, 0.5, 1], palmas: true }] }, () => {
       prenda(m, '#fff6e6', 15);
       saco(m, '#e0503a', { abre: 0.24, y0: 15.4, escote: 33, filo: '#b93a28' });
       for (const y of [22, 29, 36]) boton(m, 0, y, 1.3, ORO, 0.3);
@@ -699,7 +703,7 @@ const VESTIR = {
   },
   osezno(m) {
     const R = { rayas: ['#fff6e6', '#e0503a'], vueltas: 3, manga: '#fff6e6', largo: 0.62 };
-    base(m, { boca: 'diente', copete: true, pantalon: '#178489', bota: '#e0503a', suela: '#fff1d8', cejas: '#d2ab8c', brazos: [R, { ...R, codo: [28, 35, 7], agarra: { p: [31, 43, 19], eje: [0, 1, 0] } }] }, () => {
+    base(m, { boca: 'diente', copete: true, pantalon: '#178489', bota: '#e0503a', suela: '#fff1d8', cejas: '#d2ab8c', brazos: [R, { ...R, codo: [28, 35, 7], agarra: { p: [31, 43, 19], eje: [0, 1, 0] }, palmas: true }] }, () => {
       rayada(m, ['#fff6e6', '#e0503a'], 4);
       peto(m, '#178489');
       m.sin(() => tela(m, reparte(-6, 6, 6), () => 36, (x) => 29.5 + 0.03 * x * x, enTorso(), 1.5, '#12696e'));
@@ -1253,8 +1257,25 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     if (palma?.g !== cuerpo.geometry) { if (palma?.k) mueveDedos(palma, 0); palma = k ? deParEnPar(cuerpo.geometry, art) : null; }
     if (palma && palma.k !== k) mueveDedos(palma, k);
   };
+  /** (817) Cuánto cierra cada patita: `pide` = [izquierda, derecha], de 0 (la palma estirada) a 1 (el puño en un palo); sin nada, como va siempre. Cambia poco a poco y solo mueve los puntos de esa mano. */
+  const puestos = [null, null], dedos = (pide, t) => puestos.forEach((q, i) => {
+    const pon = (v) => { const k = Math.round(v * 24) / 24; if (q.va !== k) { mueveDedos({ ...q, a: k === q.suyo ? q.de : (q.hechas[k] ??= q.hecha(k)) }, 1); q.va = k; } };
+    if (q && q.g !== cuerpo.geometry) { pon(q.suyo); q = puestos[i] = null; }
+    if (!q) {
+      if (pide?.[i] === undefined) return;
+      q = puestos[i] = dedosDe(cuerpo.geometry, art, i);
+      if (!q) return;
+      Object.assign(q, { hechas: {}, c: q.suyo, t: -99, va: q.suyo });
+    }
+    const meta = pide?.[i] ?? q.suyo, dt = t - q.t;
+    q.c = dt >= 0 && dt < 0.2 ? q.c + Math.max(-6 * dt, Math.min(6 * dt, meta - q.c)) : meta;
+    q.t = t;
+    if (!i && palma?.k) { q.va = NaN; return; } // saluda con la palma abierta: esa manda
+    if (pide?.[i] === undefined && q.c === q.suyo) { q.va = NaN; mueveDedos({ ...q, a: q.de }, 1); puestos[i] = null; return; }
+    pon(q.c);
+  });
   const cambia = (otro) => { [cuerpo.geometry, linea.geometry] = molde(otro); b[FALDA].userData.tela = cuerpo.geometry.userData.vuelo; };
-  const s = { obj, anima, viste, guarda, suelta, da, cambia, abre, quien, alto, suelto: b[SUELTO], huesos: b };
+  const s = { obj, anima, viste, guarda, suelta, da, cambia, abre, dedos, quien, alto, suelto: b[SUELTO], huesos: b };
   HECHOS.push(new WeakRef(s));
   return s;
 }

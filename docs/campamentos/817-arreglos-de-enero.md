@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Cuatro defectos vistos en `main` y corregidos en los cuatro mapas.
+Cinco defectos vistos en `main` y corregidos en los cuatro mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -16,6 +16,25 @@ Las colas flotaban aparte y los dos cuerpos se cruzaban arriba. Ahora cada cola 
 ## 4. El circo
 - **El letrero crece con la carpa.** Aparecía de golpe cuando la carpa ya estaba arriba. Ahora sale a media subida y crece poco a poco, sin aplastarse con la tela (`circo.js`; el sitio lo dice `ROTULO`).
 - **El osezno pisa la pelota.** Tenía los zapatos planos sobre una bola, con aire por fuera. Ahora cada pie se inclina con ella.
+
+## 5. Las manos del circo
+El dueño las vio raras, y lo estaban: la misma patita servía para todo. Quien jalaba la cuerda la tenía con la mano abierta, el malabarista recibía las pelotas con el puño y los aplausos se quedaban a medio camino. Ahora cada una hace lo suyo:
+
+| Quién | Antes | Ahora |
+|---|---|---|
+| El cartero y el globero, con la cuerda | Una mano abierta y la cuerda por fuera | Los dos puños alrededor; la cuerda pasa por ellos, cede y se tensa con cada jalón |
+| La panadera, con el mazo | Lo sostenía por la cabeza y golpeaba en el aire | Lo agarra por el mango, con la otra mano en la cintura, y pega en la estaca |
+| El malabarista | Dos puños, con las pelotas encima de los nudillos | Las palmas abiertas: cada pelota cae en una, la mano cede y la vuelve a lanzar. Empieza y termina con las tres en las manos |
+| Su saludo | Una mano le tapaba la boca y las pelotas flotaban | Dos pelotas en un brazo y la otra en la mano que ofrece |
+| El osezno, en la pelota | Una mano abierta y un puño | Las dos abiertas, para guardar el equilibrio |
+| Los que aplauden | Las palmas no llegaban a tocarse, y se cruzaban | Se tocan y se separan parejo |
+
+- **Las patitas se abren y se cierran.** Un gesto puede llevar `cierra: [izquierda, derecha]`, de 0 (la palma abierta) a 1 (el puño), y los dedos van solos, sin saltar (`osos.js: dedos`). Sin él, cada oso tiene las manos de siempre.
+- **Un puño alrededor de un palo o una cuerda** sale de `gestos.js: empuna(punto, eje, …)`.
+- **Lo que está en la mano pregunta dónde está la mano** (`circo.js: enSuMano`): las pelotas, el mazo y la cuerda se ponen después de mover al oso, no en un punto calculado aparte.
+- El osezno inclina los pies con el mismo reloj que la pelota; antes iba con otro, y a ratos no casaban.
+
+Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y en las otras dos lo que queda señalado es la velocidad de una pelota lanzada, como antes. Pesa 2.5 KB más en cada mapa, comprimido; lo que un mapa trae de más que el valle no cambia (`la_malla`).
 
 ## Una prueba que dependía del minuto
 

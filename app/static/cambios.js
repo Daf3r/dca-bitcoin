@@ -15,7 +15,7 @@ export const CAMBIOS = [
     id: '2026-12-wz-y-llegan-los-reyes',
     items: [
       'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
-      'El letrero del circo sube con la carpa, y el osezno pisa bien su pelota.',
+      'En el circo las manos ya agarran bien: la cuerda, el mazo y las pelotas.',
       'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
       'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
     ],
