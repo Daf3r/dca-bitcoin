@@ -16,8 +16,12 @@ export function pasoLibre(s, { osos, otros, ahora }) {
   const sitio = () => [s.obj.position.x, s.obj.position.z];
   /** Los que están en la plaza, menos él; y dónde estará cada uno en ese segundo, con lo que hay que dejarle. */
   const ellos = () => osos.todos.filter((/** @type {any} */ q) => q !== s && q.obj.visible && q.obj.position.y < 3 && q.obj.position.x < -8);
+  /** (819) Los animales que tiene pegados en ese segundo: cuáles son. */
+  const alLado = (/** @type {number} */ u, /** @type {number} */ x, /** @type {number} */ z) => otros(u).flatMap((o, i) => (o.r < 2 && hypot(o.x - x, o.z - z) < 4 ? [i] : []));
   return {
     asoma, sitio,
+    /** (819) Y dónde los tiene, para salir por un lado. */
+    pegados: (/** @type {number} */ u, /** @type {number[]} */ [x, z]) => { const l = otros(u); return alLado(u, x, z).map((i) => [l[i].x, l[i].z, 1.5]); },
     /** Dónde lo tiene su guion en ese segundo. */
     loSuyo: (/** @type {number} */ u) => asoma([s], () => { s.hace(u, s); return sitio(); }),
     estaran: (/** @type {number} */ u) => { const l = ellos(); return asoma(l, () => l.map((/** @type {any} */ q) => { pon(q, u); return [q.obj.position.x, q.obj.position.z, 2.3]; })); },
@@ -26,11 +30,12 @@ export function pasoLibre(s, { osos, otros, ahora }) {
       const l = ellos();
       return asoma(l, () => {
         const hay = l.map((/** @type {any} */ q) => min(2.15, ...[0, camino.dura].map((w) => { pon(q, u0 + w); const [x, z] = camino.donde(w); return hypot(q.obj.position.x - x, q.obj.position.z - z) - 0.12; })));
+        const [x0, z0] = camino.donde(0), suyos = alLado(u0, x0, z0); // (819) y el perro que lo viene siguiendo se va con él
         for (let w = 0.8; w < camino.dura - 0.8; w += 0.35) {
           const [x, z] = camino.donde(w);
           if (x > -8 || z > 119) continue;
           if (l.some((/** @type {any} */ q, /** @type {number} */ i) => { pon(q, u0 + w); return hypot(q.obj.position.x - x, q.obj.position.z - z) < hay[i]; })) return false;
-          if (otros(u0 + w).some((o) => hypot(o.x - x, o.z - z) < o.r)) return false;
+          if (otros(u0 + w).some((o, i) => hypot(o.x - x, o.z - z) < o.r && !suyos.includes(i))) return false;
         }
         return true;
       });

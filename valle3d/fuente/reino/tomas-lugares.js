@@ -24,3 +24,5 @@ export const LIBRERIA = [-18.4, 3.9, 93.2];
 export const CABINA = [[1.5, 6.2, 0.3, 0.05, 28, 0.2], [6, 5.2, 0.55, 0.04, 27, 0.2], [12, 5.6, 0.6, 0.05, 27, 0.2], [18, 7, 0.5, 0.08, 28, 0.1], [24, 6.2, 0.2, 0.08, 28, 0.2], [31.5, 14, -0.3, 0.32, 38, 0.1]];
 /** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: a la ventana de afuera. */
 export const ASOMA = [0.5, -0.5, 1.47];
+// (819) El globo da la misma vuelta en todos los mapas.
+export { GLOBO } from '../tomas-lugares.js';

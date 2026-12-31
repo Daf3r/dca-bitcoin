@@ -20,7 +20,7 @@ const PUERTA = [-16.3, 104.9], PRADO = [[-14.7, 106.5], [-14.2, 110], [-14.1, 11
 const MANOS = [11, 12];
 
 /** Un sobre de papel con sus dobleces, la solapa y el lacre. */
-function sobre([w, h]) {
+export function sobre([w, h]) {
   const m = new Modelo(), pico = (a, y0, y1) => new T.Shape().moveTo(-a, y0).lineTo(a, y0).lineTo(0, y1);
   m.bloque(w, h, 0.1, LACRE.borde, { r: 0.05 }).bloque(w - 0.13, h - 0.13, 0.13, '#fff6e2', { r: 0.03 });
   for (const l of [-1, 1]) m.bloque(0.62, 0.035, 0.02, '#dcc6a0', { x: l * w * 0.27, y: -h * 0.2, z: 0.065, rz: l * -0.62, r: 0.01 });

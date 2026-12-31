@@ -5,6 +5,7 @@ import { cabinaDelDia, cartelDePlaza } from './dia-3d.js';
 import { nombreDeFiesta, planoDeTele } from './director-tele.js';
 import { invierno, momentoEn } from './fechas-3d.js';
 import { altitud, escalaMontana } from './lib.js';
+import { globoDelDia } from './globo.js';
 import { hoyDelValle } from './paisaje-3d.js';
 import { parrillaDelDia, turnoA, turnoDeHora } from './tele-parrilla.js';
 import { farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
@@ -225,11 +226,13 @@ function atardece() {
 }
 /** (815) Si esa noche la luna se ve bien en el agua: con más de un tercio encendido; de noche aquí no hay nubes. */
 const hayLuna = (/** @type {string} */ dia, /** @type {number} */ h) => (1 - Math.cos(2 * Math.PI * cielo.faseLunar(new Date(Date.parse(`${dia}T06:00:00Z`) + h * 36e5)))) / 2 > 0.33;
+/** (819) El rato del pan recién hecho, como se llama en cada mapa. Los lunes no se hornea. */
+const HORNADA = ['amanece', 'abrepuertas', 'primercafe', 'nidos'];
 /** La parrilla de hoy, con lo que ya está montado. Se rehace si cambia el día o el libro. */
 let deHoy = { clave: '', lista: [] };
 function parrilla() {
   const dia = cielo.dia(), clave = `${dia} ${R.items?.length} ${R.sats}`;
-  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, mapa: raiz.dataset.mundo ?? '', momento: (h) => momentoEn(cielo, dia, h) ?? '', neblina: (h) => invierno(dia, h).neblina > 0.4, luna: (h) => hayLuna(dia, h), cabina: (h) => Boolean(cabinaDelDia(h, cielo.mueve(dia, h), cielo.tiempo(dia, h).estado)), recuerdos: losRecuerdos(), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
+  if (deHoy.clave !== clave) deHoy = { clave, lista: parrillaDelDia({ dia, mapa: raiz.dataset.mundo ?? '', momento: (h) => momentoEn(cielo, dia, h) ?? '', neblina: (h) => invierno(dia, h).neblina > 0.4, luna: (h) => hayLuna(dia, h), globo: (h) => { const g = globoDelDia(dia); return Boolean(g && h * 3600 > g.sale && h * 3600 < g.vuelve - 200); }, horno: (h) => new Date(`${dia}T12:00:00Z`).getUTCDay() !== 1 && HORNADA.includes(momentoEn(cielo, dia, h) ?? ''), cabina: (h) => Boolean(cabinaDelDia(h, cielo.mueve(dia, h), cielo.tiempo(dia, h).estado)), recuerdos: losRecuerdos(), faroles: farolesDe(R.items ?? [], dia).filter(Boolean).length }, { montados: true }) };
   return deHoy.lista;
 }
 /** El turno de este rato: lo que diga la parrilla, o nada, y entonces el valle sigue con lo suyo. Devuelve si con el 3D no hace falta el cuadro de siempre. @param {{ vuelta: number, faltaMs: number }} marco */

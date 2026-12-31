@@ -24,3 +24,5 @@ export const LIBRERIA = [-18.4, 3.9, 93.2];
 export const CABINA = [[5.5, 6.6, 0.02, 0.07, 28, 0.2], [10, 5.8, 0.06, 0.06, 27, 0.2], [14, 6.2, 0.04, 0.06, 27, 0.2], [19, 6.8, 0.12, 0.07, 28, 0.1], [25, 6.2, 0.3, 0.08, 28, 0.2], [32, 11, 0.5, 0.16, 36, 0.1]];
 /** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: hacia adelante, cuesta abajo, que es desde donde lo mira la cámara, con el mar detrás. */
 export const ASOMA = [0.4, 0.4, 0.35];
+// (819) El globo da la misma vuelta en todos los mapas.
+export { GLOBO } from '../tomas-lugares.js';

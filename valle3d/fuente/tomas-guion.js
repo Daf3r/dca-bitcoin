@@ -6,7 +6,8 @@ import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { llegaDesde } from './cede.js';
 import { TOMA } from './gestos.js';
-import { ASOMA, CABINA, CANCION, CASAS, HILERA, LIBRERIA, LLEGAN, LUNA, PASA_EL_TREN, SUBIO, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
+import { ASOMA, CABINA, CANCION, CASAS, GLOBO, HILERA, LIBRERIA, LLEGAN, LUNA, PASA_EL_TREN, SUBIO, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
+import { deLado, reparte } from './reparto-tele.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
@@ -269,6 +270,63 @@ export const GUION = {
     const tarda = sale + (va ? 34 - w1 : w0), arranca = v.reloj + tarda, P = new T.Vector3(), alto = (/** @type {T.Vector3} */ p) => { p.y -= 2.4; return p; }, cara = c.cuerpo.rotation.y + ASOMA[2];
     const pasos = CABINA.map(([w, H, g, alza, fov, corre]) => { const t = va ? w1 - w : w - w0; return { t, a: () => alto(P.copy(c.cuerpo.position)), sera: alto(c.estara(tarda + t, new T.Vector3())).clone(), alto: H, giro: cara + g, alza, fov, corre, sube: 0.06, libre: true, aire: true }; }); // el cable no cambia de lugar: por dónde cabe la cámara ya está medido (tests/tomas_tele.mjs)
     return { dura: w1 - w0, con: ['teleferico'], en: () => arranca - v.reloj, cada: () => c.acompana(v.reloj, ASOMA), pasos: va ? pasos.reverse() : pasos };
+  },
+  /** (819) La primera hornada: el humo de la panadería, la puerta por la que sale la panadera con la canasta, y la plaza, donde ya la esperan: alguien prueba el pan y el pueblo amanece. */
+  hornada({ gente, hermanos, v, visitas }) {
+    const q = gente.find((w) => w.quien === 'panadera');
+    if (!q || !visitas.puede(q.s)) return null;
+    const P = [-32.9, 95.9], sale = 13.6, vuelve = v.reloj + VUELO + sale, huele = (/** @type {number} */ u) => { const w = u - v0, k = entre(3, 3.8, 5.4, 6.2, w % 9); return { cielo: 0.26 * k, mece: 0.35 * sin(u * 1.5), ladea: 0.05 * sin(u * 0.8), saluda: entre(6.6, 7.1, 8.3, 8.8, w % 9), brazo: -1 }; };
+    let v0 = 0;
+    const tarda = visitas.manda(q.s, P, [P[0] + 0.3, P[1] + 6], huele);
+    if (tarda === null) return null;
+    v0 = v.reloj + tarda;
+    const ella = { ...q, x: P[0], z: P[1], g: 0.05, anda: 0 }, cerca = gente.filter((w) => w !== q && !hermanos.has(w.s) && w.anda < 0.05 && hypot(w.x - q.x, w.z - q.z) < 9 && cos(w.g) > 0.3), dist = (/** @type {any} */ w) => hypot(w.x - q.x, w.z - q.z), lado = [...cerca].sort((a, b) => dist(a) - dist(b)).slice(0, 2), come = cerca.filter((w) => w.alto < 3).sort((a, b) => dist(a) - dist(b))[0] ?? lado[0];
+    if (!come) return null;
+    const x = lado.reduce((n, w) => n + w.x, q.x) / (lado.length + 1), z = lado.reduce((n, w) => n + w.z, q.z) / (lado.length + 1);
+    return {
+      dura: 44, con: ['panadera', ...lado.map((w) => w.quien), come.quien], gente: gente.map((w) => (w === q ? ella : w)),
+      cada() { if (v.reloj < vuelve) visitas.quedense(); },
+      pasos: [
+        { t: 0, a: fijo(V(-31.9, 8.6, 91)), alto: 9.4, giro: -0.24, alza: -0.02, fov: 34, corre: 0.12, libre: true, pega: 4 },
+// Por encima de los que esperan: así se ven la puerta, la canasta y a quién se la trae.
+        { t: 8.5, a: de(q, 0.6), sera: V(P[0], q.y + 2.1, P[1]), alto: 6.6, giro: 0.1, alza: 0.34, corre: 0.1, ve: [ella], pega: 2.6 }, { t: 13.5, a: de(q, 0.6), sera: V(P[0], q.y + 2.1, P[1]), alto: 6.2, giro: 0.05, alza: 0.34, corre: 0.1, ve: [ella], pega: 2.6 },
+        { t: 21, a: fijo(V(x, q.y + 1.9, z)), alto: 8, giro: deCara(q) * 0.5 + 0.06, alza: 0.12, corre: 0.06, ve: [q, ...lado] },
+        { t: 29.5, a: de(come, 0.62), alto: come.alto * 1.7, giro: deCara(come), alza: 0.06, corre: 0.18, ve: [come] },
+        { t: 44, a: fijo(V(-32, 6.2, 97)), alto: 20, giro: 0.1, alza: 0.08, fov: 36, libre: true, firme: true },
+      ],
+    };
+  },
+  /** (819) El cartero en su reparto: va de un vecino a otro y a cada uno le da su carta. Se le acompaña de cuerpo entero por la plaza y, cuando la da, se mira a los dos de cerca. */
+  async reparto(h) {
+    const { gente, v, visitas } = h, q = gente.find((w) => w.quien === 'cartero');
+    if (!q || v.cartero?.horas) return null;
+    const va = await reparte(q, h);
+    if (!va) return null;
+    // Los segundos de la toma, desde que se llega.
+    const { l, horas, sale } = va, de0 = max(v.reloj + VUELO, sale + 0.8), T1 = horas.map((u) => u - de0), dura = T1[T1.length - 1] + 11.5;
+    /** @type {import('./tomas.js').Mirada[]} */
+    const p0 = visitas.donde(q.s, de0) ?? q, pasos = [{ t: 0, a: de(q, 0.6), sera: V(p0.x, q.y + 2, p0.z), alto: 13, giro: -0.12, alza: 0.17, fov: 34, corre: 0.12, libre: true }];
+    l.forEach(({ w, x, z, g, al }, i) => {
+      const el = { ...q, x, z, g, anda: 0 }, a = fijo(V((x + w.x) / 2, w.y + 1.95, (z + w.z) / 2)), giro = deLado(g, al), en = T1[i];
+      if (i) { const u = (T1[i - 1] + 5 + en) / 2, p = visitas.donde(q.s, de0 + u) ?? el; pasos.push({ t: u, a: de(q, 0.58), sera: V(p.x, q.y + 2, p.z), alto: 8.8, giro: giro * 0.5, alza: 0.14, corre: 0.1, libre: true }); }
+      pasos.push({ t: en - 0.4, a, alto: i ? 6.4 : 6.8, giro: giro + 0.1, alza: 0.09, corre: 0.06, ve: [el, w] }, { t: en + 4.6, a, alto: i ? 5.7 : 6, giro: giro - 0.06, alza: 0.07, corre: 0.06, ve: [el, w] });
+    });
+    pasos.push({ t: dura, a: fijo(V(-34, 4.4, 101)), alto: 19, giro: 0.06, alza: 0.2, fov: 36, libre: true });
+    const se = (/** @type {number} */ t) => { const p = visitas.donde(q.s, de0 + t); return p ? [{ ...q, ...p }] : []; };
+    return {
+      dura, con: ['cartero', ...l.map(({ w }) => w.quien)], en: () => de0 - v.reloj, gente: h.hay().map((w) => (w.s === q.s ? { ...q, x: l[0].x, z: l[0].z, g: l[0].g, anda: 0 } : w)), viene: se,
+      cada(t) { if (t < dura - 0.5) visitas.quedense(); },
+      pasos,
+    };
+  },
+  /** (819) Un paseo en globo: la cámara vuela a su lado y se les ve la cara a los dos, con el pueblo cada vez más abajo; se aleja para que quepa entero y se acerca cuando saludan. La vuelta dura seis minutos: se cuenta el tramo que esté por empezar (el que despega, el de la plaza, el del lago, el de la montaña o el que baja). */
+  globo({ v }) {
+    const g = v.globo && v.elGlobo;
+    if (!g) return null;
+    // Cuánto falta para cada tramo: que dé tiempo de llegar.
+    const [falta, tramo] = GLOBO.map((k) => /** @type {[number, number[][]]} */ ([(((k[0][0] - g.s - 9) % 360) + 360) % 360 + 9, k])).reduce((a, b) => (b[0] < a[0] ? b : a)), arranca = v.reloj + falta, w0 = tramo[0][0];
+    const pasos = tramo.map(([w, alto, giro, alza, fov, corre, sube]) => ({ t: w - w0, a: () => { const p = g.grupo.position.clone(); p.y += 1.5; return p; }, sera: g.estara(falta + w - w0, new T.Vector3()).add(V(0, 1.5, 0)), alto, giro, alza, fov, corre, sube, libre: true, aire: true }));
+    return { dura: tramo[tramo.length - 1][0] - w0, con: ['aeronauta', 'chiquitin'], en: () => arranca - v.reloj, pasos };
   },
   /** (815) La luna en el lago: primero su camino, que tiembla en el agua; la cámara alza la vista y ahí está ella, con el faro dando vueltas; y se corre por la orilla hasta que cabe todo, justo cuando pasa el tren de la noche con sus ventanas encendidas. */
   luna({ v }) {
