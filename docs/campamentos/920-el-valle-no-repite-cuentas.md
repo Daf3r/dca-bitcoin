@@ -52,7 +52,7 @@ Las primeras tomas de la cámara de viaje no servían y hubo que repetirlas: com
 
 La primera versión se saltaba lo escondido y ganaba más. Se quitó: los osos que se dibujan juntos usan los huesos de cuerpos ocultos y se quedaban atrás.
 
-En esas mismas pruebas, adelantar el reflejo en un cuadro que rehace las sombras cambiaba entre 7 y 11 puntos de la imagen, porque el agua usaba la sombra del cuadro anterior. Por eso ahí no se adelanta.
+En esas mismas pruebas, adelantar el reflejo en un cuadro que rehace las sombras cambiaba entre 7 y 11 puntos de la imagen, porque el agua usaba la sombra del cuadro anterior. Por eso ahí no se adelanta. Y el reflejo adelantado vale solo para su cuadro: una foto pedida justo después, desde otro lado, se quedaba con el de la portada (654 puntos del lago, detrás de los arcos). Lo vio `valle_ligero` en el CI, solo a veces; ahora la prueba deja pintar 25 cuadros antes de la foto y el caso sale siempre.
 
 ## Qué se cubrió
 

@@ -27,4 +27,14 @@ El resto de las fiestas del año. Se miraron doce (la Cruz, el Día de la Madre,
 - Con los demás, la cámara sube antes de llegar a algo bajo (`acompana.js`, `tapa.encimaDe`). Con el gato eso estaba apagado, porque va cerca del suelo. Ahora también lo hace, y le deja 1.3 m en vez de 1.9.
 - La prueba arranca siempre en el segundo 15.5, que era el que fallaba.
 
+Al mezclarlo, `main` volvió a fallar en el reino con el mismo gato y otra razón: a esa hora los vecinos cambian de actividad, todos cruzan la plaza y uno llenaba el 33 % del cuadro (el límite es 25 %). Según el segundo en que se había abierto la app, tres arranques de seis se pasaban.
+
+- La toma del gato espera, hasta 20 segundos, a que los vecinos lleguen a su sitio (`actos.js`, `toma`). Con eso, en nueve arranques nadie pasa del 20 % y el más cercano queda a unos cuatro metros; antes, a 1.6.
+
+Y en la tortuga falló un rato con los hermanos: dándoles la vuelta mientras juegan, a unos diez metros por segundo, la cámara cruzaba a medio metro de la espadaña de la escuela. La ruta se busca con la altura que en ese momento se piensa llevar, y esa altura cambia después.
+
+- La cámara mira por dónde va a pasar en los próximos tres segundos y, si hay un techo, empieza a subir desde antes (`acompana.js`, `porArriba`).
+
 `ventanas` también falló una vez en el CI: miraba cuadro por cuadro si una ventana se ve irse, y con la máquina muy ocupada se iba entera entre dos cuadros. Ahora mide lo que tarda. La app no cambió.
+
+Y `la_maqueta` se cansaba de esperar: el valle entero tardó más de un minuto en abrir en una máquina ocupada. Lo que tarda en abrir lo miden otras dos pruebas (`arranque_3d` y `arrancan_los_mapas`); esta le da dos minutos y medio.

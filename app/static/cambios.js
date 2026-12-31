@@ -14,10 +14,10 @@ export const CAMBIOS = [
   {
     id: '2026-12-wz-un-valle-mas-ligero',
     items: [
-      'El agua del lago acompaña a la cámara cuando viaja. Antes su reflejo se quedaba quieto y saltaba al llegar.',
+      'El agua del lago acompaña a la cámara cuando viaja, sin saltar al llegar.',
       'El valle le pide menos trabajo a tu computadora, y se ve igual.',
       'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
-      'Hay un mapa nuevo, la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
     ],
   },
   {
