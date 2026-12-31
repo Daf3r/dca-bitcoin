@@ -165,6 +165,7 @@ export function juegos(visitas = {}) {
   conPlaza(hay('en-la-plaza'));
   const presta = prestados();
   presta(JUNTOS, 'dia', () => elDia);
+  presta(JUNTOS, 'enJuego', () => enJuego);
   presta(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
   let invitados, omite, ultimo;
   // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.

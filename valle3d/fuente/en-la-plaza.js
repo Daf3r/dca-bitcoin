@@ -2,8 +2,7 @@
 // Dónde está cada una, en plaza-lugares.js; a qué hora y qué día, en app/static/hermanos-3d.js (`actosDe`). Lo que llevan es de cada mapa: `<mundo>/plaza-cosas.js`. Todo sale del segundo de la vuelta (`u`): a la misma hora, lo mismo en todos los aparatos.
 import * as T from 'three';
 import { TOMA as V } from './gestos.js';
-import { APLAUDE, bota, CINCO, L, pasos, posa, TAPA } from './juegos-base.js';
-import { ABRAZA, RADIO } from './juegos.js';
+import { ABRAZA, APLAUDE, bota, CINCO, L, pasos, posa, RADIO, TAPA } from './juegos-base.js';
 import * as C from './plaza-cosas.js';
 import { ACTOS as DONDE, EN_LA_FUENTE, FUENTE, RAYUELA, TINA } from './plaza-lugares.js';
 import { TOCA } from './plaza-reloj.js';

@@ -76,3 +76,8 @@ export const juego = (T, R) => ({ T, va: Object.fromEntries(CINCO.map((q) => [q,
 export const posa = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, A[n].map((v, i) => mezcla(v, B[n][i], k))]));
 /** Se agacha a tomar algo del pasto, o a dejarlo, a los `a` segundos. */
 export const agacha = (a) => [['prepara', a - 0.8, a + 0.8, 0.9], ['baja', a - 0.8, a + 0.8, 0.6]];
+/** El radio de la pelota. */
+export const RADIO = 0.36;
+/** Lo que sostiene una pelota: a qué altura de su cuerpo y qué tan adelante le queda, y las dos patitas que la aprietan. `y`, en medidas de oso. */
+export const LEJOS = (l) => 21 + (RADIO * 90) / l;
+export const ABRAZA = (l, y = 37) => ({ en: [min(17.5, (RADIO * 94) / l + 1.4), y, LEJOS(l) - 1], dedos: [-0.08, 0.15, 1], palma: [-1, 0, 0], polo: [40, y - 14, 0] });

@@ -51,7 +51,7 @@ const ACTOS = { '': ['flota', 'rayuela', 'serenata', 'tina'], tortuga: ['flota',
 /** Todas, con su nombre en el valle. */
 export const EN_LA_PLAZA_LOS_CINCO = [...new Set([...Object.values(ACTOS), ...Object.values(MIMOS)].flat())];
 /** De media tarde, dos ratos cortos con Puppy en lugar de un juego largo. A las 16:30 el pueblo tiene sus funciones en la plaza (programa-plaza.js): para entonces ya van para el prado, y el juego que sigue empieza al llegar. */
-const CON_EL = [[15.65, 16.06], [16.13, 16.48]], LUEGO = [16.65, 16.52];
+const CON_EL = [[15.65, 16.06], [16.13, 16.48]], LUEGO = [16.65, 16.49];
 /** A qué horas empieza un juego que, si la plaza está en lo de siempre, se hace en la plaza; y con qué momentos de la plaza cabe: ni el mercado del sábado ni el periódico del domingo se quitan. */
 const TOCA_PLAZA = [9.45, 10.8, 14.2], PLAZA_LIBRE = ['manana', 'mananaLibre', 'cafe', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta'];
 /** Qué hacen ese día en la plaza cada vez que toca: van rotando por la fecha y ninguna se repite. @param {string} f @param {string} [mundo] @returns {string[]} */
@@ -99,8 +99,13 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
   // (941) Tres de esos ratos los pasan en la plaza, si está en lo de siempre. Cuando en el prado hay circo, también: la plaza es suya.
   const actos = actosDe(f, mundo);
   TOCA_PLAZA.forEach((a, i) => { const [, , b] = RATOS.find(([r, de]) => r === 'juegan' && de === a) ?? [], ya = salen.find((r) => r[1] === a); if (!actos[i] || !b || !cabe(a, b, PLAZA_LIBRE)) return; if (ya) ya[0] = actos[i]; else salen.push([actos[i], a, b]); });
-  const mimos = MIMOS[mundo] ?? [], [[tarda], [, acaba]] = [CON_EL[0], CON_EL[1]];
-  if (mimos.length && cabe(tarda, acaba, PLAZA_LIBRE)) { const i = salen.findIndex((r) => r[1] === tarda), dos = CON_EL.map(([a, b], j) => /** @type {[string, number, number]} */ ([mimos[j % mimos.length], a, b])); if (i < 0) salen.push(...dos); else salen.splice(i, 1, ...dos); const sigue = salen.find((r) => r[1] === LUEGO[0]); if (sigue) sigue[1] = LUEGO[1]; }
+  const mimos = MIMOS[mundo] ?? [], [[tarda], [, acaba]] = [CON_EL[0], CON_EL[1]], sigue = salen.find((r) => r[1] === LUEGO[0]);
+  // Si después no hay a qué jugar (la posada, casi siempre), ese rato se queda como estaba.
+  if (mimos.length && sigue && cabe(tarda, acaba, PLAZA_LIBRE)) {
+    const i = salen.findIndex((r) => r[1] === tarda), dos = CON_EL.map(([a, b], n) => /** @type {[string, number, number]} */ ([mimos[n % mimos.length], a, b]));
+    if (i < 0) salen.push(...dos); else salen.splice(i, 1, ...dos);
+    sigue[1] = LUEGO[1];
+  }
   salen.sort((a, b) => a[1] - b[1]);
   for (const r of /** @type {Rato[]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 22, 24] : moja ? ['duermen', 22, 24] : ['cuento', 21, 22]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.

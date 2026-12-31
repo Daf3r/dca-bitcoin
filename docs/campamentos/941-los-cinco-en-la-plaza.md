@@ -16,7 +16,7 @@ En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de palma, la
 
 ## Cuándo
 - Tres ratos que eran del prado pasan a la plaza: 9:27, 10:48 y 14:12. Rotan por la fecha y ninguno se repite en el día (`hermanos-3d.js: actosDe`).
-- De 15:39 a 16:29, en lugar de un juego largo, los dos ratos con Puppy (`MIMOS`, `CON_EL`). A las 16:30 el pueblo tiene sus funciones (`programa-plaza.js`): a esa hora salen para el prado, y el juego que sigue empieza a las 16:31.
+- De 15:39 a 16:29, en lugar de un juego largo, los dos ratos con Puppy (`MIMOS`, `CON_EL`). A las 16:30 el pueblo tiene sus funciones (`programa-plaza.js`): salen a las 16:28 y para entonces ya están en el prado. Si después no hay a qué jugar (la posada, casi siempre), esa tarde se queda como estaba.
 - Los vecinos se acercan unos minutos antes, esperan tranquilos y aplauden cuando empieza (`plaza-reloj.js: empezo`).
 - Solo si la plaza está en lo de siempre (`PLAZA_LIBRE`) y no llueve. El mercado del sábado, el periódico del domingo, una fiesta o una meta mandan igual que antes, y ese rato vuelve a ser del prado.
 - El día que el gato amanece en el borde de la fuente no hay barquitos: los taparía.
@@ -30,7 +30,7 @@ En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de palma, la
 | Lo que hacen los vecinos mientras tanto | `plaza-vecinos.js` |
 | En qué segundo de la vuelta van | `plaza-reloj.js` |
 
-Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (unos 65 KB), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
+Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (unos 40 KB), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
 
 ## De dos en dos, sin partir el grupo
 Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres con Puppy, los demás en otra cosa a la vista. Partir el grupo de verdad pedía un segundo plan de caminos en `tres-plan.js`, `juntos-plan.js` y todo lo que lee en qué rato están (la tele, los carteles, la cámara, el sonido).
@@ -44,6 +44,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - **En brazos no hay sombra propia**: `enBrazos` se la quita a Puppy (`compania.js`).
 - **Del 1 de diciembre al 6 de enero el portal ocupa la derecha de la plaza**: los oseznos miran desde el otro lado, delante de la fuente.
 
+- **El archivo aparte llevaba su propia copia de los juegos**, sin estas actividades, y fallaba en la app compilada; en las herramientas, que van en una sola pieza, no se veía. Lo que hace falta de ahí lo presta `los-juegos.js` (`JUNTOS.enJuego`). Lo cuida `plaza_de_los_cinco`, que abre la app de verdad.
 - **Nadie le tapa la cara a otro, tampoco los que miran**: el cartero se paraba delante del músico. Los dos se corren (`A_LA_IZQUIERDA`, `JUNTO_A_LA_FUENTE`).
 - **Una meta cruzada con ellos en la plaza**: la rueda de la fiesta les pasaba por encima. Ahora cada vecino la celebra en su sitio, como en el almuerzo (`tres-plaza.js: meta`; en la tortuga, `fiestas-arrecife.js`).
 
@@ -51,6 +52,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - `los_cinco_juntos` en los cuatro mapas: 75 días de 2027. Ahora también cuenta y revisa lo de la plaza: que nadie se tope con nadie, que lleguen los cinco y que no estén parados más de 25 minutos. Se miden también los viajes cortos, que duran de 8 a 20 segundos y se le escapaban. Los abrazos (`ABRAZOS`) son los únicos que se tocan.
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
+- `plaza_de_los_cinco`, nueva: la app compilada, en los dos mapas; el Viernes Santo y en el reino no se pide.
 - `plaza_viva`, `calle_panaderia`, `dia_de_los_cinco`, `otras_rondas` y las demás que tocan la plaza.
 
 ## Lo que falta
