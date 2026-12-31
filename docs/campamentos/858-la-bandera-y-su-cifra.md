@@ -13,4 +13,4 @@ La portada de la tortuga, abierta en la app con sus textos encima y al lado del 
 
 **Ahora**: en el teléfono y en la tableta va a la izquierda del asta, a la altura del paño y por encima de los cinco; en una pantalla ancha sigue encima de la bandera (`tortuga/mundo.js: acomodaRotulo`). Pasaba igual en la foto fija, la que se ve donde no hay 3D, y quedó igual (`tortuga/foto-camino.js`, que sale de la misma regla). [Antes y ahora](../pulido-visual/mapa-tortuga/mas-pro/39-la-bandera-y-su-cifra.jpg).
 
-`los_rotulos` en la tortuga, con 1,211,769 sats y con mil, en orden: en once tamaños ningún rótulo pisa una cara.
+`los_rotulos` en la tortuga, con 1,211,769 sats y con el libro de mil compras, en orden: en once tamaños ningún rótulo pisa una cara.
