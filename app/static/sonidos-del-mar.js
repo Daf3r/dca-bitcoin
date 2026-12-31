@@ -1,4 +1,4 @@
-// (850) Lo que se oye en la montaña tortuga y en ningún otro mapa. Se pide solo ahí y solo al encender el altavoz (sonidos-valle.js). Primero la regla, que
+// (850) Lo que se oye en la montaña tortuga y, desde el 902, en las islas del cielo: el mar. Se pide solo ahí y solo al encender el altavoz (sonidos-valle.js). Primero la regla, que
 // parte de la de siempre (escenas-sonoras.js); después, los instrumentos que se le suman a la orquesta (orquesta.js: `suma`). Ni una grabación.
 
 /** Lo que se oye desde cada lugar, de 0 a 1. Ella tiene la cabeza sobre la plaza: ahí se la oye respirar. @type {Record<string, Record<string, number>>} */
@@ -15,6 +15,20 @@ const DESDE = {
   milpa: { olas: 0.45, palmas: 0.3, resuello: 0.5, gaviotas: 0.7, camarones: 1, vidrio: 0.1 },
   tren: { olas: 0.75, palmas: 0.15, resuello: 0.2, gaviotas: 0.8 },
 };
+/** (902) En las islas el mar está abajo y las velas arriba: en la plaza se oye el puerto y, conforme se sube, la lona al viento. Las palmas de allá suenan aquí a vela suelta. */
+const ISLAS = {
+  portada: { olas: 0.34, palmas: 0.26, gaviotas: 0.8 },
+  plaza: { olas: 0.2, palmas: 0.34, gaviotas: 0.5 },
+  escuela: { olas: 0.18, palmas: 0.3, gaviotas: 0.5 },
+  tu: { olas: 0.14, palmas: 0.5, gaviotas: 0.7 },
+  cumbre: { olas: 0.06, palmas: 0.75, gaviotas: 0.75 },
+  arriba: { olas: 0.05, palmas: 0.6, gaviotas: 0.6 },
+  cueva: { olas: 0.12 },
+  laguna: { olas: 0.3, palmas: 0.2, gaviotas: 0.6 },
+  playa: { olas: 1, palmas: 0.35, gaviotas: 1 },
+  milpa: { olas: 0.22, palmas: 0.2, gaviotas: 0.5 },
+  tren: { olas: 0.55, palmas: 0.2, gaviotas: 0.8 },
+};
 const LADO = { portada: { olas: 0.35, resuello: 0.05, vidrio: -0.4, palmas: 0.2 }, plaza: { olas: 0.5, resuello: 0.35, palmas: -0.3 }, laguna: { resuello: -0.45, olas: 0.2 }, milpa: { resuello: -0.4 }, playa: { palmas: -0.4 } };
 /** Cuánto se oye el caracol del caracolero desde cada lugar. */
 export const CARACOLA = { plaza: 1, escuela: 0.6, portada: 0.55, laguna: 0.45, tu: 0.45, milpa: 0.4, cumbre: 0.3, arriba: 0.22, tren: 0.2, playa: 0.12 };
@@ -23,9 +37,9 @@ export const CARACOLA = { plaza: 1, escuela: 0.6, portada: 0.55, laguna: 0.45, t
 export const RESPIRO = 7.5, SUELTA = RESPIRO / 4;
 const tope = (x) => Math.max(0, Math.min(1, x)), entre01 = (a, b, x) => { const k = tope((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
-/** La escena de siempre, dicha para la costa. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora>} e @param {any} d lo mismo que recibió `escenaSonora` */
-export function escenaDelMar(e, d) {
-  const lugar = DESDE[d.lugar] ? d.lugar : 'portada', cerca = DESDE[lugar], h = d.h, agua = d.tiempo?.lluvia ?? 0, viento = d.tiempo?.viento ?? 0;
+/** La escena de siempre, dicha para la costa. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora>} e @param {any} d lo mismo que recibió `escenaSonora` @param {string} [mundo] */
+export function escenaDelMar(e, d, mundo = globalThis.document?.documentElement.dataset.mundo) {
+  const enIslas = mundo === 'islas', lugar = DESDE[d.lugar] ? d.lugar : 'portada', cerca = (enIslas ? ISLAS : DESDE)[lugar], h = d.h, agua = d.tiempo?.lluvia ?? 0, viento = d.tiempo?.viento ?? 0;
   const noche = h < 12 ? 1 - entre01(4.6, 5.5, h) : entre01(17.9, 18.9, h), seco = 1 - 0.92 * tope(agua * 1.6);
   const fuerza = {
     olas: 0.75 + 0.15 * viento + 0.25 * agua, palmas: 0.45 + 0.55 * viento, resuello: 0.7 + 0.3 * noche,
@@ -35,7 +49,8 @@ export function escenaDelMar(e, d) {
     // En los meses de lluvia las salinas crían camarón, y el camarón chasquea.
     camarones: d.milpa && d.milpa !== 'siembra' && d.lluviosa ? 0.5 + 0.5 * noche : 0,
   };
-  const capas = { ...e.capas, hojas: 0, aves: r3((e.capas.aves ?? 0) * 0.5), grillos: r3((e.capas.grillos ?? 0) * 0.7), lago: r3((e.capas.lago ?? 0) * (lugar === 'playa' ? 0.35 : 0.8)) }, lado = { ...e.lado };
+  // En las islas hay bosque: ahí las hojas, las aves y los grillos se quedan como en el valle.
+  const capas = { ...e.capas, ...(!enIslas && { hojas: 0, aves: r3((e.capas.aves ?? 0) * 0.5), grillos: r3((e.capas.grillos ?? 0) * 0.7) }), lago: r3((e.capas.lago ?? 0) * (lugar === 'playa' ? 0.35 : 0.8)) }, lado = { ...e.lado };
   for (const [k, v] of Object.entries(fuerza)) { capas[k] = r3((cerca[k] ?? 0) * v); lado[k] = LADO[lugar]?.[k] ?? 0; }
   // Lo que falta para que suelte el aire se cuenta con el reloj de la hora, el mismo que la mueve.
   return { ...e, capas, lado, segundo: (h % 1) * 3600 };

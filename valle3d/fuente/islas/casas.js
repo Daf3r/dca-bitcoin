@@ -59,6 +59,8 @@ const TECHOS = {
   57: ['casco', CORAL, CORALO, -1],
   77: ['casco', TABLA, ROBLE, 1],
 };
+/** (902) El color del casco de «Mi casa», el que se escoge en el pueblo (calles.js: techo). La tienda de la foto (casitas.js) va con lona: abierta por delante, un casco le taparía los estantes. */
+const ELEGIDO = { barro: TECHOS[6], cafe: ['casco', TABLA, ROBLE, -1], pino: ['casco', TURQ, TURQO, -1], casita8: TECHOS[5] };
 export const techoDe = (semi) =>
   TECHOS[semi] ??
   [
@@ -158,14 +160,16 @@ export function casco(
   m.pon(g, new Float32Array(col));
   m.partes.at(-1).attributes.hueso.array.set(mapa);
   // El espejo de popa, la quilla con su roda y el timón.
+  // (902) El espejo baja con la misma curva que las tracas: antes iba derecho y dejaba una rendija por la que se veía el valle.
+  const popa = (u) => perfilDe(u) * puntal(-1, H) - arrufo * H * (1 - perfilDe(u));
   const e = new T.Shape(
-    U_.map((u) => new T.Vector2(u * manga(-1, B, t0), perfilDe(u) * puntal(-1, H))).concat(
+    U_.map((u) => new T.Vector2(u * manga(-1, B, t0), popa(u))).concat(
       U_.slice(0, -1)
         .reverse()
-        .map((u) => new T.Vector2(-u * manga(-1, B, t0), perfilDe(u) * puntal(-1, H))),
+        .map((u) => new T.Vector2(-u * manga(-1, B, t0), popa(u))),
     ),
   );
-  m.placa(e, 0.1, fondo, { x: -proa * L - 0.05, y: -arrufo * H * 0.6, ry: Math.PI / 2, bisel: 0.01 });
+  m.placa(e, 0.1, fondo, { x: -proa * L - 0.05, ry: Math.PI / 2, bisel: 0.01 });
   const K = [
     [-1.02, 0.02],
     [-1.02, 0.6],
@@ -247,8 +251,8 @@ export function lona(m, W, B, H, tono) {
 }
 
 /** El techo del puerto, con las medidas del de hoy: se apoya en y = 0 y su alero cae donde caía. */
-export function tejado(m, w, d, alto, { a = 0.42, semi = 1 } = {}) {
-  const [que, c, f, proa] = techoDe(semi),
+export function tejado(m, w, d, alto, { a = 0.42, semi = 1, elegido } = {}) {
+  const [que, c, f, proa] = ELEGIDO[elegido] ?? techoDe(semi),
     B = d / 2 + a + 0.06;
   m.en({ y: (-alto * a) / (d / 2) }, () => {
     if (que === 'lona') return lona(m, w + a * 1.7, B, alto * 1.24 + 0.4, c);

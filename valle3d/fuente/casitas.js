@@ -29,7 +29,7 @@ function cuarto(m, { pared, lado, zocalo, tejas, orilla, semi }) {
   for (const s of [-1, 1]) m.bloque(L + 0.1, 0.28, 0.3, MAD, { x: (s * W) / 4, y: 0.3 + H + A / 2 + 0.02, z: D / 2, rz: -s * an, r: 0.05 });
   m.bloque(0.26, A - 0.2, 0.26, MADO, { y: 0.3 + H + A / 2 - 0.05, z: D / 2, r: 0.05 });
   // El tejado cae a los lados: su cumbrera va del frente al fondo.
-  m.en({ y: 0.42 + H, ry: PI / 2 }, () => tejado(m, D + 0.3, W, A, { a: 0.5, tonos: tejas, orilla, semi }));
+  m.en({ y: 0.42 + H, ry: PI / 2 }, () => tejado(m, D + 0.3, W, A, { a: 0.5, tonos: tejas, orilla, semi, elegido: 'casita' + semi }));
 }
 /** Una ventana del fondo: se ve el cielo del valle. */
 function ventanita(m, v, x, y, z, w, h) {

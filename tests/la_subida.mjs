@@ -190,9 +190,10 @@ if (v.sitiosDePano) {
   });
   cumple(!roces.length, `las ${G2.length} guirnaldas libran el muro${roces.length ? `, menos ${roces.join('; ')}` : ''}`);
 }
-// Cada fiesta se arma entera, y al terminar no queda nada suyo. (665) También las del mundo remendado, que no cuelga paños.
+// Cada fiesta se arma entera, y al terminar no queda nada suyo. (665) También las del mundo remendado, que no cuelga paños. (902) Las de las islas se cuelgan del barco: necesitan tenerlo puesto.
 if (v.engalana) {
   const g = v.engalana(), cuenta = () => { let n = 0; g.grupo.traverse((/** @type {any} */ q) => { if (!q.geometry) return; n += ((q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3) * (q.isInstancedMesh ? q.count : 1); if (q.geometry.attributes.position.array.some(Number.isNaN)) n = Number.NaN; }); return Math.round(n); };
+  if (process.env.MUNDO === 'islas') new T.Scene().add(v.refugios().malla, g.grupo);
   v.rio(); // (843) la montaña tortuga: su caparazón se arma aquí, y las luces de la fiesta se le pegan
   // Lo que va en el mismo grupo sin ser de la fiesta (la cría de la montaña tortuga) no cuenta.
   g.pon({}, true);

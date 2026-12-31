@@ -63,3 +63,5 @@ export const GATO = {
 // Los farolitos trazan el espacio entre las torres del puerto y la primera isla.
 export const SUBEN = (i,w,t) => [mezcla(-36+i*2,-36+i*1.65,w**1.25)+.9*Math.sin(t*.8+i*2),mezcla(4.5,40+i%3*4,w),mezcla(101,30,w)];
 export { SUELO } from './tierra.js';
+/** (902) El huerto, un metro más cerca del camino: junto a la falda, el pasto le tapaba una esquina a la tierra. */
+export const HUERTO = { x: -3.15, z: 80.7, ry: 0.04, an: 6, al: 4.8, claro: 2.6 }, MIRADOR_HUERTO = { p: [2.9, 9.4, 103.7], o: [-3, 2.5, 81.2], fov: 27 };

@@ -58,7 +58,7 @@ function carro(u, lado, p = new T.Vector3()) {
   const t = Math.min(1, Math.max(0, (u - TOPE) / (1 - 2 * TOPE)));
   const a = Math.sin(Math.PI * t);
   const [x, z] = enLinea(u, lado * (1 + 0.59 * a * a));
-  return p.set(x, mezcla(PISO_A, PISO_B, t) + CAE + 0.245 - 2.6 * t * (1 - t), z);
+  return p.set(x, mezcla(PISO_A, PISO_B, t) + CAE + 0.245 - 1.4 * t * (1 - t), z);
 }
 function cabo(l) {
   return Array.from({ length: 73 }, (_, i) => {

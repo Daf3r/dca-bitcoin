@@ -1,6 +1,10 @@
 import { cajonDe, LUGAR } from './senales-sitios.js';
 import { brotes } from './alameda.js';
 export * from '../milpa-plano.js';
+import { reservaAnterior as comun } from '../milpa-plano.js';
+
+/** (902) Entre la obra de la biblioteca y el huerto no crecen pinos: desde la plaza tapaban a la maestra y al osezno que siembra. Las matas bajas sí. */
+export const reservaAnterior = (x, z, r) => comun(x, z, r) || (r > .95 && Math.hypot(x + 1, z - 92) < 4);
 
 // Esas dos raíces caían sobre las tablas. Corremos las plantas enteras al talud tras el bordillo.
 export function alBorde({mag = [], matas, hierbas, flores},altura) {
