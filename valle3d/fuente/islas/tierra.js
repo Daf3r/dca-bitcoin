@@ -3,7 +3,8 @@ import { huellaProa } from './desagues.js';
 
 const {X,Z}=huellaProa();
 export const SUELO = {
-  roca: 'smoothstep(.31, .47, inc + (g2.x-.5)*.17)*smoothstep(1.3,4.,P.y)',
+  // (901) En las lomas bajas la roca asoma rota y poco: con una lasca entera salía un triángulo café junto al arroyo.
+  roca: 'smoothstep(.31, .47, inc + (g2.x-.5)*.17 + mix((roto-.5)*.5-.17, 0., smoothstep(6.,9.5,P.y)))*smoothstep(1.3,4.,P.y)',
   capa: 'if(cantilIsla>.54) capaS=CAPA_CAPAS;',
   encima: `float cantilIsla; {
     vec2 orla = (P.xz-vec2(20.,12.))/vec2(36.,26.);

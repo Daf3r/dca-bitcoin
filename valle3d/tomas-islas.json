@@ -12,5 +12,10 @@
   "lamina-torre": {"p": [-4.4, 4.6, 18], "o": [0.4, 4.6, -1], "fov": 40, "capas": [{"de": 90, "p": [-4.4, 4.6, 18], "o": [0.4, 4.6, -1], "fov": 40}, {"de": 5, "a": 90}]},
   "lamina-cumbre": {"o": [3, 5.6, 0], "fov": 37},
   "foto-cima": {"o": [-0.6, 5.3, 0]},
-  "foto-arbol": {"p": [-3.9, 3.3, 109.2], "o": [-3.1, 4.05, 98], "reparto": {"osos": [{"quien": "guia", "alto": 2.7, "p": [-3.65, null, 98.6], "ry": -0.05, "t": 2.0, "prendas": [["bufanda", "#c93635", "#fff1dc"]]}, {"quien": "camisita", "alto": 2.2, "p": [-5.35, null, 99.1], "ry": 0.1, "t": 3.7, "prendas": []}, {"quien": "chiquitin", "alto": 1.9, "p": [-1.45, null, 98.6], "ry": -0.2, "t": 5.4, "prendas": []}]}}
+  "foto-arbol": {"p": [-3.9, 3.3, 109.2], "o": [-3.1, 4.05, 98], "reparto": {"osos": [{"quien": "guia", "alto": 2.7, "p": [-3.65, null, 98.6], "ry": -0.05, "t": 2.0, "prendas": [["bufanda", "#c93635", "#fff1dc"]]}, {"quien": "camisita", "alto": 2.2, "p": [-5.35, null, 99.1], "ry": 0.1, "t": 3.7, "prendas": []}, {"quien": "chiquitin", "alto": 1.9, "p": [-1.45, null, 98.6], "ry": -0.2, "t": 5.4, "prendas": []}]}},
+  "foto-mas-alto-tarde": {"t": 6},
+  "foto-fondo-alba-alta": {"p": [-120, 20, 126], "o": [4, 32, 8], "fov": 50},
+  "foto-fondo-alba-navidad-alta": {"p": [-120, 20, 126], "o": [4, 32, 8], "fov": 50},
+  "foto-fondo-noche-alta": {"p": [34, 14, 164], "o": [31, 31, 40], "fov": 62},
+  "foto-fondo-noche-navidad-alta": {"p": [34, 14, 164], "o": [31, 31, 40], "fov": 62}
 }

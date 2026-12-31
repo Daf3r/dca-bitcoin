@@ -60,5 +60,29 @@
   {"nombre": "sendero", "an": 1400, "al": 860, "p": [-6, 16, 72], "o": [-9, 12, 44], "fov": 38, "horas": ["dia", "tarde", "noche"]},
   {"nombre": "carey", "an": 1400, "al": 860, "p": [-22, 17, 56], "o": [-6, 18, 40], "fov": 44, "horas": ["dia", "tarde", "noche"]},
   {"nombre": "escuela", "an": 1400, "al": 860, "p": [16.5, 9, 90], "o": [14.4, 6.6, 76], "fov": 40, "horas": ["dia", "tarde", "noche"]}
+ ],
+ "islas": [
+  {"nombre": "portada", "an": 1920, "al": 925, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "tele", "an": 1920, "al": 1080, "op": {"tele": true}, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "telefono", "an": 390, "al": 844, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "tu", "an": 1400, "al": 860, "op": {"vista": "tu"}, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "cubierta", "an": 1400, "al": 860, "p": [26, 56, 30], "o": [31, 43, -8], "fov": 46, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "cocina", "an": 1400, "al": 860, "p": [56, 48, 22], "o": [51, 43, -2], "fov": 36, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "popa", "an": 1400, "al": 860, "p": [-6, 50, 18], "o": [10, 42, -10], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "timon", "an": 1400, "al": 860, "p": [36, 53, 12], "o": [36, 46, -10], "fov": 38, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "escalera", "an": 1400, "al": 860, "p": [20, 34, 48], "o": [20, 30, 10], "fov": 46, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "primera-isla", "an": 1400, "al": 860, "p": [0, 34, 40], "o": [6, 26, 14], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "mirador", "an": 1400, "al": 860, "p": [62, 42, 24], "o": [57, 36, 2], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "laguna-alta", "an": 1400, "al": 860, "p": [14, 18, 56], "o": [26, 9, 16], "fov": 44, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "cascada-abajo", "an": 1400, "al": 860, "p": [44, 14, 42], "o": [36, 10, 8], "fov": 44, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "escuela", "an": 1400, "al": 860, "p": [16.5, 10, 96], "o": [14.4, 7, 76], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "laguna", "an": 1400, "al": 860, "p": [33, 6, 116], "o": [36, 1, 95], "fov": 38, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "milpa", "an": 1400, "al": 860, "p": [20, 9, 128], "o": [20, 1.5, 104], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "plaza", "an": 1400, "al": 860, "p": [-36, 9, 122], "o": [-38, 2, 96], "fov": 46, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "casas", "an": 1400, "al": 860, "p": [-30, 8, 112], "o": [-26, 2.5, 92], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "barrio", "an": 1400, "al": 860, "p": [-60, 10, 112], "o": [-68, 3, 84], "fov": 44, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "puerto", "an": 1400, "al": 860, "p": [-22, 20, 84], "o": [-34, 15, 44], "fov": 46, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "faro", "an": 1400, "al": 860, "p": [-52, 14, 58], "o": [-78, 8, 10], "fov": 38, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "subida", "an": 1400, "al": 860, "p": [4, 12, 92], "o": [4, 10, 58], "fov": 40, "horas": ["dia", "tarde", "noche"]}
  ]
 }

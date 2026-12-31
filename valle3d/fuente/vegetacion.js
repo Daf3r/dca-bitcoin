@@ -149,8 +149,8 @@ function enFranjas(im, n) {
   return G;
 }
 
-/** Las matas y las piedras que quedaban en el camino de los hermanos y, al final, tres que se metían en una pared o en otra mata (868). */
-const DE_PASO = [[-2.15, 98.85], [0.79, 97.96], [-0.91, 95.89], [-1.34, 97.83], [7.4, 96.62], [-34.42, 74.21], [8.22, 73.94], [22.78, 104.71], [27.23, 104.84], [31.65, 100.95], [32.66, 101.1], [32.88, 101.26], [34.13, 101.82], [35.87, 102.22], [38.18, 102.36], [38.51, 102.25], [38.78, 102.04], [48.58, 96.23], [53.59, 94.1], [54.83, 93.64], [-73.04, 85.21], [-23.27, 53.84], [-20.1, 118.73]];
+/** Las matas y las piedras que quedaban en el camino de los hermanos luego, tres que se metían en una pared o en otra mata (868) y, al final, la piedra que en las islas le quedaba de sombrero al pescador (901). */
+const DE_PASO = [[-2.15, 98.85], [0.79, 97.96], [-0.91, 95.89], [-1.34, 97.83], [7.4, 96.62], [-34.42, 74.21], [8.22, 73.94], [22.78, 104.71], [27.23, 104.84], [31.65, 100.95], [32.66, 101.1], [32.88, 101.26], [34.13, 101.82], [35.87, 102.22], [38.18, 102.36], [38.51, 102.25], [38.78, 102.04], [48.58, 96.23], [53.59, 94.1], [54.83, 93.64], [-73.04, 85.21], [-23.27, 53.84], [-20.1, 118.73], [44.11, 77.77]];
 /** `franjas`: en cuántas se parte cada sembrado (1, entero). */
 export function vegetacion(franjas = 1) {
   const G = new T.Group(), az = semilla(55), pinos = [], cerca = [], arboles = [[], []], matas = [], cafe = [], hierbas = [], flores = [], piedras = [[], [], []], ocupado = [];
