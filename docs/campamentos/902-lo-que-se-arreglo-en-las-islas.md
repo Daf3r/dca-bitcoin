@@ -19,6 +19,7 @@ La revisión que quedaba pendiente del [900](900-islas-del-cielo.md): lugar por 
 | Al toldo rojo de la plaza le salía una punta amarilla por arriba: era el timón del techo de al lado | El timón queda por debajo de la borda: `islas/casas.js: casco` |
 | En la garza y en la cascada de la orilla, la grama se veía a cuadros, con un triángulo rosado y otro amarillo | Los tonos se corren poco a poco y las flores son flores: `islas/orilla-lago.js: terron` |
 | En el teléfono, el letrero de «Tú» se quedaba sin sitio cerca de la cumbre: contaba como caras los 21 puestos del barco, casi todos vacíos | Cuenta solo a quien está de verdad: `islas/ladera.js: caras` |
+| En una fiesta, las velas y los toldos cambiaban de color de golpe un par de segundos después de abrir, al llegar sus piezas | Se tiñen en segundo y medio: `islas/engalana.js: tine` |
 
 ## Qué se miró
 - **Las 105 escenas de la plaza**, de día, a media llegada y ya puestas (`hojas.mjs`): nadie encima de nadie.

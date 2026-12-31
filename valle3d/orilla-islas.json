@@ -1,9 +1,9 @@
 [
 {"nombre": "foto-lugar-redmar", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "redmar", "tu": null, "p": [-1, 10, 46], "o": [0, 5.6, 0], "fov": 22}},
 {"nombre": "foto-lugar-veleria", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "veleria", "tu": null, "p": [-1, 10, 46], "o": [0, 6, 0], "fov": 23}},
-{"nombre": "foto-lugar-botadura", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "botadura", "tu": null, "p": [-1, 10, 46], "o": [0, 5.2, 0], "fov": 20}},
+{"nombre": "foto-lugar-botadura", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "botadura", "tu": null, "p": [-1, 10, 46], "o": [0, 5.8, 0], "fov": 22.5}},
 {"nombre": "foto-lugar-cofagaviotas", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "cofagaviotas", "tu": null, "p": [-1, 10, 46], "o": [0, 6.6, 0], "fov": 24}},
-{"nombre": "foto-lugar-barriles", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "barriles", "tu": null, "p": [-1, 10, 46], "o": [0, 5, 0], "fov": 20}},
+{"nombre": "foto-lugar-barriles", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "barriles", "tu": null, "p": [-2.4, 10, 46], "o": [-1.4, 5.8, 0], "fov": 23}},
 {"nombre": "foto-lugar-pozonubes", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "pozonubes", "tu": null, "p": [-1, 10, 46], "o": [0, 5.1, 0], "fov": 19}},
 {"nombre": "foto-lugar-granproa", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "granproa", "tu": null, "p": [-1.5, 12, 64], "o": [0, 8.6, 0], "fov": 26}},
 {"nombre": "foto-lugar-campanaislas", "an": 1440, "al": 1360, "cada": {"navidad": true}, "foto": {"t": 6, "lugar": "campanaislas", "tu": null, "p": [-1.5, 12, 64], "o": [0, 7.8, 0], "fov": 24}},

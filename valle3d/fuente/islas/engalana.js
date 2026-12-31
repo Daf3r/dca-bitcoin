@@ -15,15 +15,30 @@ export function engalana({compila=async()=>{},calma=()=>false,vive=()=>true,pide
   const grupo=new T.Group(), puerto=LONAS.puerto, clima={};
   let taller=hay(PIEZAS), tallerDeAqui, bajando, refugios, bruma, doce, pasoRapido, deUna;
   let solicitado='', puesto='', q={}, anterior=false, revision=0;
-  const instala=()=>{
+  // (902) Las velas y los toldos pasan de un color a otro en segundo y medio. Las piezas llegan después de abrir, y en diciembre cambiaban de golpe.
+  let tinte=null;
+  const tine=dt=>{
+    if (!tinte) return;
+    const k=tinte.k=Math.min(1,tinte.k+dt/1.6), f=paso(0,1,k);
+    for (const [a,de,va] of tinte.l) {
+      for (let i=0;i<de.length;i++) a.array[i]=de[i]+(va[i]-de[i])*f;
+      a.needsUpdate=true;
+    }
+    if (k===1) tinte=null;
+  };
+  const instala=(llega=false)=>{
     if (!taller || !grupo.parent || puesto===solicitado || !vive()) return;
     refugios??=refugiosDe(grupo.parent);
     if (!refugios) return;
     tallerDeAqui??=taller.fiestas(grupo);
-    doce=tallerDeAqui.pon(q,refugios.banderas.userData.pano,puerto);
+    tine(9);
+    const pano=refugios.banderas.userData.pano, poco=!calma()&&!q.nuevo&&(llega||!pasoRapido);
+    const l=poco?[pano,puerto].filter(Boolean).map(o=>[o.geometry.attributes.color,o.geometry.attributes.color.array.slice()]):[];
+    doce=tallerDeAqui.pon(q,pano,puerto);
+    if (poco) { for (const c of l) c.push(c[0].array.slice()); tinte={k:0,l}; tine(0); }
     puesto=solicitado;
     const cambio=++revision;
-    if (pasoRapido || calma() || !grupo.children.length) grupo.visible=true;
+    if ((pasoRapido && !llega) || calma() || !grupo.children.length) grupo.visible=true;
     else {
       grupo.visible=false;
       const ver=()=>{ if(cambio===revision && vive()) {grupo.visible=true;pide();} };
@@ -33,7 +48,7 @@ export function engalana({compila=async()=>{},calma=()=>false,vive=()=>true,pide
   const carga=()=>bajando??=trae(PIEZAS).then(m=>{
     if (!vive()) return;
     taller=m;
-    instala();
+    instala(true);
     pide();
   }).finally(()=>{bajando=null;});
   return {
@@ -50,8 +65,10 @@ export function engalana({compila=async()=>{},calma=()=>false,vive=()=>true,pide
       U.uGala.value=COLOR[de||(meta?'meta':'')]??0;
       U.uCalla.value=calla?1:0;
       instala();
+      if (inmediato) tine(9);
     },
     mueve(dt,medianoche) {
+      tine(dt);
       const quieto=calma(), t=quieto?0:U.uReloj.value, r=t%44;
       U.uHoraIslas.value=t;
       U.uAirePuerto.value=quieto ? 0 : q.calla ? .1 : 1;
