@@ -83,7 +83,7 @@ export const panDeTurno = {
   // se ve al cartero entre los dos comensales de la izquierda.
   plano: [[-28.88,12.5,129.99], [-33.35,4.93,104.1], 29.6],
   ruta: [45.74,44.08,-4.48, -41.75,110.36, -40.73,105.04, .62],
-  // Desde el pie de la ceiba se ve al cartero detrás de la mesa, fuera del pase.
-  pueblo(g) { g.estan.cartero = [-34.96,98.58,-.21,...g.estan.cartero.slice(3)]; },
+  // El cartero, detrás de la banca del quiosco, fuera del pase. (902) Junto a la mesa, el chiquitín y el de la camisita le tapaban la cara.
+  pueblo(g) { g.estan.cartero = [-39.9,96.9,.35,...g.estan.cartero.slice(3)]; },
   turno, accion,
 };

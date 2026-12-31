@@ -37,9 +37,13 @@ export function monteEn(x,z) {
   let h = -suave(-base(x,z),-9.6,2.2);
   const f = h/2.2, entero = Math.floor(f);
   h = mezcla(h,(entero+paso(.66,.96,f-entero))*2.2,.9*paso(1.2,3.4,h)*paso(24,40,z));
-  h = mezcla(6.66,h,paso(9,15,Math.hypot((x-18.6)/1.25,z-75)));
+  // (902) Por delante baja más tendida: los vecinos la suben a pie cuando se miden y cuando pintan el muro.
+  const e = Math.hypot((x-18.6)/1.25,z-75), frente = paso(.25,.85,(z-75)/(e||1));
+  h = mezcla(6.66,h,paso(9-.7*frente,15+4.6*frente,e));
   // La casa de la bodega queda asentada. El desagüe siempre baja, también en los bancales.
-  h = mezcla(5.35,h,paso(4.1,6.3,Math.hypot(x+11.42,z-51.77)));
+  // Delante de sus gradas la loma baja despacio: por ahí salen los hermanos con Puppy y el más pequeño. (902)
+  const bx = x+11.42, bz = z-51.77, b0 = Math.hypot(bx,bz), sale = paso(.35,.85,(.913*bz-.408*bx)/(b0||1));
+  h = mezcla(5.35,h,paso(4.1,6.3+4*sale,b0));
   if (z>46 && z<79 && x>15 && x<42) {
     const cauce = Math.abs(x-26.2-5.8*paso(56,72,z));
     const fondo = 6.47-.058*Math.max(0,z-60);
