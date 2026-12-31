@@ -9,6 +9,7 @@ Con las dependencias de `tests` y `valle3d` instaladas y Chromium disponible par
 ```sh
 cd valle3d
 node fuente/islas/comprobar.mjs
+node fuente/islas/comprobar-encuadre.mjs
 node --import ./fuente/islas/revision.mjs postales.mjs fuente/islas/seis-vistas.json /tmp/islas-lluvia
 node --import ./fuente/islas/revision.mjs peso-mundo.mjs islas
 ```
@@ -28,7 +29,17 @@ La precarga selecciona las Islas y reúne las entradas diferidas de la tripulaci
 | Tripulación | En miniatura se ven las orejas y las mejillas de los cinco de pelo oscuro. Revisar la cesta del vigía con la vela al viento. |
 | Campo | Los frutales llevan hojas plegadas. Se comprueba el arranque de las 289 hojas de las dos copas contra las caras del follaje. Entre los grupos de árboles se ven flores sobre surcos irregulares que siguen la altura de la ladera. Las seis farolas de las curvas son distintas de los marcadores de semanas. Las cinco gaviotas vuelan y vuelven a sus posaderos al anochecer. |
 
-En la portada vertical, la cifra de la meta queda a la derecha de la vela mayor. La cámara reserva un margen bajo el saldo. La vista ancha mantiene el rótulo junto a la parte alta del mástil. En el ensayo local con la cuenta ficticia se midieron al menos 19,2 píxeles de separación entre la cifra y el bloque del saldo en cinco pantallas verticales de 320 a 768 píxeles de ancho. A 844 × 390 quedaron 123 píxeles de separación lateral.
+### La bandera y el letrero de «Tú»
+
+El límite superior se mide desde el borde inferior del renglón completo de ganancia hasta el remate de latón del mástil. La prueba anterior solo comparaba el saldo con la cifra de meta. El paño llegaba más arriba y pisaba el texto. Ahora `acomoda.js` reserva el hueco a partir de la posición real de ambos. Aleja el encuadre desde el pie de la plaza y deja margen para el vaivén. El ajuste desaparece durante el viaje. El desembarco, la luz y el muñeco de invierno siguen en cubierta.
+
+En la portada, el teléfono y el plano general de la tele, «Tú» recupera los 7,60 m del Valle. A 36 m de distancia o menos mide 3,50 m. Entre 36 y 118 m se interpola según la raíz cúbica de la distancia, con arranque y frenado suaves. Así la apertura de la lente en la compra de la tele no lo hace retroceder en pantalla. La base se apoya en el mismo punto y la zancada se ajusta solo al tramo que acaba de caminar.
+
+La app vigila las dimensiones del lienzo en `paisaje-3d.js`. Al cambiar de letra sin girar el teléfono el saldo puede ocupar otra línea sin que se redimensione el lienzo. En las Islas, cada cámara vuelve a consultar el margen que el Libro ya le da a la maqueta al cambiar la preferencia. Se comprueba también el regreso a letra normal. No se modificó el observador común.
+
+`comprobar-encuadre.mjs` monta la escena real con medidas del Libro de muestra. Verifica el margen, la zona que se toca para visitar la cima, el sitio del letrero lateral, el apoyo y tres viajes de 61 cuadros cada uno. Para comprobar el renglón y la etiqueta completos hace falta abrir también la portada con el mapa registrado en una copia local de la aplicación.
+
+Para el barrido se tomaron 1.374 medidas del Libro de muestra. Son los 449 anchos enteros entre 320 y 768 px, más nueve proporciones adicionales, con letra normal, grande y muy grande. Al proyectar cada disposición con la cámara de las Islas se midieron ocho posiciones del puntero alrededor del centro, además del reposo. Los mínimos de separación fueron 25,34 px, 25,62 px y 25,87 px respectivamente. En los viajes se compararon trece puntos del camino, en monitor, en teléfono y durante una compra en la tele. La mayor reducción de altura en pantalla al acercarse fue de 0,04 px.
 
 ## Vuelo y posaderos
 
@@ -60,7 +71,7 @@ La prueba de apoyos usa los huesos y vértices del mapa. Incluye el caso en que 
 
 Los lotes reúnen personajes de la misma talla por cercanía, con índices de dos bytes cuando caben. Piel y contorno comparten las normales. Los atributos enteros de las piezas rígidas ocupan un byte por componente cuando su rango lo permite. Las tapas de cilindros de un mismo color comparten el punto central. La compactación conserva los triángulos, los pivotes y las coordenadas de textura.
 
-### Medición de la segunda revisión
+### Peso de la portada y de las vistas de revisión
 
 WebGL 2 en Chromium con Mesa llvmpipe. Se midieron diez situaciones en cada tamaño de pantalla, con 89 combinaciones de lugar y vista. Cada columna de máximos se calcula por separado.
 
@@ -72,7 +83,7 @@ WebGL 2 en Chromium con Mesa llvmpipe. Se midieron diez situaciones en cada tama
 
 La maqueta de Nochebuena con el pueblo lleno dio el máximo de triángulos en el monitor. El tope es 3.600.000 triángulos y 320 llamadas. La cuenta de geometría suma atributos e índices, con un millón de bytes por MB. Un atributo compartido puede contar en varias geometrías. En vertical de día la referencia del Valle dio 111,89 MB.
 
-Con la compilación de revisión y gzip por archivo, el paquete inicial más el bloque de formas suma 68.873 bytes sobre el Valle. Al incluir fiestas, obras y guardia son 119.324 bytes, equivalentes a 116,53 KB de 1.024 bytes. Al contar también las diferencias de nueve entradas comunes sube a 117,30 KB. El límite es de 120 KB. Abrir la orilla pide otros 30,76 KB y lleva el total ampliado a 148,06 KB.
+Con la compilación de revisión y gzip por archivo, el paquete inicial más el bloque de formas suma 69.579 bytes sobre el Valle. Al incluir fiestas, obras y guardia son 120.030 bytes, equivalentes a 117,22 KB de 1.024 bytes. Al contar también las diferencias de nueve entradas comunes sube a 120.817 bytes, o 117,99 KB. El límite es de 120 KB. Abrir la orilla pide otros 30,76 KB y lleva el total ampliado a 148,75 KB.
 
 ## Cuándo se pide la orilla
 

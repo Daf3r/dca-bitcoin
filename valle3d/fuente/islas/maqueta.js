@@ -5,6 +5,7 @@ import { maqueta as mesa } from '../maqueta.js';
 import { U, mate, RUIDO } from './materiales.js';
 import { Modelo } from './util.js';
 import { CY, CZ, molde, puntoDelFrasco } from './maqueta-corte.js';
+import { sigueSaldo } from './acomoda.js';
 import { verdeLejano } from './verde-lejano.js';
 export * from '../maqueta.js';
 
@@ -89,6 +90,7 @@ function botella() {
 }
 
 export function maqueta(op) {
+  sigueSaldo(op);
   const v = mesa(op), { ve, alista } = v, recoge = verdeLejano(op);
   let puesta = false;
   function pon() {

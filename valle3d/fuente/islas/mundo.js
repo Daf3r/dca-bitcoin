@@ -12,8 +12,13 @@ export const ROTULOS = { c100k: [-1.6, -3.9], c1M: [-12, 7.2], b1M: [0, 3], cima
 // A la derecha de la vela hay espacio para la cifra sin cubrir la bandera.
 // En la vista ancha el mástil cae en el tercio derecho y conserva el ancla.
 export const acomodaRotulo = (k, q, an, en) => {
+  // El botón sigue el paño. «Tú» deja sitio para la pata y para el
+  // borde de la etiqueta cuando el Libro la coloca bajo la peana.
+  if (k === 'bcima') return en(q[0] < an * .6 ? -3.1 : -1.2, 15.65);
+  if (k === 'tu') return en(5, 3.8);
+  if (k === 'punto') return [q[0], q[1] + 4];
   if (k !== 'cima' || q[0] >= an * .6) return q;
-  const [x, y] = en(12.5, 7);
+  const [x, y] = en(6, 15.65);
   return [Math.min(an - 76, x), y, '0%'];
 };
 export const CABANA = false, OTRA_DETRAS = false, COPOS = false, AHORRA = true;
