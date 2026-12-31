@@ -3,6 +3,7 @@
 import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
 import { ALCANZA, bota, CINCO, corto, enVuelta, FILA, L, pasos, porVia, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
 import { barrilete } from './barrilete.js';
+import { ACTOS } from './plaza-lugares.js';
 import { PROPIO } from './juego-propio.js';
 import { bandeja, carrera, escondidas, hombros } from './juegos-mas.js';
 import { TOMA as V } from './gestos.js';
@@ -150,6 +151,10 @@ const JUEGOS = { lleva: { T: T1, hace: haceLleva, va: Object.fromEntries(CINCO.m
  * segunda caja no llegó, pueden jugar a la lleva sin mover las paradas. */
 export function sumaRondas(rondas) {
   for (const r of RONDAS_DEL_PRADO) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
+}
+/** (941) Las actividades de la plaza, de su archivo aparte. Si no llega, los cinco se quedan de pie en su sitio, tranquilos. @param {Record<string, any>} [actos] */
+export function sumaPlaza(actos) {
+  for (const [r, { en }] of Object.entries(ACTOS)) JUEGOS[r] = actos?.[r] ?? { T: 20, va: Object.fromEntries(CINCO.map((q) => [q, pasos(() => en[q], 20, L[q])])), hace: (q, u) => { const s = u + CINCO.indexOf(q) * 1.7; return { cola: 1, mece: 0.3 * sin(s * 1.1), gira: 0.35 * sin(s * 0.6), manos: [null, null] }; } };
 }
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;

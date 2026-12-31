@@ -539,13 +539,28 @@ export async function montar(lienzo, op) {
     if (m) return armaOficios(m);
     return esperandoOficios ??= trae('oficios-casa').then(armaOficios).finally(() => { esperandoOficios = null; });
   }
-  const losJuegos = (d) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < 19.6 ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null)]).then(([m]) => { jue = m; }).catch(() => {}) : null);
+  /** (941) Si ese día salen a la plaza, y si están en eso o por llegar. */
+  const aLaPlaza = (d, ya = false) => Boolean(d.hermanos?.ratos?.some(([r, a, b]) => RATO[r]?.plaza && (!ya || ((d.hora ?? 12) > a - 0.2 && (d.hora ?? 12) < b + 0.1))));
+  const losJuegos = (d) => (d.hermanos && (d.hora ?? 12) > 6.8 && (d.hora ?? 12) < 19.6 ? Promise.all([trae('los-juegos'), trae('otras-rondas').catch(() => null), aLaPlaza(d) ? trae('en-la-plaza').catch(() => null) : null]).then(([m]) => { jue = m; }).catch(() => {}) : null);
   const juntos = () => {
     if (!jue || her.visitas.juegos) return;
     const juegos = jue.juegos(her.visitas);
     if (mirador) juegos.invita(mirador.visitas);
     her.suma(juegos, 'juegos');
+    if (hay('en-la-plaza')) mom?.suma(hay('en-la-plaza'), alInstante()); // (941)
     sinEspejo(her.grupo);
+  };
+  /** (941) La página amaneció abierta, o esa descarga falló: se pide otra vez. Si ya están ahí, esperan a la que sigue. */
+  let pidePlaza = false;
+  const faltaPlaza = () => {
+    if (pidePlaza || hay('en-la-plaza') || !her.visitas.juegos || !aLaPlaza(dia) || aLaPlaza(dia, true)) return;
+    pidePlaza = true;
+    trae('en-la-plaza').then((m) => {
+      if (destruido || !her.visitas.juegos) return;
+      her.visitas.juegos.plaza(m);
+      mom?.suma(m);
+      sinEspejo(her.grupo);
+    }).catch(() => {}).finally(() => { pidePlaza = false; });
   };
   // Si al abrir ya le toca, se pide mientras se arma el valle: llega antes de que se enseñe, y ya está en lo suyo. Si tarda, viene caminando.
   let seEnsena = false;
@@ -557,7 +572,7 @@ export async function montar(lienzo, op) {
     if (pel) {
       conCena(false);
       if (dia.hermanos) {
-        if (jue) juntos();
+        if (jue) { juntos(); faltaPlaza(); }
         else losJuegos(dia)?.then(() => {
           if (destruido || !dia.hermanos || !jue || her.visitas.juegos) return;
           juntos();
@@ -633,6 +648,7 @@ export async function montar(lienzo, op) {
       if (funcion) mom.suma(funcion);
       if (diez) mom.suma(diez);
       if (pel) mom.suma(pel, alInstante());
+      if (jue && hay('en-la-plaza')) mom.suma(hay('en-la-plaza'));
       sinEspejo(mom.grupo);
       e.add(mom.grupo);
       mom.mueve(reloj); // (601) que sepa la hora: si no, al primer momento llegaban todos de golpe

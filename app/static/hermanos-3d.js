@@ -2,6 +2,7 @@
 // salen. Aquí solo se decide cuándo; por dónde van y qué hacen, en valle3d/fuente/tres-plan.js y tres-lugares.js. Todo sale de la fecha y de la hora, así que todos los aparatos ven lo mismo.
 import { semanaDelCirco } from './en-el-pueblo.js';
 import { momentoEn } from './fechas-3d.js';
+import { dondeEstaElGato } from './gato.js';
 
 /** Cómo se le dice al hermano más chico mientras no tiene nombre. Cuando lo tenga, se cambia solo aquí. */
 export const EL_MAS_CHICO = 'el más chico', ElMasChico = EL_MAS_CHICO[0].toUpperCase() + EL_MAS_CHICO.slice(1), AL_MAS_CHICO = `a${EL_MAS_CHICO.slice(1)}`;
@@ -45,6 +46,20 @@ export function juegosDe(f, mundo = '', mas = 0) {
   const n = Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5), veces = RATOS.filter(([r]) => r === 'juegan').length - 1, libres = [...(/-(1[0-2]|0[12])-/.test(f) ? [VIENTO] : []), ...SIN_EL], tarde = libres[n % libres.length], otros = [...CON_PUPPY, ...libres].filter((r) => r !== tarde), sale = n * 3 + Math.floor(n / 7), va = (/** @type {number} */ i) => otros[(sale + i) % otros.length];
   return [...Array.from({ length: veces }, (_, i) => va(i)), tarde, ...Array.from({ length: mas }, (_, i) => va(veces + i))].map((r) => (r === 'propio' ? PROPIO[/** @type {''} */ (mundo)] ?? PROPIO[''] : r));
 }
+/** (941) Lo que hacen los cinco en la plaza, entre los vecinos, y lo que hacen dos o tres con Puppy mientras los demás andan en otra cosa ahí mismo (`MIMOS`). Los mapas que todavía no lo tienen siguen con los juegos del prado. @type {Record<string, string[]>} */
+const ACTOS = { '': ['flota', 'rayuela', 'serenata', 'tina'], tortuga: ['flota', 'rayuela', 'serenata', 'tina'] }, MIMOS = { '': ['patita', 'arrullo'], tortuga: ['patita', 'arrullo'] };
+/** Todas, con su nombre en el valle. */
+export const EN_LA_PLAZA_LOS_CINCO = [...new Set([...Object.values(ACTOS), ...Object.values(MIMOS)].flat())];
+/** De media tarde, dos ratos cortos con Puppy en lugar de un juego largo. A las 16:30 el pueblo tiene sus funciones en la plaza (programa-plaza.js): para entonces ya van para el prado, y el juego que sigue empieza al llegar. */
+const CON_EL = [[15.65, 16.06], [16.13, 16.48]], LUEGO = [16.65, 16.52];
+/** A qué horas empieza un juego que, si la plaza está en lo de siempre, se hace en la plaza; y con qué momentos de la plaza cabe: ni el mercado del sábado ni el periódico del domingo se quitan. */
+const TOCA_PLAZA = [9.45, 10.8, 14.2], PLAZA_LIBRE = ['manana', 'mananaLibre', 'cafe', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta'];
+/** Qué hacen ese día en la plaza cada vez que toca: van rotando por la fecha y ninguna se repite. @param {string} f @param {string} [mundo] @returns {string[]} */
+export function actosDe(f, mundo = '') {
+  // Si el gato amaneció en el borde de la fuente, los barquitos son otro día: los taparía.
+  const l = (ACTOS[mundo] ?? []).filter((r) => r !== 'flota' || dondeEstaElGato(f) !== 'fuente'), n = Math.round(Date.parse(`${f}T12:00:00Z`) / 864e5);
+  return TOCA_PLAZA.map((_, i) => l[(n * TOCA_PLAZA.length + i) % l.length]).filter((r, i, t) => r && t.indexOf(r) === i);
+}
 /** (680) En el reino, lo de afuera del pueblo se hace en la calle del castillo: con otro nombre, a la misma hora. La última carta la entrega el cartero. En el remendado, el telar y las capitas tendidas (686). En la tortuga, la poza que deja la marea y, al atardecer, las tortuguitas que salen del nido (832).
  * @type {Record<string, Record<string, string>>} */
 const EN_EL_MAPA = { reino: { pesca: 'ronda', escuela: 'castillo', cartero: 'cartas', libreria: '' }, remiendo: { pesca: 'telar', escuela: 'capitas' }, tortuga: { pesca: 'pozas', atardecer: 'nacen' } };
@@ -81,6 +96,11 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
     salen = /** @type {[string, number, number][]} */ (caben.filter(([r, a]) => (!SIGUE_A[r] || hay.has(SIGUE_A[r])) && !(r === 'juegan' && a === DESPUES && conLibros)).flatMap(([r, a, b]) => { const suyo = r === 'juegan' ? juegos[RATOS.filter(([x, de]) => x === r && de < a).length] : EN_EL_MAPA[mundo]?.[r] ?? r; return suyo ? [[suyo, a === DESPUES && !hay.has('cartero') && r === 'juegan' && cabe(11.5, a, CORRIENTE) ? 11.5 : LLEGAN[mundo]?.[r] ?? a, b]] : []; })), deFiesta = SIN_MESA.filter(([a, b]) => juegos.length && !hay.has('comen') && EN_LA_PLAZA.test(momentoEn(C, f, a, hoy)) && cabe(a, b, CORRIENTE)), moja = mojado(15) || mojado(16.2),
     cena = /** @type {Rato[]} */ ([18.75, 19.1, 19.4].some((h) => mojado(h) || C.geminidas(f, h)) ? [] : [['cenan', CENA, 19 + 1 / 3, enLaPlaza((h) => momentoEn(C, f, h, hoy), mundo)]]);
   salen.push(...deFiesta.map(([a, b], i) => /** @type {[string, number, number]} */ ([juegos[juegos.length - SIN_MESA.length + i], a, b])));
+  // (941) Tres de esos ratos los pasan en la plaza, si está en lo de siempre. Cuando en el prado hay circo, también: la plaza es suya.
+  const actos = actosDe(f, mundo);
+  TOCA_PLAZA.forEach((a, i) => { const [, , b] = RATOS.find(([r, de]) => r === 'juegan' && de === a) ?? [], ya = salen.find((r) => r[1] === a); if (!actos[i] || !b || !cabe(a, b, PLAZA_LIBRE)) return; if (ya) ya[0] = actos[i]; else salen.push([actos[i], a, b]); });
+  const mimos = MIMOS[mundo] ?? [], [[tarda], [, acaba]] = [CON_EL[0], CON_EL[1]];
+  if (mimos.length && cabe(tarda, acaba, PLAZA_LIBRE)) { const i = salen.findIndex((r) => r[1] === tarda), dos = CON_EL.map(([a, b], j) => /** @type {[string, number, number]} */ ([mimos[j % mimos.length], a, b])); if (i < 0) salen.push(...dos); else salen.splice(i, 1, ...dos); const sigue = salen.find((r) => r[1] === LUEGO[0]); if (sigue) sigue[1] = LUEGO[1]; }
   salen.sort((a, b) => a[1] - b[1]);
   for (const r of /** @type {Rato[]} */ ([...salen, ...(moja ? [['cuento', 15.4, 16.7]] : []), ...cena, vela ? ['descansan', 22, 24] : moja ? ['duermen', 22, 24] : ['cuento', 21, 22]])) {
     // Lo que sobra entre un rato y otro, sentados en su manta.
@@ -96,8 +116,11 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
  * y la mesa están listos cuando ellos llegan, y siguen ahí hasta que se van.
  */
 const PLAZA = [['siestaTres', 'siesta', 13.5, 14 + 5 / 12], ['comen', 'comen', 12.25, 13.5], ['reparten', 'cartero', 11 + 5 / 12, 12.25], ['arribaCartas', 'cartas', 11 + 1 / 3, 12.25]];
-/** Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
-export const conEllos = (momento, ratos, h, mundo = '') => PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
+/** Esa hora, en múltiplos de cinco minutos. @param {number} h @param {(n: number) => number} f */
+const deCinco = (h, f) => f(h * 12) / 12;
+/** Los vecinos se acercan a verlos unos minutos antes, que no se queden mirando una plaza vacía; después de la siesta, sin pasar por otro momento. (941)
+ * Lo que se ve en la plaza ese rato: lo de siempre o, si ellos andan entre las casas, lo que el pueblo hace con ellos. @param {string} momento @param {[string, number, number][]} ratos @param {number} h @param {string} [mundo] */
+export const conEllos = (momento, ratos, h, mundo = '') => ratos.find(([r, a, b]) => EN_LA_PLAZA_LOS_CINCO.includes(r) && h > deCinco(a - (a === TOCA_PLAZA[2] ? 0.08 : 0.02), Math.floor) - 0.001 && h < deCinco(b, Math.ceil) - 0.001)?.[0] ?? PLAZA.find(([, r, a, b]) => h > a - 0.001 && h < b - 0.001 && ratos.some(([q]) => q === r))?.[0] ?? (cocinan(momento, h, COCINA[mundo] ?? COCINA['']) && ratos.some(([q]) => q === 'cenan') ? 'cocina' : momento);
 /** (732) La hora en que el cachorrito cocina en la plaza la cena que luego les sube, y en lugar de qué: de las pupusas; en el remendado, donde a esa hora mandan los faroles y el martillo, un rato antes. Solo si hay cena.
  * @type {Record<string, [number, number, string]>} */
 const COCINA = { '': [17.75, 18.75, 'pupusas'], remiendo: [17, 17.75, 'vuelta'] };

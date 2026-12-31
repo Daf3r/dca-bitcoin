@@ -12,6 +12,14 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wz-puppy-en-la-plaza',
+    items: [
+      'Los hermanos y Puppy ahora también pasan el día en la plaza, entre los vecinos: en el valle y en la montaña tortuga.',
+      'Echan barquitos a la fuente, saltan la rayuela, tocan una serenata y bañan a Puppy en una tina.',
+      'Por la tarde le enseñan a dar la pata. Después el guía lo carga dormido, con una bufanda prestada.',
+    ],
+  },
+  {
     id: '2026-12-wz-navidad-de-los-hermanos',
     items: [
       'En Navidad y fin de año, los hermanos y Puppy ya no se quedan en la cumbre: bajan a jugar.',

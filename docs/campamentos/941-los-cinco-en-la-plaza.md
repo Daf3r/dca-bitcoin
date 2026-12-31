@@ -1,0 +1,57 @@
+# 941 · Los cinco en la plaza
+
+El dueño lo pidió: «Deberian estar haciendo actividades en la plaza […] ve mas actividades para los hermanos veo muy pocas y ademas hermanos con puppy». Un día corriente pasaban fuera casi nueve horas, pero en la plaza solo dos y media. Primera entrega: cuatro actividades de los cinco juntos y dos ratos con Puppy, en el valle y en la tortuga. Faltan el reino, el remendado y las fiestas.
+
+## Qué hacen
+| Rato | Qué pasa | El detalle |
+|---|---|---|
+| `flota`, los barquitos | Llegan con su barquito de sombrero, lo ponen en la fuente y soplan. Al final lo sacan y se lo vuelven a poner | El de Puppy no se mueve y estorba a dos: sopla con todas sus fuerzas y moja a todos |
+| `rayuela` | Saltan por turnos sobre la rayuela de tiza; los demás aplauden en fila | Puppy salta con las orejas al aire. El más chico cae afuera, se queda sentado y se ríe |
+| `tina`, el baño de Puppy | El guía lo cepilla, el de la camisita le echa agua, el más chico hace pompas y el chiquitín espera con la toalla | Se sacude, y todos se tapan |
+| `serenata` | El músico les enseña. Entran uno por uno: tambor, maraca, pandereta y marimba | Puppy lleva el compás muy serio, con los platillos listos, y entra cuando ya todos acabaron |
+| `patita`, da la patita | El de la camisita le enseña a Puppy; el guía y el chiquitín juegan con la pelota al lado | Cuando le sale, el más chico lo abraza y ya no lo suelta |
+| `arrullo` | A Puppy le gana el sueño: el chiquitín le presta su bufanda y el guía lo carga. Al despertar se la devuelve | El de la camisita calla a los oseznos; el más chico se duerme contra la pierna del guía |
+
+En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de palma, la rayuela de conchas, la tina de concha gigante, instrumentos de playa, la bufanda con flecos de conchitas y la pelota de palma tejida.
+
+## Cuándo
+- Tres ratos que eran del prado pasan a la plaza: 9:27, 10:48 y 14:12. Rotan por la fecha y ninguno se repite en el día (`hermanos-3d.js: actosDe`).
+- De 15:39 a 16:29, en lugar de un juego largo, los dos ratos con Puppy (`MIMOS`, `CON_EL`). A las 16:30 el pueblo tiene sus funciones (`programa-plaza.js`): a esa hora salen para el prado, y el juego que sigue empieza a las 16:31.
+- Los vecinos se acercan unos minutos antes, esperan tranquilos y aplauden cuando empieza (`plaza-reloj.js: empezo`).
+- Solo si la plaza está en lo de siempre (`PLAZA_LIBRE`) y no llueve. El mercado del sábado, el periódico del domingo, una fiesta o una meta mandan igual que antes, y ese rato vuelve a ser del prado.
+- El día que el gato amanece en el borde de la fuente no hay barquitos: los taparía.
+
+## Dónde está cada cosa
+| Qué | Dónde |
+|---|---|
+| Los sitios de los cinco y de los vecinos, y los caminos para entrar y salir | `plaza-lugares.js` |
+| Lo que hacen con el cuerpo y las manos, y qué objeto sigue a qué mano | `en-la-plaza.js` (`ACTOS`, `objetos`) |
+| Los objetos del valle, y los de la tortuga | `plaza-cosas.js` y `tortuga/plaza-cosas.js` |
+| Lo que hacen los vecinos mientras tanto | `plaza-vecinos.js` |
+| En qué segundo de la vuelta van | `plaza-reloj.js` |
+
+Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (unos 65 KB), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
+
+## De dos en dos, sin partir el grupo
+Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres con Puppy, los demás en otra cosa a la vista. Partir el grupo de verdad pedía un segundo plan de caminos en `tres-plan.js`, `juntos-plan.js` y todo lo que lee en qué rato están (la tele, los carteles, la cámara, el sonido).
+
+## Lo que mordió
+- **Los caminos de siempre cruzan la plaza por en medio**, justo donde ahora están parados. `los_cinco_juntos` encontró treinta cambios de rato en que alguien le pasaba por encima a otro. Cada actividad trae ahora sus pasos por dos lados, el de la panadería y el del arranque (`plaza-lugares.js: lados`), y toman el más corto. Salieron de buscar el camino libre más corto con todos en su sitio, los vecinos y las cosas de los dos mapas.
+- **Al arranque se llega por un cruce nuevo** (`ronda` y `salida`), suelto de los demás: del prado a la plaza ya no dan la vuelta por detrás de las casas, y los caminos de los otros mapas no cambian.
+- **Quién sale primero.** Se prueban los seis órdenes y se queda el que deja más aire (`tres-plan.js: enSuOrden`). Los tres no saben dónde están Puppy y el más chico: si les quedan en el camino, esos dos se quitan antes (`antes`), o uno de los tres espera (`tarda`).
+- **Quien ya está en la plaza no pasa por los cruces**: al levantarse de la siesta (`desde`) y al ir con el cartero (`hacia`), cada quien va derecho.
+- **La bufanda no es una pieza fija.** Es una tira que se dobla cuadro a cuadro entre las dos patitas (`plaza-cosas.js: enlaza`); con una malla rígida flotaba como un aro.
+- **En brazos no hay sombra propia**: `enBrazos` se la quita a Puppy (`compania.js`).
+- **Del 1 de diciembre al 6 de enero el portal ocupa la derecha de la plaza**: los oseznos miran desde el otro lado, delante de la fuente.
+
+- **Nadie le tapa la cara a otro, tampoco los que miran**: el cartero se paraba delante del músico. Los dos se corren (`A_LA_IZQUIERDA`, `JUNTO_A_LA_FUENTE`).
+- **Una meta cruzada con ellos en la plaza**: la rueda de la fiesta les pasaba por encima. Ahora cada vecino la celebra en su sitio, como en el almuerzo (`tres-plaza.js: meta`; en la tortuga, `fiestas-arrecife.js`).
+
+## Qué se revisó
+- `los_cinco_juntos` en los cuatro mapas: 75 días de 2027. Ahora también cuenta y revisa lo de la plaza: que nadie se tope con nadie, que lleguen los cinco y que no estén parados más de 25 minutos. Se miden también los viajes cortos, que duran de 8 a 20 segundos y se le escapaban. Los abrazos (`ABRAZOS`) son los únicos que se tocan.
+- `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
+- Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
+- `plaza_viva`, `calle_panaderia`, `dia_de_los_cinco`, `otras_rondas` y las demás que tocan la plaza.
+
+## Lo que falta
+El resto de las actividades (frescos, amasar, el globo, el trompo, el mandado), el reino, el remendado y las fiestas en que ayudan. También las mañanas de visita, como el 21 de enero: con la plaza ocupada pasan dos horas y media sentados arriba, igual que antes de esto.

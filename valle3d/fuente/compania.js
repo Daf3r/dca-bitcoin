@@ -68,7 +68,7 @@ export function compania({ tarde = false } = {}) {
     if (H.saluda > 0.001) { const i = (H.brazo ?? -1) > 0 ? 1 : 0, quita = 1 - paso(0, 1, H.saluda); H.manos[i] = { capas: [...(H.manos[i]?.capas ?? []).map(([a, n]) => [a, n * quita]), [AFUERA, 2.6 * H.saluda * (1 - H.saluda)], [[...HOLA, 0.5 + 0.5 * sin(t * 8.4)], H.saluda]] }; H.saluda = 0; }
     s.anima(t, { ...H, mira: [0, 0] });
     enLaAcera?.(s);
-    const r = L * 0.78 * (1 - paso(0, 0.8, x.hunde ?? 0)), y = x.piso ?? p[1] + 0.115 * L * (H.sienta ?? 0);
+    const r = L * 0.78 * (1 - paso(0, 0.8, x.hunde ?? 0)) * (1 - (x.enBrazos ?? 0)), y = x.piso ?? p[1] + 0.115 * L * (H.sienta ?? 0);
     S.setMatrixAt(i0, M.makeScale(r, 1, r * 0.92).setPosition(p[0] + 0.42 * L * (x.echado ?? 0), y + 0.04, p[2] + L * 0.04));
   }
   /** A los tres, que lo ven llegar: voltean cuando le toca a cada quien, y el guía, que solo comía pan, se come su pupusa. Lo suyo sigue igual. */

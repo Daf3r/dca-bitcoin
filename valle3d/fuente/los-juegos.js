@@ -6,7 +6,7 @@ import { JUNTOS, prestados } from './con-ellos.js';
 import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
-import { enJuego, hace, L, pelota, RADIO, sumaRondas, va, visitasPrado } from './juegos.js';
+import { enJuego, hace, L, pelota, RADIO, sumaPlaza, sumaRondas, va, visitasPrado } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
 import { bandeja, COMO, hombros } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
@@ -17,7 +17,7 @@ import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
 import { sombras } from './vida.js';
 
-const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado), TRES = ['guia', 'camisita', 'chiquitin'];
+const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado || RATOS[r].plaza), TRES = ['guia', 'camisita', 'chiquitin'];
 /** Cuánto después que sus hermanos hace las cosas el más chico. */
 const COMPAS = 1.3, NUMEROS = ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'brinca', 'prepara'], DE_PUPPY = [...NUMEROS, 'sienta', 'duerme'];
 
@@ -58,7 +58,7 @@ function donde(d, s) {
     const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = JUNTOS.hace(r, q, c, dura), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
     for (const n of NUMEROS) if (H[n]) H[n] *= aun;
     if (e.vuela) H.vuela = e.vuela;
-    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
+    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)), ...e.carga?.(p, JUNTOS.tres?.[0]) };
   }
   const papel = q === 'peluche' && SUYO[r], hace1 = (s) => papel(s - c0, dura, s - g.t0, g.t1 - s), h = papel ? hace1(s) : q === 'peque' ? copia(r, c, dura) : acompana(u), e = h.en ?? { x, z, ry }, y = pisoAbajo(e.x, e.z), H = { cola: h.cola };
   for (const n of papel ? DE_PUPPY : NUMEROS) if (h[n]) H[n] = h[n] * (n === 'brinca' && k < 1 ? 0 : k);
@@ -159,8 +159,12 @@ export function juegos(visitas = {}) {
   const extra = hay('otras-rondas');
   sumaRondas(extra?.RONDAS);
   if (extra) Object.assign(COSAS, extra.objetos(pieza));
+  // (941) Lo de la plaza se baja solo el día que toca. Si llega después (la página amaneció abierta), el plan se hace otra vez: cada actividad dura lo suyo.
+  let elDia = dia;
+  const conPlaza = (plaza) => { sumaPlaza(plaza?.ACTOS); if (plaza) Object.assign(COSAS, plaza.objetos(pieza)); };
+  conPlaza(hay('en-la-plaza'));
   const presta = prestados();
-  presta(JUNTOS, 'dia', () => dia);
+  presta(JUNTOS, 'dia', () => elDia);
   presta(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
   let invitados, omite, ultimo;
   // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.
@@ -187,6 +191,7 @@ export function juegos(visitas = {}) {
     invita(x) { if (x !== invitados) { invitados = x; omite = durante(ultimo); } },
     /** (814) Las visitas de hoy, con su turno, y en qué segundo del día empiezan y acaban: la tele las va a ver. */
     get retos() { return invitados ? JUNTOS.hoy?.retos ?? [] : []; },
+    plaza(x) { conPlaza(x); elDia = (...q) => dia(...q); },
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
     mueve(_t, { plan, seg, salta, tres }) {
       JUNTOS.tres = ellos = tres;

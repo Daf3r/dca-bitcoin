@@ -42,7 +42,7 @@ const ROJO = '#e0493c', ORO = '#ffc53a', VERDE = '#3fae6a', AZUL = '#4a97ea', V 
 export const MOMENTO = {
   'tp-posada': 'posada', posada: 'posada', 'nb-cena': 'cena', 'f31-cena': 'cena', 'nb-misa': 'misa', 'f31-espera': 'finde', 'nb-doce': 'doce', 'f31-doce': 'finde',
   'nb-tamales': 'tamales', 'nb-compras': 'compras', 'f31-limpia': 'limpia', 'f31-foto': 'retrato', 'n25-polvora': 'limpia', 'e1-barre': 'limpia', 'n25-estrena': 'estrena', 'n25-recalentado': 'recalentado', 'e6-guarda': 'guarda',
-  reparten: 'reparten', arribaCartas: 'arribaCartas', comen: 'comen', siestaTres: 'siestaTres', mide: 'mide', pinta: 'pinta', pizarra: 'pizarra', capsula: 'capsula', obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', voceador: 'voceador', chubasco: 'chubasco', 'sg-lago': 'gloria', 'sg-solo': 'gloria', canicula: 'canicula', ahuachapan: 'ahuachapan', ...MOMENTO_ANO,
+  reparten: 'reparten', arribaCartas: 'arribaCartas', comen: 'comen', siestaTres: 'siestaTres', mide: 'mide', pinta: 'pinta', pizarra: 'pizarra', capsula: 'capsula', obra: 'obra', inaugura: 'inaugura', cosecha: 'cosecha', siembra: 'siembra', reparte: 'reparte', carpa: 'carpa', ensayo: 'ensayo', funcion: 'funcion', anden: 'anden', barquitos: 'barquitos', bienvenida: 'bienvenida', sombreros: 'sombreros', despedida: 'despedida', fogata: 'fogata', flota: 'flota', rayuela: 'rayuela', tina: 'tina', serenata: 'serenata', patita: 'patita', arrullo: 'arrullo', voceador: 'voceador', chubasco: 'chubasco', 'sg-lago': 'gloria', 'sg-solo': 'gloria', canicula: 'canicula', ahuachapan: 'ahuachapan', ...MOMENTO_ANO,
 };
 const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, PISO, z)), true, 'centripetal');
 /** Hasta dónde llega lo que se repite: [cuánto lleva del ciclo, en qué vuelta va]. */
@@ -787,7 +787,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     grupo: G, luz, alto: [chis.userData.alto, ALTO_AGUA],
     /** El momento que toca. Con la página abierta, cada quien va andando de lo que hacía a lo que le toca. */
     pon(turno, deUna, con = '', navidad = false, juega = true) {
-      const k = GUION[turno] ? turno : MOMENTO[turno] ?? '';
+      const suyo = MOMENTO[turno] ?? '', k = GUION[turno] ? turno : GUION[suyo] ? suyo : ''; // (941) lo que trae un archivo aparte, cuando llegue
       const mueve = navidad !== enNavidad && !k && !puesto; // de un día al otro, con la plaza vacía o recién abierta
       enNavidad = navidad;
       if (juega !== juegan) { juegan = juega; if (k === puesto && con === dato && !mueve && ahora) { if (deUna) coloca(k); else suman = k; } } // (733) los demás siguen en lo suyo

@@ -1,14 +1,16 @@
 // (766) Dónde se ponen Puppy y el más chico en cada rato de los tres hermanos: junto a ellos, sin taparle la cara a nadie ni estorbar a los vecinos. Otro mapa trae los suyos (`<mundo>/juntos-lugares.js`). En un rato sin sitio se quedan los dos en el tablado de la cumbre.
 import { FILA } from './juegos-base.js';
+import { ACTOS } from './plaza-lugares.js';
 import { caminoEntre, RATOS } from './tres-lugares.js';
 
 /** Al prado se entra y se sale por atrás; viniendo de la plaza o del muelle, por enfrente. */
-const PRADO = { llega: 'norte', desde: { siesta: { llega: 'cancha' }, pesca: { llega: 'prado' } }, en: FILA };
+const PRADO = { llega: 'norte', desde: { siesta: { llega: 'cancha' }, plaza: { llega: 'ronda' }, pesca: { llega: 'prado' } }, en: FILA };
 /** (767) Todos los juegos empiezan en la misma ronda. */
 export const JUEGOS = Object.fromEntries(Object.keys(RATOS).filter((r) => RATOS[r].prado).map((r) => [r, PRADO]));
 /** `en`: el sitio de cada uno, [x, z, hacia dónde mira]; `llega`: en qué cruce dejan el camino (tres-lugares.js: `PLANO`); `via`: sus últimos pasos hasta ahí; `como`: a cuál de los tres copia el más chico; `tarda`: cuánto se atrasan, si a esa hora un vecino cruza por donde pasan; `mira`, cuánto voltea Puppy para ver al gato; `antes`, cuántos segundos antes que ellos sale Puppy corriendo al prado, si está donde ellos van a pasar; `adelanta`, cuántos segundos antes que ellos se van a la cocina, que la mesa los espera. */
 export const SITIO = {
   ...JUEGOS,
+  ...Object.fromEntries(Object.entries(ACTOS).map(([r, { en, desde, antes }]) => [r, { desde, seVa: antes, en: { peluche: en.peluche, peque: en.peque } }])),
   pesca: { llega: 'milpa', como: 'camisita', en: { peluche: [35.6, 101.3, 2.3], peque: [33.1, 101.2, 2.2] }, via: { peluche: [[32, 104]], peque: [] } },
   escuela: { llega: 'escuela', como: 'camisita', en: { peluche: [17.3, 83.5, -0.3], peque: [21.4, 81, -0.5] }, via: { peluche: [], peque: [[18.4, 81.9]] } },
   cartero: { antes: 9, llega: 'comen', cruce: 'siesta', como: 'chiquitin', en: { peluche: [-28.1, 109.9, -0.5], peque: [-26.1, 110.8, -0.4] } },
