@@ -27,11 +27,11 @@ export const TELE = { alto: 1048, paseo: { cumbre: [1.16, 0, -3.5] } };
 export const CUMBRE = { p: [63, 53.2, 43], o: [49.8, 43.2, -11], fov: 39 };
 export const VISTAS = {
   tu: vistaTu,
-  plaza: { p: [-38.7, 14.15, 138.6], o: [-37.8, 5.28, 100], fov: 36 },
+  plaza: { p: [-34.2, 12.4, 138.6], o: [-37.2, 4.9, 100], fov: 36 },
   escuela: { p: [18.2, 13.1, 101.8], o: [18.5, 9.12, 77], fov: 26 },
   milpa: { p: [10.4, 6, 122], o: [12.8, 2.1, 96], fov: 32 },
   laguna: { p: [63.56, 20.01, 55.51], o: [39.34, 21.52, 13.68], fov: 46 },
-  playa: { p: [-63.5, 10.9, -16.2], o: [-70.6, 3.15, -46.8], fov: 35 },
+  playa: () => ({ p: [-63.5, 10.9, -16.2], o: [-70.6, 3.15, -46.8], fov: 35 }),
   tren: { p: [-70.6, 15.6, 72], o: [-59.4, 6.2, 30], fov: 39 },
 };
 // La cámara acompaña los giros de la amarra y se abre a la altura del timón.

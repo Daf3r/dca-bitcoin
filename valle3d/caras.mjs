@@ -41,7 +41,7 @@ window.escena = (k) => {
   if (CARTELES[k]) {
     dia.hora = 6.5;
     dia.turno = 'amanece';
-    dia.plazaViva = { nombre: k, turno: v.momentoDe(dia.turno, dia.navidad, dia), dato: '2', mapa: ${['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '')} };
+    dia.plazaViva = { nombre: k, turno: v.momentoDe(dia.turno, dia.navidad, dia), dato: '2', mapa: ${Math.max(0, ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? ''))} };
   }
   v.ponDia({ ...dia, deUna: true }); pasa(1);
   if (CARTELES[k] && v.momento !== k) throw Error('No entró ' + k);

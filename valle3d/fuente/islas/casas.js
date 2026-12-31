@@ -1,6 +1,7 @@
 // Las casas de Las islas del cielo comparten con la orilla y el teleférico la forma de los botes y la confección de las velas.
 // Medidas en metros. El casco mira hacia ±x. Los dibujos del tejado y la chimenea siguen la semilla de la casa.
 import * as T from 'three';
+import { apuntaVentana } from './camino.js';
 import { M } from './paleta.js';
 
 // En mallas rígidas la parte entera de «hueso» elige la fibra. En la fracción caben dos
@@ -233,7 +234,8 @@ export function lona(m, W, B, H, tono) {
           for (let j = 0; j < 6; j++) c.toArray(col, col.length);
         }
       const [x, y, z] = pt((x0 + x1) / 2, 1, lado);
-      m.cil(W / n / 2, W / n / 2, 0.05, i % 2 ? LONA : tono, { x, y: y + 0.03, z: z + lado * 0.03, rx: Math.PI / 2, n: 10 });
+      // La onda del borde: solo la mitad que asoma, con el doble de cortes. De cerca, en la tele, se le veían las esquinas. (904)
+      m.pon(new T.CylinderGeometry(W / n / 2, W / n / 2, 0.05, m.redondo(10), 1, false, -Math.PI / 2, Math.PI), i % 2 ? LONA : tono, { x, y: y + 0.03, z: z + lado * 0.03, rx: Math.PI / 2 });
     }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -268,6 +270,7 @@ export function tejado(m, w, d, alto, { a = 0.42, semi = 1, elegido } = {}) {
 export function ojoDeBuey(m, v, x, y, z, r = 0.5, ry = 0, rx = 0) {
   m.en({ x, y, z, ry, rx }, () =>
     v.en({ x, y, z, ry, rx }, () => {
+      apuntaVentana(m.m, r * 1.72, r * 1.72, 0.082, false, true); // (904) la tele la abre: cortina, luz y la sombra de quien vive ahí
       m.pon(new T.TorusGeometry(r, r * 0.2, 4, 14), LATON, { z: 0.05 }).cil(r, r, 0.08, ROBLE, { rx: Math.PI / 2, n: 14 });
       v.cil(r * 0.86, r * 0.86, 0.05, '#3f7480', { z: 0.05, rx: Math.PI / 2, n: 14 });
       m.caja(r * 1.7, 0.05, 0.05, LATON, { z: 0.09 }).caja(0.05, r * 1.7, 0.05, LATON, { z: 0.09 });

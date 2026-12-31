@@ -114,7 +114,7 @@ try {
     await p.goto(s.url + ruta);
     await p.waitForSelector('html[data-tresd]', { state: 'attached' });
     // Los diez del mapa bajan después de pintar: sin esperarlos, la plaza se mira a veces con ellos y a veces sin ellos.
-    if (/^(reino|tortuga)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
+    if (/^(reino|tortuga|islas)$/.test(process.env.MUNDO ?? '')) { await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/valle-3d-los-diez') && r.responseEnd > 0), null, { timeout: 180000 }); await p.waitForTimeout(500); }
     return { p, cerrar };
   };
   const [con, sin] = await Promise.all([abre('/'), abre('/?hermanos=0')]);
@@ -140,6 +140,7 @@ try {
     '': [[0.28, 0.36, T(7.5, -20)], [0.5, 0.9, T(7.5, -12)], [0.4, 0.5, T(7.5, -30)], [0.15, 0.35, T(8, 705)], [0.4, 0.6, T(8, 751)], [0.5, 0.95, T(8, 757)]],
     reino: [[0.37, 0.87, T(7.5, -47)], [0.26, 0.34, T(7.5, -95)], [0.65, 0.8, T(7.5, -6)], [0.56, 0.71, T(8, 747)], [0.6, 0.78, T(8, 4)]],
     tortuga: [[0.848, 0.99, T(7.5, -32)], [0.698, 0.738, T(8, 240)], [0.533, 0.883, T(7.5, -20)], [0.6, 0.78, T(8, 4)]],
+    islas: [[0.28, 0.36, T(7.5, -20)], [0.5, 0.9, T(7.5, -12)], [0.4, 0.6, T(8, 751)], [0.6, 0.78, T(8, 4)]],
     remiendo: [[0.2, 0.7, T(7.5, -44)], [0.24, 0.54, T(7.5, -15)], [0.57, 0.99, T(7.5, -5)], [0.66, 0.7, T(8, 675)], [0.4, 0.62, T(8, 778)]],
   })[process.env.MUNDO ?? ''];
   const COMPRAS = /** @type {[number, number, number?][]} */ ([[0.46, 0.52], [0.62, 0.95], [0.3, 0.9], [0.5, 0.93], [0, 0], ...MALA]), [ellos, solo] = await Promise.all([sube(con.p, COMPRAS), sube(sin.p, COMPRAS.slice(0, 2))]);
