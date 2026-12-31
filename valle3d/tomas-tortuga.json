@@ -1,4 +1,5 @@
 {
+  "foto-arbol": {"p": [-8.8, 3.1, 93], "o": [-16.5, 4.5, 81], "fov": 42, "reparto": {"osos": [{"quien": "guia", "alto": 2.7, "p": [-16.4, null, 84.6], "ry": 0.62, "t": 2.0, "prendas": [["bufanda", "#c93635", "#fff1dc"]]}, {"quien": "camisita", "alto": 2.2, "p": [-18.75, null, 84.7], "ry": 0.72, "t": 3.7, "prendas": []}, {"quien": "chiquitin", "alto": 1.9, "p": [-14.35, null, 83.7], "ry": 0.5, "t": 5.4, "prendas": []}], "cosas": [], "sin": "todos"}},
   "foto-observatorio": {"junto": "osos", "p": [-0.2, 2.9, 4.6], "o": [-0.5, 2.62, -3], "fov": 34, "reparto": {"osos": [{"quien": "astronomo", "alto": 2.1, "ry": 0.5, "manos": [null, {"en": [24, 58, 22], "dedos": [-0.2, 0.6, 0.75], "palma": [0.2, -0.6, 0.8], "polo": [38, 30, 0]}], "junto": [{"que": "telescopio", "p": [5, 1, 27], "r": [0, -0.32, 0]}], "p": [-1.1, 1.05, -3]}]}},
   "foto-guia": {"junto": "osos", "p": [-4.2, 3.2, 6.1], "o": [0.4, 2.65, -4.5], "reparto": {"osos": [{"quien": "caminante", "alto": 2.3, "p": [-0.6, 1.02, -2], "ry": -0.2, "t": 1.6, "sombra": true}]}},
   "foto-diario": {"reparto": {"sin": ["osezno", "osezna", "tu", "cartero"]}},

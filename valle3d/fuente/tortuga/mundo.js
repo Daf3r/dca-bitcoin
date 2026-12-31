@@ -9,12 +9,10 @@ export { prepara } from '../mundo.js';
 /** Detrás de la aleta en alto, a la derecha: el cable pasa por encima de las palmeras y no la roza. */
 export const CABLE_ARRIBA = [66, 26], POSTES = [[0.41, 9], [0.71, 7.8]], ALTO_ANDEN = 0.95, ALTO_ABAJO = 2.6;
 export { ROTULOS } from '../mundo.js';
-/** En un teléfono las cifras van en columna, a la izquierda de la montaña, y la de la cumbre, sobre la de abajo. */
-export const acomodaRotulo = (k, q, an) => {
-  if (an >= 600 && k === 'cima') return [q[0], q[1] - 9]; // un aire entre la cifra y el paño
-  if (an >= 600 || k[0] !== 'c') return q;
-  const x = k === 'cima' ? Math.min(141, Math.max(112, an * 0.362)) : 99;
-  return [Math.max(q[0], x), k === 'cima' && q[0] < x - 6 ? q[1] - 21 : q[1]];
+/** La cifra de la cumbre: en el teléfono y en la tableta, a la izquierda del asta, sin tocar el paño ni las caras (858); en una pantalla ancha, encima de la bandera. En un teléfono las demás van en columna, a la izquierda de la montaña. */
+export const acomodaRotulo = (k, q, an, en) => {
+  if (k === 'cima') return an < 1100 ? [Math.max(56, en(-9.4, 5)[0]), q[1]] : [q[0], q[1] - 9];
+  return an < 600 && k[0] === 'c' ? [Math.max(q[0], 99), q[1]] : q;
 };
 /** (831) La redera teje sentada en la arena. Y las sombras, también las de los diez y de lo que sacan. */
 export const SE_SIENTAN = ['redera'], SOMBRAS = 49;
