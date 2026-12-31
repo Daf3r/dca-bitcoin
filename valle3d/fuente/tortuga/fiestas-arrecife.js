@@ -146,8 +146,8 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   // Los libros: el que siembra coral lee sentado en su silencio, y la buza enseña lo que encontró en el suyo.
   con('lectura', { cartero: 'buza' }, () => ({ fuera: ['musico', 'globero'], estan: { coralero: [-26.4, 105.4, -0.55, (t) => { const k = entre(ciclo(t, 13), 8.6, 9.4, 11.4, 12.3); return { manos: [V.libroA, V.libroB], baja: 0.2 * (1 - k), cielo: 0.16 * k, gira: 0.14 * sin(t * 0.7) * (1 - k), mece: 0.25 * sin(t * 0.9) }; }] }, lleva: () => [lleva('coralero', 'libro', 1, M.libro, V.libroB)] }));
   // La cruz de mayo se viste de frutas: cocos de la costa.
-  // (857) El músico, fuera del borde de la fuente, que aquí es más ancha; la maestra y la de los cocos, un paso a la derecha: las palmas de la cruz les rozaban la oreja.
-  con('cruz', { cartero: 'coquera', panadera: 'redera' }, () => ({ estan: { musico: ([, , ...r]) => [-42.3, 102.6, ...r], maestra: corre(0.75), coquera: ([x, z, ry]) => [x + 0.6, z - 0.3, ry, (t) => ({ ...reza(2)(t), manos: [V.junta, [V.caja, V.recibe, 0.8 * entre(ciclo(t, 12), 2, 3.2, 7, 8.4)]] })] }, lleva: () => [lleva('coquera', 'coco', 1, () => P.coco(MAR.miel), V.caja)] }));
+  // (857) La maestra y la de los cocos, un paso a la derecha: las palmas de la cruz les rozaban la oreja.
+  con('cruz', { cartero: 'coquera', panadera: 'redera' }, () => ({ estan: { maestra: corre(0.75), coquera: ([x, z, ry]) => [x + 0.6, z - 0.3, ry, (t) => ({ ...reza(2)(t), manos: [V.junta, [V.caja, V.recibe, 0.8 * entre(ciclo(t, 12), 2, 3.2, 7, 8.4)]] })] }, lleva: () => [lleva('coquera', 'coco', 1, () => P.coco(MAR.miel), V.caja)] }));
   con('mananitas', { cartero: 'surfito', panadera: 'cuidadora' }, () => ({ estan: { surfito: ([x, z, ry]) => [x, z + 0.6, ry, ofrece1(1)] }, lleva: () => [ramo('surfito', MAR.coral, '#fff1dc', MAR.miel)] }));
   // La visera y el lazo ocupan más que la gorra y el moño: en la mesa se abren un poco, para que ningún vaso le quede a otro en la cara.
   con('almuerzo', { cartero: 'lanchero', maestra: 'redera' }, () => ({ estan: { abuela: corre(-0.1), panadera: corre(-0.2), lanchero: corre(0.2), redera: corre(0.75) } }));
@@ -166,7 +166,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   con('mejenga', { cartero: 'surfito' });
 
   // ── De agosto a diciembre ──
-  con('adorna', { cartero: 'lanchero', panadera: 'redera' }, () => ({ fuera: ['musico', 'maestra'], saca: () => { const e = cosas.get('escalera'); if (e) e.position.x = -31.3; return []; }, estan: { lanchero: corre(-0.5), redera: corre(-0.7), vidriero: [-21.6, 104.2, -0.35, oficio(-0.1), SUYO] } }));
+  con('adorna', { cartero: 'lanchero', panadera: 'redera' }, () => ({ fuera: ['musico', 'maestra'], estan: { redera: corre(-0.7), vidriero: [-21.6, 104.2, -0.35, oficio(-0.1), SUYO] } }));
   con('elotes', { cartero: 'lanchero', maestra: 'coquera' });
   con('baile', { maestra: 'buza', cartero: 'lanchero', globero: 'coquera' }, () => ({ manosLibres: ['coquera'], estan: { abuela: [-22.2, 103.4, -0.5, aplaude(0)], coquera: hace(cocos, {}) }, lleva: () => mediosCocos('coquera') }));
   con('moneda', { maestra: 'vidriero', cartero: 'lanchero' }, () => ({ fuera: ['globero'], estan: { vidriero: ([x, , ry]) => [x + 2.6, 102.2, ry, oficio(-0.1), SUYO] } }));

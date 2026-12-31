@@ -128,6 +128,7 @@ export const SUYA = {
     if (az() < 0.4) piedras[i % 3].push([x + az(), altura(x, z) - 0.05, z, 0.28 + az() * 0.45, i % 2 ? '#e2b9a0' : '#ecd6bc']);
     if (((x < 27 && z < 98) || (x > 43 && z < 100)) && az() < 0.42 && van.push(0) % 3 === 1) {
       const j = [x + (az() - 0.5) * 0.8, max(altura(x, z), agua - 0.3) + 0.1, z + (az() - 0.5) * 0.9, 0.95 + az() * 0.55, VERDES[i % 3]];
+      if (hypot(j[0] - 48.6, j[2] - 96) < 2) { j[0] -= 0.5; j[2] += 1.8; j[1] = max(altura(j[0], j[2]), agua - 0.3) + 0.1; } // (857) el del pie del muelle, hacia el agua: por ahí vuelve el pescador y le barría el sombrero
       if (deLosBarquitos(j[0], j[2]) > 1.3 * j[3] + 1) juncos.push(j);
     }
   },

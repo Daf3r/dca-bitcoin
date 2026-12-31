@@ -272,7 +272,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
   }
   /** (655, 657) Mientras está el portal, el de los globos se pone del otro lado del camino, a la derecha del árbol: en su sitio de siempre lo tapaba el techo de palma y, a la
    * izquierda, el cartero. Ahí no tapa el árbol, no estorba a quien sube y el farolero hace su ronda sin toparse con él (659). Si ahí estorba, el guion dice en `aparta` adónde se corre ese rato: sigue con lo suyo, en otro sitio. */
-  const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 101.8), 101.8) };
+  const EN_NAVIDAD = { globero: new T.Vector3(-8.8, suelo(-8.8, 99.2), 99.2) }; // (857) detrás de donde se posa el globo: las mañanas que sale, la canasta le quedaba encima
   /** El papel de alguien en ese momento: `hace` lo deja en su sitio y dice qué hace. Nulo si ese rato no está. */
   function papel(s, esc) {
     const e = esc.guion.estan[s.quien], { casa, y = PISO, suyo, sube, vano, suya, aire: vuela, relevo } = e?.[4] ?? {}, lado = enNavidad && esc.guion.aparta?.[s.quien];
