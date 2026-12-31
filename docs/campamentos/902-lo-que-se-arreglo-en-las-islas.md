@@ -23,7 +23,8 @@ La revisión que quedaba pendiente del [900](900-islas-del-cielo.md): lugar por 
 | Frente a la escuela y al salir de la bodega, los que caminaban bajaban de golpe: la loma caía medio metro en un paso | La loma baja más despacio: `islas/monte.js: monteEn` |
 | En diciembre, un farol le tapaba la cara a la panadera | Un paso al lado: `islas/regateo.js` |
 | En el almuerzo, el de la camisita le tapaba la cara al cartero y le rozaba al pasar | Almuerza del otro lado de la banca del quiosco: `islas/pan-de-turno.js: pueblo` |
-| Los letreros de las etapas que tocan sobre el barco quedaban bajo tierra, y al recorrerlos la cámara se iba con ellos | Veintiún sitios sobre las tablas, buscados con rayos: `islas/mundo.js: LETREROS`. Los revisa `tests/la_subida.mjs` |
+| Los letreros de las etapas que tocan sobre el barco quedaban bajo tierra, y al recorrerlos la cámara se iba con ellos | Veintidós sitios sobre las tablas, buscados con rayos: `islas/mundo.js: LETREROS`. Los revisa `tests/la_subida.mjs` |
+| El marinero que baja al prado a dar su lección se quedaba parado delante de la pista: le tapaba la cara a quien pasaba corriendo (5 a 11 segundos por vuelta, y 26 con el barrilete), y al entrar y al irse atravesaba el árbol seco | Espera a la derecha, fuera de la pista, y se acerca cuando el juego termina: `islas/lecciones.js: vaElInvitado`. Lo revisa `islas/comprobar-visita.mjs`, en los trece juegos |
 | La barquilla daba un tirón al dejar cada andén: el cable pasaba de parejo a cuesta en una esquina | La esquina es una curva de tres metros: `islas/teleferico.js: asoma`. El tirón bajó de 18 a 3 m/s² |
 
 ## Qué se miró

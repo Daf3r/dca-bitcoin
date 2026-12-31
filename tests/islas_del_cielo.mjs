@@ -11,6 +11,6 @@ const corre = (/** @type {string} */ n) => new Promise((ya) => {
   for (const s of [h.stdout, h.stderr]) s.on('data', (d) => { dice += d; });
   h.on('close', (codigo) => ya({ n, codigo, dice }));
 });
-const l = await Promise.all(['comprobar', 'comprobar-ratos', 'comprobar-encuadre'].map(corre));
+const l = await Promise.all(['comprobar', 'comprobar-ratos', 'comprobar-encuadre', 'comprobar-visita'].map(corre));
 for (const { n, codigo, dice } of l) assert.equal(codigo, 0, `${n}:\n${dice.slice(-1500)}`);
 console.log(`901 · Las islas por dentro: ${l.map((r) => r.dice.trim().split('\n').length).reduce((a, b) => a + b, 0)} comprobaciones de sus manos, sus útiles y sus cámaras.`);

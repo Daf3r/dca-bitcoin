@@ -94,21 +94,25 @@ function devuelve(o, s, chico, u) {
   o.visible = true;
 }
 
-// Se acercan por la derecha del plano. Pelota y carrera usan el borde
-// largo de la pista, y requieren dejar libre hasta la curva de 17 metros.
+// (902) En los juegos cortos y en el suyo se acercan al empezar. En los
+// que dan la vuelta al prado esperan a la derecha, fuera de la pista, y
+// se acercan cuando los cinco ya se juntan: así no le tapan la cara a
+// quien pasa corriendo por detrás. Se van sin rozar el árbol seco.
+const ESPERA = [[7.96, .32], [7.53, -.26]];
+/** Dónde va el invitado (o su amigo, el segundo) en el segundo `t` de esa vuelta. La revisa tests/islas_del_cielo.mjs. */
+export function vaElInvitado({ T, r }, t, segundo) {
+  const vuelta = t > T + 6.37, cerca = r === 'senales' || T === 22;
+  const llega = cerca ? entre(2.1, 6.8, T + 6.37, T + 11.07, t) : entre(T - 6.4, T - .5, T + 6.37, T + 11.07, t);
+  const [dx, dz] = cerca || vuelta ? [4.82, 1.6] : ESPERA[segundo ? 1 : 0];
+  return { x: 11.74 + (segundo ? 3.03 : 0) + dx * (1 - llega), z: 105.28 - (segundo ? .12 : 0) + dz * (1 - llega), dx, dz, llega, vuelta, espera: !cerca && !vuelta };
+}
 function coloca(s, turno, t, segundo, k) {
-  const { T, r } = turno, vuelta = t > T + 6.37;
-  const cerca = r === 'senales' || T === 22;
-  const llega = entre(2.1, 6.8, T + 6.37, T + 11.07, t);
-  const x = (cerca ? 11.74 : 12.53) + (segundo ? 3.03 : 0);
-  const z = (cerca ? 105.28 : 110.81) - (segundo ? .12 : 0);
-  const dx = 4.82, dz = cerca ? 2.08 : .2;
-  const pasoX = x + dx * (1 - llega), pasoZ = z + dz * (1 - llega);
+  const { x, z, dx, dz, llega, vuelta, espera } = vaElInvitado(turno, t, segundo);
   const anda = 4 * llega * (1 - llega), mirada = segundo ? -.59 : -.49;
   const giro = Math.atan2(-dx, -dz) + (vuelta ? PI : 0);
-  const ry = mezcla(giro, mirada, paso(.71, 1, llega));
+  const ry = mezcla(espera ? mezcla(mirada, giro, paso(0, .12, llega)) : giro, mirada, paso(.71, 1, llega));
   const zanco = Math.hypot(dx, dz) * (vuelta ? 1 - llega : llega) / (.577 * s.alto);
-  s.obj.position.set(pasoX, pisoAbajo(pasoX, pasoZ), pasoZ);
+  s.obj.position.set(x, pisoAbajo(x, z), z);
   s.obj.rotation.set(0, ry, 0);
   s.obj.scale.setScalar(k * s.alto / 100);
   s.obj.visible = k > 0; s.k = k;
@@ -139,7 +143,8 @@ function muestra(s, turno, t, ahora, segundo) {
   const propia = turno.r === 'senales', guia = !segundo && entre(-.62, .12, 5.72, 6.38, u);
   const oficio = FIJAS[s.quien][2], ritmo = ahora.ritmo, musica = ['bruno', 'nilo'].includes(s.quien);
   const c = (t + (segundo ? 1.7 : 0)) % (propia ? 18.9 : 11);
-  const anima = entre(6.35, 7.1, turno.T - .9, turno.T - .1, t);
+  const deja = turno.r === 'senales' || turno.T === 22 ? 0 : 6.2;
+  const anima = entre(6.35, 7.1, turno.T - .9 - deja, turno.T - .1 - deja, t);
   const inicia = anima * entre(propia ? 6.9 : .5, propia ? 7.7 : 1.1, propia ? 11.1 : 4.5, propia ? 12 : 5.3, c);
   const replica = anima * entre(propia ? 12.8 : 5.5, propia ? 13.4 : 6.2, propia ? 16 : 8.5, propia ? 16.8 : 9.2, c);
   const toca = s.quien === 'bruno' ? anima * (1 - guia) : 0;
