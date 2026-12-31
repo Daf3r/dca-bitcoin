@@ -238,6 +238,10 @@ const manto = (m, fondo, franja) => enBarco(m, 10, () => { const p = [], q = [],
 /** La canasta de los regalos: baja del pescante, deja el suyo detrás de las casas y vuelve vacía. */
 function canasta(m) { const marca = (f, k) => { const de = m.partes.length; f(); for (let i = de; i < m.partes.length; i++) m.partes[i].userData.k = k; }; enBarco(m, 15, () => { marca(() => { m.torno([[0, -0.9], [0.52, -0.9], [0.66, -0.3], [0.58, -0.3], [0.46, -0.8], [0, -0.8]], (_a, b) => (Math.floor(b * 9) % 2 ? '#c98a5a' : '#e0b07a'), { x: 1.9, y: 1.9, z: 2.9, n: 12 }); for (const l of [-1, 1]) m.tubo([[1.9 + l * 0.6, 1.6, 2.9], [1.9, 2.3, 2.9]], 0.035, '#e9c98b', { n: 4, tramos: 1 }); }, [0, 0, 1]); marca(() => regalo(m, 1.9, 1.12, 2.9, 0.78, 0.82, 0.74, ROJOV, OROV, 0.3), [0, 1, 1]); const p = [], g = new T.CylinderGeometry(0.035, 0.035, 0.5, 4, 1); m.pon(g, '#e9c98b', { x: 1.9, y: 2.53, z: 2.9 }); for (let i = 0; i < g.attributes.position.count; i++) p.push(0, 0, g.attributes.position.getY(i) < 0 ? 1 : 0); m.partes.at(-1).userData.ks = p; }); }
 
+// (905) La plaza también se viste: banderines con los colores de la fecha, de farol en farol y del kiosco a la torre, sin pasar delante del reloj.
+const ALTOS = [[-53.1, 8.7, 95.4], [-44.2, 8.6, 96.6], [-36.9, 6, 95.7], [-29.1, 5.9, 95.6], [-22.4, 5.9, 97.3], [-19.2, 5.9, 105.4]];
+const enLaPlaza = (m, L) => ALTOS.slice(1).forEach((b, i) => hilera(m, [ALTOS[i], b, 0.5], 0.62, (x, y, z, k, rz) => con(m, 0.6, () => m.pon(PICO, L[k % 4], { x, y, z, rz: rz * 0.5, s: 0.6 }))));
+
 export function fiestas(G) {
   let conBarco=null;
   const tela = mate({ side: T.DoubleSide }, {
@@ -257,6 +261,7 @@ export function fiestas(G) {
   const suelta = () => { conBarco = null; for (const o of [...G.children]) { o.traverse((h) => { h.geometry?.dispose(); if (h.material && h.material !== tela) h.material.dispose(); }); G.remove(o); } };
   const arma = (nombre, q) => {
     const m = new Modelo(), oro = new Modelo(), lu = [], x = { oro, halos: [], rayos: [], lb: [] }; m.detalle = 0.8; m.hueso = 0; ARMA[nombre](m, lu, x, q);
+    if (!q.calla && (nombre !== 'meta' || !q.de)) enLaPlaza(m, JUEGOS[nombre][4]); // en los días de silencio, ninguno; con meta y fiesta, los de la fiesta
     const ks = []; for (const p of m.partes) { const n = p.attributes.position.count, k = p.userData.k ?? [0, 0, 0]; if (p.userData.ks) ks.push(...p.userData.ks); else for (let i = 0; i < n; i++) ks.push(...k); }
     const g = new T.Group(), geo = m.geometria().setAttribute('ks', new T.Float32BufferAttribute(ks, 3)), o = new T.Mesh(geo, tela); o.receiveShadow = true; g.add(o);
     if (oro.partes.length) g.add(new T.Mesh(oro.geometria(), oroVivo())); if (lu.length) g.add(luces(lu)); if (x.halos.length) g.add(halos(x.halos, '#ffc860', 0.6)); if (x.rayos.length) g.add(destellos(x.rayos));

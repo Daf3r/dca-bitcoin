@@ -6,6 +6,7 @@ import { TAU, mezcla, paso, semilla } from './forma.js';
 import { ambos, deZ, tonos } from './astillero.js';
 import { cristal } from './casco.js';
 import { soga } from './enseres-barco.js';
+import { argolla } from './pasarelas.js';
 import { M, CREMA, ROBLE, LATON, BRONCE, SOGA, LILA, SOL } from './paleta.js';
 
 const piedra = '#ffffff';
@@ -57,7 +58,7 @@ function raices(m,i,suelo,az) {
     const a = TAU*(j+az()*.72)/4;
     const [x,z] = i.punto(a,.944), [u,v] = i.punto(a,1.025);
     const p = [u,i.y-.7,v], b = [u+Math.sin(a)*.3,i.y-1.33,v+.19*Math.cos(a)];
-    m.curva([[x,suelo(x,z,.944)-.2,z],[u,i.y-.28,v],p,b],.098,ROBLE,M.madera,5,7);
+    m.curva([[x,suelo(x,z,1)-.62,z],[u,i.y-.52,v],p,b],.098,ROBLE,M.madera,5,7);
     for (const l of ambos) {
       const q = [b[0]+l*.12,i.y-1.86-az()*.6,b[2]+l*.17];
       const f = [q[0]+l*.23,q[1]-az()-.42,q[2]-.06];
@@ -70,12 +71,12 @@ function raices(m,i,suelo,az) {
 
 function cantil(m,i,suelo,az) {
   const {x,z,y,raiz,punto} = i;
-  const n = m.detalle?56:39, colores = [];
+  const n = m.detalle?48:39, colores = [];
   const radial = (u,v) => {
     const a=u*TAU, [px,pz] = punto(a,v);
     return [px,pz,a];
   };
-  m.paño(m.detalle?18:14,n,(v,u) => {
+  m.paño(m.detalle?14:12,n,(v,u) => {
     const [x,z] = radial(1-u,v);
     return [x,suelo(x,z,v,colores),z,x,z];
   },j => colores[j],M.grama);
@@ -85,7 +86,7 @@ function cantil(m,i,suelo,az) {
     const [x,z,a] = radial(u,1), [p,q] = punto(a,1+.019*Math.sin(v*Math.PI));
     return [p,mezcla(suelo(x,z,1),y-1.1,v),q,u*36,v*1.13];
   },piedra,M.roca);
-  m.paño(m.detalle?15:11,n,(v,u) => {
+  m.paño(m.detalle?13:11,n,(v,u) => {
     const [x,z,a] = radial(1-u,1-v), lado = Math.sin(7*a+.8)*.19;
     const h = y-1.1-raiz*(1-(1-v)**.8)**.85;
     const f = Math.sin(v*Math.PI);
@@ -93,12 +94,15 @@ function cantil(m,i,suelo,az) {
     return [x+f*(lado+.17*Math.sin(3.21*a+h)),h+f*junta,z+f*(.22*Math.cos(.9*x+h)-lado),x,z];
   },piedra,M.roca);
 
-  for (let j=0;j<34;j++) {
-    const a = TAU*(j+az()*.4)/34, [p,q] = punto(a,.982);
-    const h = suelo(p,q,.982), ancho = .19+az()*.4;
-    m.bola([p,h-.31,q],[ancho*1.5,.16+az()*.23,ancho],hojas[j%4],M.grama,5,[0,-a,0]);
-    if (!(j%3)) m.bola([p,h-.63,q],[ancho*1.28,.34,ancho*.92],piedra,M.roca,5);
-  }
+  // (905) La grama cae por el canto en un faldón seguido, de orilla deshilachada. Antes eran matas sueltas de cinco caras.
+  const fleco = [];
+  m.paño(m.detalle?92:72,2,(u,v) => {
+    const [x,z,a] = radial(u,1), [p,q] = punto(a,1+.022*Math.sin(v*1.9));
+    const l = .3+.13*Math.sin(5*a+i.s)+.1*Math.sin(17*a)+.13*Math.abs(Math.sin(31*a+2*Math.sin(3*a)));
+    const y = suelo(x,z,1,fleco)+.02;
+    fleco.at(-1).multiplyScalar(1.18-.3*v);
+    return [p,y-v*l,q,p,q+v*l];
+  },j => fleco[j],M.grama);
   raices(m,i,suelo,az);
   racimo(m,x,y-.27-raiz,z,i.s===3?6:5,i.s===8?.75:.85,i.s===8?3.8:4.2,az);
 }
@@ -154,7 +158,8 @@ function amarres(m) {
     m.cilindro([x,y+.022,z],.708,.201,BRONCE,M.laton,10);
     m.aro([x,y-.16,z],.62,.127,SOGA,M.cuerda,deZ,13,5);
     const en = soga(m,[x,y,z],b,1.04,.206);
-    m.bola(b,.414,LATON,M.laton,8);
+    const i = ISLOTES[x>0 ? 2 : 0];
+    argolla(m,en,([a,h,c]) => { const r = i.radio(a,c); return r<1 && h>i.y-1.1-i.raiz*(1-r**.8)**.85; },.46);
     for (const u of [.095,.43,.79]) {
       const p = en(u), q = en(u+.038);
       m.curva([p,[p[0]+.319,p[1]+.49,p[2]+.18],q],.034,CREMA,M.cuerda,4,5);

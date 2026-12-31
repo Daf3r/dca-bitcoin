@@ -45,12 +45,12 @@ function tablones(m,a,b,paso,ancho,subida=false) {
     };
     const tramo=v=>mezcla(junta,1-junta,v);
     m.efecto=-100-s-d*.5;
-    m.paño(2,2,(u,v)=>punto(u,tramo(v)),madera[(i+Math.floor(i/5))%3],M.madera);
+    m.paño(1,1,(u,v)=>punto(u,tramo(v)),madera[(i+Math.floor(i/5))%3],M.madera);
     m.efecto=0;
     m.paño(1,1,(u,v)=>punto(u,tramo(v),-f),ROBLE,M.madera);
     for(const j of [0,1]) {
       m.paño(1,1,(u,v)=>punto(j,tramo(u),-f*v),NOGAL,M.madera);
-      m.paño(2,1,(u,v)=>punto(u,tramo(j),-f*v),ROBLE,M.madera);
+      m.paño(1,1,(u,v)=>punto(u,tramo(j),-f*v),ROBLE,M.madera);
     }
     if(i%2) continue;
     // El listón de agarre se inclina con la propia tabla. Tiene dos chaflanes
@@ -61,7 +61,7 @@ function tablones(m,a,b,paso,ancho,subida=false) {
         const l=(2*u-1)*ancho*.836;
         return [...en(s+.5*d+corte[j],l,h),l,corte[j]];
       };
-      m.paño(2,3,(u,v,k,j)=>travesaño(u,j),ROBLE,M.madera);
+      m.paño(1,3,(u,v,k,j)=>travesaño(u,j),ROBLE,M.madera);
       for(const l of [0,1]) m.paño(3,1,(u,v,j)=>travesaño(l,j,mezcla(rebaje[j],-.013,v)),NOGAL,M.madera);
     }
     for(const l of ambos) m.cilindro(en(s+.5*d,ancho*.784*l,subida?.059:0),.046,.036,BRONCE,M.laton,6);
@@ -82,12 +82,12 @@ function tablas(m,a,b,r,ancho,roca=false) {
       return [...en(s+v*d,l,h),l,v*d];
     };
     m.efecto=-100-s-d*.5;
-    m.paño(2,2,(u,v)=>p(u,v*.946+.027),color[i%3],material);
+    m.paño(1,1,(u,v)=>p(u,v*.946+.027),color[i%3],material);
     m.efecto=0;
     m.paño(1,1,(u,v)=>p(u,v,-f),ROBLE,M.madera);
     for(const j of [0,1]) {
       m.paño(1,1,(u,v)=>p(j,u,-f*v),roca?'#c0a18d':NOGAL,material);
-      m.paño(2,1,(u,v)=>p(u,mezcla(j*.946+.027,j,v),-f*v),roca?'#cfae84':ROBLE,material);
+      m.paño(1,1,(u,v)=>p(u,mezcla(j*.946+.027,j,v),-f*v),roca?'#cfae84':ROBLE,material);
       m.paño(1,1,(u,v)=>p(j+(.5-j)*u*.126,.974*v+.013,resalte),roca?'#fff6e2':PINO,material);
     }
     if (!roca && i%2===0) for (const l of ambos)

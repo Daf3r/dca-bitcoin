@@ -50,16 +50,17 @@ export function brotes({ matas, hierbas, flores }, altura) {
 
   // Los tallos siguen los mismos surcos que el color de tierra.js, incluso a
   // los lados de la montaña. Los grupos se alternan con huecos de hierba.
-  let faltan=42;
-  for(let i=0;i<580 && faltan;i++) {
-    const a=TAU*az(), r=1.19+.45*az();
+  // (905) Más de la mitad, en la ladera que mira al pueblo, que es la que se ve de cerca.
+  let faltan=62;
+  for(let i=0;i<1500 && faltan;i++) {
+    const a=i%4 ? 1.7+1.1*az() : TAU*az(), r=1.12+.8*az();
     const x=20+36*r*Math.cos(a), z=12+26*r*Math.sin(a), y=altura(x,z);
-    if(y<4.5 || pendiente(x,z)>.42 || lejosDelCamino(x,z)<3.4 || lejosDelRio(x,z)<2.7 ||
+    if(y<1.2 || pendiente(x,z)>.5 || lejosDelCamino(x,z)<3.4 || lejosDelRio(x,z)<2.7 ||
       rodales.some(([u,v])=>Math.hypot(u-x,v-z)<1.43)) continue;
     const surco=1.38*y-19.8*r+.083*x+1.14*Math.sin(.176*z+.096*x)+.47*Math.sin(.36*x-.26*z);
     if(Math.sin(surco)<.76) continue;
     const oro=.31*Math.sin(.23*x+.13*z)+.19*Math.cos(.35*z-.1*x)>0;
-    for(let j=0;j<4;j++) {
+    for(let j=0;j<3;j++) {
       const d=.79*az(), u=x+d*Math.sin(2.4*j), v=z+d*Math.cos(2.4*j);
       flores.push([u,altura(u,v)-.049,v,1.03+.61*az(),
         oro?(j?'#ff9b47':'#ffdc7e'):(j?'#bf89ec':'#ead1fe')]);

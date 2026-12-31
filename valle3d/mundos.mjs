@@ -18,7 +18,7 @@ export const APARTE = { '': ['espalda', 'tren-vestido', 'peluche', 'los-juegos',
 /** Dónde está la entrada de `n`, y cómo se llama su archivo en la app. */
 const entradaDe = (mundo, n) => { const suya = join(fuente, mundo, `${n}.js`); return mundo && existsSync(suya) ? suya : join(fuente, `${n}.js`); };
 /** (720) El remendado tuvo primero a los suyos y se quedó con el nombre; los de otro mapa llevan el del mapa. */
-const REPITE = { reino: ['los-diez', 'vuelo-plano', 'tren-vestido'], remiendo: ['vuelo-plano', 'tren-vestido'], tortuga: ['los-diez', 'vuelo-plano', 'tren-vestido'], islas: ['los-diez', 'los-juegos', 'cueva', 'vuelo-plano'] };
+const REPITE = { reino: ['los-diez', 'vuelo-plano', 'tren-vestido'], remiendo: ['vuelo-plano', 'tren-vestido'], tortuga: ['los-diez', 'vuelo-plano', 'tren-vestido'], islas: ['los-diez', 'los-juegos', 'cueva', 'vuelo-plano', 'espalda'] };
 const salidaDe = (mundo, n) => (mundo && (REPITE[mundo]?.includes(n) || !existsSync(join(fuente, mundo, `${n}.js`))) ? `${n}-${mundo}` : n);
 /** Las mallas ya esculpidas de un mundo (cuece.mjs). */
 export const cocidoDe = (mundo) => join(app, `${mundo}.bin`);

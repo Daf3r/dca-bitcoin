@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { semilla, TAU } from './forma.js';
 
-export function salpicaduras(t,uniforms,casco,pie,salidas) {
+export function salpicaduras(t,uniforms,casco,pie,salidas,rio=[]) {
   const az=semilla(465), centros=[], ritmos=[];
   const agrega=(p,r,clase,a,f,d)=>{
     centros.push(...p,r);
@@ -34,6 +34,12 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
     for(let k=-1;k<=1;k++)
       agrega(pie,(k ? .052 : .093)+.065*rizo(),6,a+k*.079,fase+.034*rizo(),1.89);
   }
+  // (905) Los saltos del río no esperan a la lluvia: 7, espuma; 8, gotas. Los decimales dicen hasta dónde se abren.
+  for(const {X,Y,Z,grande} of rio) {
+    const n=grande ? 46 : 26, k=grande ? .8 : .42;
+    for(let i=0;i<n;i++) agrega([X,Y,Z],(grande ? .17 : .1)+(grande ? .3 : .17)*az()**2,7+k,(i+.41*az())*TAU/n,az(),.8+az()*.8);
+    for(let i=0;i<n;i++) agrega([X,Y,Z],.03+.06*az()**2,8+k,TAU*az(),az(),grande ? .4+.5*az() : .3+.25*az());
+  }
   const continuas=centros.length/4;
   for(const {X,Y,Z,alto,alcance,eje} of salidas) {
     golpe([X,Y,Z],false);
@@ -50,9 +56,10 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
   g.setAttribute('origen',new T.InstancedBufferAttribute(new Float32Array(centros),4));
   g.setAttribute('ritmo',new T.InstancedBufferAttribute(new Float32Array(ritmos),4));
   g.instanceCount=centros.length/4;
-  g.boundingSphere=new T.Sphere(new T.Vector3(31,22,6),34);
+  g.boundingSphere=new T.Sphere(new T.Vector3(31,20,30),64);
   const material=new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,
+    // El volumen asoma cuando la burbuja nace y vuelve a sumergirse.
     vertexShader: /* glsl */ `
       attribute vec4 origen, ritmo;
       uniform float islaReloj,islaLluvia;
@@ -66,20 +73,20 @@ export function salpicaduras(t,uniforms,casco,pie,salidas) {
         bool grande=tipo<1.5 || tipo==6.;
         alfaGota=grande || tipo>4.5 ? 1. : smoothstep(.115,.29,islaLluvia);
         espumaGota=0.;
+        float abre=tipo>6.9 ? fract(tipo) : 0.;
         alturaGota=1.;
-        if(tipo==0. || tipo==2. || tipo==6.) {
-          // El volumen asoma cuando la burbuja nace y vuelve a sumergirse.
+        if(tipo==0. || tipo==2. || tipo==6. || floor(tipo)==7.) {
           float vida=4.*v*(1.-v), k=grande ? .71+.46*islaLluvia : .87+.18*islaLluvia;
-          float d=tipo==6. ? 1.51*(1.07+.24*islaLluvia+1.29*v) : (grande ? .68+2.13*v : .095+.46*v)*k;
+          float d=tipo==6. ? 1.51*(1.07+.24*islaLluvia+1.29*v) : (abre>0. ? abre*(.35+1.5*v) : grande ? .68+2.13*v : .095+.46*v)*k;
           q.xz+=dir*d;
           q.y+=r*(-.67+1.54*vida+.23*sin(6.*a+5.*t));
           s*=vec3(1.13,.73,1.09)*(.84+.31*vida)*k;
           alfaGota*=.93*smoothstep(0.,.27,vida);
           alturaGota=(q.y-origen.y+position.y*s.y)/r;
           espumaGota=1.;
-        } else if(tipo==1. || tipo==3.) {
+        } else if(tipo==1. || tipo==3. || abre>0.) {
           float impulso=grande ? .82+.39*islaLluvia : .91;
-          q.xz+=dir*(grande ? 1.17+2.17*v+.57*islaLluvia : .11+.68*v);
+          q.xz+=dir*(abre>0. ? abre*(.4+1.6*v) : grande ? 1.17+2.17*v+.57*islaLluvia : .11+.68*v);
           q.y+=4.905*duracion*duracion*v*(1.-v)*impulso-.082;
           s.y*=1.+.88*abs(1.-2.*v);
           alfaGota*=smoothstep(0.,.16,4.*v*(1.-v));

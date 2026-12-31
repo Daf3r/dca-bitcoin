@@ -13,9 +13,10 @@ const uniformes=`
   uniform vec2 caidaIsla;
   uniform float metrosIsla;
 `;
+// Las aspas giran con su eje, que también orienta las normales y proyecta su sombra.
+// Cinchas de la verga. Al recogerla, cada pliegue sigue unido a la hilera de arriba.
 const vertice=`
   vMarcaIsla=fibra.z;
-  // Las aspas giran con su eje, que también orienta las normales y proyecta su sombra.
   if (fibra.z==1.) transformed=position;
   else if (fibra.z<-.5 && fibra.z> -3.5) {
     bool una=fibra.z> -1.5;
@@ -24,7 +25,6 @@ const vertice=`
     transformed.xz=mix(pie,transformed.xz,smoothstep(.03,.82,izada));
     transformed.y-=(1.-izada)*(una ? 2.9 : 3.72);
   } else if(fibra.z== -4.) {
-    // Cinchas de la verga. Al recogerla, cada pliegue sigue unido a la hilera de arriba.
     float abre=metaIsla.z;
     vec3 plegada=vec3(position.x,60.729-uv.y*.263+.087*sin(32.*uv.y),
       -14.682-.192*uv.x-.23*sin(12.56637*uv.y));
@@ -50,6 +50,7 @@ const vertice=`
     transformed.z+=cae*.38*cos(giro)+.20*(uv.y-.5)*sin(giro);
     if (reloj<=0. || cae<0. || cae>1.) transformed=vec3(0.,-98.,0.);
   }`;
+// La huella dorada conserva el color y la veta de cada tabla.
 const color=`
   if(vMarcaIsla> -5.5 && vMarcaIsla< -4.5) {
     float vivo=metaIsla.y*islaFaroles;
@@ -60,7 +61,6 @@ const color=`
     float cerca=smoothstep(-4.6,.2,subido);
     float pulso=pow(.5+.5*cos(.61*subido+islaReloj*1.288),4.);
     vec3 sol=vec3(.869,.435,.071);
-    // La huella dorada conserva el color y la veta de cada tabla.
     float tabla=1.-step(1.5,islaUV.z);
     float intensidad=mix(.79,.58,tabla);
     outgoingLight=mix(outgoingLight,outgoingLight*.49+sol*(.76+.21*pulso),cerca*intensidad);

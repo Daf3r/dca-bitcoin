@@ -128,7 +128,7 @@ export const trazaRellanos = h => Object.entries(rellanos).map(([nombre,[x,y,z,r
   ({nombre,p:new T.Vector3(x,y??h(x,z),z),r,orla,largo,suelto:y!==null,para:nombre==='cumbre'?RUTA.at(-1):null}));
 const alto = [[27.4,36.4,8.48],[27.6,39.6,8.33],[27.8,43.2,8.21],[27.2,47,8.03],[26.4,50.4,7.88]];
 const bajo = [[26.5,58.4],[27.4,60.6],[29.2,62.6],[29.9,67],[30.7,71.1],[31.8,75.4],
-  [32.8,80.4],[32.2,85.8],[31.9,91.1],[32.4,93.7]];
+  [32.6,79.4,3.45],[32.4,81.6,1.4],[32.25,83.6,1],[32.15,85.8,.72],[31.9,88.6,.3],[31.9,91.1,-.1],[32.4,93.7,-.3]];
 export const trazaRioAlto = h => cintaPlanta(alto,.9,h,{alisa:5});
 export const trazaRioBajo = h => cintaPlanta(bajo,.9,h,{alisa:5});
 
@@ -161,9 +161,8 @@ export const ALZA = s => .037
   - .016*paso(186.29,186.73,s)*paso(187.78,187.31,s)
   - .034*paso(256.83,257.43,s)*paso(258.39,257.78,s);
 
-// El objetivo siempre es el escalador, no la cubierta que le queda detrás.
-export function vistaTu({x,y,z},s,as) {
-  const arriba = paso(178,201,s), k = as<.85 ? 1.15:1;
-  const h = y+PISA(s)+ALZA(s)+2.23;
-  return {p:[x-2.8*k,h+(3.4+arriba*1.5)*k,z+(13-4*arriba)*k],o:[x,h,z],fov:as<.85?43:32};
+/** (905) «Tú», desde donde se mira en todos los mapas. Junto a la hamaca la cámara se hace a un lado, y al otro cuando ya la pasó: de frente quedaba delante de quien descansa en ella. */
+export function vistaTu({ p: { x, y, z }, s }) {
+  const g = .42*paso(204,214,s)*paso(221.4,219.8,s)-.4*paso(220,221.6,s)*paso(240,229,s), a = Math.sin(g), b = Math.cos(g);
+  return { p: [x-8*b+32*a, y+9, z+32*b+8*a], o: [x-1, y+3.7, z], fov: 27 };
 }

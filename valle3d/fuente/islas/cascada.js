@@ -5,6 +5,7 @@ import { desagues, imbornales } from './desagues.js';
 import { salpicaduras } from './salpicaduras.js';
 import { ambos } from './astillero.js';
 import { AGUA_ALTA } from './monte.js';
+import { saltos } from './rio-vivo.js';
 import { LEE, RUIDO_LEIDO } from './texturas.js';
 
 function arroyo(m) {
@@ -132,7 +133,7 @@ function bruma(t, ambiente, casco) {
 export function cascada(t, ambiente, casco) {
   const salidas=desagues();
   bruma(t, ambiente, casco);
-  salpicaduras(t,ambiente,casco,[pieX,nivel,pieZ],salidas);
+  salpicaduras(t,ambiente,casco,[pieX,nivel,pieZ],salidas,saltos());
   t.pieza('arroyo y cascada',m => {
     arroyo(m);
     caida(t.telas);

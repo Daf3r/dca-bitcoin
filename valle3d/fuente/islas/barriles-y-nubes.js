@@ -118,6 +118,8 @@ export const pozonubes={
     m.cil(.032,.032,2.04,lino,{x:x+.92,y:3.86,z:z-.14,n:7});
     m.torno([[0,0],[.32,0],[.41,.71],[.35,.71],[.27,.1],[0,.1]],agua,{x:x+.92,y:2.34,z:z-.14,n:14});
     m.pon(new T.TorusGeometry(.373,.039,5,16),miel,{x:x+.92,y:3.08,z:z-.14});
+    // (905) Era la única parada sin nadie: quien vende los globos mira cómo suben las nubes.
+    c.oso('globero',4.4,3.95,{alto:2.6,guarda:true,ry:-.8,t:1.9,pose:{cielo:.34,saluda:1,brazo:-1}});
     const gorra=entrega(c,'Gorra con visera',1,palma,b=>{
       b.torno([[0,.52],[7,.9],[12,4],[15,9],[15,12],[13.4,12],[13.4,9],[10.1,5.63],[6.8,2.96],[0,2.39]],rojo,{n:20,sz:.93});
       b.esfera(1,azul,{y:11.5,z:13,sx:10,sy:.96,sz:7.74,n:12});

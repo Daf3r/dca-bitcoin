@@ -138,13 +138,25 @@ export const BORDES = /* glsl */ `
   }
 `;
 
+// En la quilla no se suavizan las aristas estructurales. La grieta fina está en la capa.
+// La inclinación del dibujo está en la base de la pieza. Llevamos sus dos direcciones
+// a la vista con las derivadas de la superficie que ya dobló el viento o movió el hueso.
+// Los dos picos del Libro van bordados sobre la lona. El dibujo comparte
+// coordenadas con los extremos de la bandera, aun a medio izar.
+// Un mismo corte horizontal para las dos patas. El suavizado se
+// calcula sobre la silueta acabada, también en los dos extremos.
+// Dos remiendos únicos en la vela, anclados a la misma pieza ondulante.
+// La silueta grande de cada banco de color se conserva al perder el detalle.
+// El cambio de tono también se interpola. Evita líneas dentadas en el límite de dos capas.
+// El agua cae en 2,445 s. El dibujo corre a lo largo de la parábola, no por
+// la vertical de la pantalla. El borde se separa en hebras con el mismo reloj.
+// Desde la bodega la misma ventana da a las nubes de día y a las estrellas por la noche.
 export const ACABADO = /* glsl */ `
   float clase = floor(islaUV.z+.5);
   vec2 uvI = islaUV.xy;
   vec3 rocaI = islaBase;
   vec3 vxI = dFdx(-vViewPosition), vyI = dFdy(-vViewPosition);
   vec3 caraI = cross(dFdx(islaBase),dFdy(islaBase));
-  // En la quilla no se suavizan las aristas estructurales. La grieta fina está en la capa.
   if (clase == 4.) normal = normalize(cross(vxI,vyI));
 
   vec3 sitioI = islaBase;
@@ -160,8 +172,6 @@ export const ACABADO = /* glsl */ `
   vec2 palI = granoDe(sitioI,exI,eyI,correI ? vec3(0.,0.,1.) : caraI,islaCapa,0.,gI);
   vec2 marcaI = manchas(islaBase);
   float tI = palI.x, hI = palI.y;
-  // La inclinación del dibujo está en la base de la pieza. Llevamos sus dos direcciones
-  // a la vista con las derivadas de la superficie que ya dobló el viento o movió el hueso.
   vec3 sxI = cross(vyI,normal), syI = cross(normal,vxI);
   float detI = dot(vxI,sxI);
   vec3 inclinacionI = (dot(gI,exI)*sxI + dot(gI,eyI)*syI)*sign(detI);
@@ -174,11 +184,7 @@ export const ACABADO = /* glsl */ `
   baseI *= 1. + marcaI.y*uTrama.x*vec3(.13,.02,-.15);
 
   if (clase == 30.) {
-    // Los dos picos del Libro van bordados sobre la lona. El dibujo comparte
-    // coordenadas con los extremos de la bandera, aun a medio izar.
     float cima=max(.797-2.54*abs(uvI.x-.316),.663-2.62*abs(uvI.x-.534));
-    // Un mismo corte horizontal para las dos patas. El suavizado se
-    // calcula sobre la silueta acabada, también en los dos extremos.
     float distancia=max(.361*abs(cima-uvI.y)-.036,.199-uvI.y);
     float ancho=clamp(.52*fwidth(distancia),.001,.026);
     float marca=1.-smoothstep(-ancho,ancho,distancia);
@@ -189,7 +195,6 @@ export const ACABADO = /* glsl */ `
     luzI=.27+.33*islaNoche;
   } else if (clase == 2. || clase == 3.) {
     if (clase == 3.) {
-      // Dos remiendos únicos en la vela, anclados a la misma pieza ondulante.
       float parcheI = parche(uvI,vec2(.23,.36),.24,pxI*22.)+parche(uvI,vec2(.65,.78),-.16,pxI*22.);
       float orilla = min(min(uvI.x,1.-uvI.x),min(uvI.y,1.-uvI.y));
       float vivo = banda(orilla,.012,pxI);
@@ -200,10 +205,8 @@ export const ACABADO = /* glsl */ `
     }
     luzI = .058;
   } else if (clase == 4.) {
-    // La silueta grande de cada banco de color se conserva al perder el detalle.
     float k = .38*rocaI.y + .077*sin(.68*rocaI.x+.54*rocaI.z) + .18*marcaI.x+.096*marcaI.y;
     float fr = fract(k);
-    // El cambio de tono también se interpola. Evita líneas dentadas en el límite de dos capas.
     vec3 clara = vec3(.79,.456,.26), oscura = vec3(.46,.154,.116);
     float arriba = .48+.39*sin(2.46*floor(k))+.13*dadoIsla(vec2(floor(k),1.));
     float abajo = .48+.39*sin(2.46*(floor(k)-1.))+.13*dadoIsla(vec2(floor(k)-1.,1.));
@@ -245,8 +248,6 @@ export const ACABADO = /* glsl */ `
     luzI=.14+.09*vivo;
     brilloI=.125;
   } else if (clase == 28.) {
-    // El agua cae en 2,445 s. El dibujo corre a lo largo de la parábola, no por
-    // la vertical de la pantalla. El borde se separa en hebras con el mismo reloj.
     float v = uvI.y, reloj = v*2.445-islaReloj, x = uvI.x;
     float s = x*32.+1.29*ruido(vec2(16.*x,2.7*reloj))+.51*sin(6.*v+25.1327*x);
     float hebras = ruido(vec2(s,4.7*reloj)), gotas = ruido(vec2(s*2.+5.,reloj*19.));
@@ -264,7 +265,6 @@ export const ACABADO = /* glsl */ `
     brilloI = .42;
     luzI = .05;
   } else if (clase == 22.) {
-    // Desde la bodega la misma ventana da a las nubes de día y a las estrellas por la noche.
     float hi = smoothstep(-1.8,1.6,uvI.y);
     vec3 dia = mix(vec3(.954,.847,.717),vec3(.104,.592,.864),hi);
     vec3 noche = mix(vec3(.201,.214,.493),vec3(.027,.054,.188),hi);

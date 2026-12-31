@@ -1,0 +1,37 @@
+# 905 · Las islas, pulidas antes de entrar
+
+Lote 34. El dueño pidió mirar las islas a detalle antes de subirlas. Esto es lo que se veía flojo en las imágenes del 901 al 904 y cómo quedó. Todo vive en `valle3d/fuente/islas/`, salvo lo que se dice.
+
+## Lo que cambió
+| Qué se veía | Cómo queda | Dónde |
+|---|---|---|
+| El río bajaba por la ladera como una cinta azul | Una canaleta del astillero: tablones sobre caballetes, de tina en tina, que cae a la laguna. Los barquitos de papel bajan por ella | `rio-vivo.js`, `monte.js: bajo` |
+| Tierra pelada en la ladera y bajo las patas de la canaleta | Pasto que baja por los lados, con una franja rota de tierra seca en medio | `tierra.js` |
+| La loma entre la plaza y la laguna, vacía | Un barandal de cabo que sube con el camino de la escuela, un ancla vieja con su boya, otra boya y cristales caídos, con matas, hierba y flores | `loma.js` |
+| Las flores, pintadas en el suelo como una mancha | Cada rodal va por ramos que se sueltan hacia la orilla, y más de la mitad de las flores con volumen están en la ladera que mira al pueblo | `tierra.js`, `alameda.js: brotes` |
+| En las fiestas el barco se vestía y la plaza no | Banderines con los colores de la fecha, de farol en farol y del kiosco a la torre, sin pasar delante del reloj. En los días de silencio, ninguno | `fiestas-islas.js` |
+| Los dos barcos con globo: cubierta vacía y cuerdas tiesas que no se amarraban a nada | Cabos con caída, dados vuelta en su cornamusa, y carga: cajones, costales, mandarinas y remos | `puerto.js: aire` |
+| En diciembre, el portal le tapaba la cara a la maestra, y el cartero y el perro lo atravesaban al dar la vuelta | El portal va un paso adelante y es más chico, y la vuelta es más corta | `donde-nace.js`, `reparto.js` |
+| El farol del caracol, delante de quien se columpia | Se corrió, con su luz | `vida-marina.js`, `velamen.js` |
+| Raíces, matas y amarras del islote que no llegaban a tocar nada | Las raíces nacen de la roca, la grama cae por el canto en un faldón y cada cabo tiene su argolla | `casco.js`, `islotes.js`, `pasarelas.js` |
+| Las losas del camino se metían en la rampa del timón | La piedra acaba donde empieza la rampa | `pasarelas.js` |
+| El pozo de nubes, la única parada sin nadie | Quien vende los globos saluda desde el otro lado del pozo | `barriles-y-nubes.js` |
+| Dos mandarinos de la milpa, sobre el camino de la escuela | Detrás de los surcos, fuera del paso | `milpa.js` |
+
+**`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. El valle, el reino, el remendado y la tortuga siguen con la misma ruta.
+
+## Lo que pesa
+Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
+- **El frasco de la maqueta se baja al abrirla**, junto con el bosque de atrás (`botella.js`, `espalda.js`). En la portada no hacía falta. Si la red falla, la maqueta sale sin él y el frasco se pone cuando llega.
+- **Menos caras** en los tablones de las escalas, la quilla, los islotes, el vidrio del frasco y las argollas.
+- **`verde-lejano.js` se queda en el archivo principal**: también aligera los árboles de lejos en la portada. Al sacarlo, la portada subía de 3.4 a 3.6 millones de triángulos.
+
+| | Antes | Ahora | Tope |
+|---|---|---|---|
+| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.5 KB | 120 KB |
+| El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.59 M | 3.6 M de triángulos |
+| Lo que más llamadas pide: el mismo cuadro, en el teléfono | 297 | 291 | 320 |
+
+## Lo que se miró y no se cambió
+- **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.
+- **Los dos postes claros del camino** no son letreros: son las señales de las etapas grandes, de piedra clara en todos los mapas, y al atardecer toman el tono de las losas.

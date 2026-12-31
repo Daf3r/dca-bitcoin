@@ -28,7 +28,7 @@ function mandarina(m,x,y,z,s,az) {
   m.efecto = 4;
   const copa = [[0,2.81,0,.839],[-.49,2.41,.103,.584],[.453,2.383,.1,.62],[0,2.517,-.372,.68]];
   for (const [u,v,w,r] of copa) {
-    m.bola([x+s*u,y+s*v,z+s*w],s*r,tonos('#61af65',.84+.29*az()),M.hoja,9);
+    m.bola([x+s*u,y+s*v,z+s*w],s*r,tonos('#61af65',.84+.29*az()),M.hoja,8);
   }
   for (let i = 0; i < 11; i++) {
     const a = TAU*i/11, cx = Math.cos(a), cz = Math.sin(a);
@@ -59,7 +59,7 @@ function jardinera(m,x,y,z) {
     hoja(m,[a+.057,y+.631,b],4.26+i,.204,'#77b948');
     for (let j = 0; j < 5; j++) {
       const k = TAU*j/5;
-      m.bola([a+.069+Math.cos(k)*.094,h+.082*Math.sin(k),b],.081,[ROSA,LILA,CREMA][i%3],M.hoja,5);
+      m.bola([a+.069+Math.cos(k)*.094,h+.082*Math.sin(k),b],.081,[ROSA,LILA,CREMA][i%3],M.hoja,4);
     }
     m.bola([a+.082,h,b+.04],.062,SOL,M.hoja,5);
   }

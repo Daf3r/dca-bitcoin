@@ -29,10 +29,10 @@ function racimo(m,x,z,n,r,h,az) {
 function raices(m,az) {
   for (let i = 0; i < 12; i++) {
     const a = (i+.23)*TAU/12;
-    const [x,z] = borde(a,.967), y = suelo(x,z)-.204, h = 1.584 + az()*2.69;
+    const [x,z] = borde(a,.95), y = suelo(...borde(a,1))-.35, h = 1.584 + az()*2.69;
     const [u,v] = borde(a,1.019), lado = Math.cos(a), frente = Math.sin(a);
     const p = [u+.22*lado,y-1.52,v+.25*frente], q = [u-.27*frente,y-2.29,v+.36*lado];
-    m.curva([[x,y,z],[u,y-.586,v],p,q],.155,ROBLE,M.madera,6,9);
+    m.curva([[x,y-.24,z],[u,y-.586,v],p,q],.155,ROBLE,M.madera,6,9);
     for (let j = 0; j < 3; j++) {
       const d = az()-.5, l = h*(.52+.5*az());
       const raiz = j ? p : q;
@@ -132,7 +132,7 @@ function matas(t,az) {
   t.grupo.add(lote);
 }
 export function monte(t) {
-  const az = semilla(83), n = t.detalle ? 112 : 82, k = t.detalle ? 36 : 28;
+  const az = semilla(83), n = t.detalle ? 100 : 82, k = t.detalle ? 30 : 26;
   t.pieza('cubierta de grama',m => {
     const hierba = new T.Color('#8dbb59'), tierra = new T.Color('#d9a883');
     const colores = [];
@@ -149,7 +149,7 @@ export function monte(t) {
       return [a,mezcla(suelo(x,z),fondo(x,z),v),b,u*138,v*1.65];
     },'#ffffff',M.roca);
     // Las aristas de la quilla varían por estrato y cada vértice se talla una sola vez.
-    m.paño(n,t.detalle ? 29 : 21,(u,v) => {
+    m.paño(n,t.detalle ? 24 : 20,(u,v) => {
       const [x,z] = borde(TAU*u,1-.999*v);
       const k = paso(0,.109,v)*paso(1,.821,v);
       const y = fondo(x,z,.999*v);

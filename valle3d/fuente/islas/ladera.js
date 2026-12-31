@@ -12,6 +12,8 @@ import { quienesNavegan } from './guiones-mundo.js';
 import { bandada, posaderos } from './gaviotas.js';
 import { aguasAltas, pecesDeLuna } from './laguna-alta.js';
 
+import { canaleta } from './rio-vivo.js';
+import { loma } from './loma.js';
 export { rio } from './rio-vivo.js';
 export const caminoEncendido = aguasAltas;
 // (902) La tripulación va y viene, y sus caras las da quien la mueve (guardia-islas.js). Aquí iban los 21 puestos, casi todos vacíos, y el letrero de «Tú» se quedaba sin sitio.
@@ -33,6 +35,8 @@ export function refugios() {
     escalas(m);
     farolas(m,halos);
     posaderos(m);
+    canaleta(m);
+    loma(m);
   });
   marcarRumbo(nave.grupo);
   malla.add(senda,nave.grupo);

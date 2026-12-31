@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { RUTA, mezcla, paso } from './forma.js';
+import { RUTA, fondo, mezcla, paso } from './forma.js';
 import { M, ROBLE, NOGAL, TRIGO, PINO, LATON, BRONCE, CREMA, MIEL, SOGA } from './paleta.js';
 import { ambos, deZ } from './astillero.js';
 import { soga, farol, rollo } from './enseres-barco.js';
@@ -56,14 +56,24 @@ function muelle(m) {
   }
   rollo(m,[13.727,10.656,21.512]);
 }
+// (905) Donde el cabo entra en la roca lleva su herraje y tres vueltas de amarre.
+export function argolla(m,en,dentro,r) {
+  let u = 1;
+  while (u>.6 && dentro(en(u))) u -= .004;
+  const p = en(u), q = en(u-.02), eje = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(...p).sub(new T.Vector3(...q)).normalize());
+  m.en(p,eje,() => {
+    m.bola([0,0,.1],[r*1.25,r*1.25,r*.6],BRONCE,M.laton,8);
+    for (let i = 0; i<3; i++) m.aro([0,0,-r*(.55+.42*i)],r*.68,r*.2,SOGA,M.cuerda,null,10,4);
+  });
+}
 function amarres(m) {
   for (const [a,b] of [[[-20,9.6,-6],[5.4,36.4,-8]],[[57,9.9,-26],[54,37.4,-9]]]) {
     const [x,y,z] = a;
     m.cilindro([x,y-.638,z],[.745,.541],1.217,ROBLE,M.tablas,10);
     m.cilindro([x,y+.06,z],.722,.212,BRONCE,M.laton,10);
     m.aro([x,y-.164,z],.593,.142,SOGA,M.cuerda,deZ,13,5);
-    m.bola(b,.524,BRONCE,M.laton,10);
     const en = soga(m,a,b,1.31,.304);
+    argolla(m,en,([x,y,z]) => y>fondo(x,z),.62);
     for (let j = 0; j < 4; j++) {
       const s = j%2 ? 1 : -1, p = en(.129+j*.193), q = en(.151+j*.193);
       m.curva([p,[p[0]+s*.338,p[1]+.146,p[2]+.296],[q[0]+s*.473,q[1],q[2]+.263]],.029,CREMA,M.cuerda,4,6);
@@ -77,8 +87,9 @@ function sendero(m) {
     const [x,,z] = tramo.en(u);
     return 1.226-.496*(1-paso(0,2.379,Math.min(Math.hypot(x-7.89,z+5.168),Math.hypot(x-39.679,z+5.611))));
   };
-  // El giro y las primeras tablas pertenecen a la subida (escalas.js).
-  for (let i = 4; i < n; i++) {
+  // El giro y las primeras tablas pertenecen a la subida (escalas.js). Las últimas, a la rampa del timón: la piedra acaba donde ella empieza. (905)
+  const fin = n-7;
+  for (let i = 4; i < fin; i++) {
     const a = (i+.019)/n, b = (i+.981)/n;
     const w = ancho(a), d = ancho(b);
     const p = (u,v,h) => tramo.en(mezcla(a,b,v),(u*2-1)*mezcla(w,d,v),h);
@@ -93,7 +104,7 @@ function sendero(m) {
   }
   pasamanos(m,tramo,Math.round(tramo.largo/3.563),1.157,.813,.081,
     ([x,,z],i,s) => i<2 || (s<0 && i%4===0) || x<9.883 || x>35.615 || (x>30.963 && z<-4.091));
-  for (let i = 4; i < n; i += 4) {
+  for (let i = 4; i < fin; i += 4) {
     const [x,y,z] = tramo.en(i/n);
     m.palo([x,y-.261,z],[x,y-1.372,z],.179,ROBLE);
   }

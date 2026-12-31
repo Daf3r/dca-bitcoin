@@ -175,7 +175,7 @@ function carga(m, x, z) {
       );
   });
   for (let i = 0; i < 4; i++)
-    m.pon(new T.TorusGeometry(0.44 - (i % 2) * 0.05, 0.085, 6, 20).rotateX(Math.PI / 2), i % 2 ? '#d9b27a' : SOGA, {
+    m.pon(new T.TorusGeometry(0.44 - (i % 2) * 0.05, 0.085, 5, 14).rotateX(Math.PI / 2), i % 2 ? '#d9b27a' : SOGA, {
       x: x + 1.3,
       y: PISO + 0.08 + i * 0.13,
       z: z + 0.93,
@@ -294,6 +294,14 @@ function torreDeAmarre(m, v, hal) {
 
 const posteDeProa = () => [-41.4, altura(-41.4, 42) + 0.7, 42];
 
+/** Un canasto de mandarinas, recién bajado de las terrazas. */
+function canasto(m, x, y, z, s) {
+  m.en({ x, y, z, s }, () => {
+    m.torno([[0, 0.02], [0.3, 0.02], [0.42, 0.34], [0.36, 0.34], [0, 0.24]], '#c98d4e', { n: 12 });
+    for (let i = 0; i < 7; i++) m.esfera(0.13, i % 3 ? '#f08a2c' : '#f7b23c', { x: i ? 0.2 * Math.cos(i * 1.05) : 0, y: i ? 0.34 : 0.45, z: i ? 0.2 * Math.sin(i * 1.05) : 0, n: 6, m: 4 });
+  });
+}
+
 /** Lo que se mueve con el aire, en una sola malla: el barco y el bote amarrados, las velas puestas a secar, la manga de viento y los gallardetes. dato: qué hace, cuánto, a qué compás y cuánto se enciende de noche. */
 export function aire() {
   const partes = [],
@@ -351,6 +359,10 @@ export function aire() {
             SOGA,
             { n: 4, tramos: 14 },
           );
+        // La carga del día, trincada entre la rueda y la proa: cajas, un barril, costales y la fruta de las terrazas.
+        m.en({ x: 1.1, y: -PISO * 0.74, z: 0.42, ry: 0.12, s: 0.74 }, () => carga(m, 0, 0));
+        for (const [x, z, k] of [[2.5, -0.34, 1], [2.9, 0.12, 0.86]]) m.esfera(0.34 * k, '#ead6ae', { x, y: 0.27 * k, z, sy: 0.84, n: 9 }).cil(0.1, 0.16, 0.16, '#ead6ae', { x, y: 0.58 * k, z, n: 7 });
+        canasto(m, -0.35, 0, -0.72, 1);
         // La camareta de popa, el timón y el farol de proa.
         m.bloque(2.1, 1.15, 1.9, LONA, { x: -2.6, y: 0.58, r: 0.06 })
           .bloque(2.2, 0.2, 2, TURQ, { x: -2.6, y: 0.12, r: 0.04 })
@@ -388,16 +400,14 @@ export function aire() {
         ]) {
           for (const s of [-1, 1]) {
             const z = s * manga(a / 4.6, 1.75) * 0.96;
-            m.tubo(
-              [
-                [a, 0.07, z],
-                [a, 0.6, z],
-                [t * 6.6, 5.7 - 2.55 * r * 0.5, s * 2.55 * r * 0.866],
-              ],
-              0.05,
-              SOGA,
-              { n: 4, tramos: 5, tapas: false },
-            );
+            const alto = [t * 6.6, 5.7 - 2.55 * r * 0.5, s * 2.55 * r * 0.866],
+              hacia = (k, cae) => [mezcla(a, alto[0], k), mezcla(0.6, alto[1], k) - cae, mezcla(z, alto[2], k) - s * cae * 0.5];
+            // El cabo pasa por la borda con su panza, da tres vueltas en la cornamusa y lo que sobra queda enrollado en la cubierta.
+            m.tubo([[a, 0.2, z - s * 0.3], [a, 0.62, z - s * 0.02], hacia(0.34, 0.3), hacia(0.7, 0.22), alto], 0.055, SOGA, { n: 4, tramos: 7, tapas: false })
+              .bloque(0.5, 0.1, 0.2, ROBLE, { x: a, y: 0.09, z: z - s * 0.3, r: 0.02 })
+              .cil(0.06, 0.06, 0.66, LATON, { x: a, y: 0.26, z: z - s * 0.3, rz: Math.PI / 2, n: 6 });
+            for (const k of [-0.09, 0, 0.09]) m.pon(new T.TorusGeometry(0.12, 0.045, 3, 6).rotateY(Math.PI / 2 + k * 3), SOGA, { x: a + k, y: 0.21, z: z - s * 0.3 });
+            if (a > -3) for (const k of [0, 1]) m.pon(new T.TorusGeometry(0.3 - k * 0.07, 0.06, 3, 10).rotateX(Math.PI / 2), SOGA, { x: a + 0.1, y: 0.1 + k * 0.09, z: z - s * 0.82 });
           }
         }
         for (const g of [0, 1, -1])
@@ -481,21 +491,25 @@ export function aire() {
           ),
         );
         m.pon(new T.TorusGeometry(0.32, 0.07, 5, 12).rotateX(Math.PI / 2), CORALO, { y: 1.74 });
+        // Cada cabo baja del aro con su panza hasta la cornamusa, y ahí queda dado vuelta.
         for (const [a, b] of [
-          [-1.3, -0.5],
-          [-1.3, 0.5],
-          [1.2, -0.45],
-          [1.2, 0.45],
-        ])
-          m.tubo(
-            [
-              [a, 0.05, b],
-              [a * 0.22, 1.76, b * 0.5],
-            ],
-            0.035,
-            SOGA,
-            { n: 4, tramos: 1, tapas: false },
-          );
+          [-1.2, -0.46],
+          [-1.2, 0.46],
+          [1.12, -0.42],
+          [1.12, 0.42],
+        ]) {
+          const s = Math.sign(b), en = (t, cae) => [mezcla(a, a * 0.24, t), mezcla(0.12, 1.76, t) - cae, mezcla(b, b * 0.56, t)];
+          m.tubo([[a + 0.1, 0.13, b - s * 0.02], en(0, 0), en(0.34, 0.14), en(0.7, 0.1), en(1, 0)], 0.032, SOGA, { n: 4, tramos: 6, tapas: false })
+            .bloque(0.3, 0.06, 0.11, ROBLE, { x: a, y: 0.05, z: b, r: 0.015 })
+            .cil(0.034, 0.034, 0.36, LATON, { x: a, y: 0.14, z: b, rz: Math.PI / 2, n: 6 });
+          for (const k of [-0.05, 0.05]) m.pon(new T.TorusGeometry(0.066, 0.027, 3, 6).rotateY(Math.PI / 2 + k * 5), SOGA, { x: a + k, y: 0.12, z: b });
+        }
+        for (const [y, r] of [[0.05, 0.2], [0.11, 0.17]]) m.pon(new T.TorusGeometry(r, 0.036, 3, 10).rotateX(Math.PI / 2), SOGA, { x: 0.78, y, z: 0.1 });
+        // Lo que lleva: un cajón, el canasto de mandarinas, un costal y los dos remos.
+        m.bloque(0.46, 0.36, 0.42, '#d59a5b', { x: -0.72, y: 0.2, z: 0.12, ry: 0.24, r: 0.02 }).bloque(0.49, 0.06, 0.45, ROBLE, { x: -0.72, y: 0.33, z: 0.12, ry: 0.24, r: 0.015 });
+        m.esfera(0.22, '#ead6ae', { x: -0.66, y: 0.19, z: -0.34, sy: 0.86, n: 9 }).cil(0.06, 0.1, 0.1, '#ead6ae', { x: -0.66, y: 0.4, z: -0.34, n: 7 });
+        canasto(m, 0.02, 0.02, 0.26, 0.62);
+        for (const z of [-0.36, -0.46]) m.cil(0.024, 0.024, 1.5, TABLA, { x: 0.34, y: 0.09, z, rz: Math.PI / 2, n: 6 }).bloque(0.36, 0.03, 0.13, CORAL, { x: 1.06, y: 0.09, z, r: 0.01 });
       }),
     (_x, y) => [1, 0.26, 2.1, y > BOTE.y + 1.6 ? 0.75 : 0],
   );
@@ -693,7 +707,6 @@ export function puertoQuieto(m, v, hal) {
   torreDeAmarre(m, v, hal);
   // El borde de la cubierta: los norays, con un cabo que cuelga de uno a otro. En el reparto de correo quedan libres los dos pequeños y el perro.
   const N = [
-    [-24, 109.9],
     [-31.7, 112.7],
     [-36, 113.35],
     [-40.3, 113.9],
@@ -702,7 +715,7 @@ export function puertoQuieto(m, v, hal) {
     [-53.5, 114.92],
   ];
   for (const [x, z] of N) noray(m, x, z, 1.55);
-  for (let i = 2; i < N.length; i++) {
+  for (let i = 1; i < N.length; i++) {
     const [a, b] = [N[i - 1], N[i]];
     m.tubo(
       Array.from({ length: 11 }, (_, k) => {

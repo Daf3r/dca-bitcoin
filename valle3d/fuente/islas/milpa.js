@@ -40,7 +40,8 @@ function mandarino(m,etapa,x,z,s,k) {
 export function tierra(etapa,tonos) {
   const m=new Modelo();
   m.partes.push(labrada(etapa,tonos));
-  for(const [x,z,s,k] of [[7.37,93.57,.87,3],[11.18,92.77,.97,11],[17.4,93.93,1.04,8]])
+  // (905) El primero estaba en el camino de la escuela.
+  for(const [x,z,s,k] of [[3.7,93.5,.87,3],[12.7,93.3,.97,11],[17.4,93.93,1.04,8]])
     mandarino(m,etapa,x,z,s,k);
   return m.geometria();
 }

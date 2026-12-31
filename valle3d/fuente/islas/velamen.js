@@ -17,6 +17,8 @@ const comun = `
 `;
 
 // Velas, tendal, cometa, banderines, aspas y sus travesaños comparten malla.
+// Los bordes se abren antes que el centro. La boca queda prendida al arroyo.
+// El UV vertical de cada brasa deja fija su base. El aire mueve la punta de la llama.
 const mover = `
   float tIsla = islaReloj, olaIsla = sin(tIsla*1.7-position.x*.88+position.y*.4);
   float flex = fibra.y*islaViento;
@@ -48,7 +50,6 @@ const mover = `
     float fase = 29.34*v-12.*tIsla;
     vec2 eje = vec2(40.5+.701*v*v,7.699+3.902*v);
     float pulso = .187*sin(fase+3.*a)+.14*sin(.63*fase+7.*a)+.077*sin(fase*1.87-5.*a);
-    // Los bordes se abren antes que el centro. La boca queda prendida al arroyo.
     float abre = 1.+subida*(.11+1.21*islaLluvia+pulso*(1.+fibra.y*.23));
     transformed.xz = eje + (position.xz-eje)*abre;
     if(fibra.y>.5) {
@@ -63,7 +64,6 @@ const mover = `
     transformed.z += flex*.09*olaIsla;
   }
   if (fibra.z==5. && islaLluvia<.12) transformed.y-=160.;
-  // El UV vertical de cada brasa deja fija su base. El aire mueve la punta de la llama.
   if (fibra.x>16.5 && fibra.x<17.5) {
     float h = clamp(uv.x*3.7,0.,1.);
     float a = 9.3*tIsla+position.x*12.6+position.z*7.1;
@@ -99,7 +99,7 @@ const luz = `
   outgoingLight += diffuseColor.rgb*(luzI+.041*islaNoche);
   if (islaNoche>.002) {
     float faroles = faro(vec3(37.8,48.53,-9.2),.031)+faro(vec3(9.476,43.4,-9.4),.029)
-      +faro(vec3(22.44,47.4,-5.14),.031)+faro(vec3(54.7,42.96,-6.14),.052)
+      +faro(vec3(27.6,48.4,-4.4),.031)+faro(vec3(54.7,42.96,-6.14),.052)
       +faro(vec3(42.6,45.,-6.32),.046);
     float llama = faro(vec3(52.1,43.24,-4.7),.052)+faro(vec3(19.73,10.91,26.5),.135);
     float casa = faro(vec3(50.4,43.45,2.7),.048)+faro(vec3(30.7,34.8,1.46),.038);

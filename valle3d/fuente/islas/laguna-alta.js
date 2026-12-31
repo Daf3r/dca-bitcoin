@@ -26,13 +26,13 @@ export function costaAlta(a) {
 
 // Cada gota cae en su propia posición y en su propio segundo. Los dos frentes
 // caben dentro de la celda y se apagan al ser más finos que un píxel.
+// Cruce del rayo ojo–luz reflejada con la lámina del agua. Sólo se ve
+// donde hay laguna y sigue a la cámara al girar, sin otro render del mapa.
 const lluvia = /* glsl */ `
   uniform float uLluvia, uPlata;
   uniform vec3 uAgua, uAguaBaja, uBrillo, uEspuma;
   varying vec2 radioAlta;
 
-  // Cruce del rayo ojo–luz reflejada con la lámina del agua. Sólo se ve
-  // donde hay laguna y sigue a la cámara al girar, sin otro render del mapa.
   float estelaAlta(vec3 foco, vec2 p, vec2 rumbo, vec2 ola, float ancho) {
     vec3 ojo=cameraPosition;
     float y=max(.01,ojo.y-vMundo.y);
@@ -75,6 +75,10 @@ function laguna() {
     cabezaV:'varying vec2 radioAlta;',
     vertice:'radioAlta = uv;',
     cabeza:RUIDO+lluvia,
+    // El aguacero recoge el gris del cielo, con color todavía en los bajos.
+    // La espuma no forma un cerco regular. Quedan huecos entre ola y ola.
+    // La estela pertenece a la superficie. Al elevar la cámara el borde
+    // se filtra con la huella del píxel y nunca atraviesa las burbujas.
     color:/* glsl */ `
       vec2 p=vMundo.xz;
       float gris=smoothstep(.01,.85,uLluvia), tiempo=uTiempo*.35;
@@ -85,20 +89,16 @@ function laguna() {
       float onda=sin(p.y*2.7+p.x*.53+tiempo*3.2+viento*4.2);
       float d=(1.-length(radioAlta))*max(16.,length(p-vec2(20.,12.)));
       float orla=1.-smoothstep(.17,4.1,d+.56*(viento-.5));
-      // El aguacero recoge el gris del cielo, con color todavía en los bajos.
       vec3 fondo=mix(vec3(.031,.344,.503),vec3(.105,.236,.278),gris);
       vec3 bajo=mix(vec3(.122,.64,.626),vec3(.216,.383,.394),gris);
       vec3 c=mix(fondo,bajo,.78*orla+.16*viento);
       c*=1.+.081*onda+.29*trama.x+.21*(viento-.5);
       c+=.15*smoothstep(.64,.85,luz)*smoothstep(.41,.78,viento);
-      // La espuma no forma un cerco regular. Quedan huecos entre ola y ola.
       float rizos=ruido(p*2.91+vec2(.59,-.31)*tiempo);
       float filo=d+.39*(viento-.5)+.23*onda+.37*(rizos-.5);
       float costa=1.-smoothstep(.07,.69+.27*gris,filo);
       costa+=.56*(1.-smoothstep(.03,.21,abs(filo-.87)))*smoothstep(.26,.74,luz);
       float espuma=costa*(.21+.78*smoothstep(.21,.75,rizos+.33*trama.y));
-      // La estela pertenece a la superficie. Al elevar la cámara el borde
-      // se filtra con la huella del píxel y nunca atraviesa las burbujas.
       vec2 pie=p-vec2(41.201,11.601);
       float salto=length(pie), px=min(.29,fwidth(salto));
       if(salto<5.2) {
@@ -122,9 +122,9 @@ function laguna() {
       diffuseColor.rgb=mix(c,vec3(.816,.946,.98),clamp(espuma,0.,.95));
     `,
     normal:'nm=normalize(nm-.31*relieve+vec3(.04*onda,0.,.063*(luz-.5)));',
+    // El mar ya interpola su paleta por hora, fase lunar y nubes. Evita
+    // volver a iluminar ese azul nocturno con el color turquesa del día.
     brillo:`
-      // El mar ya interpola su paleta por hora, fase lunar y nubes. Evita
-      // volver a iluminar ese azul nocturno con el color turquesa del día.
       outgoingLight+=.13*diffuseColor.rgb;
       if(uNoche>.001) {
         vec2 vista=p-cameraPosition.xz;

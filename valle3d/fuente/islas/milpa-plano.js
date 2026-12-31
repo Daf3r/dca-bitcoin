@@ -1,5 +1,6 @@
 import { cajonDe, LUGAR } from './senales-sitios.js';
 import { brotes } from './alameda.js';
+import { verdor } from './loma.js';
 export * from '../milpa-plano.js';
 import { reservaAnterior as comun } from '../milpa-plano.js';
 
@@ -16,6 +17,7 @@ export function alBorde({mag = [], matas, hierbas, flores},altura) {
     if (mata) mata.splice(0, 3, x, mata[1] + altura(x, z) - altura(a, b), z);
   }
   brotes({ matas, hierbas, flores }, altura);
+  verdor({ matas, hierbas, flores });
   // Las matas bajas conservan su color y su escala. Las que salían por los
   // cajones de los cinco pasan al borde del ruedo con su misma profundidad.
   const sitios = Object.values(LUGAR).map(p => [p, cajonDe(p)]);
