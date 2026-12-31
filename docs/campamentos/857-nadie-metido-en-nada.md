@@ -26,11 +26,13 @@ Con la misma medida se repasaron ([antes y ahora, en los cuatro](../pulido-visua
 | Cuándo | Qué pasaba | Qué se hizo |
 |---|---|---|
 | Diciembre, las mañanas que sale el globo (7:00 a 9:30) | El de los globos, con medio cuerpo dentro de la canasta | Dos metros y medio más atrás, sobre el pasto (`momentos.js: EN_NAVIDAD`, `peluche-lugares.js: enDiciembre`) |
-| Agosto, al colgar los adornos | La cuerda le cruzaba el sombrero al músico | Dos pasos adelante, como en septiembre (`guiones.js: BAJO_LA_CUERDA`) |
+| Agosto, al colgar los adornos | La cuerda le cruzaba el sombrero al músico | Tres metros adelante: a dos pasos, como en septiembre, el osezno le pasaba por dentro al rodear la fuente (859, `guiones.js: adorna`) |
 | 1 de octubre, al colgar la piñata | Lo mismo | Lo mismo |
-| Agosto, al colgar los adornos | El cartero, en su escalera, con el toldo de la tienda metido en el pantalón | La escalera, medio metro a la izquierda |
+| Agosto, al colgar los adornos | El cartero, en su escalera, con el toldo de la tienda metido en el pantalón | La escalera, medio metro a la izquierda, y la panadera con ella: si no, en el teléfono se la tapaba (859) |
 | La Cruz de Mayo y las noches que se va la luz | El músico, dentro del borde de la fuente | Detrás de la fuente y a la derecha, a unos tres metros del vecino más cercano |
-| Los domingos de diciembre, en la pizarra | La panadera, con una maceta de pascua en la espalda | Un paso adelante (`pizarra-domingo.js`) |
+| Los domingos de diciembre, en la pizarra | La panadera, con una maceta de pascua en la espalda | Un paso adelante, sin meterse detrás de la maestra (`pizarra-domingo.js`, 859) |
+
+El antes y el ahora definitivos, de cerca y caminando, están en [esta lámina](../pulido-visual/mapa-tortuga/mas-pro/42-lo-que-cambia-en-los-otros-mapas.jpg).
 
 Se repitieron las fotos que enseñan algo de esto: la de los adornos y los fondos azules de diciembre y, en la tortuga, las trece que miran la laguna, por el mangle.
 

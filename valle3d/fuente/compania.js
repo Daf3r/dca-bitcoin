@@ -154,8 +154,6 @@ export function compania({ tarde = false } = {}) {
       S.instanceMatrix.needsUpdate = true;
     },
     /** Para las pruebas y la cámara: dónde está cada uno. */
-    /** Dónde estarán en el segundo `s` del día. */
-    iran: (s) => (plan0 ? [[p1, deNoche(plan0, s, desde) ?? plan1.puppy?.(s)], [k1, donde(plan1, plan0, s, dentroDe)]].flatMap(([o, d]) => (d?.p?.[1] < 4 ? [[d.p[0], d.p[2], o.alto]] : [])) : []),
     get sitios() { return Object.fromEntries(todos.filter((s) => s.obj.visible).map((s) => [s.quien, { p: s.obj.position.toArray(), alto: s.alto, dentro: false, rato: s === p1 && uniforme[0].visible ? 'comen' : 'peque' }])); },
     /** Para movimiento.mjs. */
     revisa: () => (bandeja.visible ? [{ que: 'la charola del almuerzo', p: bandeja.position }] : []),

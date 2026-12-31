@@ -151,7 +151,7 @@ export function guiones({ pieza, lleva, cinne, cosas, de, copas, brinda, pasaFue
       const estan = {
         caracolero: [-51.6, 105.6, 0.25, oficio(0.1), SUYO], redera: enSuPuesto('redera', -0.1), surfito: enSuPuesto('surfito', -0.1), globero: [-42.8, 100.4, 0.3, mece(0.5, 1.6), SUYO],
         maestra: [-39.0, 102.8, 0.2, (t) => { const k = entre(ciclo(t, 9), 0.6, 1.5, 6.2, 7.4); return { manos: [V.libroA, [V.junta, V.senala, k]], gira: 0.3 * k, baja: 0.12 * (1 - k), mece: 0.3 * sin(t * 1.1) }; }],
-        osezna: [-31.2, 105.2, -0.7, (t) => ({ saluda: entre(ciclo(t, 11), 2, 2.5, 6.4, 7.1), brazo: 1, manos: [V.junta, V.junta], mece: 0.35 * sin(t * 1.3) })], osezno: [-29.2, 102.9, -0.5, (t) => ({ manos: [V.junta, V.junta], brinca: brinco(ciclo(t, 11), 7.8, 9.2), mece: 0.4 * sin(t * 1.5), gira: -0.15 })],
+        osezna: [-32.0, 105.3, -0.6, (t) => ({ saluda: entre(ciclo(t, 11), 2, 2.5, 6.4, 7.1), brazo: 1, manos: [V.junta, V.junta], mece: 0.35 * sin(t * 1.3) })], osezno: [-29.2, 102.9, -0.5, (t) => ({ manos: [V.junta, V.junta], brinca: brinco(ciclo(t, 11), 7.8, 9.2), mece: 0.4 * sin(t * 1.5), gira: -0.15 })],
         cartero: [-20.9, 103.0, -0.6, hola(12, 6, -1), SUYO],
       };
       return { estan, fuera: fuera(estan), rodean: (de) => (de === 'nidos' ? [[-45.4, 100.6, 0.7]] : []), aparta: { osezno: [-27.4, 102.4] }, saca: () => [P('pizarra de mar', C.pizarraDeMar, -34.9, 102.0), suya('redera'), suya('surfito')], lleva: () => [lleva('maestra', 'libro', 0, EN_MANO_ANO.libro, V.libroA)] };

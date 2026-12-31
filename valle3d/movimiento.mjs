@@ -158,7 +158,7 @@ const SUELTOS = {
   } },
   rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
   playa: { dura: 150, quienes: (q) => ![...TRES, 'tu', 'musico', 'pescador'].includes(q), arma: (g) => {
-    const tr = tren(hay('tren-vestido')), pla = playa(tr), alla = gentePlaya(deTalla(g), pla);
+    const tr = tren(hay('tren-vestido')), pla = playa(tr, { hay, trae: () => Promise.resolve() }), alla = gentePlaya(deTalla(g), pla);
     for (const s of g.todos) s.obj.visible = false;
     alla.pon(true);
     return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };

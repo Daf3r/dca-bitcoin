@@ -28,6 +28,27 @@ Se unió con la tele en vivo (800 a 816). Lo que hacía falta aquí:
 
 **El vuelo a la cumbre pasaba por dentro de los abanicos morados**, y de pie el asiento quedaba detrás de ellos. No se veían porque la cámara no pinta lo que tiene pegado. Ahora se acerca antes de dar la vuelta y pasa por delante; de pie se sienta tres metros más cerca, con la vista más abierta, y caben los cinco (`otra-orilla.js: vuelo, asiento`). Lo encontró `la_subida` con la regla del [866](866-la-cumbre-sin-capucha.md), que llegó con `main`.
 
+## Lo que cambia en los otros tres mapas
+Son los roces del [857](857-nadie-metido-en-nada.md), los mismos en el valle, el reino y el remendado ([antes y ahora](../pulido-visual/mapa-tortuga/mas-pro/42-lo-que-cambia-en-los-otros-mapas.jpg)). Se comparó `main` con la rama en todos los momentos, con diciembre y sin él: cada vecino, cada hueso y cada objeto. **Nada más se mueve**, y los tres hermanos, Puppy y el más chico hacen lo mismo en 78 días mirados cada cinco segundos.
+
+| Cuándo | Quién | Cuánto |
+|---|---|---|
+| Diciembre, de día | El de los globos | Dos metros y medio atrás |
+| Los domingos, en la pizarra | La panadera | 80 cm adelante |
+| Agosto, los adornos | La escalera, el cartero y la panadera; el músico | Medio metro a la izquierda; tres metros adelante |
+| 14 y 15 de septiembre, y 1 de octubre | El músico | Dos pasos adelante |
+| 3 de mayo, y las noches que se va la luz (también al volver) | El músico | Sale del borde de la fuente y toca detrás |
+
+Al repasarlos de cerca salieron estas cosas, ya corregidas:
+- **La maestra le tapaba la cara a la panadera** en la pizarra, y **la panadera, la escalera al cartero** en agosto. Las dos venían del primer arreglo: lo vio `caras.mjs`, que en esas escenas sale limpio en los cuatro mapas.
+- **El osezno le pasaba por dentro al músico en agosto**, en su vuelta a la fuente: dos pasos adelante quedaba justo en su camino. A tres metros, ni la cuerda ni el osezno lo tocan. Lo encontró `movimiento.mjs --fino`, que da lo mismo que `main` en las 121 escenas de los otros tres mapas.
+- En la tortuga, el 3 de mayo, la maestra le tapaba media cara a la de los cocos en el teléfono, y la mano del de los globos le entraba en la cabeza (`tortuga/fiestas-arrecife.js: cruz`).
+- En la tortuga, por tener vecinos más bajitos, siete escenas dejaban una cara tapada desde alguna cámara: la pelota de los domingos (todo el partido), la clase, los mangos, los músicos, el árbol, la piñata y el día de los abuelos. Se corrió a uno un paso en cada una; en la de los abuelos, además, el pescador ya no le roza la cabeza al lanchero (`fiestas-arrecife.js`, `guiones-arrecife.js: marea`).
+- En el remendado, el 15 de septiembre, el del escudo pasaba con su banderita a 33 cm de la del osezno, y el mínimo son 50. Ahora lo rodea a más de un metro (`remiendo/los-diez.js: turnos`, `ancho`).
+- El farolero les cede el paso a los hermanos solo en la tortuga, así que eso vive en `tortuga/compania.js`: el archivo de Puppy de los otros tres vuelve a pesar lo mismo que en `main`.
+
+También cambia en los cuatro mapas el cuaderno de avistamientos, que ahora solo se mira ([853](853-las-tortugas-del-cuaderno.md)).
+
 ## Qué se midió
 Con `MUNDO=tortuga`: `tomas_tele`, `tele_en_vivo`, `director_camara`, `cuotas_tele`, `cielo_tele`, `tele_no_crece`, `tele_3d`, `hermanos_tele`, `reyes_en_la_tele` y `un_solo_motor`, todas bien. También `la_subida`, `subida_3d`, `los_paseos`, `los_cinco_juntos`, `los_diez_reino`, `los_tres_hermanos`, `plaza_sin_taparse`, `la_foto_fija` y las que recorren los cuatro mapas. Y un día entero de tele en imagen, de 5:00 a 22:30, un cuadro cada media hora (`valle3d/un-dia.mjs`): nadie encimado y ninguna cara tapada. Lo más que se midió en su tele son 284 dibujos, de 320 (`tomas_tele`). Ningún tope subió.
 
@@ -35,3 +56,4 @@ Con `MUNDO=tortuga`: `tomas_tele`, `tele_en_vivo`, `director_camara`, `cuotas_te
 - **Los avisos de las que anidan y de las noches especiales** están escritos (`anidan-tele.js`, `noches-tele.js`) y sin conectar a la tele. Sería algo nuevo en pantalla: va cuando el dueño lo vea.
 - **El paseo bajo el agua**, aprobado para después ([855](855-el-paseo-bajo-el-agua.md)), y **su propio tren**, que falta proponer.
 - Dos detalles que se miden y no se ven: al entregar su tazón, un pie del osezno baja 4 cm de golpe donde la piedra de la plaza cambia de alto; y en el almuerzo, la patita del más chico le roza el hocico (2 cm, menos de dos décimas de segundo).
+- En la playa, vista de lejos, la panadera deja detrás al de los globos unos 14 segundos cuando se acerca a su sombra. Su código es el de los cuatro mapas, así que no se tocó.

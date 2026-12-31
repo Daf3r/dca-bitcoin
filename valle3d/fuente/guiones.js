@@ -303,9 +303,9 @@ export function delAnio({ bajoElParaguas, enRonda, pieza, lleva, farolito, copas
       lleva: () => copas('abuela', 'panadera', 'cartero', 'maestra', 'globero'),
       remata: (t) => bota(t, cosas, de, PISO),
     }),
-    // (857) La escalera, medio metro a la izquierda del toldo de la tienda: con ella en -30.8 le entraba en el pantalón.
+    // (857) La escalera, medio metro a la izquierda del toldo de la tienda: con ella en -30.8 le entraba en el pantalón. Y la panadera con ella (859), que si no se la tapa. El músico, entre la cuerda y la vuelta del osezno con su rehilete.
     adorna: () => ({
-      estan: { cartero: [-31.3, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-34.6, 100.8, 0.2, barre], osezna: [-28.2, 102.4, 2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })], musico: BAJO_LA_CUERDA },
+      estan: { cartero: [-31.3, 98.6, 2.6, (t) => ({ manos: [[V.brindis, V.senala, 0.5 + 0.5 * sin(t * 0.9)], V.senala], cielo: 0.7 }), { y: PISO + 1.6 }], panadera: [-35.1, 100.8, 0.2, barre], osezna: [-28.2, 102.4, 2.6, (t) => ({ manos: [V.caja, V.caja], cielo: 0.6, mece: 0.4 * sin(t * 1.3) })], musico: [-52.7, 104.1, ...BAJO_LA_CUERDA.slice(2)] },
       saca: () => [adorna('agosto'), pieza('escalera', () => escalera(1.6), -31.3, PISO, 98.6, -0.1)],
       lleva: () => [lleva('panadera', 'escoba', 1, EN_MANO.escoba, V.escobaA), lleva('osezna', 'caja', 1, () => EN_MANO.caja('#c08a52', '#e8d3a8'), V.caja)],
     }),
