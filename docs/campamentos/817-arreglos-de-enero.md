@@ -40,7 +40,9 @@ Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y e
 La cal desconchada busca su dibujo por el lado al que mira la pared. Las caras del kiosco miran a 45 grados exactos, y cada punto elegía un lado distinto. Ahora hay un margen de 2 % para decidirlo (`texturas.js: SALTADO` y `granoDe`). Vale para cualquier pieza de ocho caras.
 
 ## 7. El cartero atravesaba el nacimiento
-En las mañanas y las tardes sin otra cosa en la plaza, de diciembre al 6 de enero, la vuelta del cartero pasaba por la maceta y por en medio del portal, en los cuatro mapas. Ahora da la vuelta antes (`vida.js: RUTA_CARTERO`), todo el año: 26 m en lugar de 38, con dos paradas en lugar de tres para que siga andando lo mismo entre una y otra. Con los Reyes en camino nunca queda a menos de 1.8 m. `reyes_en_la_tele` revisa las cuatro vueltas que tardan él y su perro en repetirse; `caras.mjs` no encuentra a nadie tapado en ningún mapa.
+En las mañanas y las tardes sin otra cosa en la plaza, de diciembre al 6 de enero, la vuelta del cartero pasaba por la maceta y por en medio del portal, en los cuatro mapas. Ahora da la vuelta antes (`valle3d/fuente/reparto.js`), todo el año: 26 m en lugar de 38, con dos paradas en lugar de tres para que siga andando lo mismo entre una y otra. Con los Reyes en camino nunca queda a menos de 1.8 m. `reyes_en_la_tele` revisa las cuatro vueltas que tardan él y su perro en repetirse; `caras.mjs` no encuentra a nadie tapado en ningún mapa.
+
+Los demás lo rodean según por dónde va, así que al cambiar de escena caminan distinto en los pares en que hace su ronda (seis de los 23 del valle y siete de los 38 del remendado; `caminan_igual` se volvió a apuntar). Roces en los cambios de escena del calendario, antes y ahora: ninguno y un saltito de un cuadro en el valle, uno y uno en el reino, uno y uno en el remendado, 20 y 22 en la tortuga. Los de la tortuga ya estaban y van aparte (ver pendientes).
 
 ## Una prueba que dependía del minuto
 
