@@ -19,3 +19,10 @@ Las cartas, la librería, el almuerzo y la siesta siguen sin salir esos días: a
 
 ## Lo que falta
 El resto de las fiestas del año. Se miraron doce (la Cruz, el Día de la Madre, el del Maestro, el del Árbol, agosto, el 14 y el 15 de septiembre, el 1 de octubre, noviembre, el 12 y el 23 de diciembre y el Sábado de Gloria) y en todas el prado está vacío. Entran con las actividades nuevas de la plaza, donde los cinco también ayudan en la fiesta.
+
+## De paso: la cámara del gato
+
+`tomas_tele` en el reino falló dos veces en el CI, y no por este cambio: al seguir al gato a las 10:12 del 14 de diciembre, la cámara pasaba a 73 cm de la ventana de piedra que prueban en la plaza. Dependía del segundo en que arrancaba, y una máquina rápida y una lenta veían cosas distintas.
+
+- Con los demás, la cámara sube antes de llegar a algo bajo (`acompana.js`, `tapa.encimaDe`). Con el gato eso estaba apagado, porque va cerca del suelo. Ahora también lo hace, y le deja 1.3 m en vez de 1.9.
+- La prueba arranca siempre en el segundo 15.5, que era el que fallaba.
