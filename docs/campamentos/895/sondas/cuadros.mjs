@@ -1,5 +1,5 @@
 // Se llama una vez por mapa dentro de la página local, sin instrumentar el libro.
-export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision}) {
+export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision,ventana=0}) {
   const max=65536, fechas=()=>new Float64Array(max), codigos=()=>new Uint8Array(max);
   const d={mapa:m.id,tanda,revision,n:0,t:fechas(),js:fechas(),gpu:fechas(),fase:new Int8Array(max),sombra:codigos(),espejo:codigos(),
     fuera:codigos(),huesos:new Uint16Array(max),inicial:new Uint16Array(max),
@@ -173,7 +173,7 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
   cambia(window,'__paso895',empieza);
   try {
     pedido=requestAnimationFrame(previo);
-    const montar=m.cargar(biblioteca);
+    const montar=m.cargar(biblioteca,modo);
     d.ligero=matchMedia('(pointer: coarse)').matches && Math.min(screen.width,screen.height)<900;
     v=await montar(canvas,{
       fijo:true,prepara:modo,altitud:.6,hora:'dia',doce:()=>39640+t()/1000,
@@ -185,13 +185,17 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
     comprueba();
     if(!d.n || d.entrada>=60000 || !Number.isFinite(d.primerEnvio))throw Error('La primera imagen excedió la ventana de arranque.');
     d.an=canvas.width;d.al=canvas.height;d.nivel=v.info.nivel;
-    while(d.t[d.n-1]<90000) {
+    // El cotejo corto se solicita aparte. Su reloj comienza cuando se retira la foto.
+    const hasta=ventana?d.montado+ventana:90000;
+    if(ventana && hasta>=60000)throw Error('La primera imagen llegó tarde para comparar en seco.');
+    d.ventana=ventana;
+    while(d.t[d.n-1]<hasta) {
       await paso();comprueba();
       const n=Math.floor(t()/1000);
       if(n!==ultimaMarca) {
         ultimaMarca=n;
         if(d.an!==canvas.width || d.al!==canvas.height || d.nivel!==v.info.nivel)throw Error('Cambió el tamaño o el detalle.');
-        estado(n,fase);
+        estado(n,fase,t()-d.montado);
       }
     }
     detenido=true;

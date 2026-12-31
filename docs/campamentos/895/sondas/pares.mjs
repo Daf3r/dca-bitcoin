@@ -2,6 +2,7 @@
 export function informe895(datos) {
   const {mapa,an,al,nivel,t,fase,js,gpu,sombra,espejo,prog,tex,geo,mat,n,entrada,previos,alarma,
     reloj,disjunta,soportaGC,pausas,largas,antes,pendientes,perdidas,resolucion,primerEnvio,ligero}=datos;
+  const ms=datos.ventana||0, visible=ms?datos.montado+ms:60000;
   const dos=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
   const pc=(a,b)=>b?dos(100*a/b,1)+'%':'—';
   const cuantil=(a,k)=>a.length?a[Math.max(0,Math.ceil(k*a.length)-1)]:NaN;
@@ -15,7 +16,7 @@ export function informe895(datos) {
   const filas=[],intervalo=i=>t[i+1]-t[i];
   // Se requiere el comienzo del siguiente dibujo para cerrar cada intervalo.
   for(let i=0;i+1<n;i++){
-    if(t[i]<0 || !(intervalo(i)>0) || t[i]>=90000) continue;
+    if(t[i]<0 || !(intervalo(i)>0) || t[i]>=(ms?visible:90000)) continue;
     todos.push(i);
     if (t[i]<60000) inicio.push(i);
     else if(fase[i]===fase[i+1] && fase[i]>=0 && fase[i]<6) {estable.push(i);bloques[fase[i]].push(i);}
@@ -77,14 +78,14 @@ export function informe895(datos) {
       ' · pausa máxima antes del primer dibujo '+dos(peorAnterior)+' ms');
     filas.push('De listo a la siguiente entrega '+dos(t[primer]+js[primer]-datos.montado)+
       ' ms · primer intervalo posterior '+dos(intervalo(primer))+' ms · máximo en el primer segundo '+maximo(vistos.filter(i=>t[i]<datos.montado+1000))+' ms');
-    filas.push('Ya visible hasta 60 s · '+vistos.length+' intervalos · >16 ms '+vistos.filter(i=>intervalo(i)>16).length+
+    filas.push((ms?'Ya visible durante '+ms/1000+' s':'Ya visible hasta 60 s')+' · '+vistos.length+' intervalos · >16 ms '+vistos.filter(i=>intervalo(i)>16).length+
       ' · >10 ms '+vistos.filter(i=>intervalo(i)>10).length+' · enlaces durante el dibujo '+
       vistos.reduce((n,i)=>n+prog[i]-(datos.fuera?.[i]||0),0));
   }
   filas.push('GC '+(soportaGC?'observable':'no observable')+' · tareas largas '+(alarma?'observables':'no observables')+
     ' · solicitudes antes del primer cuadro P/T/G/M '+antes.join('/'));
   const tirones=todos.filter(i=>intervalo(i)>16);
-  const tramo=i=>fase[i]<0?'inicio seco':nombre(fase[i]);
+  const tramo=i=>ms?(i<datos.detras?'detrás':'visible'):fase[i]<0?'inicio seco':nombre(fase[i]);
   const simplifica=(k,idx)=>{
     const l=idx.filter(i=>intervalo(i)>16);
     const cuenta=['JS','GPU','ambos','resto','sin dato'].map(tipo=>l.filter(i=>marco(i,16)===tipo).length);
@@ -92,8 +93,18 @@ export function informe895(datos) {
   };
   filas.push('Tirones >16 ms por comienzo. A la derecha, qué tiempo del mismo cuadro superó también 16 ms.');
   filas.push('Tramo | n | tirones | solo JS | solo GPU | ambos | ninguno | sin dato');
-  filas.push(simplifica('0–60 inicio seco',inicio));
-  for(let k=0;k<6;k++) filas.push(simplifica((60+5*k)+'–'+(65+5*k)+' '+nombre(k),todos.filter(i=>fase[i]===k)));
+  const visibles=ms?inicio.filter(i=>i>=datos.detras):[];
+  const partes=ms?[[0,1],[1,4],[4,ms/1000]].map(([a,b])=>[a+'–'+b+' s visibles',
+    visibles.filter(i=>t[i]>=datos.montado+a*1000 && t[i]<datos.montado+b*1000)]):[];
+  if(ms){
+    filas.push(simplifica('Detrás de la foto',inicio.filter(i=>i<datos.detras)));
+    for(const [titulo,idx] of partes)filas.push(simplifica(titulo,idx));
+    filas.push(simplifica('Visibles',visibles));
+    // La suma de lo que excede el límite permite distinguir un atasco largo de varios pequeños.
+    const sobra=limite=>dos(visibles.reduce((s,i)=>s+Math.max(0,intervalo(i)-limite),0));
+    filas.push('Exceso visible sobre 10 ms '+sobra(10)+' ms · sobre 16 ms '+sobra(16)+' ms');
+  }else filas.push(simplifica('0–60 inicio seco',inicio));
+  if(!ms)for(let k=0;k<6;k++) filas.push(simplifica((60+5*k)+'–'+(65+5*k)+' '+nombre(k),todos.filter(i=>fase[i]===k)));
   filas.push(simplifica('Total',todos));
   const aLaVez=tirones.filter(i=>marco(i,16)==='ambos');
   const cuantos=(p)=>aLaVez.filter(p).length;
@@ -105,11 +116,16 @@ export function informe895(datos) {
   filas.push('Intervalo, JS hasta entrega y GPU del dibujo completo en ms, p50/p95/p99. No se suman.');
   filas.push('Tramo | n | con GPU | cuadros/s | peor ~0,5 s | intervalo | JS | GPU | >10 | >16');
   describe('Desde el primer dibujo',todos);
-  describe('0–60 s',inicio);
-  describe('60–90 s sin cruces',estable);
+  if(ms){
+    describe('Visibles',visibles);
+    for(const [titulo,idx] of partes)describe(titulo,idx);
+  }else{
+    describe('0–60 s',inicio);
+    describe('60–90 s sin cruces',estable);
+  }
   const seco=estable.filter(i=>fase[i]%2===0),lluvia=estable.filter(i=>fase[i]%2===1);
-  describe('Seco estable',seco);describe('Lluvia estable',lluvia);
-  for(let k=0;k<6;k++) describe(nombre(k)+' '+(60+5*k)+'–'+(65+5*k)+' s',bloques[k]);
+  if(!ms){describe('Seco estable',seco);describe('Lluvia estable',lluvia);}
+  if(!ms)for(let k=0;k<6;k++) describe(nombre(k)+' '+(60+5*k)+'–'+(65+5*k)+' s',bloques[k]);
   const breve=filas.slice();
   if(datos.huesos){
     const suma=(a,idx)=>idx.reduce((s,i)=>s+a[i],0);
@@ -123,10 +139,10 @@ export function informe895(datos) {
   if(cruce.length) describe('Cruces o salida',cruce);
   filas.push('Presupuesto 10 ms. En los tardíos, qué medida supera 10 ms. JS incluye llamadas al controlador. Resto = ninguna supera el umbral.');
   const empiezan=filas.length-1;
-  cuenta('Todos',todos);cuenta('60–90 s',estable);
+  cuenta('Todos',todos);if(ms)cuenta('Visibles',visibles);else cuenta('60–90 s',estable);
   breve.push(...filas.slice(empiezan));
-  cuenta('0–60 s',inicio);cuenta('Seco',seco);cuenta('Lluvia',lluvia);
-  if(!bloques.every(b=>b.length>=2)) {
+  if(!ms){cuenta('0–60 s',inicio);cuenta('Seco',seco);cuenta('Lluvia',lluvia);}
+  if(ms?(!partes.every(([,idx])=>idx.length>=2) || t[n-1]<visible):!bloques.every(b=>b.length>=2)) {
     const msg='INCOMPLETA · faltan intervalos en alguna tanda';
     breve.push(msg);filas.push(msg);
   }

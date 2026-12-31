@@ -79,3 +79,20 @@ En **Serie de las tres pasadas** se recorren todos los mapas en A, después en B
 - La comparación exige repetir la señal en el mismo mapa, sin retrasar el arranque. Si no hay datos del equipo de destino, si cambia el tamaño o si cambia el signo al invertir el orden, el resultado queda pendiente.
 
 Para comprobar la clasificación y también la frontera de la consulta WebGL (incluido un reflejo que ocurre antes de pintar el lienzo), ejecutar `node docs/campamentos/895/sondas/verifica.mjs` y `node docs/campamentos/895/sondas/reloj.mjs`. Son pruebas con datos artificiales.
+
+## Aislar la apertura sin repetir dos veces los 90 segundos
+
+El ensayo completo conserva su minuto de apertura, el orden de seis tandas y el criterio de tanda incompleta. Para comparar dos árboles de fuentes hay además un recorrido **Arranque · ida y vuelta**. No cubre la lluvia ni representa la sesión larga. La primera comparación del tren y el reflejo sigue disponible con su revisión archivada `4028a300`.
+
+El generador admite como referencia el árbol original en `ORIGEN_895` y como candidato el experimento de las uniones y la calle en `VILLA_895`. Exige el mismo ayudante de detalle, la misma biblioteca de Three y los mismos mapas en el mismo orden. El HTML empaqueta ambos motores. La referencia se construye desde su propio código, sin depender de que el candidato imite la versión anterior.
+
+```bash
+ORIGEN_895=../referencia VILLA_895=../candidato MARCA_895=b74d8ba6 \
+  node docs/campamentos/895/sondas/generar.mjs > ../cotejo-895.html
+```
+
+- A usa la referencia. B3 cambia cómo se juntan las piezas y los vecinos. B4 añade la construcción por pasos de la primera calle. La comparación incremental es A con B3 y B3 con B4. La comprobación final se hace contra A.
+- Se hacen seis aperturas por mapa. Una permutación de las tres variantes va seguida por su inversa. Cada pareja ocupa posiciones simétricas para compensar una deriva lineal y la variante que sale primero cambia con el mapa. Las cachés, las pausas del navegador y los cambios de frecuencia pueden seguir influyendo. Dos pasadas no permiten calcular con precisión su dispersión.
+- La duración medida de la apertura se informa aparte. Los ocho segundos posteriores se cuentan desde que vuelve `montar`, por lo que una portada que tarda más no gana por tener menos segundos a la vista. Se distingue el primer segundo, el intervalo del segundo 1 al 4 y del 4 al 8. Un intervalo se asigna por su inicio, incluso si termina al otro lado del corte.
+- El exceso sobre 10 o 16 ms es la suma de `max(0, intervalo − umbral)`, en milisegundos. Un tirón muy largo puede ser peor que varios pequeños. Se revisan tanto esa suma como la primera entrega y el tiempo hasta retirar la foto. Aceptar una mejora de apertura exige que no traslade el coste al primer cuadro visible ni empeore la espera inicial.
+- El menú permite volver a los 90 segundos completos con cada variante. En un cotejo corto se invalida la apertura si alcanzaría el cambio de clima, si faltan intervalos de algún tramo o si cambia el tamaño o la calidad. La ventana abreviada nunca se informa como una medición de las seis tandas.

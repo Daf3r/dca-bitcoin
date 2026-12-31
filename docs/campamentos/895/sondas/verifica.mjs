@@ -48,3 +48,31 @@ const precisa=eventos(informe895(sim).corto);
 assert.equal(precisa.length,2);
 assert(precisa[0].startsWith('0.036 | inicio seco | 20.00'));
 assert(precisa[1].startsWith('0.016 | inicio seco | 20.00'));
+
+// El ensayo corto usa la 895 desde la preparación hasta ocho segundos
+// después de levantar la foto. No debe fingir que también probó el clima.
+const {cotejo895}=await import('./carrera.mjs');
+const listas=[{id:'mar'},{id:'lago'},{id:'isla'},{id:'tren'},{id:'nube'},{id:'rio'},{id:'bosque'}];
+const plan=cotejo895(listas);
+assert.equal(plan.length,6*listas.length);
+for(const m of listas){
+  const r=plan.filter(q=>q.m===m).map(q=>q.modo);
+  assert.deepEqual(r,r.slice().reverse());
+  assert.deepEqual([...r].sort(),['base','base','no','no','si','si']);
+}
+for(let j=0;j<2;j++)assert.equal(new Set(plan.slice(j*18,j*18+18).filter((_,i)=>i%6===0).map(x=>x.modo)).size,3);
+const ventana=8000,montado=d.t[3],fin=d.t.findIndex(x=>x>=montado+ventana)+1;
+const muestra={...d,n:fin,montado,detras:3,ventana};
+const c=informe895(muestra);
+for(const s of [c.corto,c.largo]){
+  assert(!/INCOMPLETA|lluvia|60–90|hasta 60|85–90/.test(s));
+  assert(s.includes('Ya visible durante 8 s · '+(fin-4)+' intervalos'));
+  assert(s.includes('Visibles | '+(fin-4)+' | '));
+  assert(s.includes('Exceso visible sobre 10 ms'));
+  assert(s.includes('Detrás de la foto | 3 |'));
+}
+assert.equal(c.largo.split('\n').filter(x=>x.includes(' | visible | ')).length,
+  d.t.slice(3,fin-1).filter((x,j)=>d.t[j+4]-x>16).length);
+assert(informe895({...muestra,n:fin-2}).corto.includes('INCOMPLETA'));
+assert(informe895({...muestra,ventana:0}).corto.includes('INCOMPLETA'));
+console.log('895 · cotejo de aperturas, orden equilibrado y cortes de la ventana verificados.');
