@@ -43,7 +43,7 @@ Veinte carriles, y por cada uno sube una golfina cada diez minutos: hay de ocho 
 En la vida real, en El Salvador las golfinas anidan casi siempre solas; las arribadas grandes son de Costa Rica, Nicaragua y México. Aquí es un regalo de este mapa: si se escribe un texto sobre ella, que no diga que pasa en las playas del país.
 
 ## Para la tele
-Las horas, los letreros y las tomas están en `docs/pulido-visual/mapa-tortuga/para-la-tele/noches-tele.js`.
+Las horas, los letreros y las tomas están en `valle3d/fuente/tortuga/noches-tele.js`. Está escrito y sin conectar, como el de las que anidan ([845](845-las-cuatro-que-anidan.md)).
 
 ## Qué se midió
 `tests/noches_de_la_tortuga.mjs`: las noches caen con las lunas de 2027 y nunca en otra; ninguna visita de las que anidan se cruza con las tortuguitas; las sesenta llegan al mar, sin brincos y a más de 95 cm una de otra. En la arribada, entre dos golfinas quedan siempre 58 cm o más, ninguna brinca, la cría no pasa por ahí y al terminar no queda nadie.

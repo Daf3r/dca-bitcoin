@@ -372,7 +372,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [813 · Las tomas de la tele](campamentos/813-las-tomas-de-la-tele.md): las ideas aprobadas que ya se ven, cómo se escribe una y qué pasa si no se puede contar.
 - [814 · El cielo del reino, de cerca](campamentos/814-el-cielo-del-reino.md): la función de la tarima contada cada hora, el duelo y las visitas al prado.
 - [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
-- [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa, con `?mundo=tortuga`**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
+- [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
 - [833 · El surf en la arena](campamentos/833-el-surf-en-la-arena.md): su juego propio, y **cómo medir cualquier rato de los hermanos** (`rato=`).
@@ -393,13 +393,14 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [849 · La fiesta de una meta, en la tortuga](campamentos/849-la-meta-en-la-tortuga.md): **cuatro de los diez en la rueda**, y cada quien en su sitio si los hermanos están en la plaza.
 - [850 · Lo que se oye en la tortuga](campamentos/850-lo-que-se-oye-en-la-tortuga.md): las olas, las palmas, **Marea que respira** y el caracol; los textos de la costa; y tres retoques, uno de ellos (la palma de Ramos) en los cuatro mapas.
 - [851 · Los de la costa](campamentos/851-los-de-la-costa.md): la garza, el pelícano y el punche toman el turno de la ardilla, el conejo y la rana en la tortuga; cómo se posan y despegan, y el prado del teléfono, ya en su sitio.
-- [852 · La tortuga, encendida](campamentos/852-la-tortuga-encendida.md): la tarjeta con cuatro mapas, sus tomas propias, sus frases, y la foto fija para donde no hay 3D. Faltan las fotos finales y quitar `obra`.
+- [852 · La tortuga, encendida](campamentos/852-la-tortuga-encendida.md): la tarjeta con cuatro mapas, sus tomas propias, sus frases, y la foto fija para donde no hay 3D.
 - [853 · El cuaderno de campo es para mirar](campamentos/853-las-tortugas-del-cuaderno.md): a qué hora anda cada animal y «Verlo en el valle», sin nada que anotar; en la tortuga, las siete con nombre y quién sube hoy a la playa.
 - [854 · La tortuga recibe el pulido](campamentos/854-la-union-con-el-pulido.md): qué se decidió al unir, el choque de nombres en un sombreador y la prueba que ahora lo ve, y lo que pesa cada día.
 - [855 · El paseo bajo el agua](campamentos/855-el-paseo-bajo-el-agua.md): aprobado para después; seis cuadros, lo que pesaría y lo que falta resolver.
 - [856 · Lo que vio un día entero](campamentos/856-lo-que-vio-un-dia-entero.md): el caldo gigante de las 17:45, que salía en todos los mapas; la vista desde la cumbre, las postales de playa y el rancho de palma.
 - [857 · Nadie metido en nada](campamentos/857-nadie-metido-en-nada.md): treinta fechas medidas a cada media hora; el árbol de la obra, los mangles de los barquitos, las macetas de diciembre y los demás roces, corregidos; lo que venía del código compartido (la cuerda de los banderines, el globero en la canasta, el músico en la fuente), en los cuatro mapas.
 - [858 · La bandera de la cumbre y su cifra](campamentos/858-la-bandera-y-su-cifra.md): la portada con sus textos en cuatro anchos, comparada con el valle; la cifra de la meta ya no tapa la bandera.
+- [859 · La tortuga entra al selector](campamentos/859-la-tortuga-entra-al-selector.md): se quitó `obra`; la tele la recorre con sus propios lugares, las ventanas redondas se encienden enteras, y las tortugas que vuelven ya no dejan nada en memoria.
 - [860 · El rincón de la laguna](campamentos/860-el-rincon-de-la-laguna.md): el agua con fondo, el río, el muelle y las plantas del valle; por qué el pulido va por rincones.
 - [861 · La puerta grande del reino](campamentos/861-la-puerta-grande.md): la casa de guardia, la muralla, la hiedra y las gradas.
 - [862 · El recodo cosido del remendado](campamentos/862-el-recodo-cosido.md): los árboles de ovillo, el prado acolchado, la calle, la ola de raso y los bastidores.

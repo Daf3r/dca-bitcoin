@@ -1,6 +1,6 @@
 # 852 · La tortuga, encendida
 
-Lote 31, entrega 4. Lo que le faltaba al cuarto mapa para poder escogerse en «Tu cuenta» → Apariencia: su foto, sus tomas, sus textos y cómo se ve donde no hay 3D. **Sigue con `obra: true`** hasta que el dueño lo vea y diga que sí.
+Lote 31, entrega 4. Lo que le faltaba al cuarto mapa para poder escogerse en «Tu cuenta» → Apariencia: su foto, sus tomas, sus textos y cómo se ve donde no hay 3D. **El dueño la aprobó el 31 de diciembre de 2026** y se encendió en el [859](859-la-tortuga-entra-al-selector.md).
 
 ![La tarjeta y la tortuga sin 3D](../pulido-visual/mapa-tortuga/mas-pro/34-la-tarjeta-y-la-foto-fija.jpg)
 
@@ -43,27 +43,5 @@ node tests/elegir_mapa.mjs                   # las tarjetas, ir y volver
 node tests/arrancan_los_mapas.mjs            # cada paquete se arma
 ```
 
-## Para encenderla
-Un solo commit, cuando el dueño diga que sí:
-
-1. Quitar `obra: true` y poner en `desde` el día en que entre a `main` (`static/mapa.js`): ahí empiezan sus propias paradas.
-2. En `cambios.js`, arriba:
-
-```js
-  {
-    id: '2026-12-wz-la-montana-tortuga', // o el que toque: por encima del último
-    items: [
-      'Hay un mapa nuevo: la montaña tortuga. Se llama Marea, y el camino sube por su caparazón.',
-      'Fluffy, su cría, anda por la playa. Tócala y te responde.',
-      'Tiene su pueblo a la orilla del mar, diez vecinos, sus fiestas y sus sonidos.',
-      'De noche, otras tortugas salen del agua a poner sus huevos en la arena.',
-      'Se escoge en «Tu cuenta», en Apariencia.',
-      'El cuaderno de campo ahora es solo para mirar: dice a qué hora anda cada animal y te lleva a verlo.',
-    ],
-  },
-```
-
-`elegir_mapa` ya cuenta los mapas que haya: pasa con tres y con cuatro.
-
-## Falta
-- Nada más que el sí del dueño. El pulido ya está puesto y las fotos en grande, hechas ([854](854-la-union-con-el-pulido.md)).
+## Cómo se encendió
+Sin `obra: true` y con `desde` en el día en que entra a `main` (`static/mapa.js`): ahí empiezan sus propias paradas. Su novedad es la primera de `cambios.js`. Lo demás, en el [859](859-la-tortuga-entra-al-selector.md).

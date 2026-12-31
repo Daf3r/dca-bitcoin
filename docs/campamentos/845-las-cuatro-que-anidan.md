@@ -42,7 +42,7 @@ Todo sale de la fecha y la hora: no se guarda nada y todos los aparatos ven lo m
 - **Los segundos del día**: de mediodía en adelante la app los da en negativo (`dia-3d.js: desdeLasDoce`). `cria-llega.js: mueve` los pasa a 0…86 400 para todo lo que vive en el mar. Sin eso, las fotos salían bien y en la app no aparecía nadie.
 
 ## Desde dónde se las ve
-En la portada y en la tele, en la arena de adelante, a la derecha del menú y del letrero: la baule mide unos 300 píxeles en un monitor de 1920. Su toma de cerca, su hora y su letrero para la tele están en `docs/pulido-visual/mapa-tortuga/para-la-tele/anidan-tele.js`, para cuando esa rama entre.
+En la portada y en la tele, en la arena de adelante, a la derecha del menú y del letrero: la baule mide unos 300 píxeles en un monitor de 1920. Su toma de cerca, su hora y su letrero para la tele están en `valle3d/fuente/tortuga/anidan-tele.js`. Está escrito y sin conectar: falta que el paseo de la tele lo lea (`actos.js: anota`).
 
 **Nadie las molesta**: a esas horas ningún oso pasa por su camino ni hay farol encima. Se miró en la app compilada, con veintitrés fechas, incluidas las fiestas.
 

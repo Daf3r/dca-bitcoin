@@ -10,7 +10,7 @@ node rodar.mjs sitios.jpg --sitios 16 --entre 0.1,0.9 --una "tele.envivo(…)"  
 ```
 
 - Para vivir un día entero con el reloj acelerado está `un-dia.mjs` ([810](810-la-tele-todo-el-dia.md)).
-- `MUNDO=reino` o `MUNDO=remiendo`, para los otros mapas.
+- `MUNDO=reino`, `MUNDO=remiendo` o `MUNDO=tortuga`, para los otros mapas.
 - El letrero del prado pide una ventana de 1000 px de ancho o más.
 - Lo que avanza con el desplazamiento no lleva reloj, y no se toca.
 - Pasa de tres filmaciones a la vez y ninguna acaba antes.

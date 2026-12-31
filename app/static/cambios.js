@@ -18,6 +18,7 @@ export const CAMBIOS = [
       'Fluffy, su cría, anda por la playa. Tócala y te responde.',
       'El pueblo está a la orilla del mar, con diez vecinos. De noche, otras tortugas salen a poner sus huevos.',
       'Se escoge en «Tu cuenta», en Apariencia.',
+      'El cuaderno de campo ahora es solo para mirar: dice a qué hora anda cada animal y te lleva a verlo.',
       'La tele se acerca a quien anda en algo, y cada tanto el saldo vuelve atrás.',
     ],
   },

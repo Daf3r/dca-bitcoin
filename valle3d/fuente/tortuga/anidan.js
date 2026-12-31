@@ -215,16 +215,23 @@ export { ASIENTA, cuerpoDe, DE_LUNA, PAREDES, posturaSuave };
 /** Las dos playas. `compila` prepara lo nuevo sin detener la pantalla; `pide`, un cuadro más. */
 export function anidan({ compila = async () => {}, pide = () => {} } = {}) {
   const G = new T.Group(), sitios = [['frente', piso, () => true], ['atras', arena, () => ATRAS.libre()]].map(([playa, suelo, sale]) => ({ playa, suelo, sale, hay: null, toque: -99, G: new T.Group() }));
+  const guarda = new T.Group(); guarda.visible = false; G.add(guarda); // donde esperan las que ya se fueron
   for (const q of sitios) { G.add(q.G); if (q.playa === 'atras') q.G.userData.capa = 1; }
-  const suelta = (q) => { for (const o of [q.hay.huella.o, q.hay.cama.o, q.hay.tira.o]) { o.geometry.dispose(); o.material.dispose(); o.dispose?.(); } for (const o of [q.hay.ella, q.hay.abajo, q.hay.agua]) o.material.dispose(); q.hay.agua.geometry.dispose(); q.G.clear(); q.hay = null; };
+  const suelta = (q) => { for (const o of [q.hay.huella.o, q.hay.cama.o, q.hay.tira.o]) { o.geometry.dispose(); o.material.dispose(); o.dispose?.(); } q.hay.agua.material.dispose(); q.hay.agua.geometry.dispose(); q.G.clear(); guarda.add(q.hay.ella); q.hay = null; };
+  /** (859) Ella, lista para esa playa. Se guarda y vuelve a salir la misma: hecha otra vez en cada visita, su versión de lejos (../detalle.js) se quedaba en la tarjeta para siempre. */
+  const carnes = new Map(), enCarne = (C, k, playa) => {
+    const de = `${k} ${playa}`, ya = carnes.get(de); if (ya) { ya.P.uHunde.value = 0; return ya; }
+    const P = pose(), ella = new T.Mesh(C.g, pielDe(C.E, P, DE_LUNA)), abajo = new T.Mesh(C.g, pielBajoElAgua(C.E, P));
+    abajo.renderOrder = 6; abajo.frustumCulled = false; ella.add(abajo); ella.castShadow = ella.receiveShadow = true; ella.frustumCulled = false; ella.rotation.order = 'YXZ'; ella.scale.setScalar(C.talla);
+    const c = { P, ella, abajo }; carnes.set(de, c); return c;
+  };
   /** La arma por partes, una en cada cuadro, para que la pantalla no se detenga: su cuerpo, la huella, la cama y lo demás. */
   const arma = (q, v, k, deUna) => {
     if (q.va?.v !== v) q.va = { v, l: [], hace: [() => cuerpoDe(k), ([C]) => huella(v, C, q.suelo), ([C]) => camas([[v, C]], q.suelo), ([C]) => tirada(v, C, q.suelo)] };
     do q.va.l.push(q.va.hace[q.va.l.length](q.va.l)); while (deUna && q.va.l.length < 4);
     if (q.va.l.length < 4) { pide(); return; }
-    const [C, hu, ca, ti] = q.va.l, P = pose(), ella = new T.Mesh(C.g, pielDe(C.E, P, DE_LUNA)), abajo = new T.Mesh(C.g, pielBajoElAgua(C.E, P)), agua = ruedo();
-    abajo.renderOrder = 6; abajo.frustumCulled = false; ella.add(abajo); agua.scale.set(C.talla, 1, C.talla);
-    ella.castShadow = ella.receiveShadow = true; ella.frustumCulled = false; ella.rotation.order = 'YXZ'; ella.scale.setScalar(C.talla);
+    const [C, hu, ca, ti] = q.va.l, { P, ella, abajo } = enCarne(C, k, q.playa), agua = ruedo();
+    agua.scale.set(C.talla, 1, C.talla);
     q.G.add(ella, hu.o, ca.o, ti.o, agua); if (q.G.userData.capa) q.G.traverse((o) => o.layers.set(1)); else { abajo.layers.set(1); agua.layers.set(1); }
     q.hay = { v, k, C, P, ella, abajo, agua, huella: hu, cama: ca, tira: ti }; q.toque = -99; q.va = null;
     if (!deUna) { q.G.visible = false; q.espera = true; compila(q.G.children).then(() => { q.espera = false; pide(); }); }
