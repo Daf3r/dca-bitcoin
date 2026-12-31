@@ -224,11 +224,11 @@ export const GUION = {
     };
     const en = (/** @type {number} */ t, /** @type {T.Vector3} */ p, /** @type {number} */ alto, mas = {}) => ({ t, a: fijo(p.clone().setY(p.y + 0.15)), alto, giro: 0.14, alza: 0.05, corre: 0.14, pega: 1.6, pared: true, ...mas }), medio = b0.p.clone().lerp(b1.p, 0.5);
     // La que está en el tejado se mira de frente y de cerca, por encima del alero.
-    const suya = c.p.y > 4.5 ? { fija: true, libre: true, pared: false, alza: 0.02 } : {};
+    const suya = c.p.y > 4.5 ? { fija: true, libre: true, pared: false, alza: 0.02, corre: 0.04, giro: atan2(c.n.x, c.n.z) } : {};
     // Cuánto se tarda de una a otra: según lo lejos que estén.
     const lejos = a.p.distanceTo(medio), T1 = 9 + max(4.4, lejos / 4.6), T2 = T1 + 9.5, T3 = T2 + max(2.6, medio.distanceTo(c.p) / 3.4);
     // Si la que sigue queda lejos, se pasa por encima de los árboles de la calle.
-    const porArriba = lejos > 14 ? [en(mezcla(9, T1, 0.68), a.p.clone().lerp(medio, 0.85), 5.4, { alza: 0.42, libre: true })] : [];
+    const porArriba = lejos > 14 ? [[0.36, 0.3, 6.4], [0.68, 0.85, 5.4]].map(([k, q, alto]) => en(mezcla(9, T1, k), a.p.clone().lerp(medio, q), alto, { alza: 0.42, libre: true })) : [];
     return {
       dura: T3 + 20.5, con: [],
       cada(t) { vidrios.pon(a, hace.lee(t)); vidrios.pon(b0, hace.pasa(t - T1 - 0.2, false)); vidrios.pon(b1, hace.pasa(t - T1 - 2.8, true)); vidrios.pon(c, hace.apaga(t - T3 + 0.6)); },

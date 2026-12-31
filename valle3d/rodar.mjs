@@ -29,7 +29,7 @@ const t0 = Date.now(), dice = (...q) => console.log(`${((Date.now() - t0) / 1000
 const b = await chromium.launch({ ...(process.env.NAVEGADOR && { executablePath: process.env.NAVEGADOR }), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const s = await servidor(op.libro ?? 'anio'), papeles = await mkdtemp(join(tmpdir(), 'rodar-'));
 try {
-  const { p, abrir } = await pagina(b, s.url, { width: ancho, height: alto, escala: num('escala', 1), hora: op.hora ?? '10', dia: op.dia ?? '2026-12-12', efectos: op.efectos ?? 'todos', lector: op.quien === 'lector', movil: ancho < 500, config: { tresd: '3d', ...JSON.parse(op.config ?? '{}') } });
+  const { p, abrir } = await pagina(b, s.url, { width: ancho, height: alto, escala: num('escala', 1), hora: op.hora ?? '10', dia: op.dia ?? '2026-12-12', efectos: op.efectos ?? 'todos', lector: op.quien === 'lector', muestra: op.libro === 'portafolio', movil: ancho < 500, config: { tresd: '3d', ...JSON.parse(op.config ?? '{}') } });
   p.setDefaultTimeout(240000);
   p.on('pageerror', (e) => dice('ERROR', String(e.stack).split('\n').slice(0, 4).join(' · ').slice(0, 600)));
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|WebGL-|Permissions-Policy/.test(m.text())) dice(m.text().slice(0, 300)); });
