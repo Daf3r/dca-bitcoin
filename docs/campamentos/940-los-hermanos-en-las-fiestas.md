@@ -26,3 +26,5 @@ El resto de las fiestas del año. Se miraron doce (la Cruz, el Día de la Madre,
 
 - Con los demás, la cámara sube antes de llegar a algo bajo (`acompana.js`, `tapa.encimaDe`). Con el gato eso estaba apagado, porque va cerca del suelo. Ahora también lo hace, y le deja 1.3 m en vez de 1.9.
 - La prueba arranca siempre en el segundo 15.5, que era el que fallaba.
+
+`ventanas` también falló una vez en el CI: miraba cuadro por cuadro si una ventana se ve irse, y con la máquina muy ocupada se iba entera entre dos cuadros. Ahora mide lo que tarda. La app no cambió.
