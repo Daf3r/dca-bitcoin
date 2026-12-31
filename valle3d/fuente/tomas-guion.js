@@ -6,7 +6,7 @@ import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { llegaDesde } from './cede.js';
 import { TOMA } from './gestos.js';
-import { CABINA, CANCION, CASAS, HILERA, LIBRERIA, LLEGAN, LUNA, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
+import { CABINA, CANCION, CASAS, HILERA, LIBRERIA, LLEGAN, LUNA, PASA_EL_TREN, SUBIO, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
@@ -250,7 +250,7 @@ export const GUION = {
         en(8, 9.4, 1.2, { alza: 0.42, corre: 0.32, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 3.6, 0.1, { firme: true }),
         // Por encima de los faroles, mientras se van apagando las demás.
         { t: 27, a: fijo(V(-46, 4, 97)), alto: 16, giro: -0.05, alza: 0.36, libre: true, fija: true }, { t: 31.5, a: fijo(V(-30, 3.6, 96)), alto: 14.5, giro: -0.03, alza: 0.38, libre: true, fija: true },
-        { t: 35, a: fijo(V(x, y, z)), alto: 7.6, giro: 0.02, alza: 0.2, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x, y, z)), alto: 7, giro: 0.05, alza: 0.19, fov: 34, libre: true, fija: true },
+        { t: 35, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.7, giro: 0.02, alza: 0.2, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.2, giro: 0.05, alza: 0.19, fov: 34, libre: true, fija: true },
         { t: 55, a: fijo(V(-22, 15, 72)), alto: 50, giro: -0.06, alza: 0.08, fov: 38, libre: true },
       ],
     };
@@ -264,18 +264,18 @@ export const GUION = {
     // Falta para que salga la próxima vez; si no da tiempo de llegar, a la siguiente.
     let sale = en === 'arriba' || en === 'abajo' ? falta : falta + 6, va = sube;
     if (sale + entra < 7) { sale += 40; va = !va; }
-    const tarda = sale + (va ? 34 - w1 : w0), arranca = v.reloj + tarda, P = new T.Vector3(), alto = (/** @type {T.Vector3} */ p) => { p.y -= 2.4; return p; }, cara = c.cuerpo.rotation.y - 1.47;
+    const tarda = sale + (va ? 34 - w1 : w0), arranca = v.reloj + tarda, P = new T.Vector3(), alto = (/** @type {T.Vector3} */ p) => { p.y -= 2.4; return p; }, cara = c.cuerpo.rotation.y + 1.47;
     const pasos = CABINA.map(([w, H, g, alza, fov, corre]) => { const t = va ? w1 - w : w - w0; return { t, a: () => alto(P.copy(c.cuerpo.position)), sera: alto(c.estara(tarda + t, new T.Vector3())).clone(), alto: H, giro: cara + g, alza, fov, corre, sube: 0.06, pega: 3, fija: true, libre: true }; });
     return { dura: w1 - w0, con: ['teleferico'], en: () => arranca - v.reloj, cada: () => c.acompana(v.reloj), pasos: va ? pasos.reverse() : pasos };
   },
   /** (815) La luna en el lago: primero su camino, que tiembla en el agua; la cámara alza la vista y ahí está ella, con el faro dando vueltas; y se corre por la orilla hasta que cabe todo, justo cuando pasa el tren de la noche con sus ventanas encendidas. */
   luna({ v }) {
     const { de, clara, hay } = v.luna, alta = Math.asin(de.y / de.length()), rumbo = atan2(de.x, -de.z), d = 60;
-    if (!hay || clara < 0.3 || alta < 0.055) return null; // antes de las ocho y media la tapan los cerros de la otra orilla
+    if (!hay || clara < 0.3 || alta < SUBIO) return null; // antes de las ocho y media la tapan los cerros de la otra orilla
     // El tren asoma cuando la cámara ya se está corriendo; si falta poco, se espera al siguiente.
-    const { falta } = v.tren(), sale = v.reloj + (falta < 17 ? falta + 64 : falta) - 16;
+    const { falta } = v.tren(), sale = PASA_EL_TREN ? v.reloj + (falta < 17 ? falta + 64 : falta) - 16 : v.reloj;
     /** Desde `p`, mirando `lado` de donde está ella y `baja` por debajo del horizonte. */
     const ve = (/** @type {number} */ t, /** @type {number[]} */ p, /** @type {number} */ lado, /** @type {number} */ baja, /** @type {number} */ fov) => { const g = rumbo + lado; return { t, a: fijo(V(p[0] + sin(g) * cos(baja) * d, p[1] - sin(baja) * d, p[2] - cos(g) * cos(baja) * d)), alto: 2 * d * Math.tan((fov * PI) / 360), giro: -g, alza: baja, fov, corre: 0, libre: true, aire: true }; };
-    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: [ve(0, LUNA[0], 0, 0.125, 20), ve(4, LUNA[0], 0, 0.118, 20.5), ve(12, LUNA[1], -0.04, 0.005, 34), ve(28, LUNA[2], -0.08, 0.035, 42), ve(36, LUNA[2], -0.08, 0.025, 42)] };
+    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: [ve(0, LUNA[0], 0, 0.125, 20), ve(4, LUNA[1], 0, 0.118, 20.5), ve(12, LUNA[2], -0.04, 0.005, 34), ve(28, LUNA[3], -0.08, 0.035, 42), ve(36, LUNA[3], -0.08, 0.025, 42)] };
   },
 };

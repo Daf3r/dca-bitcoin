@@ -371,6 +371,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [812 · Un valle a la vez](campamentos/812-un-valle-a-la-vez.md): al apagar y armar el 3D otra vez no queda en memoria el de antes, y por dónde pone cada valle sus gestos.
 - [813 · Las tomas de la tele](campamentos/813-las-tomas-de-la-tele.md): las ideas aprobadas que ya se ven, cómo se escribe una y qué pasa si no se puede contar.
 - [814 · El cielo del reino, de cerca](campamentos/814-el-cielo-del-reino.md): la función de la tarima contada cada hora, el duelo y las visitas al prado.
+- [815 · La noche y el lago, de cerca](campamentos/815-la-noche-y-el-lago.md): la luna, la cabina, detrás de las ventanas, la pesca y buenas noches: a qué hora salen, desde dónde se miran y qué cambia en cada mapa.
 - [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.

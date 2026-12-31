@@ -10,11 +10,15 @@ export const TECHOS = [-36, 5.4, 97];
 export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
-/** «La luna en el lago»: desde la orilla de atrás del pueblo. Dónde empieza, con su camino en el agua; desde dónde se la ve arriba, y dónde acaba, con el tren pasando por abajo. */
-export const LUNA = [[-92, 11, 47], [-86, 11.5, 47], [-50, 12.5, 43]];
+/** «La luna en el lago»: aquí se mira desde el otro lado, donde es mar abierto y las tortugas duermen flotando. Por dónde entra, por encima de las palmas; dónde empieza, con su camino en el agua; desde dónde se la ve arriba, y dónde acaba, con el caparazón encendido y su cascada. */
+export const LUNA = [[97, 17, 24], [97, 8, 20], [90, 9.5, 20], [79, 12, 24]];
+/** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
+export const SUBIO = 0.03;
+/** ¿Pasa el tren por delante? Si es así, se le espera. */
+export const PASA_EL_TREN = false;
 /** «Detrás de las ventanas»: la de quien lee, las dos por donde pasa quien viene del horno y la de quien apaga. */
 export const NOCHE = [[-50.9, 3, 66.8], [-46.5, 3.4, 68.8], [-42.9, 3.4, 68.6], [-35.5, 3.3, 66.4]];
 /** «Buenas noches»: el escaparate de la librería, que se apaga el último. */
 export const LIBRERIA = [-18.4, 3.9, 93.2];
-/** «Un viaje en la cabina»: a los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
-export const CABINA = [[0, 6.2, 0.45, 0.05, 28, 0.2], [6, 5.2, 0.3, 0.04, 26, 0.2], [12, 5.8, 0.3, 0.06, 25, 0.2], [17.5, 7.8, 0.45, 0.07, 25, 0], [23, 6.2, 0.45, 0.08, 28, 0.2], [30, 13, 0.5, 0.16, 38, 0.3]];
+/** «Un viaje en la cabina»: por el lado de afuera del cable. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
+export const CABINA = [[7, 6.4, 0.7, 0.36, 28, 0.2], [12, 5.8, 0.68, 0.36, 27, 0.2], [18, 6.6, 0.62, 0.34, 28, 0.1], [24, 6.2, 0.78, 0.34, 28, 0.2], [30, 7.4, 0.7, 0.34, 31, 0.15], [38, 13, 0.15, 0.36, 38, 0.1]];
