@@ -24,24 +24,25 @@ const RELOJ = () => {
   w.sinTarjeta = (/** @type {any} */ c) => { const gl = hace(c), cuenta = () => { w.__dibujos++; }; return new Proxy(gl, { get: (o, q) => (typeof q === 'string' && /^draw(Elements|Arrays)/.test(q) ? cuenta : o[q]) }); };
 };
 const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle', s = await servidor('anio');
-/** Cada toma: qué día y a qué hora se prueba, cuál de las suyas, y en qué segundo le entra una compra. @type {[string, string, number, number | undefined, number][]} */
+/** Cada toma: qué día y a qué hora se prueba, cuál de las suyas, en qué segundo le entra una compra y, si importa, en qué segundo de esa hora empieza. (816) El juego de los cinco cuenta desde que se abrió la app: una máquina
+ * rápida y una lenta lo agarraban en momentos distintos, y lo que se cruzaba en uno no se cruzaba en el otro. @type {[string, string, number, number | undefined, number, number?][]} */
 const TOMAS = [
   ['amanece', '2026-12-14', 5.0834, undefined, 12], ['neblina', '2026-12-11', 6.6, undefined, 20], ['gato', '2026-12-14', 10.2, undefined, 18], ['gato', '2026-12-30', 9.2, undefined, 6], ['gato', '2026-12-15', 17.1, undefined, 40], ['fogata', '2026-11-20', 20.6, undefined, 20],
   ['cancion', '2026-11-18', mundo === 'reino' ? 18.1 : 10.1, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
-  ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15],
+  ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15, 75],
   // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van.
   ['rato:hermano', '2026-12-14', 9.9964, undefined, 15],
   // (816) Con el cartero, cuando va a colgar la carta de esa hora.
   ['rato:carta', '2026-12-30', 12.8, undefined, 12],
-  ...(mundo === 'reino' ? /** @type {[string, string, number, number, number][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),
+  ...(mundo === 'reino' ? /** @type {[string, string, number, number, number, number?][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),
 ];
 /** Pasan `seg` segundos del reloj de la página, y el director de la tele mira una vez por segundo. */
 const pasan = (/** @type {import('playwright').Page} */ p, /** @type {number} */ seg) => p.evaluate((n) => { const w = /** @type {any} */ (window), de = performance.now(); let ult = de; return new Promise((ya) => { const m = () => { const t = performance.now(); if (t - ult > 1000) { ult = t; w.__paso(); w.__roces.estorbos(w.__valle); } if (t - de > n * 1000) ya(0); else requestAnimationFrame(m); }; m(); }); }, seg);
 /** Los que siguen haciendo algo de la toma. */
 const QUEDAN = () => { const v = /** @type {any} */ (window).__valle, l = v.tele.mirones.gente.filter((/** @type {any} */ q) => q.s.visita || q.s.aun || q.s.cede?.camina).map((/** @type {any} */ q) => q.quien); if (!['no', undefined].includes(v.aGatas?.fase)) l.push(`el gato: ${v.aGatas.fase}`); return l; };
 
-async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, compra]) {
+async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, compra, segundo]) {
   const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1920, height: 1080, hora: String(hora), dia: hoy, hoy, config: { tresd: '3d' } }), nombre = `${mundo}, ${cual}${n ?? ''} (${hoy.slice(5)}, ${hora})`;
   p.setDefaultTimeout(150_000);
   /** @type {string[]} */
@@ -59,6 +60,11 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await Promise.race([pasan(p, 8), falla]);
+  if (segundo) {
+    const falta = await p.evaluate(async ([h, s1]) => { const m = await import(/** @type {string} */ (performance.getEntriesByType('resource').map((r) => r.name).find((y) => y.includes('/dia-3d.js')))); return s1 - ((m.desdeLasDoce() - h * 3600) % 86400 + 86400) % 86400; }, [hora, segundo]);
+    assert.ok(falta > 0, `${nombre}: la app tardó más de ${segundo} s en abrir, y ese momento del juego ya pasó`);
+    await Promise.race([pasan(p, falta), falla]);
+  }
   // (816) Con el farolero de ronda la canción no empieza, que él cruza la plaza entera: primero acaba.
   if (cual === 'cancion') {
     const anda = () => p.evaluate(() => Boolean(/** @type {any} */ (window).__valle.tele.presta.farolero));
