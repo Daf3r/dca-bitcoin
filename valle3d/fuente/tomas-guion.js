@@ -265,7 +265,7 @@ export const GUION = {
     let sale = en === 'arriba' || en === 'abajo' ? falta : falta + 6, va = sube;
     if (sale + entra < 7) { sale += 40; va = !va; }
     const tarda = sale + (va ? 34 - w1 : w0), arranca = v.reloj + tarda, P = new T.Vector3(), alto = (/** @type {T.Vector3} */ p) => { p.y -= 2.4; return p; }, cara = c.cuerpo.rotation.y + ASOMA[2];
-    const pasos = CABINA.map(([w, H, g, alza, fov, corre]) => { const t = va ? w1 - w : w - w0; return { t, a: () => alto(P.copy(c.cuerpo.position)), sera: alto(c.estara(tarda + t, new T.Vector3())).clone(), alto: H, giro: cara + g, alza, fov, corre, sube: 0.06, pega: 3, fija: true, libre: true }; });
+    const pasos = CABINA.map(([w, H, g, alza, fov, corre]) => { const t = va ? w1 - w : w - w0; return { t, a: () => alto(P.copy(c.cuerpo.position)), sera: alto(c.estara(tarda + t, new T.Vector3())).clone(), alto: H, giro: cara + g, alza, fov, corre, sube: 0.06, libre: true, aire: true }; }); // el cable no cambia de lugar: por dónde cabe la cámara ya está medido (tests/tomas_tele.mjs)
     return { dura: w1 - w0, con: ['teleferico'], en: () => arranca - v.reloj, cada: () => c.acompana(v.reloj, ASOMA), pasos: va ? pasos.reverse() : pasos };
   },
   /** (815) La luna en el lago: primero su camino, que tiembla en el agua; la cámara alza la vista y ahí está ella, con el faro dando vueltas; y se corre por la orilla hasta que cabe todo, justo cuando pasa el tren de la noche con sus ventanas encendidas. */

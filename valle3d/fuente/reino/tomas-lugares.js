@@ -21,6 +21,6 @@ export const NOCHE = [[-51, 3.2, 66.8], [-46.4, 3.5, 68.9], [-42.9, 3.5, 68.7], 
 /** «Buenas noches»: el escaparate de la librería, que se apaga el último. */
 export const LIBRERIA = [-18.4, 3.9, 93.2];
 /** «Un viaje en la cabina»: por el lado de afuera del cable. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
-export const CABINA = [[0, 6.2, 0.3, 0.05, 28, 0.2], [6, 5.2, 0.55, 0.04, 27, 0.2], [12, 5.6, 0.6, 0.05, 27, 0.2], [18, 7, 0.5, 0.08, 28, 0.1], [24, 6.2, 0.2, 0.08, 28, 0.2], [30, 14, -0.3, 0.32, 38, 0.1]];
+export const CABINA = [[1.5, 6.2, 0.3, 0.05, 28, 0.2], [6, 5.2, 0.55, 0.04, 27, 0.2], [12, 5.6, 0.6, 0.05, 27, 0.2], [18, 7, 0.5, 0.08, 28, 0.1], [24, 6.2, 0.2, 0.08, 28, 0.2], [31.5, 14, -0.3, 0.32, 38, 0.1]];
 /** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: a la ventana de afuera. */
 export const ASOMA = [0.5, -0.5, 1.47];

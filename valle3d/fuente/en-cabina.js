@@ -162,6 +162,8 @@ export function enCabina({ tel, arboles, alPoner }) {
     /** Si hay que seguir andando aunque ya no toque: alguien va dentro. */
     get dentro() { return fase === 'va'; },
     get quien() { return D.quien; },
+    /** Si la tele la puede acompañar: nadie se subió. (815) */
+    get sola() { return fase === 'no' || porFuera > 0; },
     /** El foco del techo, si ya se está dentro: lo pone en `l` (dónde y hasta dónde alumbra). */
     luz(l) {
       const va = ahora - t0;
@@ -171,7 +173,7 @@ export function enCabina({ tel, arboles, alPoner }) {
       return true;
     },
     /** Para las pruebas: la cámara y el vecino, en las medidas de la cabina. */
-    get va() { return { ...D.viaje, camara: mia.worldToLocal(v.copy(pose.p)).toArray(), vecino: con && mia.worldToLocal(con.huesos[7].getWorldPosition(w)).toArray(), manos: con ? [11, 12].map((i) => { mia.worldToLocal(con.huesos[i].getWorldPosition(w)); return [w.x, w.y - CABINA.y0, w.z]; }) : [], roja: roja.position.distanceTo(mia.position), mira: [mira.y, mira.p] }; },
+    get va() { return { ...D.viaje, camara: mia.worldToLocal(v.copy(pose.p)).toArray(), vecino: con && mia.worldToLocal(con.huesos[7].getWorldPosition(w)).toArray(), manos: con ? [11, 12].map((i) => { mia.worldToLocal(con.huesos[i].getWorldPosition(w)); return [w.x, w.y - CABINA.y0, w.z]; }) : [], roja: roja.position.distanceTo(mia.position), mira: [mira.y, mira.p], gira: a.ry }; },
     empieza(t, fuera, dura = 3) {
       arma();
       if (fase === 'no') cambia(true);
@@ -185,7 +187,7 @@ export function enCabina({ tel, arboles, alPoner }) {
     },
     /** (815) La cámara de la tele va a su lado, por el lado de afuera del cable, donde ni las torres ni la otra cabina se le cruzan. Quien viaja se asoma hacia ella (`q`: dónde va parado y a dónde mira), y se mueve y saluda igual que cuando alguien se sube con él. Se pide en cada
      * cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
-    acompana(t, q) { if (fase === 'no') { cabi.empieza(t); porFuera = t; ponlo(q); a.ry = q[2]; } else if (porFuera) porFuera = t; },
+    acompana(t, q) { if (fase === 'no') { cabi.empieza(t); porFuera = t; ponlo(q); a.ry = q[2]; } else if (porFuera) { fase = 'va'; porFuera = t; } },
     /** Se baja: la cabina sigue hueca hasta que la cámara salió por la ventana y va lejos. */
     acaba(fuera, dura = 3) {
       if (fase !== 'va') return dura;
@@ -200,8 +202,8 @@ export function enCabina({ tel, arboles, alPoner }) {
       ahora = t;
       alta = alto < 1;
       if (fase === 'no') return;
-      if (porFuera && fase === 'va' && t - porFuera > 0.5) { fase = 'seVa'; fin = t + 3; porFuera = 0; }
-      if (fase === 'seVa' && t > fin) { fase = 'no'; cambia(false); return; }
+      if (porFuera && fase === 'va' && t - porFuera > 0.5) { fase = 'seVa'; fin = t + 3; }
+      if (fase === 'seVa' && t > fin) { fase = 'no'; porFuera = 0; cambia(false); return; }
       if (deUna && t - t0 < 7) t0 = t - 20; // sin movimiento no hay saludo: se llega y ya se está mirando
       const [y, p, cerca] = toca(t), corre = dt > 0 && dt < 0.2 && !deUna;
       if (corre) {
