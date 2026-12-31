@@ -64,6 +64,8 @@ Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí.
 - La cámara baja con él por el lado por donde camina. Nunca pasa detrás de la tabla, porque tendría que cruzarla para verla de frente.
 - Nueve segundos antes de que llegue empieza a abrirse. Cuando cuelga la carta se ven los dos enteros y se lee la compra.
 - Si pasa detrás de alguien parado, la cámara sube antes y se le ve por encima.
+- **Y si alguien va a cruzar corriendo entre los dos, también** (`acompana.js: porEncima`). De los cinco se sabe por dónde van a correr. La cámara empieza a subir tres segundos antes, lo mira por encima y vuelve a bajar. Al escoger de qué lado va, un cruce que se puede mirar por encima casi no cuenta, y uno pegado a él cuenta más que antes. En los quince peores momentos del juego, el mayor le tapaba la cara a su hermano hasta 1.15 s seguidos. Ahora, 0.3 s.
+- **La prueba lo mide siempre en el peor momento.** El juego cuenta los segundos desde que se abrió la app. Una máquina rápida y una lenta empezaban la toma en momentos distintos: por eso pasaba en el PR y fallaba en `main`. `tomas_tele` espera ahora al segundo 75 del juego.
 - Si al cartero le falta poco para llegar, el rato es de otro vecino.
 
 ## 5. El atardecer de las seis
