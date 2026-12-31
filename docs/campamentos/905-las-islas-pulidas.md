@@ -49,3 +49,6 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 - **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salen igual en el valle. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
 - **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.
 - **Los dos postes claros del camino** no son letreros: son las señales de las etapas grandes, de piedra clara en todos los mapas, y al atardecer toman el tono de las losas.
+
+## Al repetir una prueba con este mapa
+Unas escogen el mapa con `MUNDO=islas` y otras con `MAPA=islas`. La que lleva `MAPA` no hace caso de `MUNDO`: corre el reino y sale en verde sin haber mirado las islas. Pasó con `la_foto_fija`. Cuál lleva cada una está en `tests/expediciones.mjs`, y la última línea de la prueba dice qué mapa fue.
