@@ -3,7 +3,7 @@
 // osezna baila el aro.
 import * as T from 'three';
 import { suelo } from './camina.js';
-import { armazon, aro, bola as deMalabar, enGrupo, LONA, lona, MASTIL, pelotona, PISTA, R, RB, rotulo, RP, tarima, YL, YP } from './circo-piezas.js';
+import { armazon, aro, bola as deMalabar, enGrupo, LONA, lona, MASTIL, pelotona, PISTA, R, RB, ROTULO, rotulo, RP, tarima, YL, YP } from './circo-piezas.js';
 import { enCapa } from './enseres.js';
 import { papelillos } from './enseres-ano.js';
 import { TOMA as V } from './gestos.js';
@@ -31,10 +31,26 @@ export function circo() {
       if (k === van) return false;
       const nuevo = !tela && Boolean(d);
       van = k;
-      if (nuevo) { tela = new T.Group(); tela.add(lona(), rotulo()); tela.position.set(LONA[0], YL, LONA[1]); G.add(armazon(), tela); }
+      if (nuevo) {
+        // (817) El letrero va en su sitio dentro de la lona, y crece desde ahí.
+        const letra = new T.Group(), r = rotulo();
+        letra.position.set(...ROTULO);
+        letra.add(r);
+        r.position.sub(letra.position);
+        tela = new T.Group();
+        tela.add(lona(), letra);
+        tela.position.set(LONA[0], YL, LONA[1]);
+        G.add(armazon(), tela);
+      }
       G.visible = Boolean(d);
       // Mientras sube, la tela que sobra queda recogida al pie del mástil.
-      if (d) { const e = mezcla(0.05, 1, k); tela.children[1].visible = k === 1; tela.scale.set(mezcla(1.05, 1, k), e, mezcla(1.05, 1, k)); }
+      if (d) {
+        const e = mezcla(0.05, 1, k), a = mezcla(1.05, 1, k), crece = paso(0.5, 1, k);
+        tela.scale.set(a, e, a);
+        // (817) Sube con la tela y crece poco a poco, sin aplastarse con ella: antes aparecía de golpe, ya grande, cuando la carpa llegaba arriba.
+        tela.children[1].visible = crece > 0;
+        tela.children[1].scale.set(crece, crece / e, crece);
+      }
       return nuevo;
     },
   };
@@ -90,12 +106,17 @@ export function delCirco({ pieza, lleva }) {
     const u = ciclo(t, VUELTA), solo = entre(u, TURNO + 0.2, TURNO + 1, 2 * TURNO - 1, 2 * TURNO), juntos = entre(u, 3 * TURNO + 0.2, 3 * TURNO + 1, VUELTA - 5, VUELTA - 4.2);
     return 0.52 * sin(t * 1.3) * solo + (0.1 * sin(t * 1.3) - 0.51) * juntos; // con los tres a la vez, más a su lado: que no le ponga la patita encima al globero
   };
+  /** (817) Lo que se inclina cada pie para ir con la pelota: planos, les quedaba aire por el lado de fuera. */
+  const LADEA = 0.36;
+  let encimado = null;
   const equilibra = (funcion) => (t, s) => {
+    encimado = s;
     const k = encima(t, funcion), alzada = funcion && ciclo(t, VUELTA) > 3 * TURNO ? 0.8 * k : 0, x = rueda(t, funcion), v = (rueda(t + 0.05, funcion) - rueda(t - 0.05, funcion)) / 0.1, sal = saludo(t, funcion), cae = funcion ? 0 : entre(ciclo(t, SE_CAE), 9.6, 10, 12, 12.6), salta = 4 * k * (1 - k), a = aplauden(t, funcion) * (1 - k), tiembla = funcion ? 1 : 1 + 1.6 * paso(6, 9.4, ciclo(t, SE_CAE));
-    s.obj.position.set(mezcla(PELOTA[0] - 1.1, PELOTA[0] + x, k), mezcla(YP, YP + 2 * RB - 0.03, k) + 0.6 * salta, PELOTA[2] + 0.25 * (1 - k));
+    s.obj.position.set(mezcla(PELOTA[0] - 1.1, PELOTA[0] + x, k), mezcla(YP, YP + 2 * RB - 0.07, k) + 0.6 * salta, PELOTA[2] + 0.25 * (1 - k));
     s.obj.rotation.z = -0.1 * k * tiembla * sin(t * 1.3 + 0.6);
     return { propio: true, anda: 0.55 * k * min(1, abs(v) * 1.6), zanco: -x * 1.15, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11))], [ANCHO, k], [ARRIBA, k * (0.5 + (0.5 * sin(t * 2.3 + h * PI) + 0.12 * (tiembla - 1) * sin(t * 6.1 + h * PI))) * 0.55], [ALTA, alzada], [h ? V.cruzada : ANCHO, sal], [V.boca, cae]] })), baja: 0.9 * sal + 0.35 * cae + 0.2 * k, mece: 0.5 * tiembla * sin(t * 2.3) * k + 1.2 * cae * sin(t * 9), gira: 0.3 * (1 - k) * (1 - sal) };
   };
+  const pisa = (funcion) => (_, t) => { const k = encima(t, funcion); if (encimado && k) for (let i = 0; i < 2; i++) encimado.huesos[13 + i].rotation.z += (i ? -1 : 1) * LADEA * k; };
   // El aro: da vueltas en la cintura de la osezna; cuando no le toca, descansa en el suelo, a sus pies.
   const gira = (t, funcion) => (funcion ? activo(t, 2, true) : entre(ciclo(t + 4, 19), 0.6, 1.6, 15.4, 16.4)), W = 6.4;
   const baila = (funcion) => (t) => { const k = gira(t, funcion), sal = saludo(t, funcion), a = aplauden(t, funcion) * (1 - k), coge = 4 * k * (1 - k); return { propio: true, manos: [0, 1].map((h) => ({ capas: [[V.reposa, 1], [V.junta, a * (0.5 + 0.5 * sin(t * 11 + 1))], [ARRIBA, k], [V.agarra, coge], [h ? V.cruzada : ANCHO, sal]] })), mece: 1.1 * k * sin(t * W), baja: 0.9 * sal + 0.5 * coge, gira: 0.12 * k * cos(t * W) - 0.3 * (1 - k) * (1 - sal), cielo: 0.15 * k }; };
@@ -136,11 +157,12 @@ export function delCirco({ pieza, lleva }) {
   }
   return {
     carpa,
-    ensayo: () => ({ estan: { ...artistas(false), musico: en(12.5, 105.6, 0.42, toca), abuela: en(24.6, 107, -0.62, quieto(0)) }, saca, mueve: mueve(false) }),
+    ensayo: () => ({ estan: { ...artistas(false), musico: en(12.5, 105.6, 0.42, toca), abuela: en(24.6, 107, -0.62, quieto(0)) }, saca, mueve: mueve(false), remata: pisa(false) }),
     funcion: () => ({
       luz: [px, YP + 3.4, pz + 3.4, 15],
       estan: { ...artistas(true), musico: en(12.7, 104.0, 0.42, toca), abuela: en(10.9, 108.2, 0.72, publico(1, 0.15)), panadera: en(8.7, 110.7, 0.95, publico(2, 0.1)), maestra: en(24.2, 106.4, -0.5, publico(3, -0.15)), cartero: en(26.0, 109.0, -0.8, publico(4, -0.12)) },
       saca: () => [...saca(), pieza('papelillos del circo', () => papelillos(CONFETI, undefined, false, [px - 8, px + 8, pz - 6, pz + 5]), 0, 0, 0)],
+      remata: pisa(true),
       mueve(t) { mueve(true)(t); CONFETI.value = 0.55 * entre(ciclo(t, VUELTA), VUELTA - 6, VUELTA - 4.6, VUELTA - 1.4, VUELTA); },
     }),
   };

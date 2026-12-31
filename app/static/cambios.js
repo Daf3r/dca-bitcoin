@@ -12,12 +12,20 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wz-noches-de-la-tele',
+    id: '2026-12-wz-tele-de-noche',
     items: [
       'La tele sube en la cabina del teleférico y ve pasar los pinos con quien viaja.',
       'Por la mañana se sienta con quien pesca en el lago. A ver qué saca.',
       'De noche mira qué pasa detrás de las ventanas, y cómo se refleja la luna en el agua.',
       'Cerca de las once, el pueblo apaga sus luces una por una.',
+    ],
+  },
+  {
+    id: '2026-12-wz-reyes-y-circo',
+    items: [
+      'A los tres Reyes ya les quedan bien las coronas, y el perro se sienta detrás de ellos para no taparlos.',
+      'Los peces de la cubeta del muelle tienen su cola en su sitio.',
+      'El letrero del circo sube con la carpa, poco a poco.',
     ],
   },
   {

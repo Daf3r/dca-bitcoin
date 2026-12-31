@@ -58,6 +58,8 @@ export function lona() {
 }
 const BOMB = ['#ffd27a', '#ff8f6b', '#8fe0c8', '#fff0c0'], bombilla = (v, hal, x, y, z, i) => { v.esfera(0.12, BOMB[i % 4], { x, y, z, sy: 1.25, n: 8, m: 6 }); hal.push([x, y, z, 0.95]); };
 export const focos = (v) => new T.Mesh(v.geometria(), brillo({ vertexColors: true, noche: '#ffcf7a', fuerza: 1.5 }));
+/** Dónde va el rótulo de la entrada, contado desde el pie de la lona. */
+export const ROTULO = [0, ALERO + 0.72, R - 0.34];
 /** El rótulo de la entrada. */
 export function rotulo() {
   const c = document.createElement('canvas');
@@ -71,7 +73,7 @@ export function rotulo() {
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
   const m = mate({ map: t, vertexColors: false }), o = new T.Mesh(new T.PlaneGeometry(2.5, 0.7), m);
-  o.position.set(0, ALERO + 0.72, R - 0.34);
+  o.position.set(...ROTULO);
   o.rotation.x = -0.28;
   return o;
 }
