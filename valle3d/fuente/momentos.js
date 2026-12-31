@@ -97,8 +97,8 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
 
   // ── La posada: dan la vuelta a la plaza en fila y se paran a cantar frente a la panadería ──
   const RUTA = curva([[-34, 102.4], [-28, 102.4], [-24, 103.4], [-25.6, 105.3], [-30, 107], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 102.8], [-48.6, 99.9], [-42.6, 100.6], [-38.4, 101.9]]), LARGO = RUTA.getLength(), ANDA = LARGO / 1.75, CANTA = 24, VUELTA = ANDA + CANTA;
-  /** (726) La vuelta de noche del cartero, solo: por delante de la abuela y de la maestra, y sin llegar al portal. */
-  const DE_NOCHE = curva([[-34, 103.4], [-30.6, 103.4], [-28.7, 104.4], [-29.8, 106], [-32.4, 107.2], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 103.8], [-48.6, 102], [-42.6, 102.6], [-38.4, 103.2]]);
+  /** (726) La vuelta de noche del cartero, solo: por delante de la abuela y de la maestra, y sin llegar al portal. (815) Por detrás de la fuente, no por dentro. */
+  const DE_NOCHE = curva([[-34, 103.4], [-30.6, 103.4], [-28.7, 104.4], [-29.8, 106], [-32.4, 107.2], [-36.5, 108.2], [-42, 109.6], [-47.4, 110.2], [-52, 107.6], [-52.2, 103.6], [-49.2, 101.2], [-45.6, 100.7], [-42.2, 101.3], [-38.4, 103.2]]);
   const CORO = { maestra: [-28.2, 103.8, -1.0], maria: [-35.3, 101.9, 0.22], jose: [-32.7, 102.1, -0.2], abuela: [-37.8, 99.7, 0.85], cartero: [-39.2, 104.6, 0.95], globero: [-31.0, 99.3, -0.95], musico: [-42.8, 101.0, 0.7] };
   const FILA = ['maestra', 'globero', 'jose', 'maria', 'abuela', 'cartero', 'musico']; // en el orden en que quedan del coro, para no cruzarse al salir ni al volver
   /** Cada quien entra a la vuelta por donde le queda más cerca del coro: así nadie corre para alcanzar la fila. */

@@ -11,7 +11,7 @@ export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
 /** «La luna en el lago»: aquí se mira desde el otro lado, donde es mar abierto y las tortugas duermen flotando. Por dónde entra, por encima de las palmas; dónde empieza, con su camino en el agua; desde dónde se la ve arriba, y dónde acaba, con el caparazón encendido y su cascada. */
-export const LUNA = [[97, 17, 24], [97, 8, 20], [90, 9.5, 20], [79, 12, 24]];
+export const LUNA = [[97, 16, 17], [97, 9, 13], [90, 10, 13], [79, 12.5, 17]];
 /** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
 export const SUBIO = 0.03;
 /** ¿Pasa el tren por delante? Si es así, se le espera. */

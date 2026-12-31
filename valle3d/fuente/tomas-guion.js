@@ -226,11 +226,13 @@ export const GUION = {
     // La que está en el tejado se mira de frente y de cerca, por encima del alero.
     const suya = c.p.y > 4.5 ? { fija: true, libre: true, pared: false, alza: 0.02 } : {};
     // Cuánto se tarda de una a otra: según lo lejos que estén.
-    const T1 = 9 + max(4.4, a.p.distanceTo(medio) / 4.6), T2 = T1 + 9.5, T3 = T2 + max(2.6, medio.distanceTo(c.p) / 3.4);
+    const lejos = a.p.distanceTo(medio), T1 = 9 + max(4.4, lejos / 4.6), T2 = T1 + 9.5, T3 = T2 + max(2.6, medio.distanceTo(c.p) / 3.4);
+    // Si la que sigue queda lejos, se pasa por encima de los árboles de la calle.
+    const porArriba = lejos > 14 ? [en(mezcla(9, T1, 0.68), a.p.clone().lerp(medio, 0.85), 5.4, { alza: 0.42, libre: true })] : [];
     return {
       dura: T3 + 20.5, con: [],
       cada(t) { vidrios.pon(a, hace.lee(t)); vidrios.pon(b0, hace.pasa(t - T1 - 0.2, false)); vidrios.pon(b1, hace.pasa(t - T1 - 2.8, true)); vidrios.pon(c, hace.apaga(t - T3 + 0.6)); },
-      pasos: [en(0, a.p, 4.6), en(9, a.p, 3.5, { firme: true }), en(T1, medio, 5.4, { corre: 0.1 }), en(T2, medio, 4.9, { corre: 0.1, giro: 0.02 }), en(T3, c.p, 3.8, suya), en(T3 + 9.2, c.p, 3.5, { firme: true, ...suya }), { t: T3 + 20.5, a: fijo(V(c.p.x + 5, 8.5, c.p.z)), alto: 25, giro: -0.1, alza: 0.13, fov: 38, libre: true }],
+      pasos: [en(0, a.p, 4.6, { giro: -0.3 }), en(9, a.p, 3.5, { firme: true }), ...porArriba, en(T1, medio, 5, { corre: 0.1 }), en(T2, medio, 4.6, { corre: 0.1, giro: 0.02 }), en(T3, c.p, 3.8, suya), en(T3 + 9.2, c.p, 3.5, { firme: true, ...suya }), { t: T3 + 20.5, a: fijo(V(c.p.x + 5, 8.5, c.p.z)), alto: 25, giro: -0.1, alza: 0.13, fov: 38, libre: true }],
     };
   },
   /** (815) Buenas noches: las ventanas que quedaban se apagan una por una. Quien corre la cortina es el mismo de la casa que despierta al alba («Casa por casa»), y la última es la de la librería. Queda el valle, con sus faroles y sus estrellas. */
@@ -250,7 +252,7 @@ export const GUION = {
         en(8, 9.4, 1.2, { alza: 0.42, corre: 0.32, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 3.6, 0.1, { firme: true }),
         // Por encima de los faroles, mientras se van apagando las demás.
         { t: 27, a: fijo(V(-46, 4, 97)), alto: 16, giro: -0.05, alza: 0.36, libre: true, fija: true }, { t: 31.5, a: fijo(V(-30, 3.6, 96)), alto: 14.5, giro: -0.03, alza: 0.38, libre: true, fija: true },
-        { t: 35, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.7, giro: 0.02, alza: 0.2, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.2, giro: 0.05, alza: 0.19, fov: 34, libre: true, fija: true },
+        { t: 35, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.7, giro: -0.01, alza: 0.25, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.2, giro: 0.04, alza: 0.23, fov: 34, libre: true, fija: true },
         { t: 55, a: fijo(V(-22, 15, 72)), alto: 50, giro: -0.06, alza: 0.08, fov: 38, libre: true },
       ],
     };
