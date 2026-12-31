@@ -10,6 +10,8 @@ const CUERO = '#a8673c',
   AZUL = '#31618a',
   MIEL = '#d99a2e',
   TEJA = '#b9503c';
+/** Aquí ninguna tela pide un material propio por su color (870): la ropa lleva el tejido de todos. */
+export const TELAS = {};
 
 // Dos hilos cruzados dan matiz a la tela. Se tiñe el molde una sola vez, antes de vestir al oso.
 // Así el dibujo sigue al brazo y no hace falta duplicar el material de la familia ni su contorno.

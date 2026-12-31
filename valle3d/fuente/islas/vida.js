@@ -23,8 +23,8 @@ export function vida() {
     anteriorZ = position.z = z - centro * Math.cos(rotation.y);
     position.y = y + .074 * (tu.alto - CERCA);
   }
-  v.ponTu = (punto, anda, baja, frente) => {
-    ponTu(punto, anda, baja, frente);
+  v.ponTu = (...a) => {
+    ponTu(...a); // también la cara que trae en un recuerdo de la tele (809)
     ({ x, y, z } = position);
     centra();
   };

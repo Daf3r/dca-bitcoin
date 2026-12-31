@@ -1,7 +1,7 @@
 // Los paseos a pie siguen las mismas curvas de aceleración y el mismo largo de paso del Libro.
 import * as T from 'three';
 import { Modelo, paso, mezcla } from './util.js';
-import { anda, gira, suela } from '../remiendo/pasos.js';
+import { anda, gira, suela } from '../pasos-parada.js';
 export { anda, gira, suela };
 export const miel = '#ffcf58', metal = '#ae6532', sal = '#fff3db', lino = '#eac88d',
   pino = '#d89e62', roble = '#77402d', rojo = '#d95947', agua = '#2caca5', azul = '#215776', hierba = '#499760';
