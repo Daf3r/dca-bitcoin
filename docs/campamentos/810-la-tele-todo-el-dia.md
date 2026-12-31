@@ -6,17 +6,17 @@ El dueño deja el modo TV abierto en la computadora casi todo el día: 1920 × 1
 
 | De 5:00 a 18:30, en % | Valle | Reino | Remendado |
 |---|---|---|---|
-| La portada | 34.3 | 34.7 | @MP |
-| Los hermanos y Puppy, con quien viene a verlos | 27.8 | 25.6 | @MF |
-| La plaza y los vecinos | 22.9 | 18.2 | @MZ |
-| Las historias de la tarima que flota | — | 5.5 | — |
-| La orilla, la laguna, el tren y «Tú» | 12.8 | 12.9 | @MO |
-| Recuerdos y tomas | 2.3 | 3.1 | @MT |
+| La portada | 34.2 | 34.8 | 34.3 |
+| Los hermanos y Puppy, con quien viene a verlos | 26.9 | 24.8 | 27.2 |
+| La plaza y los vecinos | 23.9 | 18.5 | 23.4 |
+| Las historias de la tarima que flota | — | 5.7 | — |
+| La orilla, la laguna, el tren y «Tú» | 12.6 | 13.1 | 12.7 |
+| Recuerdos y tomas | 2.4 | 3.1 | 2.4 |
 
 - La portada nunca baja de un tercio, y no pasan más de 83 segundos sin ella (`director-tele.js: SIN_CASA`).
-- Los hermanos y Puppy quedan entre 25 y 35 de cada cien, contando todo. Se quedaban en 16: el arreglo está en el [811](811-un-rato-con-alguien.md).
-- La plaza se queda en una de cada cinco. En el reino le quitaban sitio las historias de la tarima, que ahora salen menos.
-- De noche manda la portada, con 42 de cada cien. Le sigue la plaza: 28 en el valle y 23 en el reino.
+- Los hermanos y Puppy quedan entre 25 y 35 de cada cien, contando todo: en los recuerdos también salen, y con ellos el reino llega a 26. Se quedaban en 16: el arreglo está en el [811](811-un-rato-con-alguien.md).
+- La plaza se lleva casi una de cada cuatro; en el reino, una de cada cinco, porque ahí están también las historias de la tarima.
+- De noche manda la portada, con 42 de cada cien. Le sigue la plaza: 28 en el valle, 24 en el reino y 29 en el remendado.
 
 **Un lugar no vuelve antes de unos diez minutos** (`NO_VUELVE`). En un día se ven unos 890 planos, de cerca de cien clases, y la mitad tarda más de un cuarto de hora en repetirse. Lo que sí vuelve antes es la vista entera de la plaza y la de la laguna, que son el descanso entre un acto y otro.
 
