@@ -21,7 +21,7 @@ Lote 34. El mapa viene del [900](900-islas-del-cielo.md); aquí se une con lo ú
 ## Qué pesa
 | | Medido | Tope |
 |---|---|---|
-| Lo que baja de más sobre el valle, al abrir | 59.4 KB | 120 KB |
-| Con la tripulación, las fiestas y las obras | 116.7 KB | 120 KB |
+| Lo que baja de más sobre el valle, al abrir | 60.6 KB | 120 KB |
+| Con la tripulación, las fiestas y las obras | 117.9 KB | 120 KB |
 
 Las llamadas y los triángulos están en el [904](904-las-islas-en-la-tele.md). Ningún tope subió.

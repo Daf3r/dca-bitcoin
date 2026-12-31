@@ -141,6 +141,12 @@ window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
     // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
     a.e.traverse((o) => {
       const m = o.material;
+      // (903) Las de las islas llevan 1.7 y 3.1: con 3.4 en vez de 3.1 repiten justo cada 3.7 s.
+      if (m?.isMeshLambertMaterial && m.customProgramCacheKey() === 'islas-velamen') {
+        const arma = m.onBeforeCompile;
+        m.onBeforeCompile = (s) => { arma(s); s.uniforms.uVuelta = vuelta; s.vertexShader = 'uniform float uVuelta;' + s.vertexShader.replace('sin(3.1*tIsla', 'sin(3.1*tIsla + uVuelta/3.'); };
+        return;
+      }
       if (!m?.isMeshLambertMaterial || !m.customProgramCacheKey().includes('uTiempo*2.2')) return;
       const arma = m.onBeforeCompile;
       m.onBeforeCompile = (s) => { arma(s); s.uniforms.uVuelta = vuelta; s.vertexShader = s.vertexShader.replace('uniform float uTiempo', 'uniform float uVuelta, uTiempo').replace('uTiempo*2.2', '(uTiempo*2.2 + uVuelta)'); };

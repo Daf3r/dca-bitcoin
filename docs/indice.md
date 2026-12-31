@@ -424,5 +424,10 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
 - [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
 - [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.
+- [900 · Las islas del cielo](campamentos/900-islas-del-cielo.md): **el quinto mapa**: el barco que es una montaña, el puerto, la tripulación y sus visitas; dónde está cada cosa.
+- [901 · Las islas entran a la app](campamentos/901-las-islas-entran-a-la-app.md): qué se registró, sus ocho paradas, sus momentos y lo que pesa; por qué no tiene `.bin`.
+- [902 · Lo que se arregló en las islas](campamentos/902-lo-que-se-arreglo-en-las-islas.md): la revisión lugar por lugar, con lo que se veía mal y dónde quedó corregido.
+- [903 · Las fotos de las islas](campamentos/903-las-fotos-de-las-islas.md): sus tomas propias, la foto fija y las láminas que no podían ser las del valle.
+- [904 · Las islas en la tele, y la maqueta en su frasco](campamentos/904-las-islas-en-la-tele.md): sus lugares, el barril, el velero de luces, el barquito del recuerdo y la botella.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

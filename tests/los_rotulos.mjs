@@ -10,12 +10,12 @@ import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 // Dónde está cada cara, sacado de los modelos: [quién, x, y, z, radio].
-const MAPA = process.env.MAPA ?? 'reino', REINO = MAPA === 'reino';
+const MAPA = process.env.MAPA ?? 'reino', REINO = MAPA === 'reino', ISLAS = MAPA === 'islas';
 process.env.MUNDO = MAPA;
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 /** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { build } = await import('../valle3d/mundos.mjs'), { outputFiles } = await build({
-  stdin: { contents: REINO ? "export { caras } from './reino/gente.js'; export { ANCLAS } from './reino/taller.js'; export { refugios } from './ladera.js';" : "export const caras = () => [], refugios = () => {};", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
+  stdin: { contents: REINO ? "export { caras } from './reino/gente.js'; export { ANCLAS } from './reino/taller.js'; export { refugios } from './ladera.js';" : ISLAS ? "export { caras } from './ladera.js'; export const refugios = () => {};" : "export const caras = () => [], refugios = () => {};", resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) },
   write: false, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error',
 });
 const casa = await mkdtemp(join(tmpdir(), 'rotulos-')), archivo = join(casa, 'm.mjs');
@@ -25,7 +25,8 @@ await rm(casa, { recursive: true });
 v.refugios();
 const CARAS = /** @type {[string, number, number, number, number][]} */ (REINO ? [
   ...v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`vecino ${i + 1}`, ...c, 1.1]), ...v.ANCLAS.gargolas.slice(-2).map(([c]) => [`la gárgola de ${c.map(Math.round)}`, c[0], c[1] + 0.4, c[2] - 1, 1.1]), // las dos con cabeza de oso; las demás son caños
-] : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya
+] : ISLAS ? v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`tripulante ${i + 1}`, ...c, 1]) // (901) la tripulación
+  : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya
 assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 
