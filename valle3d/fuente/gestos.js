@@ -114,6 +114,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     };
   });
   const [zurdo, diestro] = brazos;
+  /** (831) Si esa patita lleva algo suyo que no se mece al andar. */
+  const llena = (a) => Boolean(art.brazos[a.l < 0 ? 0 : 1].llena);
   // (772) Al andar, la patita libre del pescador cuelga con los dedos hacia el suelo, por fuera del peto.
   const libre = quien === 'pescador' ? palma([-0.12, -1, 0.22], [1, -0.12, 0.06]).multiply(art.brazos[0].giro.clone().invert()) : null;
   if (art.demas) for (const a of brazos) if (art.brazos[a.l < 0 ? 0 : 1].elastico) { a.giro0 = art.brazos[a.l < 0 ? 0 : 1].giro; a.tiras = brazoLargo(a, b, dy); }
@@ -122,7 +124,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * el espacio del torso y duran un solo cuadro. No se guardan en giros. */
   const giroVivo = (i, y, z) => palma(y, z).multiply(art.brazos[i].giro.clone().invert());
   /** El giro de la patita de ese lado en una postura (se calcula una vez). */
-  const giros = new Map(), giroDe = (i, p) => {
+  const giros = new WeakMap(), giroDe = (i, p) => {
     const c = giros.get(p) ?? [];
     if (!c[i]) {
       const l = i ? 1 : -1, y = [p.dedos[0] * l, p.dedos[1], p.dedos[2]], z = [p.palma[0] * l, p.palma[1], p.palma[2]];
@@ -319,7 +321,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       }
       return [0.12 * afina + 0.05 * abs(sin(v / 2)) * q, 0.42 * afina, -0.16 * afina + 0.05 * sin(v / 2) * q];
     },
-    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8] }), // (652)
+    ...oficiosMundo({ cada, mueve, inclina, zurdo, diestro, su, casa: base[8], quien, b, base, art, brazos, suave, palma, lleva }), // (652)
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base, art.pisada);
@@ -331,9 +333,11 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * postura de `TOMA`, o [postura, otra, cuánto de la otra], o `{ capas: [[postura, peso]…] }` para ir de una a otra (camina.js); `barre` mueve la escoba; `ladea` recuesta la cabeza; `duerme` cierra los ojos;
    * `monta`, cuánto lleva las patas abiertas, a hombros de otro (juntos.js), y `abierto`, cuánto le salen a los lados (670); `sienta`, cuánto está sentado quien tiene cuerpo de pie, y `patalea`, cuánto mece las patas así (670); `afina`, cuánto deja de tocar para afinar; `sacude`, cuánto levanta la `pata` (0 o 1) para sacudirle el polvo;
    * `despega`, cómo recoge las piernas quien salta del muelle al agua (772).
+   * `patas` = [izquierda, derecha], cada una { rx, rz, pie, x, y, z, k }: de rodillas, sentado o nadando; `dobla`, cuánto se inclina hacia delante; `firme` = [izquierda, derecha], cuánto obedece esa patita a lo que agarra,
+   * sin el retraso que suaviza los cambios de gesto: lo que se sostiene ya se mueve parejo. (834)
    * `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
    */
-  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, cambia = false } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, patas = null, dobla = 0, firme = null, cambia = false } = {}) => {
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
@@ -376,7 +380,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
           pie.rotation.set(-0.12 * sacude, 0, sacude * 0.34 * sin(t * 19));
         }
       });
-      if (despega) despega(b, f); // (772) la carrera continúa en el aire antes de recoger las patas
+      if (despega) despega(b, f, art.pisada === 'pata' ? 1.2 : 0); // (772) la carrera continúa en el aire antes de recoger las patas
       else if (monta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((-1.05 + 0.75 * abierto) * monta, 0, (0.62 + 0.62 * abierto) * l * monta); pie.rotation.set(0.35 * monta + 0.12 * sin(f * 2.3 + l) * monta, 0, 0); }
       // (670) Quien está de pie se sienta en un borde: las patitas van al frente, y con `patalea` se mecen una y otra.
       if (sienta) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) {
@@ -389,6 +393,13 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       b[0].rotation.z = Math.PI * voltea;
       if (flota) for (const [p, pie, l] of [[pi, fi, -1], [pd, fd, 1]]) { p.rotation.set((l < 0 ? 0.16 : -0.1) * flota + 0.05 * sin(t * 1.7 + l) * flota, 0, 0.05 * l * flota); pie.rotation.set((0.5 + 0.06 * sin(t * 2.1 + l)) * flota, 0, 0); }
       if (bota && !art.pisada) fd.rotation.x -= 0.6 * bota; // la punta, al compás; el talón, en el suelo
+      if (patas) [[pi, fi, 5], [pd, fd, 6]].forEach(([p, pie, i], j) => {
+        const q = patas[j], k = q.k ?? 1;
+        p.rotation.set(mezcla(p.rotation.x, q.rx ?? 0, k), 0, mezcla(p.rotation.z, q.rz ?? 0, k));
+        p.position.set(base[i].x + (q.x ?? 0), base[i].y + (q.y ?? 0), base[i].z + (q.z ?? 0));
+        pie.rotation.set(mezcla(pie.rotation.x, q.pie ?? 0, k), 0, mezcla(pie.rotation.z, 0, k));
+      });
+      cu.rotation.x += dobla;
       // En una sola pata: el peso se va a la otra.
       if (sacude) { cu.position.x += (pata ? -2.6 : 2.6) * sacude; cu.rotation.z += (pata ? 0.075 : -0.075) * sacude; }
     } else {
@@ -409,7 +420,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       a.pone.copy(UNO);
       a.polo.copy(a.c);
       a.meta.copy(a.f);
-      if (anda > 0.001 && quien !== 'musico') {
+      if (anda > 0.001 && quien !== 'musico' && !llena(a)) {
         const g = x * -a.l * -a.l, y = a.f.y - a.h.y, z = a.f.z - a.h.z, C = cos(g), S = sin(g), dobla = max(0, -g) * 5 * suelto;
         a.meta.y = a.h.y + (y * C - z * S) + dobla;
         a.meta.z = a.h.z + (y * S + z * C) + dobla * 0.5;
@@ -444,6 +455,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     const alza = tope(saluda), n = t * 8.4; // quien lo pide ya lo trae suave: suavizarlo dos veces era un tirón
     for (const a of brazos) {
       if (a.l !== cual && cual !== 0) continue;
+      if (llena(a)) { mueve(a, 0, (5 + 1.4 * sin(n)) * alza, 2.4 * alza); continue; } // (831) con la mano ocupada, saluda alzando lo que lleva
       // Hola: el antebrazo se mece y la patita llega un poco después. El guía, entre los otros dos, lo hace delante del pecho: con el brazo abierto les metía la mano en la cabeza. (546) Solo, en una foto, sí los sube: `enAlto`. (656)
       if (quien === 'guia' && !enAlto) lleva(a, alza, a.l * (13.5 + 2.2 * brio * sin(n + (cual ? 0 : a.l))), 37, 33, a.hola, { arco: 3, vaiven: -0.3 * brio * sin(n - 0.65 + (cual ? 0 : a.l)), polo: [a.l * 38, 22, 4] });
       else if (cual) lleva(a, alza, a.l * (37.5 + 6 * aparta + 3.2 * brio * sin(n)), 66 - 5 * aparta, 15 + 3 * aparta, a.hola, { arco: 12, vaiven: -0.34 * brio * sin(n - 0.65), polo: [a.l * 40, 41, 2] });
@@ -460,7 +472,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
         a.meta.lerp(W.copy(a.meta).sub(cu.position).applyQuaternion(inv).divide(cu.scale).add(base[1]), planta);
         a.pone.slerp(Q.copy(a.pone).premultiply(inv), planta);
       }
+      const agarrada = firme?.[a.l < 0 ? 0 : 1] ?? 0;
+      if (agarrada) { D.copy(a.meta); QS.copy(a.pone); }
       enlaza(a, t, dt, trote);
+      if (agarrada) { a.meta.lerp(D, agarrada); a.pone.slerp(QS, agarrada); }
       rodea(a.meta);
       if (a.tiras) a.tiras.alarga(alarga && alarga.lado === (a.l < 0 ? 0 : 1) ? alarga : null, a, dy);
       llega(a);

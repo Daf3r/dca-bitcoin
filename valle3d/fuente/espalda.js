@@ -4,16 +4,17 @@
 import * as T from 'three';
 import { roca } from './camino.js';
 import { detras, enDetras } from './detras.js';
+import { SUYA } from './flora-suya.js';
 import { mate } from './materiales.js';
 import { alBorde, BORDE } from './maqueta-corte.js';
 import { hojasMate } from './pueblo.js';
-import { PICO } from './monte.js';
+import { PICO, sinMatas } from './monte.js';
 import { altura, lejosDelCamino, lejosDelRio, pendiente } from './terreno.js';
 import { fbm, mezcla, paso, semilla } from './util.js';
 import { mata, pino, redondo, siembra } from './vegetacion.js';
 
 const { hypot, min } = Math;
-const VERDES = ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], OTONO = ['#ffb53d', '#f5a02e', '#ffc85c'];
+const DEL_VALLE = { verdes: ['#5f9f52', '#6fae58', '#4f9160', '#83b85c', '#569a6c'], otono: ['#ffb53d', '#f5a02e', '#ffc85c'], piedras: ['#93a5ad', '#7d929e', '#a3aca6'] };
 /** El túnel de la playa y su vía, que no llevan nada encima. */
 const TUNEL = [-30.5, -36.9];
 /** Las casas, la plaza y el camino que sale del pueblo por el poniente. */
@@ -22,7 +23,7 @@ const enCasas = (x, z) => (x > -86 && x < -12 && z > 58 && z < 119) || (x <= -60
 /** @param {{ x: number, z: number, r: number }[]} ya lo que ya está plantado @param {(x: number, z: number, r: number) => boolean} pasa dónde pasa algo
  * @param {number[][]} loma los pinos de la loma del túnel: [x, y, z, talla] */
 export function bosqueDeAtras(ya, pasa, loma = []) {
-  const estorba = (x, z, r) => pasa(x, z, r) || enDetras(x, z, r);
+  const { verdes: VERDES, otono: OTONO, piedras: GRIS } = SUYA ?? DEL_VALLE, como = SUYA?.siembra ?? {}, estorba = (x, z, r) => pasa(x, z, r) || enDetras(x, z, r) || (!!SUYA && sinMatas(x, z));
   const az = semilla(621), pinos = [], arboles = [], matas = [], piedras = [], C = new T.Color(), rej = new Map(), L = 4;
   const cabe = (x, z, r) => {
     const a = Math.floor(x / L), b = Math.floor(z / L);
@@ -31,7 +32,7 @@ export function bosqueDeAtras(ya, pasa, loma = []) {
   };
   const ocupa = (x, z, r) => { const k = `${Math.floor(x / L)} ${Math.floor(z / L)}`; if (!rej.has(k)) rej.set(k, []); rej.get(k).push([x, z, r]); };
   for (const q of ya) ocupa(q.x, q.z, min(3.4, q.r));
-  const pinta = (x, y, z, s) => pinos.push([x, y - 0.14, z, s, C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.56 + az() * 0.24).getStyle(), 0.95 + az() * 0.42]);
+  const pinta = (x, y, z, s) => pinos.push([x, y - 0.14, z, s, SUYA?.tonoPino(az) ?? C.setHSL(0.40 + az() * 0.06, 0.22 + az() * 0.12, 0.56 + az() * 0.24).getStyle(), 0.95 + az() * 0.42]);
   const redondea = (x, y, z, s) => arboles.push([x, y - 0.05, z, s, az() < 0.24 ? OTONO[Math.floor(az() * 3)] : VERDES[Math.floor(az() * 5)]]);
   // La ladera de atrás.
   for (let i = 0; i < 7000; i++) {
@@ -62,15 +63,15 @@ export function bosqueDeAtras(ya, pasa, loma = []) {
     if (t < 0.5) {
       if (fbm(x * 0.1 + 4, z * 0.1, 2) < 0.52 || pendiente(x, z) > 1 || !cabe(x, z, 0.4)) continue;
       ocupa(x, z, 0.6);
-      matas.push([x, y - 0.1, z, 0.6 + az() * 0.7, az() < 0.12 ? '#e9b24a' : VERDES[i % 5]]);
+      matas.push([x, y - 0.1, z, 0.6 + az() * 0.7, az() < 0.12 && !SUYA ? '#e9b24a' : VERDES[i % 5]]);
     } else if (t < 0.5 + 0.1 * (atras ? 1 + paso(12, 24, y) * 2 + paso(1.4, 0.3, y) * 3 : 0.6)) {
       const s = 0.3 + az() ** 2 * 1.3;
-      piedras.push([x, y - 0.1 - min(0.9, pendiente(x, z) * 0.42) * s, z, s, ['#93a5ad', '#7d929e', '#a3aca6'][i % 3]]);
+      piedras.push([x, y - 0.1 - min(0.9, pendiente(x, z) * 0.42) * s, z, s, GRIS[i % 3]]);
     }
   }
   for (const [x, y, z, s] of loma) pinta(x, y, z, s);
   const G = new T.Group();
-  G.add(siembra(pino(7), hojasMate({ nervio: 'aguja' }), pinos), siembra(redondo(3), hojasMate({ seco: 0.34 }), arboles), siembra(mata(true), hojasMate({ seco: 0.62 }), matas, { sombra: false }), siembra(roca(2), mate(), piedras, { ladeo: 0.6 }));
+  G.add(siembra(pino(7), hojasMate({ nervio: 'aguja' }), pinos), siembra(redondo(3), hojasMate({ seco: 0.34 }), arboles, como.redondo), siembra(mata(true), hojasMate({ seco: 0.62 }), matas, { sombra: false, ...como.mata }), siembra(SUYA?.plantas.piedra(1) ?? roca(2), mate(), piedras, { ladeo: 0.6 }));
   for (const o of detras()) G.add(o);
   G.userData.troncos = [...pinos, ...arboles];
   return G;

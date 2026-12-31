@@ -209,6 +209,10 @@ function daLaVuelta(P, tu, roza, RODEA, otro) {
 // ── A saludar a «Tú»: por su escalera y por el camino (tres-camino.js) ──
 /** En qué metro del camino acaba su escalera. */
 export const BAJADA = 160;
+/** Quién se le para más cerca a «Tú» y quién más lejos. El de más cerca baja de primero y sube de último: es quien vive junto a la escalera, y así nadie pasa por encima de nadie. (830) */
+export const MAS_CERCA = 'camisita', MAS_LEJOS = 'guia';
+/** Lo más que tarda «Tú» en subir, en segundos, si tiene que dejarlos llegar a su escalera. */
+export const TARDA_TU = 14;
 export const { ARRIBA, cuestaArriba, metroDe, separa, saludar, rutaACamino } = alCamino({ BAJADA, ESCALERA, NIDO, saludan: () => RATOS.saludan });
 /** Para subirse a los hombros: dónde se para el guía, de espaldas, y dónde el chiquitín, detrás de él. `alto`: a qué parte de lo que mide el guía queda sentado; `atras`: cuántos metros detrás de su cuello. */
 export const HOMBROS = { guia: [21.6, 12.2, PI], chiquitin: [21.7, 15.65, PI], alto: 0.55, atras: 1.75 };
@@ -333,7 +337,7 @@ export const RATOS = {
     },
   },
   // (766) Los juegos del prado, con Puppy y el más chico (juegos.js). El guía va adelante. Mientras el archivo de los juegos no llega, esperan en su sitio y brincan.
-  ...enElPrado(...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos'),
+  ...enElPrado(...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos', 'surf'),
   // 8:30, el muelle. El de la camisita cuenta de qué tamaño era, y el pescado se les va de la cubeta. Caben entre la cubeta y la escalera: de ahí a la derecha, a 1920 × 1080 la pantalla los corta.
   pesca: {
     talla: 'abajo', fila: ['camisita', 'chiquitin', 'guia'], entra: [[51.4, 98.8], [50.2, 95.6], [48.4, 95.2]],

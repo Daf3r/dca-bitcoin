@@ -2,17 +2,22 @@
 // el guía se da la vuelta y se ve colgado en su sitio. Las fotos salen de valle3d/equipo.mjs y equipo.py, que dice las medidas de aquí. Lo trae la orilla y lo usa equipo.js.
 import { $, rutaCercana } from './estado.js';
 import { fechaLarga } from './lib.js';
-import { mochila, regionDe } from './orilla.js';
+import { MAPA } from './mapa.js';
+import { mochila, REGION_PROPIA, regionDe } from './orilla.js';
 
 /** Lo que deja cada lugar que ya tiene su recuerdo propio; los demás, el de su clase. */
 const PROPIO = { faro: 'Un farito', molino: 'Un rehilete', embarcadero: 'Un barquito de vela', garzas: 'Una pluma de garza', vado: 'Tres piedras del río', ninfas: 'Una ninfa del lago',
-  alfiletero: 'Un alfiletero', telar: 'Un tapete del telar', relojes: 'Un reloj', gata: 'Un ovillo', cierre: 'Un cierre', jardin: 'Una hoja de dos estaciones' };
+  alfiletero: 'Un alfiletero', telar: 'Un tapete del telar', relojes: 'Un reloj', gata: 'Un ovillo', cierre: 'Un cierre', jardin: 'Una hoja de dos estaciones',
+  hamaca: 'Medio coco con su pajilla', golfina: 'Un cepillito', vela: 'Un velero de concha', tortuguitas: 'Una tortuguita', rayas: 'Una raya con pintas', poza: 'Un frasquito que brilla' };
 const DE_CLASE = { descanso: 'Una taza', oficio: 'Un martillo', viaje: 'Un boleto', animales: 'Una huella', cruce: 'Un puentecito', naturaleza: 'Una hoja' };
-/** El renglón de cada región en la hoja de recuerdos; en el último, las cuentas, en el mismo orden y con la de oro al final. */
-const RENGLON = ['lago', 'bosque', 'cafetal', 'talleres', 'canon', 'cerro', 'costura', 'oro'];
+/** El renglón de cada región en la hoja de recuerdos, que es la de este mapa si tiene una suya (834): el penúltimo es el de su región propia; en el último, las cuentas, en el mismo orden y con la de oro al final. */
+const RENGLON = ['lago', 'bosque', 'cafetal', 'talleres', 'canon', 'cerro', REGION_PROPIA, 'oro'];
+/** (834) En la tortuga las aletas de buceo tapan la tapa de la mochila: tres cuelgan de los costados, y el cordón va por el borde de abajo. */
+const BAJO = MAPA.id === 'tortuga';
 /** Dónde cuelga cada clase y dónde va cada cuenta del cordón, en % de la foto de espaldas. */
-const DONDE = { descanso: [38.5, 69.9], oficio: [48.9, 69.9], viaje: [59.4, 69.7], animales: [43.2, 79.4], cruce: [49.1, 79.4], naturaleza: [55.1, 79.2] };
-const SITIOS = [[42.3, 65.2], [45, 65.7], [47.6, 66.1], [50.2, 66.4], [52.9, 66.4], [55.5, 66.3], [58.1, 66], [60.6, 65.6], [63.1, 65.1],
+const DONDE = BAJO ? { descanso: [31.35, 69.4], oficio: [31.45, 79.8], viaje: [62.55, 72.7], animales: [41.25, 77.9], cruce: [47.4, 79.5], naturaleza: [53.7, 77.5] } : { descanso: [38.5, 69.9], oficio: [48.9, 69.9], viaje: [59.4, 69.7], animales: [43.2, 79.4], cruce: [49.1, 79.4], naturaleza: [55.1, 79.2] };
+const SITIOS = BAJO ? [[42.1, 90], [44.8, 90.5], [47.4, 90.8], [50, 90.8], [52.6, 90.8], [55.2, 90.7], [57.8, 90.6], [60.3, 90.2], [62.8, 89.6],
+  [42.1, 92.7], [44.8, 93], [47.4, 93.2], [50, 93.3], [52.6, 93.3], [55.2, 93.2], [57.7, 93], [60.3, 92.7], [62.8, 92.3]] : [[42.3, 65.2], [45, 65.7], [47.6, 66.1], [50.2, 66.4], [52.9, 66.4], [55.5, 66.3], [58.1, 66], [60.6, 65.6], [63.1, 65.1],
   [42.3, 67.9], [45, 68.5], [47.6, 68.8], [50.2, 69.1], [52.8, 69.2], [55.4, 69], [58, 68.8], [60.6, 68.3], [63.1, 67.8]];
 
 const hecha = (etiqueta, clase, ...dentro) => { const n = document.createElement(etiqueta); n.className = clase; n.append(...dentro); return n; };

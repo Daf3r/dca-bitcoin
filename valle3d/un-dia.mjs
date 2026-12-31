@@ -3,7 +3,7 @@
 //   … --cuadros 30      un cuadro cada media hora: lo primero que la tele va a ver después de esa hora, ya quieta la cámara (o la portada, si en ocho minutos no salió)
 //   … --paso 500        milisegundos por cuadro; antes de guardar uno, el valle corre cuatro segundos a su paso de siempre
 //   … --memoria 8,14   a esas horas guarda además una foto de la memoria (que-crece.mjs dice qué hay de más en la segunda)
-//   … --despierta 1     como si se hubiera apagado «La tele duerme de noche»      --ancho 1920 --alto 1080      MUNDO=reino|remiendo
+//   … --despierta 1     como si se hubiera apagado «La tele duerme de noche»      --ancho 1920 --alto 1080      MUNDO=reino|remiendo|tortuga
 import { createWriteStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -35,7 +35,7 @@ try {
   });
   await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = v;', 'valle = window.valle = v;').replace('function alaTele() {', 'window.tele = tele;\nfunction alaTele() {') }); });
   // El valle nunca da pasos de más de 50 ms; aquí, mientras no se le mira, los da de medio segundo.
-  await p.route(/valle-3d(-reino|-remiendo)?\.js/, async (r) => { const q = await r.fetch(), t = await q.text(), n = t.replace(/Math\.min\(\.05,/, 'Math.min(window.__dt||.05,').replace(/Math\.min\(\.25,/, 'Math.min(window.__dt||.25,'); if (n.length !== t.length + 26) throw new Error('montar.js: ya no encuentro su paso'); await r.fulfill({ response: q, body: n }); });
+  await p.route(/valle-3d(-reino|-remiendo|-tortuga)?\.js/, async (r) => { const q = await r.fetch(), t = await q.text(), n = t.replace(/Math\.min\(\.05,/, 'Math.min(window.__dt||.05,').replace(/Math\.min\(\.25,/, 'Math.min(window.__dt||.25,'); if (n.length !== t.length + 26) throw new Error('montar.js: ya no encuentro su paso'); await r.fulfill({ response: q, body: n }); });
   await abrir('/#tv');
   const hasta = async (f) => { for (const fin = Date.now() + 120000; !(await p.evaluate(f)); await new Promise((ya) => { setTimeout(ya, 300); })) if (Date.now() > fin) throw new Error(`No llegó: ${f}`); };
   await hasta('Boolean(window.valle)');

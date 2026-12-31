@@ -6,6 +6,16 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { build } from '../valle3d/mundos.mjs';
 
+/** (831) La misma prueba, para los diez de la montaña tortuga: `MUNDO=tortuga`. `deNavidad`: lo que solo sale con el portal puesto; `una`: lo de la Nochebuena; `comal`: el rato que le gana al ánimo del precio;
+ * `meta`: quién no falta en la fiesta de una meta y cuántos de los diez van al menos; `aparte`: los archivos que bajan después. */
+const MAPA = process.env.MUNDO === 'tortuga' ? {
+  id: 'tortuga', diez: ['cuidadora', 'nidera', 'coralero', 'buza', 'caracolero', 'lanchero', 'redera', 'coquera', 'vidriero', 'surfito'],
+  deNavidad: ['cantomar', 'cenamar', 'misamar', 'docemar'], una: ['cenamar', 'misamar', 'docemar'], comal: 'plancha', comparte: ['reparten'], meta: { siempre: ['caracolero'], menos: {}, son: 4 }, tu: 20, huesos: 20, aparte: ['valle-3d-los-diez-tortuga.js'],
+} : {
+  id: 'reino', diez: ['reina', 'pescalibros', 'ronda', 'aguadora', 'vidriera', 'cantero', 'colmenera', 'heraldo', 'juglar', 'halconera'],
+  deNavidad: ['villancico', 'cenareal', 'misareal', 'docereal'], una: ['cenareal', 'misareal', 'docereal'], comal: 'comal', comparte: [], meta: { siempre: ['heraldo', 'reina'], menos: { misareal: ['reina'] }, son: 5 }, tu: 26, huesos: 18, aparte: ['valle-3d-los-diez-reino.js', 'valle-3d-fiestas-reino.js'],
+};
+
 if (process.env.CAIDA) {
   const { chromium } = await import('playwright'), { pagina, servidor } = await import('./segunda_base.mjs');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
@@ -64,19 +74,19 @@ if (process.env.CAIDA) {
 // ── La app, sin navegador ──
 /** @type {any} */
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
-/** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' }, documentElement: { dataset: { mundo: 'reino' } } };
+/** @type {any} */ (globalThis).document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' }, documentElement: { dataset: { mundo: MAPA.id } } };
 /** @type {any} */ (globalThis).DE_CORRIDO = true;
 const /** @type {any} */ ctx = { localStorage: { getItem: () => null }, document: { documentElement: { style: { setProperty() {} }, dataset: {}, toggleAttribute() {} }, querySelectorAll: () => [], addEventListener() {} }, console };
 ctx.window = ctx;
 vm.runInNewContext(readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
 const C = ctx.libroCielo, { momentoEn } = await import('../app/static/fechas-3d.js'), { conEllos, ratosDe } = await import('../app/static/hermanos-3d.js'), { MOMENTOS } = await import('../app/static/dia-3d.js');
-process.env.MUNDO = 'reino'; // mundos.mjs lo lee al empezar
+process.env.MUNDO = MAPA.id; // mundos.mjs lo lee al empezar
 const { outputFiles } = await build({
   stdin: { contents: "export { vida, CORREN } from './vida.js'; export { hay } from './aparte.js'; export { llegan } from './osos.js'; export * from './guiones-mundo.js'; export { momentos, MOMENTO } from './momentos.js'; export { DIARIO } from './guiones.js'; export { aire } from './camina.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname },
   write: false, bundle: true, format: 'esm', target: 'es2022', platform: 'node', logLevel: 'error',
 });
 const R = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`), diez = R.hay('los-diez'), pel = R.hay('peluche'), { ratoMundo, MOMENTO_MUNDO } = diez;
-const DIEZ = ['reina', 'pescalibros', 'ronda', 'aguadora', 'vidriera', 'cantero', 'colmenera', 'heraldo', 'juglar', 'halconera'], OCHO = ['panadera', 'abuela', 'cartero', 'maestra', 'globero', 'musico', 'osezna', 'osezno'], RATOS = Object.keys(MOMENTO_MUNDO);
+const DIEZ = MAPA.diez, OCHO = ['panadera', 'abuela', 'cartero', 'maestra', 'globero', 'musico', 'osezna', 'osezno'], RATOS = Object.keys(MOMENTO_MUNDO);
 const NO_CUENTAN = ['guia', 'camisita', 'chiquitin', 'tu', 'peluche', 'pescador'], CABEZA = 2, FUENTE = [-45.6, 104.2], ok = (/** @type {string} */ q) => console.log(`ok   ${q}`);
 assert.deepEqual(Object.keys(diez.anchos).sort(), [...DIEZ].sort());
 
@@ -86,8 +96,8 @@ const DIAS = Array.from({ length: 396 }, (_, k) => new Date(Date.UTC(2026, 11, 1
 const gala = (f) => { const d = Math.round((Date.parse(`${C.pascua(+f.slice(0, 4))}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`)) / 864e5); return d === 2 || d === 3 ? 'calla' : /-11-0[12]$/.test(f) ? 'difuntos' : ''; };
 const epoca = (/** @type {string} */ f) => f.slice(5) >= '12-01' || f.slice(5) <= '01-06', ratosHoy = new Map();
 const datos = (/** @type {string} */ f, /** @type {number} */ h, turno = '') => {
-  if (!ratosHoy.has(f)) ratosHoy.set(f, ratosDe(C, f, {}, 'reino'));
-  return { turno: turno || conEllos(momentoEn(C, f, h), ratosHoy.get(f), h, 'reino'), hora: h, hoy: f, escuela: C.escuela(f), navidad: epoca(f), gala: gala(f) };
+  if (!ratosHoy.has(f)) ratosHoy.set(f, ratosDe(C, f, {}, MAPA.id));
+  return { turno: turno || conEllos(momentoEn(C, f, h), ratosHoy.get(f), h, MAPA.id), hora: h, hoy: f, escuela: C.escuela(f), navidad: epoca(f), gala: gala(f) };
 };
 const deSiempre = (/** @type {string} */ turno) => (turno === 'cocina' ? 'cocina' : R.MOMENTO[turno] ?? R.DIARIO[turno] ?? '');
 
@@ -135,7 +145,7 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
     }
     for (const r of hubo) veces[r] = (veces[r] ?? 0) + 1;
   }
-  const UNA = new Set(['cenareal', 'misareal', 'docereal']); // la Nochebuena, dos veces en trece meses
+  const UNA = new Set(MAPA.una); // la Nochebuena, dos veces en trece meses
   for (const r of RATOS) assert.ok(veces[r] >= (UNA.has(r) ? 2 : 6), `«${r}» sale ${veces[r] ?? 0} días en trece meses`);
   for (const q of DIEZ) assert.ok(sale[q].size >= 4, `${q} solo sale en ${[...sale[q]]}`);
   for (const [q, x] of Object.entries(faltan)) assert.ok(x <= (q === 'globero' ? 40 : 12), `${q} lleva ${x} ratos sin salir`); // (el de los globos sale los domingos y en sus visitas: así se aprobó)
@@ -144,10 +154,10 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
 
 // 2. En una fiesta, en una fecha de la familia o con el precio movido manda lo de siempre; y en los días de sobriedad, nada de esto.
 {
-  const CORRIENTES = new Set(['alba', 'amanece', 'manana', 'mananaLibre', 'mercado', 'misa', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta', 'pupusas', 'fresca', 'tp-lluvia', 'posada', 'nb-cena', 'nb-misa', 'nb-doce', 'arribaCartas', 'comen', 'siestaTres']), fechas = new Set();
+  const CORRIENTES = new Set(['alba', 'amanece', 'manana', 'mananaLibre', 'mercado', 'misa', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta', 'pupusas', 'fresca', 'tp-lluvia', 'posada', 'nb-cena', 'nb-misa', 'nb-doce', 'arribaCartas', 'comen', 'siestaTres', ...MAPA.comparte]), fechas = new Set();
   for (const f of DIAS) for (const h of HORAS) { const d = datos(f, h); if (d.turno && !CORRIENTES.has(d.turno)) { fechas.add(d.turno); assert.equal(ratoMundo(d), '', `${f} ${h}: «${d.turno}» pierde contra un rato de los diez`); } }
   for (const turno of ['cumple', 'palmas', 'inaugura', 'voceador', 'capsula', 'meta', 'cocina']) assert.equal(ratoMundo(datos('2027-03-10', 10, turno)), '');
-  for (const animo of ['sube', 'baja']) { assert.equal(ratoMundo({ ...datos('2027-03-10', 15.5), animo }), '', 'el ánimo del precio sigue mandando'); assert.equal(ratoMundo({ ...datos('2027-03-10', 12, 'pupusas'), animo }), 'comal'); }
+  for (const animo of ['sube', 'baja']) { assert.equal(ratoMundo({ ...datos('2027-03-10', 15.5), animo }), '', 'el ánimo del precio sigue mandando'); assert.equal(ratoMundo({ ...datos('2027-03-10', 12, 'pupusas'), animo }), MAPA.comal); }
   const callados = DIAS.filter(gala);
   assert.equal(callados.length, 4);
   for (const f of callados) for (const h of HORAS) assert.equal(ratoMundo(datos(f, h)), '', `${f} ${h}`);
@@ -163,16 +173,17 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
     const l = Math.hypot(s.x - FUENTE[0], s.z - FUENTE[1]);
     if (s.y < 4.5) { cerca = Math.min(cerca, l); assert.ok(l >= 3, `${k}: ${s.quien} está a ${l.toFixed(1)} m del centro de la fuente`); }
   }
+  // Los de la tortuga llevan dos de más, para lo que cuelga y para lo que se les mueve en la mano; la redera, otro para su red; y el osezno de allá, uno para los anteojitos que lleva en la frente.
   // (691) «Tú» lleva aparte lo de su traje: la vara, el libro (dos tapas y una hoja) y sus cuatro chispas.
-  for (const s of g.todos) if (s.quien !== 'peluche') assert.equal(s.huesos.length, s.quien === 'tu' ? 26 : 18, s.quien);
-  ok(`ninguno lleva dos cosas en la cabeza, el que más se acerca a la fuente queda a ${cerca.toFixed(1)} m y todos tienen 18 huesos`);
+  for (const s of g.todos) if (s.quien !== 'peluche') assert.equal(s.huesos.length, s.quien === 'tu' ? MAPA.tu : DIEZ.includes(s.quien) ? MAPA.huesos + (s.quien === 'redera' ? 1 : 0) : 18 + (MAPA.id === 'tortuga' && s.quien === 'osezno' ? 1 : 0), s.quien);
+  ok(`ninguno lleva dos cosas en la cabeza, el que más se acerca a la fuente queda a ${cerca.toFixed(1)} m y todos tienen sus huesos`);
 }
 
 // 4. En cada rato, dos minutos seguidos y con el cachorrito en la plaza: nadie se roza. Y si el archivo de los diez llega con el rato empezado, entran sin que nadie salte.
 {
   let peor = Infinity, justo = '', salto = 0, sentado = 0;
   for (const k of RATOS) for (const nav of [false, true]) {
-    if (!nav && ['villancico', 'cenareal', 'misareal', 'docereal'].includes(k)) continue;
+    if (!nav && MAPA.deNavidad.includes(k)) continue;
     const hoy = nav ? '2026-12-09' : '2027-02-03', dice = `${k}${nav ? ' en diciembre' : ''}`;
     for (const tarde of [false, true]) {
       const [g1, m1] = nuevos(hoy, !tarde), antes = new Map(), dt = tarde ? 1 / 30 : 0.1; let hay = 0;
@@ -204,16 +215,16 @@ const lista = (/** @type {any[]} */ l) => l.map((s) => s.quien).join(', ');
 {
   let menos = 99, mas = 0, n = 0;
   for (const k of RATOS) for (const nav of [false, true]) for (const cual of ['etapa', 'principal', 'campamento']) {
-    if (!nav && ['villancico', 'cenareal', 'misareal', 'docereal'].includes(k)) continue;
+    if (!nav && MAPA.deNavidad.includes(k)) continue;
     const [g1, m1] = nuevos(nav ? '2026-12-09' : '2027-02-03');
     m1.pon(k, true, '', nav); for (let t = 0; t < 20; t += 0.2) { m1.mueve(t); g1.anima(t, [0, 0], false, null); m1.remata(t); }
     m1.pon('meta', false, cual, nav);
     const suyos = new Set();
     for (let t = 20; t < 32; t += 0.1) { m1.mueve(t); g1.anima(t, [0, 0], false, null); m1.remata(t); if (t > 24) for (const s of g1.todos) if (s.obj.visible && DIEZ.includes(s.quien)) suyos.add(s.quien); }
-    for (const q of k === 'misareal' ? ['reina'] : ['heraldo', 'reina']) assert.ok(suyos.size >= 5 && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
+    for (const q of MAPA.meta.menos[/** @type {'misareal'} */ (k)] ?? MAPA.meta.siempre) assert.ok(suyos.size >= MAPA.meta.son && suyos.has(q), `meta (${cual}) desde ${k}: falta ${q}; están ${[...suyos]}`);
     menos = Math.min(menos, suyos.size); mas = Math.max(mas, suyos.size); n++;
   }
-  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, siempre con la reina y, menos en la misa del gallo, con el heraldo`);
+  ok(`en ${n} fiestas de meta, desde cada rato, salen de ${menos} a ${mas} de los diez, ${MAPA.id === 'reino' ? 'siempre con la reina y, menos en la misa del gallo, con el heraldo' : `siempre con ${MAPA.meta.siempre}`}`);
 }
 
 // 6. Cada rato tiene su cartel, y ningún nombre tapa uno de siempre.
@@ -225,13 +236,13 @@ ok('cada rato tiene su cartel, y ninguno se llama como otro momento');
 
 // 7. El valle les presta a sus archivos todo lo que piden.
 {
-  const lee = (/** @type {string} */ f) => readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8'), valle = lee('valle-3d-reino.js');
-  const presta = valle.match(/\{(?:"?[\w./-]+"?:\{[^{}]*\},?)*three:\{[^{}]*\}(?:,"?[\w./-]+"?:\{[^{}]*\})*\}/)?.[0] ?? '';
-  for (const f of ['valle-3d-los-diez-reino.js', 'valle-3d-fiestas-reino.js']) {
+  const lee = (/** @type {string} */ f) => readFileSync(new URL(`../app/static/${f}`, import.meta.url), 'utf8'), valle = lee(`valle-3d-${MAPA.id}.js`);
+  const presta = valle.match(/\{(?:"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\),?)*three:\(\)=>\(\{[^{}]*\}\)(?:,"?[\w./-]+"?:\(\)=>\(\{[^{}]*\}\))*\}/)?.[0] ?? '';
+  for (const f of MAPA.aparte) {
     const pide = new Set([...lee(f).matchAll(/require\("([^"]+)"\)/g)].map((q) => q[1]));
     assert.ok(pide.size > 1, `no se lee qué pide ${f}`);
-    for (const q of pide) assert.ok(presta.includes(`"${q}":{`) || presta.includes(`${q}:{`), `el valle no presta «${q}» a ${f}`);
+    for (const q of pide) assert.ok(presta.includes(`"${q}":()=>({`) || presta.includes(`${q}:()=>({`), `el valle no presta «${q}» a ${f}`);
   }
-  ok('el valle presta todo lo que piden el archivo de los diez y el de las galas');
+  ok(`el valle presta todo lo que piden ${MAPA.aparte.length > 1 ? 'el archivo de los diez y el de las galas' : 'el archivo de los diez'}`);
 }
 console.log('OK');

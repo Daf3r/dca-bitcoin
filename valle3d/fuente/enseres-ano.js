@@ -262,17 +262,17 @@ export function brasero(pila = null) {
   return enCapa(G);
 }
 /** Llamas dibujadas: tres lenguas que ondean. */
-export function fuego(x, y, z, k = 1) {
+export function fuego(x, y, z, k = 1, tinte = '') {
   const m = new T.Mesh(new T.PlaneGeometry(1.7 * k, 1.9 * k).translate(0, 0.85 * k, 0), new T.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { ...U, uDe: { value: new T.Vector3(x, y, z) } },
-    // Siempre de cara a quien mira, pero de pie.
-    vertexShader: 'uniform vec3 uDe; varying vec2 vQ; void main(){ vQ = uv; vec3 c = (modelMatrix*vec4(uDe, 1.)).xyz, l = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0])); gl_Position = projectionMatrix*viewMatrix*vec4(c + l*position.x + vec3(0., position.y, 0.), 1.); }',
+    transparent: true, depthWrite: false, uniforms: { ...U, uDe: { value: new T.Vector3(x, y, z) }, uCrece: { value: 1 } },
+    // Siempre de cara a quien mira, pero de pie. `uCrece`, de 0 a 1: mientras prende, crece desde su pie.
+    vertexShader: 'uniform vec3 uDe; uniform float uCrece; varying vec2 vQ; void main(){ vQ = uv; vec3 c = (modelMatrix*vec4(uDe, 1.)).xyz, l = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0])); gl_Position = projectionMatrix*viewMatrix*vec4(c + (l*position.x + vec3(0., position.y, 0.))*uCrece, 1.); }',
     fragmentShader: `varying vec2 vQ; uniform float uTiempo;
       float lengua(vec2 p, float w, float h, float s){ p.x += sin(p.y*5. - uTiempo*5.2 + s)*.07*p.y + sin(p.y*9. - uTiempo*8. + s*2.)*.03*p.y; float y = p.y/h, a = w*sqrt(max(1. - y, 0.))*(.55 + .45*sin(min(y, 1.)*2.6 + .5)); return smoothstep(.03, -.03, abs(p.x) - a)*step(0., y); }
       void main(){ vec2 p = vec2((vQ.x - .5)*1.7, vQ.y*1.9); float v = sin(uTiempo*3.1)*.08;
         float a = max(max(lengua(p, .46, 1.35 + v, 0.), lengua(p - vec2(.3, 0.), .24, .85 - v, 2.)), lengua(p + vec2(.3, 0.), .26, .95 + v, 4.));
         float b = max(lengua(p, .29, .9 + v, 0.), lengua(p - vec2(.27, 0.), .13, .5 - v, 2.)), c = lengua(p, .15, .5 + v, 0.);
-        vec3 k = mix(vec3(1.,.38,.10), vec3(1.,.66,.16), b); k = mix(k, vec3(1.,.93,.62), c); gl_FragColor = vec4(k, a*.95); ${FIN} }`,
+        vec3 k = mix(vec3(1.,.38,.10), vec3(1.,.66,.16), b); k = mix(k, vec3(1.,.93,.62), c); ${tinte} gl_FragColor = vec4(k, a*.95); ${FIN} }`,
   }));
   m.frustumCulled = false;
   m.renderOrder = 19;

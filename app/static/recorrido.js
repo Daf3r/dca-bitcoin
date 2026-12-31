@@ -1,7 +1,8 @@
 // (446) Recorrer el valle en 3D: la escena ocupa toda la pantalla y la cámara vuela de un lugar a otro, con un cartel que cuenta qué pasa
 // ahí. Se pide al tocar el pueblo (puertas.js) y solo existe con el valle en 3D encendido. Lo que ocurre lo decide el valle de siempre.
-import { REINO } from './mapa.js';
-import { R, S, reducido, rutaCercana, vozLibro } from './estado.js';
+import { CRUZA, PARCELA, REINO } from './mapa.js';
+import { todas } from './arte-fauna.js';
+import { $, R, S, reducido, rutaCercana, vozLibro } from './estado.js';
 import { aFecha, entero, escalaMontana, fechaLarga, nombreHito, textoMeta } from './lib.js';
 import { paseosDelRecorrido } from './paseos.js';
 import { quienEsQuien } from './ositos-familia.js';
@@ -53,10 +54,10 @@ const LUGARES = [
   }],
   ['cumbre', 'Cumbre', () => valle.suena.estrellas ? GEMINIDAS : [`La cumbre: ${nombreHito(escalaMontana(R.sats, 3).campos.at(-1))}`, cumbreSola(valle.hermanos) || 'Los hermanos guardan el lugar desde el primer día.']],
   ['cueva', 'Cueva', cartelDeLaCueva],
-  ['milpa', REINO ? 'Trigal' : 'Milpa', cartelDeMilpa],
+  ['milpa', PARCELA[0], cartelDeMilpa],
   ['laguna', 'Laguna', () => cartelDeLaguna(valle.suena.pesca, valle.momento)],
   ['playa', 'Playa', () => cartelDePlaya(valle.momento)],
-  ['tren', 'Tren', () => ['El viaducto', 'El tren cruza sobre el lago y silba antes de entrar al túnel.']],
+  ['tren', 'Tren', () => ['El viaducto', `El tren cruza sobre ${CRUZA} y silba antes de entrar al túnel.`]],
   ['gira', 'Girar', () => ['Mira por donde quieras', matchMedia('(pointer: coarse)').matches ? 'Arrastra para girar y pellizca para acercarte.' : 'Arrastra para girar y usa la rueda para acercarte.']],
   ['maqueta', 'Maqueta', () => mesa.cartel()],
 ];
@@ -65,6 +66,8 @@ const LUGARES = [
 const ARRIBA = ['arriba', '', () => cartelDeArriba({ ...valle.suena, tres: valle.hermanos })];
 /** (681) Donde andan los tres hermanos cuando salen de su nieve: se llega tocando «Cumbre» otra vez o desde su cartel. @type {typeof LUGARES[number]} */
 const ELLOS = ['tres', '', () => valle.mirador?.prado ?? cartelDeLosTres(valle.hermanos)];
+/** (853) El claro del prado, con el animal que anda ahí a esta hora: se llega desde el cuaderno de campo. @type {typeof LUGARES[number]} */
+const CLARO = ['claro', '', () => { const [quien, , hace] = todas[$('m-fauna').dataset.visita] ?? []; return !quien ? ['El claro del prado', 'Cada rato viene un animal distinto. El que andaba aquí ya se fue.'] : [quien, valle.animalCerca ? hace : 'De camino al claro. Un momento.']; }];
 /** @type {typeof LUGARES[number]} */
 const MIRADOR = ['mirador', '', () => valle.mirador.cartel];
 
@@ -193,7 +196,7 @@ function enFila(/** @type {HTMLElement} */ fila) {
 function cuenta() {
   if (valle?.talleres?.actual) { diceTaller(); return; }
   if (valle && ventana.dataset.lugar === 'tres' && !valle.hermanos?.mira) marca('cumbre'); // (681) ya volvieron a su nieve, y la cámara con ellos
-  const lugar = [...LUGARES, ARRIBA, ELLOS, MIRADOR].find(([k]) => k === ventana.dataset.lugar);
+  const lugar = [...LUGARES, ARRIBA, ELLOS, MIRADOR, CLARO].find(([k]) => k === ventana.dataset.lugar);
   if (!valle || !lugar) return;
   // (606) Mientras se pesca, el cartel es suyo y no se rehace.
   if (pesca.activa) { if (dicho !== 'pesca') { dicho = 'pesca'; frase.para(); cartel.replaceChildren(pesca.hoja); } return; }
@@ -321,7 +324,7 @@ function ir(k, letrero = -1) {
 }
 function marca(k) {
   ventana.dataset.lugar = k;
-  const suyo = k === 'arriba' || k === 'tres' || k === 'mirador' ? 'cumbre' : k;
+  const suyo = k === 'arriba' || k === 'tres' || k === 'mirador' ? 'cumbre' : k === 'claro' ? 'plaza' : k;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.lugar === suyo));
   // En el teléfono la barra se desliza: el elegido, al centro.
   const b = botones.find((q) => q.dataset.lugar === suyo);

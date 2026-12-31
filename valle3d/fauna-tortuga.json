@@ -1,0 +1,12 @@
+[
+{"nombre": "foto-fauna-garza", "an": 720, "al": 480, "dia": {"fauna": "garza"}, "foto": {"t": 14, "p": [11.4, 2.1, 120], "o": [10.5, 1.42, 112.7], "fov": 24, "horas": ["amanecer"], "reparto": {"sin": "todos"}}},
+{"nombre": "foto-fauna-pelicano", "an": 720, "al": 480, "dia": {"fauna": "pelicano"}, "foto": {"t": 14, "p": [10.6, 2.7, 121.4], "o": [9.75, 1.95, 112.6], "fov": 27, "horas": ["tarde"], "reparto": {"sin": "todos"}}},
+{"nombre": "foto-fauna-punche", "an": 720, "al": 480, "dia": {"fauna": "punche"}, "foto": {"t": 14, "p": [10.9, 1.7, 118.6], "o": [10.4, 0.95, 112.8], "fov": 22, "horas": ["tarde"], "reparto": {"sin": "todos"}}},
+{"nombre": "foto-tortuga-mama", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hora": 10.009, "doce": 36020}, "foto": {"t": 6, "horas": [10.009], "p": [4, 18, 78], "o": [8, 15, 44], "fov": 30}},
+{"nombre": "foto-tortuga-cria", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hora": 7.92, "doce": 28524}, "foto": {"t": 6, "horas": [7.92], "p": [99.21, 9, -55.0], "o": [83.78, 5.2, -90.01], "fov": 26}},
+{"nombre": "foto-tortuga-lejana", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hora": 10, "doce": 35925}, "foto": {"t": 75, "horas": [10], "p": [250, 40, -560], "o": [330, 20, -780], "fov": 22}},
+{"nombre": "foto-tortuga-golfina", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hoy": "2027-06-10", "hora": 10.4, "doce": 37545.5}, "foto": {"t": 8, "horas": [10.4], "p": [-75.6, 4.9, -31.6], "o": [-73.2, 1.3, -46.48], "fov": 21}},
+{"nombre": "foto-tortuga-prieta", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hoy": "2027-01-20", "hora": 15.2, "doce": 36348}, "foto": {"t": 6, "horas": [15.2], "p": [-77.46, 4.8, -31.31], "o": [-73.44, 1.2, -46.48], "fov": 22}},
+{"nombre": "foto-tortuga-carey", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hoy": "2027-06-10", "hora": 11, "doce": 38750}, "foto": {"t": 6, "horas": [11], "p": [-74.97, 4.8, -30.77], "o": [-73.44, 1.2, -46.48], "fov": 22}},
+{"nombre": "foto-tortuga-baule", "an": 600, "al": 480, "dia": {"turno": "corriente", "luna": 0, "hoy": "2026-12-13", "hora": 17.4, "doce": 63948}, "foto": {"t": 6, "horas": [17.4], "p": [-80.32, 7.6, -21.73], "o": [-73.91, 2, -45.84], "fov": 27}}
+]

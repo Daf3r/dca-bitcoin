@@ -1,4 +1,4 @@
-// (692) Con el movimiento reducido el valle no se mueve, pero la visita del prado está ahí, posando: en los tres mapas, los que el cuaderno puede anunciar salen
+// (692) Con el movimiento reducido el valle no se mueve, pero la visita del prado está ahí, posando: en todos los mapas, los que el cuaderno puede anunciar salen
 // en el claro y en la pantalla, también cuando cambia la hora y le toca a otro. Y si el claro se presta un rato, vuelven solos. Sin pintar un píxel.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -7,6 +7,8 @@ import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
 const SUYOS = ['venado', 'gallina', 'conejo', 'ardilla', 'rana', 'cusuco', 'perro', 'gato', 'torogoz', 'buho', 'colibri', 'abeja', 'mariposa', 'bandada'];
+/** (851) En la montaña tortuga, los de monte dejan su turno a los de la costa. */
+const COSTA = { conejo: 'pelicano', ardilla: 'garza', rana: 'punche' };
 const srv = await servidor('hoy'), b = await chromium.launch();
 try {
   const { p, abrir, cerrar } = await pagina(b, srv.url, { width: 700, height: 560, dia: '2026-11-18', hora: '10.25' });
@@ -33,9 +35,9 @@ try {
       }
       v.destruye();
       return mal;
-    }, /** @type {[string, number[], string[]]} */ ([id, caja, SUYOS]));
+    }, /** @type {[string, number[], string[]]} */ ([id, caja, id === 'tortuga' ? SUYOS.map((k) => COSTA[/** @type {keyof typeof COSTA} */ (k)] ?? k) : SUYOS]));
     assert.deepEqual(r, [], `${id}, ${caja.join(' × ')}`);
   }
   await cerrar();
-  console.log('OK 692 · con el movimiento reducido, la visita del prado se ve en los tres mapas');
+  console.log('OK 692 · con el movimiento reducido, la visita del prado se ve en todos los mapas');
 } finally { srv.parar(); await b.close(); }

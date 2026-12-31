@@ -266,13 +266,15 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
   // ── Las capas ──
   /** @type {Map<string, any>} */ const capas = new Map();
   let lejos = 0, /** @type {GainNode | undefined} */ toques;
+  /** (850) Lo que un mapa le suma: sus fondos, sus sucesos, sus toques y el nivel de cada uno. @type {{ nivel: Record<string, number>, eco: Record<string, number>, toque: Record<string, (en: AudioNode, t: number, v: number) => void> }} */
+  const suyo = { nivel: NIVEL, eco: ECO, toque: {} };
   /** Una capa se arma la primera vez que hace falta: su distancia (un filtro), su volumen, su lado y lo que manda al eco. */
   function capa(k, t) {
     let q = capas.get(k);
     if (q) return q;
     const entrada = filtro('lowpass', 9000, 0.3), volumen = gan(0), lado = c.createStereoPanner?.() ?? gan(1), vivos = [];
     pasa(entrada, volumen, lado, bus);
-    if (ECO[k]) pasa(lado, gan(ECO[k]), eco);
+    if (suyo.eco[k]) pasa(lado, gan(suyo.eco[k]), eco);
     FONDO[k]?.(entrada, vivos);
     q = { entrada, volumen, lado, vivos, v: 0, x: 0, sigue: t + (k === 'campana' ? 0.4 : 0.05 + azar() * 0.5), calla: Infinity, m: { n: 0 } };
     capas.set(k, q);
@@ -286,7 +288,16 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
   return {
     /** (601) Los instrumentos sueltos, para la banda de la rockola (rockola-musica.js). */
     voces: { c, tono, soplo, cuerda, silbato, gan, filtro, pasa, nota, bus, eco },
-    /** Pone la escena desde `t`: cada cosa va a su volumen y a su lado despacio. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora>} e */
+    /** (850) Los instrumentos de un mapa (sonidos-del-mar.js), antes de su primera escena. @param {(piezas: any) => any} de */
+    suma(de) {
+      const n = de({ c, azar, gan, filtro, pasa, tono, soplo, aLado, ruido, suelta, mece });
+      Object.assign(FONDO, n.fondo);
+      Object.assign(SUCESO, n.suceso);
+      suyo.nivel = { ...NIVEL, ...n.nivel };
+      suyo.eco = { ...ECO, ...n.eco };
+      suyo.toque = n.toque;
+    },
+    /** Pone la escena desde `t`: cada cosa va a su volumen y a su lado despacio. @param {ReturnType<typeof import('./escenas-sonoras.js').escenaSonora> & { segundo?: number }} e `segundo`: por cuál va la hora, para lo que respira con ella */
     pon(e, t = c.currentTime, tarda = CAMBIO) {
       const de = lejos !== e.lejos;
       lejos = e.lejos;
@@ -294,7 +305,7 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
         if (!v && !capas.has(k)) continue;
         const q = capa(k, t), x = e.lado[k] ?? 0, medio = k === 'tren' ? 0.45 : tarda;
         if (Math.abs(q.v - v) > 0.004 || (!v && q.v)) {
-          q.volumen.gain.setTargetAtTime(v * NIVEL[k], t, medio);
+          q.volumen.gain.setTargetAtTime(v * suyo.nivel[k], t, medio);
           q.calla = v ? Infinity : t + 9 * medio + 4;
           // Lo que estaba callado no se pone al día de golpe: empieza ahora.
           if (!q.v && v) q.sigue = Math.max(q.sigue, t + 0.05);
@@ -304,6 +315,7 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
         if (de || !q.puesta) q.entrada.frequency.setTargetAtTime(k === 'brisa' || k === 'cohetes' ? 9000 : 9000 - 5200 * lejos * (k === 'aves' || k === 'grillos' ? 0.6 : 1), t, medio);
         q.puesta = true;
         q.m.aire = e.aire;
+        if (e.segundo !== undefined) q.m.reloj = [e.segundo, t];
         if (k === 'campana') q.m.repique = e.campana;
       }
     },
@@ -345,6 +357,7 @@ export function orquesta(c, { salida = c.destination, azar = Math.random } = {})
         soplo(en, t + 0.04, 'bandpass', 1700, 0.6, 0.8, 1.1 * v, { sube: 0.05 });
         [0.42, 0.55, 0.63, 0.8].forEach((d, i) => tono(en, t + d, 240 + 70 * i, 620 + 90 * i, 0.08, 0.3 * v));
       } else if (que === 'fiesta') [0, 4, 7, 12, 9, 4].forEach((s, i) => cuerda(en, t + i * 0.19, nota(RE, s), 1));
+      else suyo.toque[que]?.(en, t, v);
     },
     /** Entra y sale sin escalón: un clic se oye más que cualquier grillo. */
     abre(t = c.currentTime) { final.gain.setValueAtTime(0, t); final.gain.linearRampToValueAtTime(1, t + 1.6); },

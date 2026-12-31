@@ -10,6 +10,7 @@
 //      node movimiento.mjs cumbre ronda ronda=obra geminidas rueda playa   (lo que no es un momento de la plaza: `SUELTOS`)
 //      node movimiento.mjs orilla orilla=garzas   (llegar a un lugar de la orilla, que saluden, acampar y recoger; sin lugar, uno tras otro)
 //      node movimiento.mjs --fino almuerzo tablado   (el almuerzo de los cinco, y el más chico en su tablado) [761]
+//      node movimiento.mjs --fino rato=surf rato=pozas:2027-03-03   (un rato de los cinco: que llegan, un buen trozo y que se van; con la fecha, el de ese día) [833]
 //      node movimiento.mjs --fino cena   (la cena de los tres hermanos, de que él sale con la charola a que guarda; `cena=2027-02-07`, otro día) [731]
 //      node movimiento.mjs --diciembre --seguidos 24 posada fresca posada   (lo mismo, con el portal puesto) [657]
 //      --solo cabeza   solo lo que diga eso (en la orilla, las patitas que saludan llenan la lista)
@@ -47,7 +48,7 @@ await writeFile(archivo, outputFiles[0].text);
 const { vida, hay, llegan, MOMENTO_MUNDO, ratoMundo, momentos, MOMENTO, DIARIO, hayCirco, estacion, tren, ALTO, COCHES, luces, mirador, orilla, genteOrilla, LUGARES, playa, gentePlaya, enRueda, arranca, tres, ratosDe, U, T } = await import(pathToFileURL(archivo).href);
 await rm(casa, { recursive: true });
 /** (666) Quienes solo viven en un mundo: en la app llegan después (aparte.js); aquí, desde el principio. */
-const visita = hay('plaza-viva'), mapa = ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '');
+const visita = hay('plaza-viva'), mapa = Math.max(0, ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '')); // los demás hacen la función con los colores del valle
 const datoDe = (k, dato) => CARTELES[k] && !dato.includes('/') ? (dato || '2') + '/' + mapa + (DICIEMBRE ? '/portal' : '') : dato;
 const diez = hay('los-diez');
 if (diez) llegan(diez.visten);
@@ -66,6 +67,7 @@ function mide(k, dato) {
   if (k === 'cena') return mideCena(dato);
   if (k === 'almuerzo') return mideAlmuerzo(dato);
   if (k === 'tablado') return mideTablado(dato);
+  if (k === 'rato') return mideRato(...(dato ?? '').split(':'));
   const gente = deTalla(vida()), m = momentos(gente, false, (t) => (DE_DOCE[k] ?? 36000) + t, () => ({ hoy: DE_FECHA[k] ?? TALLA, hora: 12 })), raiz = new T.Group(), antes = new Map(), malo = new Map(), t0 = 100;
   hayCirco(DE_CIRCO.test(k));
   if (visita) m.suma(visita);
@@ -100,7 +102,7 @@ function mide(k, dato) {
         const c = `${s.quien} largo ${codo}`, L = s.huesos[codo].position.length(), L0 = antes.get(c) ?? L;
         antes.set(c, Math.min(L, L0));
         apunta(s.quien, `${que} se estira (veces)`, L / Math.min(L, L0), u, TOPE.estira);
-        const w = `${s.quien} giro ${mano}`, g = s.huesos[mano].getWorldQuaternion(Q()), a = antes.get(w);
+        const w = `${s.quien} giro ${mano}`, g = s.huesos[mano].getWorldQuaternion(Q()).normalize(), a = antes.get(w); // (sin normalizar, el pecho que toma aire contaba como giro)
         if (a) apunta(s.quien, `${que}, la muñeca gira de golpe (°)`, (a.angleTo(g) * 180) / Math.PI, u, TOPE.tuerce);
         antes.set(w, g);
       }
@@ -156,7 +158,7 @@ const SUELTOS = {
   } },
   rueda: { dura: 12, quienes: (q) => TRES.includes(q), arma: (g) => { const c = enRueda(g, { visible: false }); return (u, t, dt) => c.mueve(dt, u > 2 && u < 7); } },
   playa: { dura: 150, quienes: (q) => ![...TRES, 'tu', 'musico', 'pescador'].includes(q), arma: (g) => {
-    const tr = tren(hay('tren-vestido')), pla = playa(tr), alla = gentePlaya(deTalla(g), pla);
+    const tr = tren(hay('tren-vestido')), pla = playa(tr, { hay, trae: () => Promise.resolve() }), alla = gentePlaya(deTalla(g), pla);
     for (const s of g.todos) s.obj.visible = false;
     alla.pon(true);
     return (u, t) => { pla.mueve(t); alla.mueve(t, { libre: true, deUna: false, queda: 145 - u }); };
@@ -189,7 +191,7 @@ function mide3({ dura, quienes, solo, foco, arma }, dato) {
  * Se miran ellos, los vecinos de cada lugar que está a la vista y quien se cruce con quien. `dato`, el lugar; sin él, todos los del lago, uno tras otro.
  */
 function mideOrilla(dato) {
-  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36, dedal: 36, puntada: 36 };
+  const malo = new Map(), ids = Object.keys(LUGARES), anchos = { arco: 36, escalinata: 36, dedal: 36, puntada: 36, aleta: 36, perla: 36 };
   let x = 0;
   const lugares = ids.map((id, i) => { const ancho = anchos[id] ?? 18; if (i) x += (ancho + (anchos[ids[i - 1]] ?? 18)) / 2; return { m: i + 1, id, region: 'lago', ancho, x, permanente: ancho > 18, nombre: id, cifra: '1', abajo: 'a', reverso: null, hecho: false }; });
   for (const nav of [false, true]) for (const [i, q] of lugares.entries()) {
@@ -257,11 +259,17 @@ const mideCena = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b) => [[a - 45, a +
 const mideAlmuerzo = (dia) => mideCon(dia, 'comen', () => peluche.compania(), (a, b) => [[a - 6, a + 64], [a + 345, a + 440], [b - 52, b - 6]]).filter(([q]) => /peque|peluche|charola/.test(q)); // (lo que ya hacían los otros tres se mide aparte)
 /** (762) El más chico en su tablado: solo, cuando se despiertan, en la cena y al dormirse. (764) Y Puppy con él: cuando vuelve, cuando se duermen los dos, cuando despiertan y cuando se va. Y tres de las veces que el más chico sube a la manta: él solo, con ellos de pie y con ellos sentados. */
 const mideTablado = (dia) => mideCon(dia, 'cenan', LOS_DOS, (a, b, [{ visitas }]) => [...[visitas[0], visitas.findLast((t) => t < a), visitas.at(-1)].map((t) => [t - 3, t + 46]), [7.4 * 3600, 7.4 * 3600 + 40], [a - 8, a + 42], [b - 14, b + 12], [b + 56, b + 92], [20.5 * 3600 - 3, 20.5 * 3600 + 40], [20.6 * 3600, 20.6 * 3600 + 72], [22 * 3600 - 3, 22 * 3600 + 34], [5 * 3600 - 3, 5 * 3600 + 24], [5.5 * 3600 - 1304, 5.5 * 3600 - 1182], [7.05 * 3600 - 524, 7.05 * 3600 - 480], [7.05 * 3600 - 430, 7.05 * 3600 - 396], [7.05 * 3600 - 3, 7.05 * 3600 + 12], [7.05 * 3600 + 60, 7.05 * 3600 + 96], [7.68 * 3600 - 4, 7.68 * 3600 + 20]]).filter(([q]) => /peque|peluche/.test(q));
+/** (833) Cualquier rato de los cinco, los juegos también. Sin día, el primero en que toca. */
+const mideRato = (rato, dia) => {
+  const C = calendario(), mundo = process.env.MUNDO ?? '', f = dia || Array.from({ length: 366 }, (_, i) => new Date(Date.parse('2026-12-29T12:00:00Z') + i * 864e5).toISOString().slice(0, 10)).find((d) => ratosDe(C, d, {}, mundo).some(([r]) => r === rato));
+  if (!f) throw new Error(`En este mapa nunca toca «${rato}»`);
+  return mideCon(f, rato, (visitas) => { const dos = peluche.compania(); visitas.compania = dos; return [dos, hay('los-juegos').juegos(visitas)]; }, (a, b) => [[a - 20, a + 150], [b - 30, b + 20]], ['compania', 'juegos']);
+};
 /** (768) `FASE=2.5`: el mismo momento con el vaivén en otro punto. En la app no siempre coinciden, y un roce puede salir solo a ratos. */
 const FASE = Number(process.env.FASE ?? 0);
-function mideCon(dia, rato, hace, tramos) {
-  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), con = [hace()].flat(), cena = { todos: con.flatMap((v) => v.todos), grupo: { get visible() { return con.some((v) => v.grupo.visible); } }, revisa: () => con.flatMap((v) => (v.grupo.visible ? v.revisa?.() ?? [] : [])) }, ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
-  con.forEach((v, i) => her.suma(v, i ? 'cena' : 'compania'));
+function mideCon(dia, rato, hace, tramos, nombres = ['compania', 'cena']) {
+  const f = dia || '2026-11-18', C = calendario(), malo = new Map(), her = tres({ viejos: () => [], vecino: () => null }), con = [hace(her.visitas)].flat(), cena = { todos: con.flatMap((v) => v.todos), grupo: { get visible() { return con.some((v) => v.grupo.visible); } }, revisa: () => con.flatMap((v) => (v.grupo.visible ? v.revisa?.() ?? [] : [])) }, ratos = ratosDe(C, f, {}, process.env.MUNDO ?? ''), [, a, b] = ratos.find(([r]) => r === rato).map((x) => x * 3600);
+  con.forEach((v, i) => her.suma(v, nombres[i]));
   her.pon({ f, ratos, circo: false, portal: false });
   const apunta = (c, d, u, tope) => { const x = malo.get(c) ?? { n: 0, peor: 0, t: 0 }; if (d > tope) x.n++; if (d > x.peor) { x.peor = d; x.t = u; } x.tope = tope; malo.set(c, x); };
   her.mueve(100, { s: 8 * 3600, tu: 60, deUna: true, mira: [0, 0], quieto: false });

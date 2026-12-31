@@ -10,7 +10,8 @@ const LUGARES = ['faro', 'molino', 'tren', 'cristal', 'nido', 'cabina'], HORAS =
 const aqui = dirname(fileURLToPath(import.meta.url)), [, , carpeta, horas = Object.keys(HORAS).join(), cuales = LUGARES.join()] = process.argv;
 const { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const K = Number(process.env.ESCALA ?? 2), AN = 440, AL = 415;
-const entrada = `import * as T from 'three';
+const entrada = `import './aparte.js';
+import * as T from 'three';
 import { UC } from './cielo.js';
 import { AG, CI, franja, NU, suelo, W } from './lugares.js';
 import { hay } from './aparte.js';

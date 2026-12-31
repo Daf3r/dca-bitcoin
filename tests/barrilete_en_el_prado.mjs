@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { carga } from './medidas_3d.mjs';
 
-for (const mapa of ['valle', 'reino', 'remiendo']) {
+for (const mapa of ['valle', 'reino', 'remiendo', 'tortuga']) {
   const P = await carga(
     mapa,
     `

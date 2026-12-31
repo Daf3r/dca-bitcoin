@@ -142,7 +142,7 @@ export function cartelDeLaguna(pesca = true, momento = '') {
   const C = window.libroCielo;
   if (momento === 'gloria') return ['Todos al agua', 'Hay clavados, sandía y un flotador al que siguen los patitos. El pescador dice que así no pica nada.'];
   if (momento === 'canicula') return ['Canícula en la laguna', 'Los oseznos se bañan toda la tarde y la panadera llevó sandía. El pescador ya se quejó del ruido.'];
-  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
+  if (C.temporadaDelPueblo(C.dia(), C.hora()).milpa) return ['La laguna', MUNDO === 'reino' ? 'Hoy el muelle está solo. El pescador anda en el trigal y los patos aprovechan.' : MUNDO === 'tortuga' ? 'Hoy el muelle está solo: el pescador anda en las salinas. Los patos aprovechan.' : 'Hoy el muelle está solo: el pescador anda en la milpa. Los patos aprovechan.'];
   if (!pesca) return ['La laguna', 'Ahora el muelle está solo. Los patos aprovechan y, si tocas el agua, salta un pez.'];
   return ['La laguna', 'El pescador tantea la caña desde el muelle. Los patos pasan de largo y, si tocas el agua, salta un pez.'];
 }
@@ -175,6 +175,18 @@ export function cartelDeMilpa() {
       rastrojo: 'Terminó la siega. Quedan gavillas de trigo en el rastrojo.',
     }[C.milpa(f)]];
   }
+  // (834) En la montaña tortuga son salinas, con el calendario de la milpa: en los meses secos dan sal y, con las lluvias, camarón.
+  if (MUNDO === 'tortuga') return ['Las salinas', faena ? {
+    siembra: 'El pescador abre la compuerta para que entre el mar, y con el agua vienen los camaroncitos.',
+    dobla: 'El pescador vino temprano a ver cuánto han crecido los camarones.',
+    tapisca: 'Hoy se saca el camarón: el canasto ya va por la mitad.',
+  }[faena] : {
+    siembra: 'Los estanques se llenaron con las primeras lluvias. Ya nadan los camaroncitos.',
+    jilote: 'Los camarones crecen en el agua quieta. La red espera colgada.',
+    doblada: 'El agua está honda y verde. Falta poco para sacar el camarón.',
+    tapisca: 'Es el mes del camarón: hay canastos llenos junto al bordo.',
+    rastrojo: 'El sol seca el agua del mar y deja la sal. Los montoncitos esperan sus sacos.',
+  }[C.milpa(f)]];
   if (faena) return ['La milpa', { siembra: 'Hoy se siembra: el pescador abre la tierra con el chuzo y cuenta los granos.', dobla: 'El pescador vino temprano a doblar la caña, para que la lluvia no entre en la mazorca.', tapisca: 'Es la tapisca: el canasto ya va por la mitad y sobran ayotes.' }[faena]];
   return ['La milpa', { siembra: 'El maíz apenas asoma. El espantapájaros ya tiene trabajo.', jilote: 'Está más alta que el pescador y ya tiene jilotes.', doblada: 'La caña está doblada y la mazorca se seca al sol. Entre los surcos crecen los ayotes.', tapisca: 'Quedan pocas mazorcas por recoger.', rastrojo: 'Ya se recogió la cosecha. La caña seca descansa en manojos hasta mayo.' }[C.milpa(f)]];
 }
@@ -193,7 +205,7 @@ export function conPizarra(dia, llega, items) {
 }
 /** El cartel de la plaza: el momento que se ve; si hay pizarra, lo que dice, y en las noches de cuento, cuál toca (584). @param {{ momento: string, renglones?: string[] }} valle @returns {[string, string]} */
 export const cartelDePlaza = ({ momento, renglones, asoma }) => (asoma ? [(MOMENTOS[momento] ?? MOMENTOS[''])[0], `${asoma} anda de visita: vive en la calle nueva.`] : momento === 'pizarra' && renglones ? [MOMENTOS.pizarra[0], `${renglones.join('. ')}.`]
-  : momento === 'cuentos' ? [MOMENTOS.cuentos[0], `Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`] : MOMENTOS[momento] ?? MOMENTOS['']);
+  : momento === 'cuentos' ? [MOMENTOS.cuentos[0], delArbol(`Hoy toca «${TITULOS[cuentoDe(window.libroCielo.dia())]}». Alguien con un sombrerote lo oye desde la ceiba.`)] : MOMENTOS[momento] ?? MOMENTOS['']);
 
 const NUMERO = ['', 'un dibujo', 'dos dibujos', 'tres dibujos', 'cuatro dibujos', 'cinco dibujos', 'seis dibujos', 'siete dibujos', 'ocho dibujos', 'nueve dibujos', 'diez dibujos', 'once dibujos', 'doce dibujos'];
 /** (570, 571) La escuela: las rayitas de la puerta y cómo va el mural. @returns {[string, string]} */
@@ -352,7 +364,32 @@ export const MOMENTOS = {
   cenareal: ['Nochebuena en el reino', 'La reina saluda con su canasta mientras el pan pasa de mano en mano.'],
   misareal: ['Misa del gallo', 'El pueblo entero frente al portón, con la campana y las estrellas.'],
   docereal: ['Las doce', 'Suena la trompeta, suben las pelotas y todos miran al cielo.'],
+  // (831) Los ratos de la montaña tortuga, con sus diez vecinos.
+  nidos: ['La primera ronda de la playa', 'La nidera cuenta los nidos con su farol. La primera lancha ya volvió y el pan está caliente.'],
+  marea: ['Suena el caracol', 'Es que la marea va subiendo. La maestra la dibuja en la pizarra para los que preguntan.'],
+  vivero: ['Coral de vivero', 'Pegan un brote, lo miden y le tienen paciencia. Cuando crezca, vuelve al mar.'],
+  equilibrio: ['Clase de tabla en la arena', 'Los oseznos abren los brazos y aguantan. El de la tabla se cae sentado y vuelve a empezar.'],
+  cocofrio: ['Almuerzo con coco frío', 'Hay pescado frito, tortillas del comal y un coco recién abierto con su pajilla.'],
+  hamaca: ['La hamaca de red', 'El osezno se durmió y la abuela lo mece. La redera remienda sin hacer ruido.'],
+  cepillada: ['A cepillar la tortuga', 'Practican con una hecha de lancha. La de verdad les queda un poco más alta.'],
+  tendedero: ['Vidrio de mar', 'El vidriero cuelga lo que las olas pulieron. Con la brisa de la tarde, suena.'],
+  plancha: ['Pupusas en la plancha', 'Salen de una lancha volteada y se sirven en hoja de huerta. Nadie pide plato.'],
+  frascos: ['Luces en frascos', 'La nidera cuenta de la noche en que la tortuga salió del mar. La osezna ya se sabe el final.'],
+  conchatecho: ['Todos bajo la concha', 'Llueve, y la concha gigante hace de techo. La cuidadora se quedó afuera porque quiso.'],
+  lanchas: ['Mercado de lanchas', 'Cada puesto es una lancha volteada. La osezna viene con su moneda en la mano.'],
+  misadeplaya: ['Domingo en la playa', 'Van llegando a la iglesia de dos en dos. Las redes y la tabla se quedaron en casa.'],
+  correo: ['Cartas en la playa', 'Los hermanos le ayudan al cartero. La redera teje y la buza enseña lo que halló en el fondo.'],
+  almuerzoplaya: ['Almuerzo junto al mar', 'Puppy les sirve a los hermanos y la coquera les abre un coco.'],
+  siestaplaya: ['Siesta junto al mar', 'El chiquitín se durmió con la abuela. El de la tabla baila su trompo despacito.'],
+  cantomar: ['Cantos junto al portal', 'La abuela y el cartero traen su vela. El músico empieza y los demás se le unen.'],
+  cenamar: ['Nochebuena en la playa', 'Es la mesa de siempre con más manos. El lanchero llegó a tiempo.'],
+  misamar: ['Misa del gallo frente al mar', 'Está abierto el portón. Entre un canto y otro se oyen las olas.'],
+  docemar: ['Las doce en la playa', 'Se abrazan, alzan los brazos y miran al cielo.'],
 };
+/** (848) La tortuga: el árbol de su plaza es un almendro, y el 31 barre el lanchero. */
+const delArbol = (t) => (MUNDO === 'tortuga' ? t.replace('de la ceiba', 'del almendro').replace('la ceiba', 'el almendro') : t);
+for (const k of ['capsula', 'sombra', 'concurso', 'lectura']) MOMENTOS[k][1] = delArbol(MOMENTOS[k][1]);
+if (MUNDO === 'tortuga') MOMENTOS.limpia[1] = 'La panadera y el lanchero recogen lo que dejó la fiesta.';
 
 /** (490) El hilo que prepara, para cada pieza del valle, los triángulos que se ven desde lejos: así la escena no pierde un cuadro. */
 export function hiloDelDetalle() {

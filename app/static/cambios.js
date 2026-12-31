@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wz-montana-tortuga',
+    items: [
+      'Un mapa nuevo: la montaña tortuga. Se escoge en «Tu cuenta», en Apariencia.',
+      'Se llama Marea. Fluffy, su cría, anda por la playa: tócala y te responde.',
+      'De noche, otras tortugas salen a la arena a poner sus huevos.',
+      'El cuaderno de campo dice a qué hora anda cada animal y te lleva a verlo.',
+    ],
+  },
+  {
     id: '2026-12-wz-la-tele-en-vivo',
     items: [
       'La tele se acerca a quien anda en algo: los hermanos jugando, Puppy en su cocina o el cartero.',

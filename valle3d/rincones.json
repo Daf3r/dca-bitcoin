@@ -45,5 +45,20 @@
   {"nombre": "vuelta4", "an": 900, "al": 620, "p": [1.0, 14, 56.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
   {"nombre": "vuelta5", "an": 900, "al": 620, "p": [-18.1, 14, 67.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}},
   {"nombre": "vuelta6", "an": 900, "al": 620, "p": [-18.1, 14, 89.0], "o": [1, 4.5, 78], "fov": 44, "horas": ["dia"], "dia": {"hermanos": {"f": "2026-11-18", "ratos": [["descansan", 0, 24]]}}}
+ ],
+ "tortuga": [
+  {"nombre": "portada", "an": 1920, "al": 925, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "tele", "an": 1920, "al": 1080, "op": {"tele": true}, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "telefono", "an": 390, "al": 844, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "tu", "an": 1400, "al": 860, "op": {"vista": "tu"}, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "plaza", "an": 1400, "al": 860, "p": [-36, 9, 122], "o": [-38, 2, 96], "fov": 46, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "casas", "an": 1400, "al": 860, "p": [-30, 8, 112], "o": [-26, 2, 92], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "fuente", "an": 1400, "al": 860, "p": [-42, 6, 113], "o": [-45.6, 1.4, 104.2], "fov": 30, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "delante", "an": 1400, "al": 860, "p": [-34, 4, 128], "o": [-36, 0.4, 121], "fov": 34, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "laguna", "an": 1400, "al": 860, "p": [33, 6, 116], "o": [36, 0, 95], "fov": 36, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "mangle", "an": 1400, "al": 860, "p": [46, 5, 102], "o": [47, 2.6, 90], "fov": 40, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "sendero", "an": 1400, "al": 860, "p": [-6, 16, 72], "o": [-9, 12, 44], "fov": 38, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "carey", "an": 1400, "al": 860, "p": [-22, 17, 56], "o": [-6, 18, 40], "fov": 44, "horas": ["dia", "tarde", "noche"]},
+  {"nombre": "escuela", "an": 1400, "al": 860, "p": [16.5, 9, 90], "o": [14.4, 6.6, 76], "fov": 40, "horas": ["dia", "tarde", "noche"]}
  ]
 }

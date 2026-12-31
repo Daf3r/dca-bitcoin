@@ -25,7 +25,7 @@ try {
     await abreApariencia(p);
     const cartas = await p.$$eval('#dc-mapa button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), f = /** @type {HTMLElement} */ (e.firstElementChild); return { nombre: /** @type {HTMLElement} */ (e).innerText, puesta: e.getAttribute('aria-pressed'), ancho: r.width, alto: r.height, foto: getComputedStyle(f).backgroundImage, cabe: e.scrollWidth <= e.clientWidth }; }));
     assert.deepEqual(cartas.map((c) => c.nombre), LISTOS.map((m) => m.nombre), 'una tarjeta por mapa, con su nombre');
-    assert.deepEqual(cartas.map((c) => c.puesta), ['true', 'false', 'false'], 'la puesta es la que se ve');
+    assert.deepEqual(cartas.map((c) => c.puesta), LISTOS.map((_, i) => String(!i)), 'la puesta es la que se ve');
     assert.ok(cartas.every((c, i) => c.ancho >= 48 && c.alto >= 48 && c.cabe && c.foto.includes(`/mapa-${LISTOS[i].id}.webp?v=`)), JSON.stringify(cartas));
     // Tocar el que ya está no hace nada.
     await p.click('#dc-mapa [data-op="valle"]');
@@ -87,12 +87,12 @@ try {
     for (const n of orillas) assert.ok(n.alto >= h && n.corre === 'none' && n.ancho - 0.4 * Math.max(n.ancho, n.alto * 0.92) >= w / 2 - 1 && /nubes-\w+\.webp\?v=/.test(n.foto), `${w}×${h}: ${JSON.stringify(n)}`);
   }
   await cerrar();
-  // (692) El viaje entero: valle, remendado, reino y valle, con recargas en medio, desde una cuenta que solo mira y sin 3D. Cada aparato recuerda el suyo, y en los dos que no son el de siempre se ve su foto, no el dibujo.
+  // (692) El viaje entero, del valle por todos los mapas y de vuelta, con recargas en medio, desde una cuenta que solo mira y sin 3D. Cada aparato recuerda el suyo, y en los que no son el de siempre se ve su foto, no el dibujo.
   for (const [width, height, efectos] of /** @type {[number, number, string][]} */ ([[390, 844, 'esenciales'], [1920, 1080, 'ninguno']])) {
     const q = await pagina(b, s.url, { width, height, efectos, lector: true });
     await q.abrir('/');
     let antes = 'valle';
-    for (const va of ['remiendo', 'reino', 'valle']) {
+    for (const va of LISTOS.map((m) => m.id).reverse()) { // (852) todos, los que haya
       await abreApariencia(q.p);
       assert.deepEqual(await q.p.$$eval('#dc-mapa button', (l) => l.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => /** @type {HTMLElement} */ (e).dataset.op)), [antes], `${width}, ${va}: puesto, solo el de ahora`);
       await q.p.click(`#dc-mapa [data-op="${va}"]`);
@@ -111,9 +111,10 @@ try {
     await q.cerrar();
   }
   // Los mapas que vienen: con ocho en la lista, las tarjetas caben a cada tamaño y con la letra grande, sin tocar nada más. El que está en obra no sale.
+  const NUEVOS = ['Las islas del cielo', 'El volcán', 'La ceiba', 'La gran ola', 'Los pinares'].slice(0, 8 - LISTOS.length);
   for (const [width, height] of [[320, 640], [390, 844], [1920, 1080]]) {
     const q = await pagina(b, s.url, { width, height, config: { letra: 'muy-grande' } });
-    await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + ['Las islas del cielo', 'El volcán', 'La ceiba', 'La gran ola', 'La tortuga'].map((n) => l.replace('El reino de la montaña', n)).join('') + l.replace('El reino de la montaña', 'El que falta').replace(' }', ', obra: true }')) }); });
+    await q.p.route('**/mapa.js*', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/javascript', body: t.replace(/ {2}\{ id: 'reino'.*\n/, (l) => l + NUEVOS.map((n) => l.replace('El reino de la montaña', n)).join('') + l.replace('El reino de la montaña', 'El que falta').replace(' }', ', obra: true }')) }); });
     await q.abrir('/?motor=svg');
     await abreApariencia(q.p);
     // Todo de una vez, y con la ventana ya quieta: mientras se abre, sus tarjetas se corren.

@@ -17,12 +17,18 @@ export const REGIONES = [
   { id: 'canon', nombre: 'El cañón', lugares: [['puente', 'El puente colgante', 'cruce'], ['termales', 'Las termales', 'descanso'], ['iguanas', 'Las iguanas al sol', 'animales'], ['salinas', 'Las salinas', 'oficio'], ['garrucha', 'La garrucha', 'viaje'], ['salto', 'El salto', 'naturaleza']] },
   { id: 'cerro', nombre: 'El cerro del viento', lugares: [['globo', 'El globo', 'viaje'], ['rebano', 'El rebaño', 'animales'], ['girasoles', 'El girasolar', 'naturaleza'], ['nido', 'Nido de nubes', 'descanso'], ['piscuchas', 'El taller de piscuchas', 'oficio'], ['escalera', 'La escalera de nubes', 'cruce']] },
 ];
-/** (667) Las seis paradas propias del mundo remendado, una de cada clase. Van en los sitios que se alcancen desde que ese mapa es el que se ve (`suya`, rumbo.js): lo ya
+/** (667, 834) Los mapas con seis paradas propias, una de cada clase, y sus dos hitos. Van en los sitios que se alcancen desde que ese mapa es el que se ve (`suya`, rumbo.js): lo ya
  * caminado no cambia de nombre. Después vuelven los seis del lago, que ahí también son suyos, y otra vez desde el principio. */
 const PROPIAS = {
   remiendo: {
+    region: { id: 'costura', nombre: 'La costura' },
     lugares: [['alfiletero', 'El alfiletero', 'descanso'], ['telar', 'El telar de los puentes', 'oficio'], ['relojes', 'La parada de los dos relojes', 'viaje'], ['gata', 'La gata y su ovillo', 'animales'], ['cierre', 'El puente de cierre', 'cruce'], ['jardin', 'El jardín de dos estaciones', 'naturaleza']],
     hitos: [['dedal', 'El dedal'], ['puntada', 'La gran puntada']],
+  },
+  tortuga: {
+    region: { id: 'arrecife', nombre: 'El arrecife' },
+    lugares: [['hamaca', 'La hamaca', 'descanso'], ['golfina', 'La golfina', 'oficio'], ['vela', 'La concha con vela', 'viaje'], ['tortuguitas', 'Las tortuguitas', 'animales'], ['rayas', 'El vado de las rayas', 'cruce'], ['poza', 'La poza que brilla', 'naturaleza']],
+    hitos: [['aleta', 'La laguna de la tortuga'], ['perla', 'La última perla']],
   },
 };
 /** Las etapas que tienen su propio hito. Las demás se turnan los dos del lago. */
@@ -36,7 +42,7 @@ const HECHOS = new Set(['faro', 'molino', 'embarcadero', 'garzas', 'vado', 'ninf
 const SUYOS = new Set(Object.values(PROPIAS).flatMap((l) => [...l.lugares, ...l.hitos].map(([id]) => id)));
 const TODOS = REGIONES.flatMap((r) => r.lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: r.id })));
 /** Los de un mapa con paradas propias, en su orden. @param {string} mapa */
-export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: 'costura' })), ...TODOS.slice(0, 6)];
+export const propios = (mapa) => PROPIAS[mapa] && [...PROPIAS[mapa].lugares.map(([id, nombre, clase]) => ({ id, nombre, clase, region: PROPIAS[mapa].region.id })), ...TODOS.slice(0, 6)];
 
 /** El lugar de una parada (`rumbo.js`). Las de antes del paseo, sin `turno`, conservan el suyo: uno de los seis de siempre.
  * @param {{ m?: number, orden: number, turno?: number|null, suya?: number, permanente?: boolean }} p
@@ -85,8 +91,12 @@ export function claveRecuerdos(ruta) {
   return `${cuentas.map((c) => c.de).join('.')}:${van.map((p) => `${p.clase}_${p.id}_${p.region}`).join('.')}`;
 }
 /** Una región con su nombre y sus seis lugares, en el orden en que se caminan. */
-export const regionDe = (id) => (id === 'costura' ? { nombre: 'La costura', lugares: (propios('remiendo') ?? []).slice(0, 6) }
-  : { nombre: REGIONES.find((r) => r.id === id)?.nombre ?? '', lugares: TODOS.filter((l) => l.region === id) });
+export function regionDe(id) {
+  const mapa = Object.keys(PROPIAS).find((m) => PROPIAS[m].region.id === id);
+  return mapa ? { nombre: PROPIAS[mapa].region.nombre, lugares: (propios(mapa) ?? []).slice(0, 6) } : { nombre: REGIONES.find((r) => r.id === id)?.nombre ?? '', lugares: TODOS.filter((l) => l.region === id) };
+}
+/** (834) La región propia del mapa que se ve. La de otro mapa nunca aparece en este. */
+export const REGION_PROPIA = PROPIAS[MAPA.id]?.region.id ?? 'costura';
 /** La última llegada a cada lugar, de la más antigua a la más reciente. */
 export function album(ruta) {
   const de = new Map();

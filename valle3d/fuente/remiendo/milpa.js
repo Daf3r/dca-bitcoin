@@ -9,7 +9,7 @@ import { HUERTO } from './mundo.js';
 import { altura } from './terreno.js';
 import { mezcla, Modelo } from './util.js';
 
-export { CABE_LA_CARPA, cosecha, maiz, MATAS, SURCOS } from '../milpa.js';
+export { apero, CABE_LA_CARPA, cosecha, deOtraCosa, maiz, MATAS, SURCOS } from '../milpa.js';
 /** El doblez alrededor de la tierra, por fuera de la última mata. */
 export function doblez(m, W, D, en, cada = 1.15, sigueLadera = false) {
   const V = [[-W, -D], [W, -D], [W, D], [-W, D]];

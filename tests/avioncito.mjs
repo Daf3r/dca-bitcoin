@@ -5,6 +5,7 @@ import { piezasDelMapa } from './piezas_del_mapa.mjs';
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const entrada = `
+  import './aparte.js'; // primero, que aquí ya lo trae todo: si no, los lugares de los tres se dan la vuelta
   export { JUNTOS } from './con-ellos.js';
   export { L, REVISA, enJuego } from './juegos.js';
   export { tres } from './tres.js';
@@ -41,7 +42,7 @@ function distancia(a, b) {
   return Math.sqrt(d);
 }
 
-for (const mapa of ['', 'reino', 'remiendo']) {
+for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
   const P = await piezasDelMapa(mapa, entrada);
   P.llegan(P.visten);
   const her = P.tres({ viejos: () => [], vecino: () => null }), dos = P.compania();

@@ -11,7 +11,7 @@ import { traduce, viste } from './tinta.js';
 import { LAZO } from './tres-plano.js';
 import { mezcla, semilla } from './util.js';
 
-export { baranda, chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, faldon, ojo, portal } from '../aldea.js';
+export { baranda, chimeneaDe, cocheDeBomberos, cuerpo, EMPINA, faldon, ojo, portal, REFUGIO } from '../aldea.js';
 const VERDES = ['#2a7a58', '#236b4c', '#338a66', '#1d5c41', '#3d9a74'], MORADAS = ['#5b4aa8', '#6d5abb', '#4c3d92', '#7a68c8', '#54439c'], HILO = '#7dffc0';
 /** De qué mundo es cada casa, por su semilla. La fila de atrás se ve por encima de la de adelante: ahí van las altas. */
 const BARRIO = { 2: casaDeAdobe, 3: casaDelPuerto, 5: casaDelPuerto, 6: casaDeNieve, 7: torreDeCiudad, 8: torreDeCiudad, 9: casaDeRama, 11: casaDeAdobe, 13: casaDeRama, 14: casaDeNieve };

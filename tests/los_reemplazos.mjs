@@ -1,15 +1,17 @@
 // (879) Lo que se le cambia a un sombreador (`texto.replace('esto', …)`) se encuentra también en la app compilada. Al compilar se quitan espacios (compilar.mjs: enChico); si lo que se busca y donde se
 // busca no quedan iguales, el cambio se pierde sin avisar. Pasó: en las fotos el agua del reino bajaba por su canal y en la app no.
 // 1. Cada texto que se busca aparece en lo compilado las mismas veces que antes de compilar. Es de todo lo que baja la app, también lo que no se arma aquí.
-// 2. En los tres mapas armados de verdad, cuatro días del año, ningún cambio se queda sin encontrar su texto.
+// 2. En los cuatro mapas armados de verdad, cuatro días del año, ningún cambio se queda sin encontrar su texto.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
-const { archivoDe, paraLaApp } = await import('../valle3d/mundos.mjs'), MAPAS = /** @type {const} */ ({ '': 'el valle', reino: 'el reino', remiendo: 'el mundo remendado' });
+const { archivoDe, paraLaApp } = await import('../valle3d/mundos.mjs'), MAPAS = /** @type {const} */ ({ '': 'el valle', reino: 'el reino', remiendo: 'el mundo remendado', tortuga: 'la montaña tortuga' });
 const DIAS = [['2026-12-24', 'nb-cena', 'navidad'], ['2027-06-10', ''], ['2026-09-15', 'desfile', 'patria'], ['2027-02-03', 'fresca']];
+/** Lo que solo sale unas noches en un mapa: en la tortuga, la arribada y el mar que brilla sin luna. */
+const SUYOS = /** @type {Record<string, string[][]>} */ ({ tortuga: [['2027-08-23', ''], ['2027-01-07', '']] });
 const veces = (/** @type {string} */ t, /** @type {string} */ q) => t.split(q).length - 1;
 for (const [mapa, nombre] of Object.entries(MAPAS)) {
   const { valle, aparte } = await paraLaApp(mapa), antes = [valle, ...Object.values(aparte)].join('\n'), hoy = (await Promise.all([mapa, ...Object.keys(aparte)].map((n) => readFile(archivoDe(n), 'utf8')))).join('\n');
@@ -44,7 +46,7 @@ try {
         v.cuadro({ t: 40 }); v.cuadro({ t: 60 }); v.destruye(); l.remove();
       }
       return { perdidos: [...w.perdidos], hechos: w.hechos };
-    }, { modulo: `/${archivoDe(mapa).split('/').pop()}`, DIAS });
+    }, { modulo: `/${archivoDe(mapa).split('/').pop()}`, DIAS: [...DIAS, ...(SUYOS[mapa] ?? [])] });
     assert.ok(hechos > 500, `${nombre}: casi no se cambió ningún sombreador; la prueba no está mirando nada`);
     assert.deepEqual(perdidos, [], `${nombre}: estos textos no se encontraron`);
     console.log(`✓ ${nombre} armado: ${hechos} cambios en los sombreadores y ninguno perdido`);

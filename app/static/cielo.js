@@ -467,6 +467,11 @@
       if (md === '08-15') return 'Se doran las espigas. Estas mañanas hay gente en el trigal.';
       if (md === '11-03') return 'Es tiempo de siega. Estas mañanas se atan las gavillas de trigo.';
     }
+    if (raiz.dataset.mundo === 'tortuga' && faenaDelDia(f)) {
+      if (md === '05-01') return 'Entra el agua a las salinas: estas mañanas llenan los estanques para criar camarón.';
+      if (md === '08-15') return 'Los camarones ya crecieron. Estas mañanas hay gente en las salinas.';
+      if (md === '11-03') return 'Es tiempo de camarón: estas mañanas lo sacan de las salinas.';
+    }
     if (md === '05-01' && faenaDelDia(f)) return 'Empieza la siembra: estas mañanas siembran la milpa del valle.';
     if (md === '08-15' && faenaDelDia(f)) return 'Es tiempo de doblar la milpa: estas mañanas hay gente en ella.';
     if (md === '11-03' && faenaDelDia(f)) return 'Es la tapisca: estas mañanas cosechan la milpa del valle.';

@@ -4,11 +4,11 @@ Una toma es un rato de menos de un minuto que se cuenta solo con la cámara: sin
 
 | Toma | Qué se cuenta | Mapas | Cuándo | Segundos |
 |---|---|---|---|---|
-| Casa por casa | Una ventana se prende, alguien se estira, sale el humo de su cocina, y la plaza se va llenando | Los tres | 5:05, todos los días | 53 |
-| El valle sale de la neblina | La torre sola, las casas con ella entre una y otra, la plaza desde arriba y el valle entero, limpio | Los tres | Antes de las 8, los días de neblina | 54 |
-| La canción de la plaza | Los vecinos se acercan a quien toca; las patitas en las cuerdas y las caras de quienes oyen | Los tres | De 8 a 20; en el reino, cuando la plaza cocina | 50 |
-| A la altura del gato | El pueblo desde el suelo, por delante de las casas | Los tres | De 6 a 22, sin lluvia | 52 |
-| Lo que cuenta la fogata | Las brasas, quien cuenta, quienes oyen y las chispas hasta el cielo | Los tres | Las noches de fogata | 48 |
+| Casa por casa | Una ventana se prende, alguien se estira, sale el humo de su cocina, y la plaza se va llenando | Los cuatro | 5:05, todos los días | 53 |
+| El valle sale de la neblina | La torre sola, las casas con ella entre una y otra, la plaza desde arriba y el valle entero, limpio | Los cuatro | Antes de las 8, los días de neblina | 54 |
+| La canción de la plaza | Los vecinos se acercan a quien toca; las patitas en las cuerdas y las caras de quienes oyen | Los cuatro | De 8 a 20; en el reino y en la tortuga, cuando la plaza cocina | 50 |
+| A la altura del gato | El pueblo desde el suelo, por delante de las casas | Los cuatro | De 6 a 22, sin lluvia | 52 |
+| Lo que cuenta la fogata | Las brasas, quien cuenta, quienes oyen y las chispas hasta el cielo | Los cuatro | Las noches de fogata | 48 |
 | La función del cielo | La tarima que flota en el reino ([814](814-el-cielo-del-reino.md)) | Reino | Cada hora, de 5:30 a 22:00 | 44 a 48 |
 
 ## Cómo se hace una

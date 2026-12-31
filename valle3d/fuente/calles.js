@@ -19,6 +19,9 @@ const TEJAS = { barro: ['#d4573a', '#c84a32', '#dd6a48', '#b9422e', '#e07b56'].m
 const LAJAS = { cafe: ['#8a5a3c', '#9a6847', '#774b31', '#a87552', '#855539'], pino: ['#2f6e48', '#3a7c55', '#265e3c', '#478c64', '#32744e'] }, LOMOS = { cafe: '#4f3020', pino: '#17442a' };
 const ORILLAS = { barro: tela('calles', '#a83c2a'), cafe: '#5a2b24', pino: '#0d4d47' }, PAREDES = { mango: '#f8bd5c', jade: '#51c9a3', coral: '#ff8c76', lago: '#72bef4' };
 
+/** Lo que un mapa pone distinto alrededor de estas calles: de qué es el solar, y con qué se siembra (tortuga/calles.js). */
+export const SUYO = { solar: ['#7fb04e', 'zacate'], arbol: null, pradera: null };
+
 // ── Letras de madera: trazos en una rejilla de 4 × 6 ──
 const LETRA = {
   A: [[[0, 0], [2, 6], [4, 0]], [[0.8, 2.2], [3.2, 2.2]]], C: [[[4, 5], [2.9, 6], [1.2, 6], [0, 4.7], [0, 1.3], [1.2, 0], [2.9, 0], [4, 1]]], D: [[[0, 0], [0, 6], [2, 6], [4, 4.4], [4, 1.6], [2, 0], [0, 0]]],
@@ -79,6 +82,7 @@ function empedrado(G, m, W, D, { tierra = false } = {}) {
 }
 /** El pasto de delante: mechones y flores sueltas, para que la calle salga de la pradera. */
 function pradera(m, W, z, semi) {
+  if (SUYO.pradera) return SUYO.pradera(m, W, z, semi);
   const az = semilla(semi);
   for (let i = 0; i < 34; i++) {
     const x = -W / 2 + ((i + az()) * W) / 34, zz = z + 0.45 + az() * 1.1, alto = 0.45 + az() * 0.45;
@@ -143,6 +147,7 @@ function toldo(m, x, y, z, w, sal, colores) {
 }
 /** Un árbol redondo. */
 function arbol(m, h, x, z, k, tonos = ['#3d7f3f', '#7fb552']) {
+  if (SUYO.arbol) return SUYO.arbol(m, x, z, k);
   m.tubo([[x, -0.2, z], [x + 0.1 * k, 1.7 * k, z], [x - 0.06 * k, 3.4 * k, z]], (t) => (0.42 - 0.16 * t) * k, '#8f7760', { n: 9, tramos: 8 });
   for (const s of [-1, 1]) m.tubo([[x, 2.3 * k, z], [x + s * 0.8 * k, 3.3 * k, z + 0.2], [x + s * 1.3 * k, 4.1 * k, z + 0.2]], (t) => (0.22 - 0.12 * t) * k, '#8f7760', { n: 7, tramos: 6 });
   [[0, 5.0, 0, 1.75], [-1.5, 4.4, 0.2, 1.25], [1.5, 4.5, 0.1, 1.3], [-0.7, 5.9, -0.2, 1.2], [0.8, 5.9, 0.1, 1.15], [0.1, 4.2, 1.0, 1.1]].forEach(([a, b, c, r], i) => follaje(h, x + a * k, b * k, z + c * k, r * k, tonos, i));
@@ -361,7 +366,7 @@ const CASA = { x: 0.2, z: -3.8, w: 10.4, h: 4.5, d: 5 }, FC = CASA.z + CASA.d / 
 /** El solar: la pradera, el camino de losas, el buzón, los árboles y el seto. La casa va aparte. */
 export function solar() {
   const m = new Modelo(), h = new Modelo(), v = new Modelo(), hal = [], G = new T.Group(), az = semilla(47);
-  m.pon(new T.PlaneGeometry(44, 14, 44, 14).rotateX(-PI / 2), '#7fb04e', { y: 0.01, z: 0.4, de: 'zacate' });
+  m.pon(new T.PlaneGeometry(44, 14, 44, 14).rotateX(-PI / 2), SUYO.solar[0], { y: 0.01, z: 0.4, de: SUYO.solar[1] });
   pradera(m, 36, 5.2, 13);
   // El camino de losas, de la puerta a la calle.
   for (let f = 0; f < 6; f++) for (let i = 0; i < 2; i++) m.bloque(1.25 + az() * 0.3, 0.16, 0.95 + az() * 0.12, az() < 0.5 ? '#e3d3ad' : '#d3c19a', { x: CASA.x - 0.68 + i * 1.4 + (f % 2) * 0.12 + f * 0.05, y: 0.06, z: FC + 1.25 + f * 1.12, ry: (az() - 0.5) * 0.16, r: 0.09 });
@@ -400,7 +405,7 @@ export function paredes(color = 'mango') {
 export function techo(color = 'barro') {
   const m = new Modelo(), { x, z, w, h, d } = CASA;
   m.en({ x, y: h - 0.02, z }, () => {
-    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], lajas: LAJAS[color], lomo: LOMOS[color], semi: 6 });
+    tejado(m, w, d, 2.7, { a: 0.62, tonos: TEJAS[color], orilla: ORILLAS[color], lajas: LAJAS[color], lomo: LOMOS[color], semi: 6, elegido: color });
     m.bloque(1.05, 2.6, 1.05, '#c9714c', { x: 3.1, y: 2.5, z: -0.6, r: 0.07 }).bloque(1.35, 0.26, 1.35, '#8f4530', { x: 3.1, y: 3.8, z: -0.6, r: 0.06 }).cil(0.28, 0.24, 0.4, '#5d2f22', { x: 3.1, y: 4.05, z: -0.6, n: 12 });
   });
   return arma(m);

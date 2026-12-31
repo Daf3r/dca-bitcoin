@@ -75,7 +75,7 @@ assert.deepEqual([...FIESTA].filter((m) => !MOMENTOS[m]), [], 'una fiesta que no
 // (807) En el paseo de la tele no se lee nada, salvo el nombre de una fiesta: tres palabras o menos.
 const nombres = Object.keys(MOMENTOS).map((m) => [m, nombreDeFiesta(m, MOMENTOS[m][0])]).filter(([, x]) => x);
 assert.deepEqual(nombres.filter(([, x]) => x.split(' ').length > 3), []);
-assert.ok(nombres.some(([m]) => m === 'posada') && !nombres.some(([m]) => ['', 'cocina', 'reparten', 'lluvia', 'siesta'].includes(m)) && nombres.length < 45, `${nombres.length} con nombre`);
+assert.ok(nombres.some(([m]) => m === 'posada') && !nombres.some(([m]) => ['', 'cocina', 'reparten', 'lluvia', 'siesta'].includes(m)) && nombres.length < 50, `${nombres.length} con nombre`);
 // El letrero dice lo que se ve: con el pescador en el muelle, en la milpa o en la plaza.
 const muelle = (faena, pesca) => { globalThis.window = /** @type {any} */ ({ libroCielo: { dia: () => '2026-11-10', hora: () => 9, temporadaDelPueblo: () => ({ milpa: faena }) } }); return cartelDeLaguna(pesca)[1]; };
 assert.match(muelle('', true), /^El pescador tantea la caña desde el muelle/);

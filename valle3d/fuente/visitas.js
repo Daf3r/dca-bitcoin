@@ -5,8 +5,9 @@ import * as T from 'three';
 import { animal, hoja } from './animales.js';
 import { brillo, halos } from './camino.js';
 import { escondite } from './escondite.js';
+import { SUYA } from './flora-suya.js';
 import { mascotas } from './mascotas.js';
-import { AHORRA } from './mundo.js';
+import { AHORRA, CLARO_DE_PIE } from './mundo.js';
 import { mate } from './materiales.js';
 import { PISO } from './pueblo.js';
 import { PALO, paloSeco, prado } from './prado.js';
@@ -17,15 +18,16 @@ import { Modelo, paso, semilla } from './util.js';
 import { sombras } from './vida.js';
 
 /** El claro: a lo ancho, en el prado, entre la salida del pueblo y la laguna (la semana del circo, más cerca del pueblo); en vertical, en el césped junto a la entrada de la plaza y más grande: por encima del letrero (697). Lo sembrado no se mete en ninguno. */
-export const CLAROS = { ancho: [11, 112.6, 1], circo: [0.4, 112.4, 1], alto: [-28.6, 116, 1.2] };
+export const CLAROS = { ancho: [11, 112.6, 1], circo: [0.4, 112.4, 1], alto: [...CLARO_DE_PIE, 1.2] };
 /** (532) Donde se tienden a mirar las estrellas fugaces: [x, z, tamaño, giro]. En vertical, en el mismo claro. */
-export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [-28.4, 116, 0.88, -0.5] };
+export const CIELO = { ancho: [0.6, 110.8, 1, 0], alto: [CLARO_DE_PIE[0] + 0.2, CLARO_DE_PIE[1], 0.88, -0.5] };
 /** (534) La arena donde se pone el pueblo cuando va a la laguna (verano.js). */
 const ARENA = [[43.5, 88.7, 1], [37.3, 87.9, 0.45], [28.4, 89.8, 0.7]];
 export const enClaro = (x, z, r = 0) => [...Object.values(CLAROS), ...[-3.6, 0, 3.6].map((d) => [CIELO.ancho[0] + d, CIELO.ancho[1] + 0.2, 1.6]), ...ARENA].some(([a, b, k]) => Math.hypot(x - a, z - b) < 2.5 * k + r);
 
-function claro(cual) {
-  const m = new Modelo(), az = semilla(31), [tx, tz] = TOCON, [fx, fz] = FLOR;
+/** El tocón y la mata de flores altas. */
+function deHierba(m, az) {
+  const [tx, tz] = TOCON, [fx, fz] = FLOR;
   // El tocón: corteza con raíces y la tapa, con sus anillos.
   const g = new T.CylinderGeometry(1, 1, 1, 30, 6).translate(0, 0.5, 0), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -50,11 +52,16 @@ function claro(cual) {
     });
   }
   for (let i = 0; i < 9; i++) { const a = i * 0.7; hoja(m, 0.5 + az() * 0.3, [[0, 0.05], [0.35, 0.11], [1, 0]], 0.03, i % 2 ? '#5fa84e' : '#76b855', { x: fx + Math.cos(a) * 0.16, y: -0.04, z: fz + Math.sin(a) * 0.16, ry: -a + Math.PI / 2, rx: 0.75 + az() * 0.25, lleno: 0.1 }); }
+}
+function claro(cual) {
+  const m = new Modelo(), az = semilla(31);
+  if (SUYA) SUYA.claro(m, { tocon: TOCON, alto: ALTO_TOCON, flor: FLOR });
+  else deHierba(m, az);
   // La piedra plana, para tomar el sol.
   const pg = new T.SphereGeometry(1, 20, 12), q = pg.attributes.position;
   for (let i = 0; i < q.count; i++) { const a = Math.atan2(q.getZ(i), q.getX(i)); q.setXYZ(i, q.getX(i) * (0.95 + 0.07 * Math.sin(a * 3 + 1)), Math.min(q.getY(i), 0.62), q.getZ(i) * (0.95 + 0.06 * Math.sin(a * 5))); }
   pg.computeVertexNormals();
-  m.pon(pg, ['#8d9aa0', '#b9c2c0'], { x: PIEDRA[0], y: -0.02, z: PIEDRA[1], sx: 0.86, sy: 0.36, sz: 0.56 });
+  m.pon(pg, SUYA?.losa ?? ['#8d9aa0', '#b9c2c0'], { x: PIEDRA[0], y: -0.02, z: PIEDRA[1], sx: 0.86, sy: 0.36, sz: 0.56 });
   paloSeco(m, cual);
   const malla = new T.Mesh(m.geometria(), mate());
   malla.castShadow = malla.receiveShadow = malla.userData.raso = true;
@@ -178,6 +185,9 @@ export function visitas(osos, lleva) {
       if (!ella) return this.claro;
       return A.filter((o) => Math.hypot(o.x - ella.x, o.y - ella.y, o.z - ella.z) < 3).flatMap((o) => [[o.x - 0.5 * o.alto, o.y, o.z], [o.x + 0.5 * o.alto, o.y, o.z], [o.x, o.y + 0.9 * o.alto, o.z]]);
     },
+    /** (853) Dónde está ahora quien va delante, o nadie; y el claro: [x, z, tamaño]. */
+    get ella() { return visita.aqui[0] ?? null; },
+    get lugar() { return lugar; },
     get cual() { return visita.cual || (brillan > 0 ? 'luciernagas' : ''); },
     /** (600) El gato, en su escondite de hoy o en la banca. */
     oculto,

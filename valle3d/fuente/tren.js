@@ -11,6 +11,7 @@ import { conMenos, oso, pielEntibiada, pielYLinea } from './osos.js';
 import { viste } from './tinta.js';
 import { boca, HUECA, luzDeBoca } from './tunel.js';
 import { mezcla, Modelo, paso, semilla, tope } from './util.js';
+import { VIA_SUYA } from './via-suya.js';
 
 export const VIA = 6.5; // altura del riel
 const eje = new T.CatmullRomCurve3([[-176, 30.6], [-150, 30.6], [-120, 30.8], [-95, 31.2], [-75, 31.3], [-60, 30.7], [-50.5, 28.6], [-43.5, 25.4], [-39.1, 22.5], [-33.4, 17.6], [-26, 11], [-16, 2]].map(([x, z]) => new T.Vector3(x, VIA, z)), false, 'centripetal');
@@ -36,11 +37,12 @@ const rumbo = (s) => {
 /** (876) El hueco que el túnel abre en el suelo (horada.js). */
 export const HUECO = HUECA && { x: en(BOCA).x, z: en(BOCA).z, ry: rumbo(BOCA) - Math.PI / 2, w: 1.9, h: VIA + 3, piso: VIA - 0.7, hondo: 5 };
 export function viaducto() {
-  const m = new Modelo('viaducto'), P = '#d8c7a2', PO = '#b7a37f', PC = '#ecdfc0', vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
+  const m = new Modelo('viaducto'), { P, PO, PC } = VIA_SUYA?.tonos ?? { P: '#d8c7a2', PO: '#b7a37f', PC: '#ecdfc0' }, vano = 5.4, n = Math.floor((BOCA + 1) / vano), az = semilla(3);
   const ANILLO = anillo(vano / 2 - 0.62);
   for (let i = 0; i < n; i++) {
     const s = BOCA - (i + 0.5) * vano + 0.4, p = en(s), ry = rumbo(s), L = vano + 0.16, r = vano / 2 - 0.62;
     m.en({ x: p.x, y: 0, z: p.z, ry }, () => {
+      if (VIA_SUYA) return VIA_SUYA.claro(m, L, VIA, i, az);
       // Un arco: el muro con su hueco, el anillo de dovelas y el pilar de la derecha.
       const f = new T.Shape(), alto = VIA - 0.55, base = alto - 0.55 - r;
       f.moveTo(-L / 2, -5).lineTo(-L / 2, alto).lineTo(L / 2, alto).lineTo(L / 2, -5).lineTo(r, -5).lineTo(r, base).absarc(0, base, r, 0, Math.PI, false).lineTo(-r, -5).lineTo(-L / 2, -5);
@@ -73,7 +75,7 @@ export function viaducto() {
     boca(m, v, { x: b.x, y: 0, z: b.z, ry: rb - Math.PI / 2 }, { VIA, P, PO, PC });
   });
   const focos = viste('anden', [m], () => anden(m, v)); // (543)
-  const g = new T.Mesh(m.geometria(), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
+  const g = new T.Mesh(m.geometria(VIA_SUYA?.chica), mate()), w = new T.Mesh(v.geometria(), brillo({ vertexColors: true })), G = new T.Group();
   g.castShadow = g.receiveShadow = true;
   G.add(g, w);
   const luz = luzDeBoca([b.x, VIA + 1.75, b.z, rb - Math.PI / 2]);

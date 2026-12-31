@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { animal } from './animales.js';
 import { U } from './materiales.js';
+import { AL_SECARSE } from './posaderos.js';
 import { PISO } from './pueblo.js';
 import { mezcla, paso, semilla, tope } from './util.js';
 
@@ -36,7 +37,7 @@ export function vapor(cuanto) {
 }
 
 /** Dónde se posa cada uno: dos en la cumbrera de la panadería y tres junto a los charcos; el último se baña. [x, y, z, hacia dónde, alto] */
-const POSAN = [[-32.6, 5.04, 91.95, 0.5, 1.35], [-46.9, PISO, 111.6, 0.7, 1.45], [-29.3, 4.98, 91.9, -0.4, 1.35], [-23.6, PISO, 109.9, -0.5, 1.45], [-34.4, PISO, 111.2, 0.35, 1.45]];
+const POSAN = [[...AL_SECARSE[0], 0.5, 1.35], [-46.9, PISO, 111.6, 0.7, 1.45], [...AL_SECARSE[1], -0.4, 1.35], [-23.6, PISO, 109.9, -0.5, 1.45], [-34.4, PISO, 111.2, 0.35, 1.45]];
 const VIENE = 5.2, CADA = 4.2;
 /** @returns el grupo y `mueve(t, dt, hay, { deUna, lleva })`; `lleva`, en una foto: los segundos desde que escampó. */
 export function pajaros() {

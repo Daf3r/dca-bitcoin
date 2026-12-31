@@ -25,7 +25,7 @@ export const ROTULOS = { c100k: [-3.3, 2.6], c1M: [-2.9, 4.3], b1M: [0, 3], cima
 export const acomodaRotulo = (_k, q, _an, _en) => q;
 /** (661) Donde el camino va de lado por la pared, la cifra de la próxima etapa busca el sitio que no lo pise; estos son los puntos, además del camino, que tampoco debe tapar. `null`: siempre al lado. @type {number[][] | null} */
 export const NO_TAPA = null;
-/** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`). @type {Record<string, { p: number[], o: number[], fov: number }>} */
+/** (661) Las vistas que aquí se miran desde otro sitio (montar.js: `VISTAS`); la que depende de la pantalla es una función. @type {Record<string, any>} */
 export const VISTAS = {};
 /** (866) Desde dónde se mira sentado en la cumbre (otra-orilla.js: `asiento`): el sitio, en metros desde los tres (`x` de pie, `x` acostado, `y`, `z`);
  * hacia dónde (de pie, acostado, y lo que gira en una pantalla muy ancha), cuánto se inclina y qué tan abierto (de pie y acostado). */
@@ -54,6 +54,8 @@ export const BAJADA = 1;
 export const CUMBRE = null;
 /** (661) ¿Se quita del espejo del agua lo que apenas se nota en él? (montar.js) */
 export const AHORRA = false;
+/** ¿El farolero les cede el paso a los hermanos? Donde bajan a la playa al anochecer, se cruza con ellos. */
+export const CEDE_EL_PASO = false;
 /** (661) La vuelta larga del globo, si la de siempre (globo.js: `LARGA`) roza algo. */
 export const RUTA_GLOBO = null;
 /** (661) Lo menos que abarca de alto la portada en una pantalla ancha, en las medidas del dibujo de la app: que la bandera de la cumbre quepa entera. */
@@ -101,3 +103,11 @@ export const SOMBRAS = 23;
 export const TALLER_ORILLA = { orilla: 'molino', x: 5.08, z: 2.64, radio: 1.98 };
 /** El vuelo de la repisa o la base del teatrillo, también para quien lleva capa. */
 export const PUESTOS_PLAZA = [[-34.85, 94.76, .75]];
+/** El farol del arranque del sendero: dónde va y, si no está en la plaza, a qué altura. */
+export const FAROL_SENDA = [-19.2, 105.4];
+/** (844) A dónde mira la portada del teléfono, en [x, z]. Aquí, a donde siempre. */
+export const MIRA_DE_PIE = null;
+/** Y dónde se paran ahí las visitas del prado, en [x, z]. Aquí, donde siempre. */
+export const CLARO_DE_PIE = [-28.6, 116];
+/** (851) Lo que cambia en ese prado, si no es el de siempre: lo que no se puede pisar, el palo seco y la mata de la derecha (prado.js, paseo.js). */
+export const PRADO_DE_PIE = null;

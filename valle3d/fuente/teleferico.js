@@ -8,6 +8,7 @@ import { CAE, estacion, portico } from './estacion-cable.js';
 import { ALTO_ABAJO, ALTO_ANDEN, CABLE_ARRIBA as ARRIBA, POSTES } from './mundo.js';
 import { estatua, pielYLinea } from './osos.js';
 import { altura } from './terreno.js';
+import { techoDeCabina } from './techo-cabina.js';
 import { ABIERTO, FIERRO, LADO, torre } from './torre-cable.js';
 import { mezcla, Modelo, paso } from './util.js';
 
@@ -98,7 +99,7 @@ export function cabina(color, oscuro, quienes, hueca = false, alza = 0.12, puert
   for (const s of [-1, 1]) for (const z of [-1, 1]) m.bloque(0.16, 1.06, 0.16, color, { x: s * (W / 2 - 0.12), y: (y1 + y2) / 2, z: z * (D / 2 - 0.12), r: 0.04 });
   m.bloque(W + 0.04, 0.16, D + 0.04, color, { y: y2 - 0.02, r: 0.06 });
   // El techo azul, abombado, con su filo.
-  m.pon(new T.SphereGeometry(1, 28, 8, 0, 6.2832, 0, Math.PI / 2), '#2a6fb4', { y: y2 + 0.06, sx: W * 0.64, sy: 0.42, sz: D * 0.65 }).torno([[0, 0], [1, 0], [1.02, 0.05], [1, 0.1], [0, 0.1]], '#1f558e', { y: y2 + 0.01, sx: W * 0.645, sz: D * 0.655, n: 30 });
+  techoDeCabina(m, y2, W, D);
   // La puerta, con su manija.
   if (!puerta) m.bloque(0.05, 0.84, 0.05, oscuro, { x: 0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.84, 0.05, oscuro, { x: -0.42, y: y0 + 0.5, z: D / 2 + 0.01, r: 0.01 }).bloque(0.05, 0.18, 0.06, '#f0b94e', { x: 0.28, y: y0 + 0.76, z: D / 2 + 0.03, r: 0.02 });
   v.esfera(hueca ? 0.07 : 0.13, '#fff3d0', { y: y2 - (hueca ? 0.22 : 0.16), z: hueca ? FOCO : 0, n: hueca ? 24 : 10 });

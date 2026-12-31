@@ -5,13 +5,13 @@ import * as T from 'three';
 import { halos } from './camino.js';
 import { conGente, gira, mapa, paseo, ruta, suelo } from './camina.js';
 import { TOMA } from './gestos.js';
-import { LAMPARAS, mate, U } from './materiales.js';
-import { PISO } from './pueblo.js';
-import { altura } from './terreno.js';
+import { chimeneas } from './humo.js';
+import { LAMPARAS, U } from './materiales.js';
+import { FAROL_SENDA } from './mundo.js';
 import { mezcla, paso, tope } from './util.js';
 
 /** Los faroles en el orden de la ronda, de derecha a izquierda: cuál de `LAMPARAS` es, dónde está y dónde se para él: antes de llegar, para alzar la luz de cara a quien mira. */
-const RONDA = [[5, -19.2, 105.4, -17.9, 106.2], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
+const [FX, FZ] = FAROL_SENDA, RONDA = [[5, FX, FZ, FX + 1.3, FZ + 0.8], [3, -22.4, 97.3, -20.7, 97.7], [2, -29.1, 95.6, -26.8, 97.4], [1, -36.9, 95.7, -36.1, 97.7], [0, -47.6, 95.6, -47.6, 97.7], [4, -58.4, 107.5, -56.9, 108.3]];
 /** Dónde está cada farol de la plaza, [x, z]: son tan delgados que desde arriba casi no dejan huella, y de cerca parten la pantalla en dos (actos.js). */
 export const POSTES = RONDA.map(([, x, z]) => [x, z]);
 /** Por dónde sube y por dónde vuelve: el prado de delante, que tapa la barra de abajo. En la tele ahí está el letrero: pasa por su izquierda. (680) */
@@ -41,10 +41,12 @@ export function luces(osos, estorbos = () => []) {
   const FIJAS = [6, 7].map((i) => LAMPARAS[i].clone());
   G.add(humo, luz);
   const abajo = (s) => s !== quien && s.obj.visible && s.obj.position.y < 4 && s.obj.position.x < -8, donde = new Map();
-  const traza = () => {
+  /** `otros`: dónde estarán los hermanos. Los sitios en que se van a quedar durante su ronda también los rodea. */
+  const traza = (otros) => {
+    const paran = []; for (let k = 0; otros && k < 100; k += 3) { const B = otros(k + 1.5); for (const [x, z] of otros(k)) if (B.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.1) && !paran.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.3)) paran.push([x, z, HOLGURA]); }
     const ahi = osos.todos.filter(abajo).map((s) => [s.obj.position.x, s.obj.position.z]), corren = ahi.some(([x, z]) => enRonda(x, z));
     const vuelta = corren ? Array.from({ length: 14 }, (_, i) => [FUENTE[0] + FUENTE[2] * Math.cos(i * 0.449), FUENTE[1] + FUENTE[3] * Math.sin(i * 0.449)]) : [];
-    const M = conGente(mapa([...estorbos(), ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [], baja = U.uTele.value ? EN_LA_TELE : ABAJO;
+    const M = conGente(mapa([...estorbos(), ...paran, ...ahi.filter(([x, z]) => !enRonda(x, z)).map(([x, z]) => [x, z, HOLGURA])]), vuelta), tramos = [], baja = U.uTele.value ? EN_LA_TELE : ABAJO;
     let de = null;
     RONDA.forEach(([, , , x, z], i) => { const a = [x, z]; tramos.push(paseo(i ? ruta(M, de, a) : [...baja, ...ruta(M, [-16.8, 109.5], a)], VEL)); de = a; });
     tramos.push(paseo([...ruta(M, de, [-16.8, 110.5]), ...[...baja].reverse()], VEL));
@@ -101,7 +103,7 @@ export function luces(osos, estorbos = () => []) {
     /** ¿Anda por la plaza? */
     get fuera() { return Boolean(va); },
     /** Lo que toca ahora (`luces` de fechas-3d.js); `deUna`, sin paseos. `ronda`, en una foto: el segundo en que va. `aguarda`: la tele cuenta algo en la plaza, y él sale cuando acabe. */
-    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], prendidos = null, aguarda = false } = {}) {
+    mueve(dt, reloj, pide, { deUna = false, puede = true, avisa, animales = [], otros, prendidos = null, aguarda = false } = {}) {
       const m = { ...TODO, ...pide }, noche = U.uFaroles.value > 0.05, antes = corte;
       corte = Boolean(m.apagon);
       // También hay que ponerlas al saltar al último cuadro de la vuelta de la corriente.
@@ -119,14 +121,18 @@ export function luces(osos, estorbos = () => []) {
       else if (!va && m.sale && puede && !deUna && !hecha && !aguarda) {
         if ((espera += dt) > (corte ? 6 : 3.5)) {
           quien ??= osos.suma('farolero', { alto: 3.2 });
-          va = traza();
+          va = traza(otros);
           t = 0; brio = 1; nace = true; avisa?.(true);
         }
       } else if (va) {
         // Cede el paso: mira por dónde irá en los próximos segundos y por dónde irán los que andan. Si se topan, espera, salvo que ahí parado estorbe más. (546)
         const [i, u] = lugar(t + 0.7), p = va[i].donde(u), mio = SEGUNDOS.map((k) => { const [j, w] = lugar(t + k); return [k, ...va[j].donde(w)]; });
         let sigue = 9, queda = 9;
-        const topa = osos.todos.filter((s) => {
+        // De los hermanos se sabe por dónde irán y, como van en fila y no se detienen, los ve venir de más lejos: los espera donde no le pasen encima.
+        let choca = 99, encima = 99;
+        for (let k = 0.3; otros && k < 18; k += 0.6) { const [j, w] = lugar(t + k), [x, z] = va[j].donde(w); for (const [a, b, alto] of otros(k)) { const aire = 0.31 * (alto + quien.alto) + 0.3; if (choca > k && Math.hypot(a - x, b - z) < aire) choca = k; if (encima > k && Math.hypot(a - p[0], b - p[1]) < aire) encima = k; } }
+        const deja = choca < 99 && encima === 99;
+        const topa = deja || osos.todos.filter((s) => {
           if (!abajo(s)) return false;
           // De los que dan su paseo de siempre se sabe por dónde irán.
           const pasea = s.casa?.hace?.donde, hoy = pasea?.(reloj), aire = 0.31 * (s.alto + quien.alto);
@@ -140,7 +146,7 @@ export function luces(osos, estorbos = () => []) {
           const g = Math.atan2((z - FUENTE[1]) / FUENTE[3], (x - FUENTE[0]) / FUENTE[2]), da = enRonda(x, z) ? Math.sign((x - FUENTE[0]) * vz - (z - FUENTE[1]) * vx) * corre / 4.4 : 0;
           return mio.some(([k, px, pz]) => k < 3.2 && (da ? Math.hypot(FUENTE[0] + FUENTE[2] * Math.cos(g + da * k) - px, FUENTE[1] + FUENTE[3] * Math.sin(g + da * k) - pz) : Math.hypot(x + vx * k - px, z + vz * k - pz)) < 2.45);
         }).length > 0 || (sigue < 0 && queda > sigue) || animales.some((a) => a.anda > 0.2 && Math.hypot(a.x - p[0], a.z - p[1]) < 1.5);
-        espera = topa ? espera + dt : 0;
+        espera = topa && !deja ? espera + dt : 0;
         // Se para y arranca en medio segundo, y parado no se queda con un pie en el aire.
         brio += tope((!topa || espera > 14 ? 1 : 0) - brio, -dt / 0.45, dt / 0.45);
         t += dt * brio;
@@ -176,28 +182,4 @@ export function luces(osos, estorbos = () => []) {
     /** Cuánto dura una ronda, para el estudio. */
     get dura() { return va ? dura() : 0; },
   };
-}
-
-/** Las chimeneas: la primera es la de la panadera; las otras, las cocinas de atrás. [x, y, z, tamaño] */
-const CHIMENEAS = [[-31.4, PISO + 6.25, 90.9, 1], [-51.2, altura(-52.6, 64.6) + 5.95, 63.9, 1.1], [-28.1, altura(-29.4, 66.2) + 5.95, 65.4, 1.1], [-72.7, altura(-74, 88) + 5.95, 87, 1.1]];
-function chimeneas() {
-  const N = 16, n = N * CHIMENEAS.length, M = new T.Matrix4(), m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mate({ vertexColors: false, color: '#ffffff', transparent: true, opacity: 0.86 }, { brillo: 'vec3 hu = mix(vec3(.93,.93,.94), vec3(.34,.40,.60), smoothstep(.5, 1., uNoche))*mix(vec3(1.), vec3(1.,.82,.78), 4.*uNoche*(1. - uNoche)); outgoingLight = mix(outgoingLight, hu, .72);' }), n);
-  m.frustumCulled = false;
-  m.layers.set(1);
-  return Object.assign(m, {
-    mueve(t, horno, otras) {
-      m.visible = horno > 0.02 || otras > 0.02;
-      if (!m.visible) return;
-      CHIMENEAS.forEach(([x, y, z, e], c) => {
-        const cuanto = c ? otras : horno;
-        for (let i = 0; i < N; i++) {
-          // Cada copo sube despacio, se inclina con la brisa, crece y se deshace.
-          const u = (((t / 9.5 + i / N + c * 0.137) % 1) + 1) % 1, r = cuanto * e * mezcla(0.17, 0.62, Math.sqrt(u)) * paso(0, 0.08, u) * (1 - paso(0.55, 1, u)), lado = Math.sin(i * 12.9 + c) * 0.5;
-          if (r < 0.01) m.setMatrixAt(c * N + i, M.makeScale(0, 0, 0));
-          else m.setMatrixAt(c * N + i, M.makeScale(r, r * 0.9, r).setPosition(x + u * u * 2.3 + (lado + Math.sin(u * 7 + i)) * 0.28 * u, y + u * 4.4, z + lado * 0.4 * u));
-        }
-      });
-      m.instanceMatrix.needsUpdate = true;
-    },
-  });
 }

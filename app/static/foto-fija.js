@@ -11,7 +11,7 @@ import { margen, rotulero } from './rotulos-3d.js';
 
 const raiz = document.documentElement, ANCHA = matchMedia('(min-aspect-ratio: 107/100)'), PASO = 4;
 /** De dónde a dónde va la cara de quien atiende el puesto y de quien está a su lado, en la foto de pie, donde el letrero se la taparía. (692) */
-const CARAS = { reino: [0.796, 0.82], remiendo: [0.8, 0.822] };
+const CARAS = { reino: [0.796, 0.82], remiendo: [0.8, 0.822], tortuga: [0.792, 0.825] };
 /** El punto que queda entre dos, según `k`. */
 const entre = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
@@ -49,7 +49,7 @@ export function fotoFija(host, { techo }) {
       // Al ensanchar la ventana la plaza sale por abajo. Si la cara ya queda fuera, conservar la vista de la cima.
       if (tabla.bajoTabla != null) y = Math.min(0, tabla.bajoTabla - cara[1] * h);
       else if (W <= H * 0.54 || y + cara[0] * h < tabla.y - centro + alto / 2) y = Math.max(H - h, Math.min(y, tabla.caja[1] - cara[1] * h));
-    } else if (cara && MAPA.id === 'remiendo') {
+    } else if (cara && MAPA.id !== 'reino') {
       // Si su cara queda a la altura del letrero, la foto sube un poco; y si no basta, que es en un teléfono bajito, donde la plaza ya no se ve, baja hasta dejarlos detrás de la barra.
       const barra = H - (raiz.hasAttribute('data-pestanas') ? innerHeight - $('pestanas').getBoundingClientRect().top : W < 360 ? 70 : 80) - 3, sobra = y + cara[1] * h - (barra - 49);
       if (sobra > 0 && y + cara[0] * h < barra) y = sobra < 8 ? Math.max(H - h, y - sobra) : Math.min(0, barra - cara[0] * h);
