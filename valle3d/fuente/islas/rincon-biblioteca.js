@@ -53,53 +53,60 @@ function cupula(m) {
   m.bola([0,6.25,0],.17,LATON,M.laton);
 }
 function sillon(t,m) {
+  // El respaldo termina bajo el pelo. El cojín se hunde en el asiento
+  // para sostener el cuerpo sin atravesar el bajo del vestido.
   m.en([45.32,43,-9.47],[0,.35,0],() => {
-    m.caja([0,.32,0],[1.79,.62,1.52],MAR,M.lona,.13);
-    m.caja([0,.63,-.104],[1.43,.1,1.127],TURQ,M.lona,.043);
-    m.caja([0,1.03,-.785],[1.92,1.77,.39],TURQ,M.lona,.164,[-.16,0,0]);
-    for (const s of ambos) m.caja([.999*s,.71,-.083],[.286,.85,1.386],TURQ,M.lona,.129);
+    m.caja([0,.28,-.072],[1.79,.54,1.664],MAR,M.lona,.13);
+    m.caja([0,.546,-.104],[1.43,.1,1.127],TURQ,M.lona,.043);
+    m.caja([0,.436,-1.043],[1.92,.87,.39],TURQ,M.lona,.164,[-.16,0,0]);
+    for (const s of ambos) m.caja([.999*s,.61,-.187],[.286,.622,1.096],TURQ,M.lona,.129);
   });
-  m.palo([44.09,43,-9.42],[44.09,46.54,-9.42],.089,ROBLE);
-  m.palo([44.09,46.54,-9.42],[44.883,46.886,-9.52],.075,ROBLE);
+  m.palo([44.54,43,-11.22],[44.54,46.85,-11.22],.089,ROBLE);
+  m.palo([44.54,46.85,-11.22],[44.883,47.426,-9.52],.075,ROBLE);
   for (let k = 0; k < 10; k++) {
     t.telas.paño(4,5,(u,v) => {
       const a = TAU*(k+u)/10, r = .02+v*1.495;
-      const h = 46.994-.532*v*v-.13*Math.sin(u*Math.PI)*v**5;
+      const h = 47.534-.532*v*v-.13*Math.sin(u*Math.PI)*v**5;
       return [44.863+Math.cos(a)*r,h,-9.5+Math.sin(a)*r,u,v*1.52,v*.082];
     },k%2 ? CREMA : CORAL,M.lona);
   }
-  m.bola([44.86,47,-9.5],.158,BRONCE,M.laton);
-  // El atril tiene pie propio. La rodilla del lector queda libre al sentarse.
-  m.cilindro([46.158,43.056,-8.524],[.216,.142],.112,BRONCE,M.laton,8);
-  m.palo([46.158,43.076,-8.524],[46.158,44.418,-8.524],.068,ROBLE);
-  m.palo([46.158,44.13,-8.524],[45.729,44.414,-8.456],.045,BRONCE,M.laton);
-  m.caja([45.78,44.457,-8.49],[1.16,.118,.676],ROBLE,M.madera,.023,[-.2,.22,0]);
-  for (const s of ambos) {
-    m.en([45.78+s*.274,44.548,-8.49-s*.053],[-.2,.22,.09*s],() => {
-      m.caja([0,0,0],[.524,.072,.642],CREMA,M.papel);
-      // Dos estampas de la travesía. Sol, luna y tres líneas de oleaje siguen el papel.
-      m.cilindro([.081*s,.037,.131],.076,.005,s<0 ? SOL : LILA,M.papel,14);
-      for (let j = 0; j < 3; j++) {
-        const linea = Array.from({length:9},(_,i) =>
-          [-.188+.047*i,.038,-.047-.077*j+.023*Math.sin(1.715*i+s)]);
-        m.curva(linea,.008,j===1 ? MAR : TURQ,M.papel,4,12);
-      }
-      m.caja([0,.037,.243],[.365,.004,.019],CORAL,M.papel);
-    });
-  }
+  m.bola([44.86,47.54,-9.5],.158,BRONCE,M.laton);
+  // El tablero gira en torno al herraje de estribor. Libro y hoja son
+  // hijos del mismo eje, también con los aparejos reunidos en una malla.
+  const eje = [46.59,.044,-8.524];
+  m.cilindro([eje[0],43.056,eje[2]],[.216,.142],.112,BRONCE,M.laton,8);
+  m.palo([eje[0],43.076,eje[2]],[eje[0],44.195,eje[2]],.068,ROBLE);
+  const atril = t.pieza('atril de lectura', m => m.en([-eje[0],0,-eje[2]],null,() => {
+    m.palo([46.59,44.13,-8.524],[45.729,44.466,-8.456],.045,BRONCE,M.laton);
+    m.caja([45.78,44.484,-8.49],[1.16,.064,.664],ROBLE,M.madera,.023,[-.2,.22,0]);
+    for (const s of ambos) {
+      m.en([45.78+s*.274,44.548,-8.49-s*.053],[-.2,.22,.09*s],() => {
+        m.caja([0,0,0],[.524,.072,.642],CREMA,M.papel);
+        // Dos estampas de la travesía. Sol, luna y tres líneas de oleaje siguen el papel.
+        m.cilindro([.081*s,.037,.131],.076,.005,s<0 ? SOL : LILA,M.papel,14);
+        for (let j = 0; j < 3; j++) {
+          const linea = Array.from({length:9},(_,i) =>
+            [-.188+.047*i,.038,-.047-.077*j+.023*Math.sin(1.715*i+s)]);
+          m.curva(linea,.008,j===1 ? MAR : TURQ,M.papel,4,12);
+        }
+        m.caja([0,.037,.243],[.365,.004,.019],CORAL,M.papel);
+      });
+    }
+  }), eje, () => {});
   const hoja = t.pieza('página del cuento',p => {
     p.paño(5,3,(u,v) => [.492*u,.048*Math.sin(Math.PI*u),.628*(v-.5),u,v],CREMA,M.papel);
-  },[45.78,44.614,-8.49],()=>{});
+  },[45.78-eje[0],44.614,-8.49-eje[2]],()=>{});
+  atril.add(hoja);
   hoja.rotation.set(-.2,.22,.114);
 }
 export function biblioteca(t) {
   t.pieza('biblioteca de duelas',m => {
     tarima(m,PISOS.lectura);
-    m.en([48.304,43,-11.7],null,() => {
+    m.en([48.517,43,-11.7],null,() => {
       estantes(m);
       cupula(m);
     });
     sillon(t,m);
-    cojines(m,'biblioteca');
+    cojines(m,'biblioteca',[0,.083,0]);
   });
 }

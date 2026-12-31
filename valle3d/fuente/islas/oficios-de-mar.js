@@ -33,6 +33,9 @@ export function sobre(s, apoyo = s.ancla) {
 // p marca el contacto de las almohadillas. El motor resuelve el codo y
 // el límite de extensión. Para un apoyo vivo nunca se cachea el giro.
 export function toca(s, i, p, dedos, palma, k, sale = 5.8, largo = 4.6) {
+  // El relevo mezcla la postura antes de resolver el brazo. Al soltar
+  // la herramienta también cede el contacto, sin un segundo paso de huesos.
+  k *= 1 - (s.anima.retira ?? 0);
   if (!k) return;
   const b = s.anima.brazos[i], torso = s.huesos[1], e = s.obj.scale.x;
   F.fromArray(dedos).normalize();
@@ -86,7 +89,8 @@ function cocina(s, t, proa, { c, contesta }) {
   const plato = entre(1.2, 1.9, 6.7, 7.4, c), mira = entre(8.2, 9.1, 13, 14, c);
   s.anima(t, {
     gira: .31 * presenta - .22 * mira, baja: .29 * plato, cielo: .14 * mira,
-    manos: [capas([POSA, .7 * plato], [LEVANTA, contesta * (1 - plato)]), capas([OFRECE, presenta])],
+    // La pata libre queda recogida detrás del canto del mostrador.
+    manos: [capas([DESCANSA, 1], [LEVANTA, contesta * (1 - plato)]), capas([OFRECE, presenta])],
   });
   toca(s, 1, C.set(50.19 + .15 * sirve, 43.89 - .09 * sirve, -2.96 + .46 * sirve),
     [.36, .08, .91], [0, 1, -.13], presenta);
@@ -109,6 +113,8 @@ function lectura(s, t, { hoja }, { c, contesta, mira }) {
     hoja.localToWorld(C.set(.492, 0, i ? -.03 + .018 * alza : .265));
     C.x += l * .96 * sale;
     C.y += sale * (.097 - .39 * alza - l * .043);
+    const k = s.anima.retira ?? 0;
+    C.y += 1.31 * k * (1-k);
     C.z -= l * .211 * sale;
     const x = .57 + .27 * alza, y = Math.sqrt(1 - x*x);
     toca(s, i, C, [-.976*l*x, -.98*y+.043*l*x, .199*y+.214*l*x], [.218,.195,.956], 1, 4.12, 12.12);
@@ -211,7 +217,7 @@ function taller(s, t, { semana, mazo }, { c, contesta, mira }) {
   s.anima(t, {
     baja: .43 * revisa, prepara: .64 * revisa, mece: .2 * aprieta * sin(t * 7.8), gira: .32 * sin(.59 * t),
     manos: semana === 0 ? [0, 1].map(() => capas([V.caja, revisa], [V.abre, aprieta * (.69 + .31 * sin(2 * t))])) :
-      [capas([DESCANSA, revisa], [LEVANTA, contesta * (1 - revisa)]), capas([POSA, revisa], [ALETA, cuenta])],
+      [capas([ESPERA, 1], [LEVANTA, contesta * (1 - revisa)]), capas([POSA, revisa], [ALETA, cuenta])],
   });
   // La quinta cuaderna y luego la borda. Al golpear baja la cabeza
   // del mazo justo hasta la madera sin que la pata suelte el mango.

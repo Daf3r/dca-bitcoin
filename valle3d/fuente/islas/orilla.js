@@ -19,7 +19,8 @@ export function orilla(op = {}) {
   let datos, llegada, pendiente, cargando, cerrada, lista, abierta, fallos = 0, reintento = 0;
   function arma() {
     if (!pendiente || lista || cerrada || (abierta && o.grupo.visible)) return;
-    Object.assign(LUGARES, pendiente);
+    Object.assign(LUGARES, pendiente.LUGARES);
+    o.recibe?.(pendiente);
     lista = true;
     if (datos) {
       const [d, nav] = datos;
@@ -35,7 +36,7 @@ export function orilla(op = {}) {
     try {
       const m = await trae(PIEZAS);
       if (!m?.LUGARES) throw new Error('Faltan las paradas de las islas');
-      pendiente = m.LUGARES;
+      pendiente = m;
       arma();
     } catch {
       reintento = performance.now() + 1500 * 2 ** Math.min(fallos++, 5);

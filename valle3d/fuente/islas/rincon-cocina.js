@@ -29,11 +29,15 @@ function olla(m,i) {
   m.aro([0,-.44,0],.243,.035,LATON,M.laton,deZ,10,4);
   m.bola([0,-.75,0],[.166,.083,.166],c,M.laton,7);
 }
+// La barra se aparta de la salida por babor y conserva el espacio del
+// horno a estribor. Los seis ganchos nacen en la misma recta.
+const barra = x => [x,3.795,-1.14+.152*(x+2.53)];
 function cocinaAbierta(m) {
   m.caja([0,1.92,-1.91],[5.2,3.84,.18],CREMA,M.pared);
   for (const s of ambos) {
-    m.caja([2.51*s,1.82,-1.29],[.175,3.64,1.39],CREMA,M.pared);
-    m.caja([2.49*s,.43,.5],[.18,.86,2.76],NOGAL,M.tablas);
+    const paso = s < 0, alto = paso ? .52 : .86;
+    m.caja([2.51*s,1.82,paso ? -1.4 : -1.29],[.175,3.64,paso ? 1.17 : 1.39],CREMA,M.pared);
+    m.caja([2.49*s,alto/2,.5],[.18,alto,2.76],NOGAL,M.tablas);
     m.caja([2.472*s,3.711,0],[.158,.174,3.76],ROBLE);
     for (const z of [-1.86,1.85]) {
       m.cilindro([s*2.472,1.921,z],.144,3.85,ROBLE);
@@ -58,14 +62,16 @@ function cocinaAbierta(m) {
       m.bola(p,i ? [.069,.174,.067] : [.118,.127,.112],i ? '#cb463a' : CREMA,M.hoja,6,[0,0,j%2 ? -.4 : .38]);
     }
   }
-  m.palo([-2.53,3.795,-.689],[2.53,3.795,-.372],.07,HIERRO,M.hierro);
-  m.caja([-.31,.629,1.69],[3.79,1.26,.416],MIEL,M.tablas);
-  m.caja([-.31,1.305,1.665],[3.94,.158,.63],PINO,M.tablas,.045);
-  for (const h of [.21,1.02]) m.caja([-.31,h,1.923],[3.76,.093,.08],ROBLE);
-  m.caja([-.46,1.419,1.67],[1.05,.072,.44],NOGAL,M.madera,.024);
-  m.palo([-.42,1.521,1.69],[.045,1.521,1.69],.069,'#8dc65a',M.hoja);
-  for (let i = 0; i < 3; i++) m.bola([-.67-.134*i,1.489,1.67],.087,CORAL,M.hoja,6);
-  farol(m,[-1.73,1.389,1.64],.54);
+  m.palo(barra(-2.53),barra(2.53),.07,HIERRO,M.hierro);
+  m.en([0,0,.185],null,() => {
+    m.caja([-.31,.629,1.638],[3.79,1.26,.336],MIEL,M.tablas);
+    m.caja([-.31,1.305,1.665],[3.94,.158,.63],PINO,M.tablas,.045);
+    for (const h of [.21,1.02]) m.caja([-.31,h,1.842],[3.76,.093,.08],ROBLE);
+    m.caja([-.46,1.419,1.67],[1.05,.072,.44],NOGAL,M.madera,.024);
+    m.palo([-.42,1.521,1.69],[.045,1.521,1.69],.069,'#8dc65a',M.hoja);
+    for (let i = 0; i < 3; i++) m.bola([-.67-.134*i,1.489,1.67],.087,CORAL,M.hoja,6);
+    farol(m,[-1.73,1.389,1.64],.54);
+  });
   techo(m,5.67,4.45,3.92,TURQ);
   for (const s of ambos) m.caja([2.965*s,-.13,.32],[1.124,.26,1.82],TRIGO,M.tablas);
   barril(m,[2.94,0,.55],1.04,true);
@@ -126,7 +132,8 @@ export function cocina(t) {
     cojines(m,'cocina');
   });
   for (let i = 0; i < 6; i++) {
-    t.pieza('olla '+(i+1),m => olla(m,i),[x-2.011+i*.8044,y+3.795,z-.656+i*.05],(g,reloj,e) => {
+    const [a,b,c] = barra(-2.011+i*.8044);
+    t.pieza('olla '+(i+1),m => olla(m,i),[x+a,y+b,z+c],(g,reloj,e) => {
       g.rotation.z = .116*e.viento*Math.sin(reloj*2.14-i*.409);
     });
   }

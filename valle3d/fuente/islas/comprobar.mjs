@@ -188,7 +188,7 @@ function oficios(nave, pieza, escena, guardia, Vector3) {
     assert(s.obj.visible && s.actual === s.puesto, id + ' fuera de su puesto');
     if (id === 'ferran') {
       assert(util.position.distanceTo(s.mazo.getWorldPosition(new Vector3())) < .001);
-      const asa = v => Math.max(Math.hypot(v.x, v.y) - .065, -.3 - v.z, v.z - .55);
+      const asa = v => Math.max(Math.hypot(v.x, v.y) - .065, -.044 - v.z, v.z - .55);
       assert(distancia(s, 12, util, asa) < .005, 'El mazo se soltó');
     }
     if (id === 'zeno') {

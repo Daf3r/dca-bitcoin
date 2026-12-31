@@ -2,7 +2,7 @@
 // recibir los moldes y los útiles a su propia articulación, en la misma malla.
 import * as T from 'three';
 
-export const MANO_I = 11, MANO_D = 12, SUELTO = 8;
+export { MANO_I, MANO_D, SUELTO } from './huesos.js';
 export let base, prenda, enRopa, enTorso, caraZ, trazo, PELO, CABEZA, CUERPO, anchoTorso;
 export function cose(c) {
   ({ base, prenda, enRopa, enTorso, caraZ, trazo, PELO, CABEZA, CUERPO, anchoTorso } = c);

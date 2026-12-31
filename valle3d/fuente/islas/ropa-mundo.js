@@ -1,7 +1,7 @@
 // Ropa de los oficios que siguen en la plaza. Se cose en el modelo habitual para conservar sus objetos,
 // cambios de ropa y gestos de trabajo. Los oficios de la nave llegan por separado con su tripulación.
 import * as T from 'three';
-import { MANO_D } from './costura-de-mar.js';
+import { MANO_D } from './huesos.js';
 import { mezcla, paso, tope } from './util.js';
 import { CORAL, CREMA, TURQ, SOL, MAR } from './paleta.js';
 

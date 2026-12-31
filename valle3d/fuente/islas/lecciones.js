@@ -24,7 +24,7 @@ const FIJAS = {
   coral: ['guia', 'corcho', V.vara, 6, 8.5], simon: ['peque', 'parche', V.caja, 10.5, 8.5],
   dalia: ['camisita', 'avion', V.senala, 1.25, 8], nilo: ['peluche', 'campana', V.junta, 7, 9.4],
 };
-function recuerdos(tipo) {
+export function recuerdos(tipo, de) {
   const m = new Modelo();
   if (tipo === 'aro') {
     for (let i = 0; i < 8; i++) m.pon(new T.TorusGeometry(.27, .087, 7, 5, PI / 4), i % 2 ? SAL : LACRE, { y: .31, rz: i * PI / 4 });
@@ -54,9 +54,9 @@ function recuerdos(tipo) {
     // El morro y los pliegues de la carta de bitácora.
     for (const l of [-1, 1]) {
       const ala = new T.Shape([new T.Vector2(-.51, 0), new T.Vector2(.36, .043), new T.Vector2(.45, .41)]);
-      m.pon(new T.ExtrudeGeometry(ala, { depth: .029, bevelEnabled: false }), l > 0 ? SAL : '#c9e2f5', { y: .2, rx: l * 1.29 });
+      m.pon(new T.ExtrudeGeometry(ala, { depth: .029, bevelEnabled: false }), l > 0 ? SAL : '#c9e2f5', { y: .2, rx: l * 1.29, de });
     }
-    m.bloque(.57, .17, .056, LACRE, { x: .047, y: .13, r: .016 });
+    m.bloque(.57, .17, .056, LACRE, { x: .047, y: .13, r: .016, de });
   }
   const o = enCapa(arma(m));
   o.name = 'Lección · ' + tipo;

@@ -80,7 +80,8 @@ export function taller(t,semana) {
   // El mismo mazo está en el banco al acabar el turno. La guardia
   // maneja su hueso a la vez que la pata, también en una foto.
   const mazo = t.pieza('mazo', m => {
-    m.palo([0,0,-.3],[0,0,.55],.065,MIEL);
+    // El mango acaba dentro del guante, antes de tocar la manga al girar.
+    m.palo([0,0,-.044],[0,0,.55],.065,MIEL);
     m.cilindro([0,0,.55],.137,.506,HIERRO,M.hierro,10);
   },[16.3,11.269,26.41],()=>{});
   mazo.rotation.set(0,-Math.PI/2,Math.PI/2);

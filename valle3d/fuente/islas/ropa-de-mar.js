@@ -22,10 +22,11 @@ export function visten(c) {
   });
   const puestos = [...OFICIOS.map(([q]) => q), ...Object.keys(visitas), 'calafate', 'vigia', 'velera', 'contramaestra'];
   for (const q of puestos) c.VESTIR[q] = deViaje(c.VESTIR[q]);
-  // El punto de guardado pertenece a la palma o, para el músico, a la correa.
+  // Al guardar la bandeja y el tomo, el pivote es el punto de contacto
+  // con la pata. Si se usa el centro se separan de la mano al encogerse.
   Object.assign(c.SUELTOS, {
-    marina: [MANO_I, [-21, 25, 26]], santi: [MANO_D, [33.24, 34.3, 26.45]],
-    runa: [MANO_I, [-9.82, 30.34, 24.8]], ulises: [MANO_I, [-26, 27, 26.8]],
+    marina: [MANO_I, [-21, 25, 26]], santi: [MANO_D, [33.232, 33.3, 26.406]],
+    runa: [MANO_I, [-6.622, 29.281, 21.98]], ulises: [MANO_I, [-26, 27, 26.8]],
     bruno: [c.CUERPO, [-7.85, 27.8, 25.53]],
   });
 }

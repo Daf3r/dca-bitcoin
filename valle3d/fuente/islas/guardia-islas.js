@@ -3,9 +3,10 @@
 import * as T from 'three';
 import { embarca } from './guiones-mundo.js';
 import { barcoDe } from './ladera.js';
-import { atiende } from './oficios-de-mar.js';
-import { relevos } from './relevos.js';
-import { enTierra, lecciones } from './lecciones.js';
+import { hay } from './aparte.js';
+import { atiende, toca } from './oficios-de-mar.js';
+import { relevos, panecillo, LIBRO } from './relevos.js';
+import { enTierra, lecciones, recuerdos } from './lecciones.js';
 import { vecinosDeMonte } from './vecinos-de-monte.js';
 import { reciben } from './visitas-del-puerto.js';
 import { oso } from './osos.js';
@@ -49,10 +50,10 @@ function referencias(escena, ellos) {
   }
   for (const s of ellos) s.ancla = anclas.get(s.puesto);
   const mazo = pieza('mazo'), pesas = [pieza('pesa de babor'), pieza('pesa de estribor')];
-  const tubo = pieza('catalejo'), hoja = pieza('página del cuento');
+  const tubo = pieza('catalejo'), hoja = pieza('página del cuento'), atril = pieza('atril de lectura');
   // Vuelven al banco y a la tarima cuando la tripulación está en tierra,
   // comiendo o de relevo. No dejamos una pesa suspendida al cambiar la hora.
-  const utiles = [[mazo, 'ferran'], [pesas[0], 'zeno'], [pesas[1], 'zeno'], [tubo, 'ulises'], [hoja, 'runa']];
+  const utiles = [[mazo, 'ferran'], [pesas[0], 'zeno'], [pesas[1], 'zeno'], [tubo, 'ulises'], [hoja, 'runa'], [atril, 'runa']];
   const deja = utiles.filter(([o]) => o).map(([o, quien]) => {
     const s = ellos.find(a => a.quien === quien);
     const p = o.position.clone(), q = o.quaternion.clone();
@@ -64,7 +65,7 @@ function referencias(escena, ellos) {
     };
   });
   return { anclas, semana: barco?.semana ?? mazo?.userData.semana, columpio: pieza('columpio'),
-    rueda: pieza('rueda'), tubo, hoja, mazo, pesas, descansa(ausentes) { for (const baja of deja) baja(ausentes); } };
+    rueda: pieza('rueda'), tubo, hoja, atril, mazo, pesas, descansa(ausentes) { for (const baja of deja) baja(ausentes); } };
 }
 
 // El mismo dibujo de piel, contorno y sombra para todos los de una talla.
@@ -147,11 +148,16 @@ export function guardianes() {
       }
       const libre = !dia.circense && !dia.meta && !dia.santo && lluvia < .7 && h >= 7.75 && h < 17.5;
       const ahora = { ojo: op.ojo, seg, noche, aviso, ritmo, saludo, lluvia, t, h, dia: fecha, libre, ratos: dia.hermanos?.ratos };
+      // El puesto siempre se prepara antes que los hermanos. El mismo oso
+      // puede bajarse después, cuando conocemos las patitas de este cuadro.
+      guardia.pueblo ??= hay('los-diez')?.encuentros(guardia, proa, { toca, atiende, coloca, cambio, panecillo, recuerdos, LIBRO });
+      guardia.pueblo?.reloj(t, dia);
       const vecino = visitas.deDia(t, dia, ahora, cambio);
       ahora.visita = vecino?.quien;
       descanso.prepara();
       proa?.descansa();
       visita.prepara(ahora, vecino);
+      let espera = false;
       for (const s of ellos) {
         if (enTierra(s, ahora)) continue;
         const fuera = lluvia >= .85 && !['santi', 'runa', 'marina'].includes(s.quien);
@@ -160,10 +166,14 @@ export function guardianes() {
         s.obj.visible = k > 0;
         if (s.obj.visible) {
           s.obj.scale.setScalar(k * s.alto / 100);
-          if (!descanso.ocupa(s, t, proa ?? {}, ahora)) atiende(s, t, proa ?? {}, ahora);
+          if (descanso.ocupa(s, t, proa ?? {}, ahora)) continue;
+          if (guardia.pueblo?.reserva(s, ahora)) espera = true;
+          else atiende(s, t, proa ?? {}, ahora);
         }
       }
-      coloca(op.ojo);
+      // Si se comparte la tarea, la familia completa este lote en el
+      // mismo cuadro. Los huesos se copian una sola vez, tras el contacto.
+      if (!espera) coloca(op.ojo);
     },
     caras: () => [...ellos, ...visitas.gente].filter(s => s.obj.visible).map(s => s.huesos[2].localToWorld(s.cara.set(0, 21, 20))).concat(monte.caras()),
     compra(t) { compra = t; },

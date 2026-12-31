@@ -25,15 +25,15 @@ const GUANTE = {
 };
 const CABOS = { en: [33, 43, 1], dedos: [-.08, .98, -.12], palma: [-.97, -.13, .19], polo: [37, 28, -9] };
 const CORREO = { rincon: 'correo', x: -40.82, y: PISO, z: 111.25, ry: 1.05 };
-const LIBRO = { en: [19, 28, 25], dedos: [-.38, .25, .89], palma: [-.99, .04, -.08], polo: [36, 26, 2] };
+export const LIBRO = { en: [18, 30, 34], dedos: [-.38, .25, .89], palma: [-.99, .04, -.08], polo: [36, 26, 2] };
 const punto = new T.Vector3();
 
-function panecillo() {
+export function panecillo(de) {
   const m = new Modelo();
-  m.esfera(.165, ['#a7572d', '#f9d991'], { sx: 1.32, sy: .86, n: 12 });
+  m.esfera(.165, ['#a7572d', '#f9d991'], { sx: 1.32, sy: .86, n: 12, de });
   for (const l of [-1, 0, 1]) {
     const x = l * .084, y = .145 - .016 * Math.abs(l);
-    m.tubo([[x - .035, y - .039, .093], [x, y, 0], [x + .035, y - .039, -.093]], .013, '#f8e0ac', { n: 4, tramos: 5 });
+    m.tubo([[x - .035, y - .039, .093], [x, y, 0], [x + .035, y - .039, -.093]], .013, '#f8e0ac', { n: 4, tramos: 5, de });
   }
   return enCapa(arma(m));
 }

@@ -119,7 +119,8 @@ export function Runa(m,sentado){
     }
   },()=>{
     m.hueso=SUELTO;
-    m.en({x:-9.82,y:30.34,z:24.8,rz:.1,ry:-.38,rx:-.18},()=>{
+    // Lomo delante de la bocamanga. El apoyo sobre la tapa está en ropa-de-mar.
+    m.en({x:-7.17,y:29.04,z:18.18,rz:.1,ry:-.38,rx:-.18},()=>{
       for(const z of [-2.8,2.8])m.bloque(16,20.4,1.03,'#663228',{r:.5,z});
       m.bloque(14.8,18.9,4.83,'#f4dda3',{r:.39});
       m.bloque(2,20.32,6.2,'#9c503b',{x:-7.27,r:.9});
