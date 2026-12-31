@@ -24,4 +24,7 @@ Aquí la maqueta es un barco dentro de su botella, con el corcho puesto. Tenía 
 - **El cuello y el corcho quedaban fuera de la pantalla.** El cuello es más corto, y al llegar la cámara cuenta también la botella (`maqueta-suya.js: cabe`; el valle y los demás mapas no lo llevan y quedan igual). De pie, en el teléfono, se prefiere ver las islas grandes: el corcho aparece al girar.
 
 ## Qué se midió
-CIFRAS
+- **Un día entero de tele**, de las 4:54 a las 5:54 del día siguiente, un 12 de diciembre (`valle3d/un-dia.mjs`): sin un error. La memoria pasa de 65 a 76 MB conforme llegan las piezas de cada hora, y la página termina con los mismos nodos con que empezó.
+- **Lo que pesa**: 118.4 KB más que el valle, de 120 (`tests/la_malla.mjs`). El cuadro más cargado, 3.56 de 3.6 millones de triángulos y 297 de 320 llamadas.
+- Con `MUNDO=islas`: `tomas_tele`, `tele_en_vivo`, `cuotas_tele`, `cielo_tele`, `tele_no_crece`, `tele_3d`, `director_camara`, `calendario_tele`, `cartero_tele`, `reyes_en_la_tele`, `hermanos_tele`, `vuelo_tele`, `un_solo_motor`, `la_maqueta` y `la_cena_no_asoma`.
+- **Los hermanos saludan a «Tú» desde su islote.** El camino no pasa por ahí, así que en el vuelo de una compra salen solo cuando la cámara queda de ese lado; `hermanos_tele` lo sabe.
