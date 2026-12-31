@@ -250,7 +250,7 @@ export const GUION = {
       },
       pasos: [
         { t: 0, a: fijo(V(...TECHOS)), alto: 25, giro: 0.06, alza: 0.26, fov: 36, libre: true },
-        en(8, 9.4, 1.2, { alza: 0.42, corre: 0.32, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 2.9, 0.1, { firme: true }),
+        en(8, 9.8, 1.2, { alza: 0.42, corre: -0.24, pared: false, libre: true, fija: true }), en(11.5, 3.7, 0.1, { firme: true }), en(19.6, 2.9, 0.1, { firme: true }),
         // Por encima de los faroles, mientras se van apagando las demás.
         { t: 27, a: fijo(V(-46, 4, 97)), alto: 16, giro: -0.05, alza: 0.36, libre: true, fija: true }, { t: 31.5, a: fijo(V(-30, 3.6, 96)), alto: 14.5, giro: -0.03, alza: 0.38, libre: true, fija: true },
         { t: 35, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.7, giro: -0.01, alza: 0.25, fov: 34, libre: true, fija: true }, { t: 42, a: fijo(V(x - 0.7, y - 0.3, z)), alto: 6.2, giro: 0.04, alza: 0.23, fov: 34, libre: true, fija: true },
@@ -336,6 +336,6 @@ export const GUION = {
     const { falta } = v.tren(), sale = PASA_EL_TREN ? v.reloj + (falta < 17 ? falta + 64 : falta) - 16 : v.reloj;
     /** Desde `p`, mirando `lado` de donde está ella y `baja` por debajo del horizonte. */
     const ve = (/** @type {number} */ t, /** @type {number[]} */ p, /** @type {number} */ lado, /** @type {number} */ baja, /** @type {number} */ fov) => { const g = rumbo + lado; return { t, a: fijo(V(p[0] + sin(g) * cos(baja) * d, p[1] - sin(baja) * d, p[2] - cos(g) * cos(baja) * d)), alto: 2 * d * Math.tan((fov * PI) / 360), giro: -g, alza: baja, fov, corre: 0, libre: true, aire: true }; };
-    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: [ve(0, LUNA[0], 0, 0.125, 20), ve(4, LUNA[1], 0, 0.118, 20.5), ve(12, LUNA[2], -0.04, 0.005, 34), ve(28, LUNA[3], -0.08, 0.035, 42), ve(36, LUNA[3], -0.08, 0.025, 42)] };
+    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: LUNA.map(([t, x, y, z, lado, baja, fov]) => ve(t, [x, y, z], lado, baja, fov)) };
   },
 };

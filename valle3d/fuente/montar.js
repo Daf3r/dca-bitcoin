@@ -1400,6 +1400,7 @@ export async function montar(lienzo, op) {
     cual = k;
     vira = null;
     deP = sale;
+    mediaVuelta = false;
     if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
     letra.k = 0;
     if (k === 'historia') acomoda(0, true);
@@ -1407,6 +1408,8 @@ export async function montar(lienzo, op) {
     cenaban = deCena();
     if (k === 'claro') sigueAl.mueve(0);
     aP = vista(k);
+    // (815) De un acto a otro, o a la portada, a veces hay que dar media vuelta: ahí también gira pareja.
+    if (k === 'acto' || saleDe === 'acto') mediaVuelta = v5.copy(deP.o).sub(deP.p).setY(0).angleTo(v6.copy(aP.o).sub(aP.p).setY(0)) > (k === saleDe ? 1 : 1.75);
     // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
     if (calma > 0.1 && !reposo.matches && [k, saleDe].every((q) => q === 'portada' || esFranja(q))) tira.empieza(pose, calma); else tira.deja();
     if (gru.dentro) gru.sale();
@@ -1452,13 +1455,13 @@ export async function montar(lienzo, op) {
   /** (871) Desde dónde mirar a «Tú» cuando entre una compra: se baja en cuanto se entra a la tele y, si falla, se vuelve a pedir cada medio minuto. */
   function pideTomas() { trae('vuelo-plano').catch(() => { setTimeout(() => { if (U.uTele.value) pideTomas(); }, 30_000); }); }
   /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
-  let vira = null;
+  let vira = null, mediaVuelta = false;
   const tira = resorte(); // (563)
   /** Desde la canasta o la cabina se ve hasta donde acaba el agua. */
   const enAire = () => [cual, tP < 1 && saleDe].some((k) => k === 'globo' || k === 'teleferico');
   const porAqui = (d) => { vira = vira === null ? Math.atan2(Math.sin(d), Math.cos(d)) : d + 2 * Math.PI * Math.round((vira - d) / (2 * Math.PI)); return vira; };
   /** Entre dos encuadres. */
-  function entrePoses(a, b, k) {
+  function entrePoses(a, b, k, gira1 = false) {
     const p = a.p.clone().lerp(b.p, k);
     // (561) En la cabina se entra y se sale por la ventana: la curva llega derecho a ella por `boca`.
     if (a.boca || b.boca) {
@@ -1473,9 +1476,9 @@ export async function montar(lienzo, op) {
     if (a.posa) p.y = mezcla(a.p.y, b.p.y, 1 - (1 - k) ** n);
     let o = a.o.clone().lerp(b.o, k);
     // (562) Y la mirada gira pareja de un lado al otro, a lo largo de todo el vuelo: con el punto de mira en línea recta, al pasarle cerca daba un latigazo.
-    if (a.boca || b.boca) {
-      const t = k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
-      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
+    if (a.boca || b.boca || gira1) {
+      const t = gira1 ? k : k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
+      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = gira1 ? k : paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
       o = new T.Vector3(Math.sin(y) * Math.cos(c), Math.sin(c), Math.cos(y) * Math.cos(c)).multiplyScalar(mezcla(la, lb, s)).add(p);
     }
     return { p, o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
@@ -1526,9 +1529,9 @@ export async function montar(lienzo, op) {
       const pasoVuelo = cual === 'orilla' || saleDe === 'orilla' ? real : dt;
       tP = Math.min(1, tP + pasoVuelo / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
-      pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : tP === 1 && cual === 'claro' ? aP : entrePoses(deP, aP, k);
+      pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : tP === 1 && cual === 'claro' ? aP : entrePoses(deP, aP, k, mediaVuelta);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
-      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { pose.p.y += mirones.arco * Math.sin(Math.PI * k); mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
+      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { const alza = mirones.arco * Math.sin(Math.PI * k) + (mediaVuelta && cual !== 'acto' ? 7 * Math.sin(Math.PI * Math.sqrt(k)) : 0); /* (815) dando media vuelta se pasa por encima de lo que se miraba: se sube antes */ pose.p.y += alza; if (mediaVuelta) pose.o.y += alza; mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     } else if (!libre && tv.giro(cual, reloj)) pose = vista(cual); // (810)
