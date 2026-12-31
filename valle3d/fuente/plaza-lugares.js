@@ -55,9 +55,9 @@ export const ACTOS = {
   serenata: { en: { guia: [-40.7, 103.9, 0.32], camisita: [-33.2, 103.8, -0.3], chiquitin: [-41.8, 107, 0.5], peque: [-31, 106.4, -0.5], peluche: [-38.3, 106.9, 0.1] }, fila: ['chiquitin', 'guia', 'camisita'],
     lados: {
       comen: { guia: [[-38.3, 100.1], [-39.3, 101.4]], camisita: [[-33.7, 101.4]], chiquitin: [[-38.5, 100.6], [-38.2, 104.2], [-40, 106.2]], peluche: [[-38.4, 100.6]], peque: [[-31.4, 102.2]] },
-      salida: { guia: [[-26, 104.1], [-28.2, 102.2], [-35.4, 99.9], [-38.2, 100.1], [-39.3, 101.4]], camisita: [[-26, 103.8], [-29, 101.8]], chiquitin: [[-25.4, 104.7], [-28.8, 106.6], [-30.4, 108.4], [-38.8, 109]], peluche: [[-25.4, 104.7], [-29, 106.8], [-30.6, 108.4]], peque: [[-25.4, 104.8], [-28.3, 106.2]] },
+      salida: { guia: [[-26, 104.1], [-28.2, 102.2], [-33.4, 99.75], [-36.2, 99.1], [-38.2, 100], [-39.3, 101.4]], camisita: [[-26, 103.8], [-29, 101.8]], chiquitin: [[-25.4, 104.7], [-28.8, 106.6], [-30.4, 108.4], [-38.8, 109]], peluche: [[-25.4, 104.7], [-29, 106.8], [-30.6, 108.4]], peque: [[-25.4, 104.8], [-28.3, 106.2]] },
     },
-    desde: { siesta: { directo: 'sin salida', entra: { guia: [[-28.2, 102.4], [-35.4, 99.9], [-38.2, 100.1], [-39.2, 101.2]], camisita: [[-34.2, 105.8]], chiquitin: [[-39.4, 104], [-41.4, 105.2]], peluche: [], peque: [[-35, 109]] } } },
+    desde: { siesta: { directo: 'sin salida', entra: { guia: [[-28.2, 102.4], [-33.4, 99.75], [-36.2, 99.1], [-38.2, 100], [-39.2, 101.2]], camisita: [[-34.2, 105.8]], chiquitin: [[-39.4, 104], [-41.4, 105.2]], peluche: [], peque: [[-35, 109]] } } },
     hacia: { cartero: { directo: 'sin salida', antes: { peque: 7, peluche: 4 }, entra: { guia: [[-38.4, 104.9], [-34.5, 105.3], [-33.2, 105.9]], camisita: [], chiquitin: [[-39.6, 108.9], [-32.6, 109.8]], peluche: [[-36.8, 108.4], [-33.2, 109.8], [-30, 109.45]], peque: [[-29.4, 108.7]] } } } },
 };
 /** El cartero mira desde la izquierda de la fuente, y el músico se corre hacia ella para que no le tape la cara ni la guitarra. */
@@ -69,7 +69,7 @@ const VECINOS = {
   tina: { abuela: [-40.8, 102.2, 0.75], osezna: [-29.2, 105.7, -0.9], osezno: [-40.6, 108.6, 1.2], cartero: A_LA_IZQUIERDA, musico: JUNTO_A_LA_FUENTE },
   patita: { osezna: [-42.3, 107.8, 1], osezno: [-44.9, 108.5, 1], cartero: A_LA_IZQUIERDA, musico: JUNTO_A_LA_FUENTE },
   arrullo: { osezna: [-30.3, 107.9, -0.95], osezno: [-28.2, 108.8, -0.95], cartero: A_LA_IZQUIERDA, musico: JUNTO_A_LA_FUENTE },
-  serenata: { musico: [-36.3, 102.15, 0.02], abuela: [-39.3, 98, 0.1], osezna: [-27.6, 107.9, -0.6], osezno: [-25.2, 108.3, -0.7], cartero: A_LA_IZQUIERDA },
+  serenata: { musico: [-36.1, 101.5, 0.02], abuela: [-39.3, 98, 0.1], osezna: [-27.6, 107.9, -0.6], osezno: [-25.2, 108.3, -0.7], cartero: A_LA_IZQUIERDA },
 };
 /** Del 1 de diciembre al 6 de enero está el portal donde se ponen los oseznos en la rayuela y en la serenata: miran desde el otro lado, por delante de la fuente. Y con los barquitos, el cartero le deja su lugar al guía, que esos días duerme ahí la siesta. */
 const CON_EL_PORTAL = { rayuela: DEL_OTRO_LADO, serenata: DEL_OTRO_LADO, flota: { cartero: [-27.6, 105.8, -1.15] } };

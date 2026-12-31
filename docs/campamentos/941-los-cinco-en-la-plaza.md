@@ -44,7 +44,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - **En brazos no hay sombra propia**: `enBrazos` se la quita a Puppy (`compania.js`).
 - **Del 1 de diciembre al 6 de enero el portal ocupa la derecha de la plaza**: los oseznos miran desde el otro lado, delante de la fuente (`CON_EL_PORTAL`).
 - **El pueblo cambiaba de sitio justo cuando ellos se iban**, y se cruzaban todos en medio: hasta 1.6 m metidos uno en otro. Ahora no se mueve hasta que empieza lo que sigue (`hermanos-3d.js: hastaQueSalen`). Con el cartero, ellos llegan primero al buzón y él va detrás, dándoles la vuelta (`tres-plaza.js: reparten`, `rodean`).
-- **Los que miran también estorban al llegar y al irse.** Al levantarse de la siesta pasaban por encima de la abuela, y el más chico, por encima del perro de la banca. Se movieron tres vecinos y once caminos.
+- **Los que miran también estorban al llegar y al irse.** Al levantarse de la siesta pasaban por encima de la abuela, y el más chico, por encima del perro de la banca. Se movieron tres vecinos y once caminos. Ojo con la siesta: dormido, el chiquitín se recuesta 1.4 m detrás de su sitio (−37.95, 102.1), y eso solo se ve en `los_tres_hermanos`, no en el cálculo.
 - **El archivo aparte llevaba su propia copia de los juegos**, sin estas actividades, y fallaba en la app compilada; en las herramientas, que van en una sola pieza, no se veía. Lo que hace falta de ahí lo presta `los-juegos.js` (`JUNTOS.enJuego`). Lo cuida `plaza_de_los_cinco`, que abre la app de verdad.
 - **Nadie le tapa la cara a otro, tampoco los que miran**: el cartero se paraba delante del músico. Los dos se corren (`A_LA_IZQUIERDA`, `JUNTO_A_LA_FUENTE`).
 - **Una meta cruzada con ellos en la plaza**: la rueda de la fiesta les pasaba por encima. Ahora cada vecino la celebra en su sitio, como en el almuerzo (`tres-plaza.js: meta`; en la tortuga, `fiestas-arrecife.js`).
@@ -55,6 +55,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
 - `plaza_de_los_cinco`, nueva: la app compilada, en los dos mapas; el Viernes Santo y en el reino no se pide.
+- `cuentas_del_valle` (920) mira ahora también la tina y el arrullo: con el motor que no repite cuentas, nada de la plaza se queda congelado.
 - `plaza_viva`, `calle_panaderia`, `dia_de_los_cinco`, `otras_rondas` y las demás que tocan la plaza.
 
 ## Lo que falta
