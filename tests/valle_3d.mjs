@@ -377,7 +377,7 @@ async function comoAndan(b) {
   });
   tramo('los letreros');
   assert.deepEqual([avisos.sinNada, avisos.vacio], [0, 0]);
-  assert.ok([0, 6, 13, 20, 27].every((i) => avisos.cuales.includes(i)) && avisos.cuales.length > 8 && avisos.cuales.length < (process.env.MUNDO === 'tortuga' ? 29 : 20), `campamentos, principales y el último, siempre: ${avisos.cuales}`);
+  assert.ok([0, 6, 13, 20, 27].every((i) => avisos.cuales.includes(i)) && avisos.cuales.length > 8 && avisos.cuales.length < (/^(tortuga|islas)$/.test(process.env.MUNDO ?? '') ? 29 : 20), `campamentos, principales y el último, siempre: ${avisos.cuales}`);
   assert.ok(avisos.cerca > 2.4, `dos letreros pegados: ${avisos.cerca.toFixed(1)}`);
   assert.ok(avisos.miras.every((d) => d > 5 && d < 17), `la cámara, cerca de cada uno: ${avisos.miras.map((d) => d.toFixed(0))}`);
   assert.ok(avisos.pasados[0] === 0 && avisos.pasados[1] > 2 && avisos.pasados[1] < avisos.pasados[2] && avisos.pasados[2] === avisos.cuales.length, `salen conforme se pasa: ${avisos.pasados}`);

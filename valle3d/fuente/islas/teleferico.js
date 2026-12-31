@@ -53,9 +53,13 @@ const INI = 2 / LARGO,
   FIN = 1 - INI,
   TOPE = 3.65 / LARGO;
 
+/** De parejo a cuesta en tres metros, sin esquina: si no, la barquilla daba un tirón al dejar cada andén. */
+const DOBLA = 1.6 / (LARGO - 7.3);
+const asoma = (w) => (w > DOBLA ? w : (Math.max(0, w + DOBLA) ** 2) / (4 * DOBLA));
 /** El anclaje queda quieto sobre el andén. La panza del cabo y la abertura se anulan suavemente al llegar. */
 function carro(u, lado, p = new T.Vector3()) {
-  const t = Math.min(1, Math.max(0, (u - TOPE) / (1 - 2 * TOPE)));
+  const w = (u - TOPE) / (1 - 2 * TOPE),
+    t = w < 0.5 ? asoma(w) : 1 - asoma(1 - w);
   const a = Math.sin(Math.PI * t);
   const [x, z] = enLinea(u, lado * (1 + 0.59 * a * a));
   return p.set(x, mezcla(PISO_A, PISO_B, t) + CAE + 0.245 - 1.4 * t * (1 - t), z);
