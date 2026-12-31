@@ -17,6 +17,10 @@ Lote 34. El dueño pidió mirar las islas a detalle antes de subirlas. Esto es l
 | Las losas del camino se metían en la rampa del timón | La piedra acaba donde empieza la rampa | `pasarelas.js` |
 | El pozo de nubes, la única parada sin nadie | Quien vende los globos saluda desde el otro lado del pozo | `barriles-y-nubes.js` |
 | Dos mandarinos de la milpa, sobre el camino de la escuela | Detrás de los surcos, fuera del paso | `milpa.js` |
+| Las piedras de la última caída, cafés y redondas, en columna sobre la ladera | Las del prado: el mismo gris, de caras planas, a medio enterrar y de dos en dos | `rio-vivo.js: piedra` |
+| Los banderines tapaban el letrero de la librería | La cuerda termina en el farol, antes de su techo | `fiestas-islas.js` |
+| De cerca, las flores del suelo junto al camino parecían pelotas | De cerca van más menudas; de lejos se ven igual | `tierra.js: ramos` |
+| Desde la vista de «Tú», detrás de la hamaca asomaba el pelo de quien levanta las pesas | Un arbolito queda en medio. En su primer plano no sale | `casco.js: arboleda` |
 | La tripulación aparecía de golpe cuando llegaba su archivo | Cada quien crece en su puesto, uno tras otro, en unos dos segundos y medio, como en los relevos | `guardia-islas.js: entra` |
 
 **`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. El valle, el reino, el remendado y la tortuga siguen con la misma ruta.
@@ -36,7 +40,7 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 
 | | Antes | Ahora | Tope |
 |---|---|---|---|
-| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.2 KB | 120 KB |
+| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.4 KB | 120 KB |
 | El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.48 M | 3.6 M de triángulos |
 | Lo que más llamadas pide: el mismo cuadro, en el teléfono acostado | 297 | 291 | 320 |
 

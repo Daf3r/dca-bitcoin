@@ -2,6 +2,8 @@
 import { huellaProa } from './desagues.js';
 
 const {X,Z}=huellaProa();
+// Un ramo por casilla. De cerca van más menudos: con las de lejos, junto al camino parecían pelotas (905).
+const ramos = (n,e,q,j) => `vec2 ${n}=P.xz*${e}+vec2(hn,hf)*${q}, ${n}S=azar2(floor(${n})); float ${n}R=1.-smoothstep(.1,.3+.3*${n}S.y,length(fract(${n})-.5+${j}*(${n}S-.5)));`;
 export const SUELO = {
   // (901) En las lomas bajas la roca casi no asoma: una lasca suelta se veía como una mancha de ladrillo en el pasto.
   roca: 'smoothstep(.31, .47, inc + (g2.x-.5)*.17 + mix((roto-.5)*.3-.36, 0., smoothstep(6.,9.5,P.y)))*smoothstep(1.3,4.,P.y)',
@@ -31,14 +33,16 @@ export const SUELO = {
     float flor=sin(surco+1.73*(m2-.5)+.83*(hf-.5))+.83*(roto-.5)+.4*(m1-.5);
     vec3 hierbaAlta = mix(vec3(.31,.64,.182),vec3(.16,.445,.201),m2);
     vec3 macizo=mix(vec3(.456,.206,.701),vec3(.975,.464,.115),smoothstep(.39,.61,coto+.36*(hn-.5)));
-    vec2 mata = P.xz*2.7+vec2(hn,hf)*1.3, suerte = azar2(floor(mata));
-    float ramo = mix(1.-smoothstep(.1,.3+.3*suerte.y,length(fract(mata)-.5+.4*(suerte-.5))),.45,smoothstep(.16,.6,length(fwidth(mata))));
+    float pasoSuelo = length(fwidth(P.xz));
+    ${ramos('mata','2.7','1.3','.4')} ${ramos('menuda','5.3','.4','.64')}
+    float ramo = mix(mix(menudaR,mataR,smoothstep(.034,.08,pasoSuelo)),.45,smoothstep(.06,.22,pasoSuelo));
+    vec2 suerte = mix(menudaS,mataS,step(.057,pasoSuelo));
     float manchon=smoothstep(.25,.72,m1+.5*(m2-.5)+.3*(roto-.5))*smoothstep(-.1,.9,flor);
     manchon=smoothstep(.24,.66,manchon*(.36+.92*ramo)-.34*suerte.x*(1.-manchon));
     float fila=.82+.13*manchon+.105*hf;
     vec3 flores=mix(hierbaAlta,macizo,manchon);
     float grano = smoothstep(.064,.37,hierba+.16*(hf-.5));
-    float cerca = 1.-smoothstep(.054,.185,length(fwidth(P.xz)));
+    float cerca = 1.-smoothstep(.054,.185,pasoSuelo);
     flores *= .88+.24*grano;
     vec2 cuadro = P.xz*vec2(2.45,3.12)+vec2(hn,hf)*.34;
     vec2 centro = azar2(floor(cuadro));

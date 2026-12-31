@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { ambos } from './astillero.js';
 import { barril } from './enseres-barco.js';
+import { roca } from '../camino.js';
 import { semilla, mezcla, paso } from './forma.js';
 import { AGUA, altura, rioBajo } from './terreno.js';
 import { M, ROBLE, NOGAL, MIEL, PINO, LATON } from './paleta.js';
@@ -80,23 +81,30 @@ export function canaleta(m) {
     const {x,y,z,w} = L[j], c = u*2-1, s = c*(1.05+.42*paso(4,2,j)+.13*Math.sin(j*1.9+c))*Math.sqrt(paso(-1.2,1.6,j))*(1+.25*paso(F-4,F,j));
     return [x+w.x*s,y+.06-c*c*c*c*mezcla(.3,.45,paso(F-4,F,j)),z+w.z*s,u*1.6,j*.9];
   },(k,p) => HONDA.clone().lerp(CLARA,paso(86.5,91.5,p.z)),M.agua);
-  // La cabeza de la poza, cerrada con piedras grandes.
+  // Las piedras son las del prado, a medio enterrar: en la ladera, desde su lado más bajo. En la cabeza de la poza van de dos en dos: una grande y otra que se le recuesta.
+  const TINTE = new T.Color(), GRIS = ['#93a5ad','#7d929e','#a3aca6'].map(c => new T.Color(c));
+  const piedra = (x,z,r,agua = -9) => {
+    const suelo = Math.max(agua,Math.min(...ambos.map(s => altura(x+s*r,z)),altura(x,z+r)));
+    if (altura(x,z)-suelo>r) return;
+    const k = Math.floor(az()*6), g = roca(k), q = g.attributes.color;
+    m.poner(g,[x,suelo-r*(.2+.25*az()),z],n => TINTE.fromBufferAttribute(q,n).multiply(GRIS[k%3]),M.losa,[az()*.4-.2,az()*6,az()*.4-.2],[r*(1+.4*az()),r*(.75+.3*az()),r],3*r,6*r);
+  };
   const pie = saltos().at(-1);
-  for (let i=0;i<8;i++) {
-    const a = Math.PI*(1.02+i/7.4), r = .3+az()*.26, x = pie.X+Math.cos(a)*1.6, z = pie.Z+Math.sin(a)*1.15;
-    m.bola([x,Math.max(POZA-.05,altura(x,z))-r*.3,z],[r*1.25,r*.85,r],i%3 ? '#a98f7c' : '#c4a184',M.losa,7,[az()*.5,az()*3,0]);
+  for (const [a,r,b0] of [[3.3,.62,-.42],[2.5,.4,-.3],[5.55,.44,.42],[6.15,.7,.42]]) for (const [b,e] of [[0,1],[b0,.55]]) {
+    const x = pie.X+Math.cos(a+b)*1.75, z = pie.Z+Math.sin(a+b)*1.25;
+    piedra(x,z,r*e,POZA-.05);
   }
-  // Piedras de todos los tamaños, muchas a medio hundir, y huecos por donde baja el pasto.
+  // En las orillas, de todos los tamaños, con huecos por donde baja el pasto.
   L.forEach(({x,y,z,w},j) => {
     for (const s of ambos) for (let k=0;k<2;k++) {
-      if (az()<(j>F-4 ? .7 : .3)) continue;
-      const r = .13+.4*az()**2, e = s*((j<3 ? 1.42 : 1.12)+az()*.5), p = x+w.x*e+az()*.4, q = z+w.z*e+az()*.5;
-      m.bola([p,Math.max(altura(p,q),y-.05)+r*(az()*.5-.45),q],[r*(1.1+az()*.5),r*.8,r],['#c4a184','#a98f7c','#8a8573','#dbad85'][Math.floor(az()*4)],M.losa,7,[az()*.5,az()*3,0]);
+      if (az()<(j>F-4 ? .7 : .4)) continue;
+      const r = .13+.45*az()**2, e = s*((j<3 ? 1.42 : 1.12)+az()*.5), p = x+w.x*e+az()*.4, q = z+w.z*e+az()*.5;
+      piedra(p,q,r,y-.05);
     }
   });
   // Y unas pocas debajo de las patas, donde gotea la madera.
-  for (let i=0;i<16;i++) {
-    const t = TRAMOS[1+i%2], [a,b] = [t[0],t.at(-1)], k = az(), x = mezcla(a[0],b[0],k)+(az()-.5)*2, z = mezcla(a[2],b[2],k), r = .16+.36*az()**2;
-    m.bola([x,altura(x,z)-r*.22,z],[r*1.3,r*.7,r],i%3 ? '#a98f7c' : '#c4a184',M.losa,7,[0,az()*3,0]);
+  for (let i=0;i<12;i++) {
+    const t = TRAMOS[1+i%2], [a,b] = [t[0],t.at(-1)], k = az();
+    piedra(mezcla(a[0],b[0],k)+(az()-.5)*2,mezcla(a[2],b[2],k),.16+.4*az()**2);
   }
 }
