@@ -129,8 +129,8 @@ for (const mapa of MAPAS) {
   ok(`${n}: en cada juego están los cinco, también cuando va uno detrás de otro, y corren al menos el ${(Number(quietos[0]) * 100).toFixed(0)} % del tiempo (${quietos[1]})`);
   assert.ok(Number(hueco[0]) <= 120, `${n}: Puppy no se ve por ${hueco[0]} segundos, el ${hueco[1]}`);
   ok(`${n}: de 4:30 a 22:00, lo más que Puppy falta de la vista son ${hueco[0]} segundos (el ${hueco[1]}), y nunca hay dos`);
-  assert.ok(dias > 9 && anda / dias >= 0.5 && Number(sentados[0]) <= 25.5, `${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(1)} % del tiempo, y lo más que se quedan quietos son ${Number(sentados[0]).toFixed(1)} minutos (el ${sentados[1]})`);
-  ok(`${n}: los ${dias} días sin fiesta ni lluvia, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo, con lo que toman aire entre una vuelta y otra (corriendo, el ${((corriendo / dias) * 100).toFixed(0)} %); lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
+  assert.ok(dias > 9 && anda / dias >= 0.5 && Number(sentados[0]) <= 25.5, `${n}: los ${dias} días que juegan de seguido, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(1)} % del tiempo, y lo más que se quedan quietos son ${Number(sentados[0]).toFixed(1)} minutos (el ${sentados[1]})`);
+  ok(`${n}: los ${dias} días que juegan de seguido, de 7 a 18 andan o juegan el ${((anda / dias) * 100).toFixed(0)} % del tiempo, con lo que toman aire entre una vuelta y otra (corriendo, el ${((corriendo / dias) * 100).toFixed(0)} %); lo más que se quedan quietos, ${Number(sentados[0]).toFixed(0)} minutos (el ${sentados[1]})`);
   // ── El palo seco ── se movió para que no les tapara la cara; en los tres encuadres, donde se posan los pájaros tiene que haber rama.
   const claro = P.claro(P.vida(), { barca: new P.Vector3() }), punto = new P.Vector3();
   for (const [cual, alto, circo] of /** @type {const} */ ([['ancho', false, false], ['circo', false, true], ['alto', true, false]])) {

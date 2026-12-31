@@ -26,7 +26,17 @@ ctx.window = ctx;
 vm.runInNewContext(readFileSync(new URL('../app/static/cielo.js', import.meta.url), 'utf8'), ctx);
 const C = ctx.libroCielo,
   { build } = await import('../valle3d/mundos.mjs'),
-  { ratosDe } = await import('../app/static/hermanos-3d.js');
+  { JUEGOS, ratosDe } = await import('../app/static/hermanos-3d.js');
+// (940) En Navidad y fin de año la fiesta es en la plaza: ellos bajan a jugar al prado, y no pasan más de veinticinco minutos seguidos sentados. El Viernes Santo, no.
+for (const mundo of ['', 'reino', 'remiendo', 'tortuga'])
+  for (const f of ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-03']) {
+    const fuera = ratosDe(C, f, {}, mundo).filter(([r]) => !/^(despiertan|descansan|duermen|cuento|cenan)$/.test(r)),
+      juegan = fuera.filter(([r]) => JUEGOS.includes(r));
+    assert.ok(juegan.length === 9 && new Set(juegan.map(([r]) => r)).size === 9, `${mundo || 'valle'}, ${f}: juegan a ${juegan.map(([r]) => r)}`);
+    assert.ok(!fuera.some(([r]) => ['cartero', 'libreria', 'comen', 'siesta'].includes(r)), `${mundo || 'valle'}, ${f}: se meten en la fiesta de la plaza`);
+    fuera.slice(1).forEach(([r, a], i) => assert.ok(a - fuera[i][2] < 25 / 60, `${mundo || 'valle'}, ${f}: antes de ${r} se quedan arriba`));
+  }
+assert.ok(!ratosDe(C, '2027-03-26').some(([r]) => JUEGOS.includes(r)), 'el Viernes Santo no se juega');
 /** Las piezas de un mapa. @param {string} mundo @returns {Promise<any>} */
 const piezas = async mundo => {
   process.env.MUNDO = mundo; // mundos.mjs lo lee al empezar

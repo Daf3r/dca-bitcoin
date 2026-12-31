@@ -424,5 +424,6 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
 - [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
 - [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.
+- [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

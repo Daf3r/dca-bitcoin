@@ -1,0 +1,21 @@
+# 940 · Los hermanos en las fiestas
+
+El dueño lo vio el 31 de diciembre a las 10 de la mañana: el pueblo barría la plaza y los cinco seguían en la cumbre. No estaban trabados. `hermanos-3d.js` solo los dejaba salir los días corrientes, y esa fecha hay fiesta de la mañana a la noche.
+
+## Qué cambia
+Del 24 de diciembre al 6 de enero, y el 3 de enero, la fiesta es **en la plaza**. El prado, el muelle y la escuela quedan libres, así que bajan a lo de siempre: los juegos, la pesca (o la poza), la escuela, el gato y el atardecer. Pasan fuera unas nueve horas y media; antes, ninguna.
+
+| Qué | Dónde está |
+|---|---|
+| Qué fiestas les dejan libre el prado | `hermanos-3d.js: EN_LA_PLAZA` |
+| A qué juegan de 12:21 a 14:03, que esos días no hay mesa ni siesta con la abuela | `hermanos-3d.js: SIN_MESA`; los juegos salen de la misma rotación y no repiten ninguno del día |
+
+Las cartas, la librería, el almuerzo y la siesta siguen sin salir esos días: ahí es donde está la fiesta. La lluvia y el circo mandan igual que antes, y un día corriente no cambia en nada.
+
+## Qué se revisó
+- En imagen, en el valle y en la tortuga: mientras barren (31 de diciembre, 10:00), con la foto de fin de año (16:05) y el 1 de enero a las 8:30. No tapan a nadie.
+- Al salir en la mañana y al volver en la tarde no pasan cerca de ningún vecino (`hermanos.mjs --roces`).
+- `los_cinco_juntos` recorre esas fechas en los cuatro mapas; `dia_de_los_cinco` comprueba que bajan.
+
+## Lo que falta
+El resto de las fiestas del año. Se miraron doce (la Cruz, el Día de la Madre, el del Maestro, el del Árbol, agosto, el 14 y el 15 de septiembre, el 1 de octubre, noviembre, el 12 y el 23 de diciembre y el Sábado de Gloria) y en todas el prado está vacío. Entran con las actividades nuevas de la plaza, donde los cinco también ayudan en la fiesta.
