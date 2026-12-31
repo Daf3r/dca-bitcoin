@@ -1,0 +1,41 @@
+// Las matrices de lo que no se movió no se vuelven a hacer. Mismo resultado que Three, sin repetir la cuenta.
+import * as T from 'three';
+const P = T.Object3D.prototype, compone = P.updateMatrix, de3 = { updateMatrix: P.updateMatrix, updateMatrixWorld: P.updateMatrixWorld, updateWorldMatrix: P.updateWorldMatrix };
+P.updateMatrix = function updateMatrix() {
+  if (this.pivot !== null) { compone.call(this); return; }
+  const p = this.position, q = this.quaternion, s = this.scale; let v = this._ya;
+  if (v === undefined) v = this._ya = new Float64Array(10).fill(NaN);
+  else if (v[0] === p.x && v[1] === p.y && v[2] === p.z && v[3] === q._x && v[4] === q._y && v[5] === q._z && v[6] === q._w && v[7] === s.x && v[8] === s.y && v[9] === s.z) return;
+  v[0] = p.x; v[1] = p.y; v[2] = p.z; v[3] = q._x; v[4] = q._y; v[5] = q._z; v[6] = q._w; v[7] = s.x; v[8] = s.y; v[9] = s.z;
+  this.matrix.compose(p, q, s);
+  this.matrixWorldNeedsUpdate = true;
+};
+P.updateMatrixWorld = function updateMatrixWorld(force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  const padre = this.parent;
+  if (force || this.matrixWorldNeedsUpdate || this._padre !== padre) {
+    if (this.matrixWorldAutoUpdate === true) { if (padre === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(padre.matrixWorld, this.matrix); }
+    this.matrixWorldNeedsUpdate = false;
+    this._padre = padre;
+    force = true;
+  } else if (this._hijos) force = true;
+  this._hijos = false;
+  const l = this.children;
+  for (let i = 0, n = l.length; i < n; i++) l[i].updateMatrixWorld(force);
+};
+P.updateWorldMatrix = function updateWorldMatrix(updateParents, updateChildren, force = false) {
+  const padre = this.parent;
+  if (updateParents === true && padre !== null && padre.updateWorldMatrix(true, false) === true) force = true;
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (force || this.matrixWorldNeedsUpdate || this._padre !== padre) {
+    if (this.matrixWorldAutoUpdate === true) { if (padre === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(padre.matrixWorld, this.matrix); }
+    this.matrixWorldNeedsUpdate = false;
+    this._padre = padre;
+    this._hijos = true; // los demás hijos aún no lo saben
+    force = true;
+  }
+  if (updateChildren === true) { const l = this.children; for (let i = 0, n = l.length; i < n; i++) l[i].updateWorldMatrix(false, true, force || this._hijos); this._hijos = false; }
+  return force;
+};
+const nuevas = { updateMatrix: P.updateMatrix, updateMatrixWorld: P.updateMatrixWorld, updateWorldMatrix: P.updateWorldMatrix };
+export const usaLasDeSiempre = (si) => { Object.assign(P, si ? de3 : nuevas); };
