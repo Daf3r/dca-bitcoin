@@ -374,6 +374,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [815 · La noche y el lago, de cerca](campamentos/815-la-noche-y-el-lago.md): la luna, la cabina, detrás de las ventanas, la pesca y buenas noches: a qué hora salen, desde dónde se miran y qué cambia en cada mapa.
 - [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
 - [817 · Arreglos de enero](campamentos/817-arreglos-de-enero.md): las coronas de los Reyes, el perro, los peces de la cubeta y el circo.
+- [818 · La cámara sabe lo que hay](campamentos/818-la-camara-sabe-lo-que-hay.md): en la tele, el mapa de lo que estorba se rehace cuando las cosas ya están puestas, la cámara se aparta antes de cruzarse con alguien y, con el gato, espera a que lleguen.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
