@@ -93,3 +93,16 @@ Al agrupar el bosque de la ladera (873), cuatro pinos chicos quedaron dentro de 
 `cielo_tele` falló una vez con las islas a 844×390, un teléfono acostado. El que les da la lección a los hermanos llega, se para unos veinte segundos a la derecha de la fila, detrás de donde está el letrero, y se va; la prueba miraba una sola vez y salía bien o mal según el segundo. El letrero ya está en el claro que menos tapa (en el otro les taparía medio cuerpo a los hermanos) y a la vista no se muda. Ahora la prueba vuelve a mirar y solo cuenta a quien sigue ahí; si alguien se queda plantado detrás, sale roja igual. En un monitor no lo tapa.
 
 `valle_3d` (la parte de la app) falló una vez con este arreglo, y tampoco por él. Busca la puerta de la cabaña tocando la pantalla punto por punto, y dos puntos antes está la cascada, que abre la cueva y se lleva el valle a otra ventana. Si en esa misma vuelta da con la puerta, no se nota; si no, ya no queda valle dónde seguir buscando y espera un minuto hasta rendirse. Abriendo la cueva a propósito sale el mismo error. Ahora, mientras busca la puerta, lo demás no se abre, como ya hacía `lugares_nuevos` con el teleférico. En la app no cambia nada: nadie toca ochocientos puntos seguidos.
+
+## Las pruebas que caducaron en Año Nuevo
+
+El 1 de enero de 2027, a las 0:00 de El Salvador, cinco trabajos del CI se pusieron en rojo en cualquier rama, sin ningún cambio en la app. Los datos de prueba tienen una compra por semana y la última es de hace tres días: recién empezado el año, el año en curso no tiene ninguna. La app lo trata bien (en «Tu historia», el río abre en enero con un solo farol, la cordillera pone «—» y el bosque espera a la primera compra), pero seis comprobaciones daban por hecho lo contrario:
+
+- `auditoria_axe`: tocaba el tercer mes del río. De enero a marzo no hay tres, así que abre el año anterior.
+- `test_ui`, campamento 20: contaba cuatro secciones y medía las cuatro. La del bosque no está hasta la primera compra del año.
+- `test_ui`, campamento 68: tenía escritos los años de la cordillera, de 2021 a 2026. Ahora salen de las compras y de hoy, y el que no tiene dice «sin compras».
+- `test_ui`, campamento 84: tenía escritos 2024, 2025 y 2026. Ahora cuenta desde el año de hoy (hace dos, el pasado vacío y este).
+- `lectura_del_libro`: su libro es de 2025 y 2026 y buscaba el mes en curso con el día real. Vive en el 12 de diciembre de 2026, como las demás expediciones.
+- `abrirBosque` y `cambiosVistos`: el primero pasa al año anterior si el de hoy no tiene bosque; el segundo esperaba una novedad con id «2026-…» y habría fallado con la primera de 2027.
+
+Una prueba nueva no lleva un año escrito a mano si lo que mira sale del día de hoy.
