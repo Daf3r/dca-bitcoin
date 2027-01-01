@@ -14,8 +14,8 @@ export const CAMBIOS = [
   {
     id: '2027-01-b-puppy-en-la-plaza',
     items: [
-      'Los hermanos y Puppy ahora también pasan el día en la plaza, entre los vecinos: en el valle y en la montaña tortuga.',
-      'Echan barquitos a la fuente, saltan la rayuela, tocan una serenata y bañan a Puppy en una tina.',
+      'Los hermanos y Puppy ahora también pasan el día en la plaza, entre los vecinos: en el valle, en la montaña tortuga y en las islas del cielo.',
+      'Echan barquitos a la fuente, saltan la rayuela, bailan una serenata y bañan a Puppy.',
       'Por la tarde le enseñan a dar la pata. Después el guía lo carga dormido, con una bufanda prestada.',
     ],
   },

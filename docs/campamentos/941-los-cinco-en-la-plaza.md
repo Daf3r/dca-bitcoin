@@ -1,6 +1,6 @@
 # 941 · Los cinco en la plaza
 
-El dueño lo pidió: «Deberian estar haciendo actividades en la plaza […] ve mas actividades para los hermanos veo muy pocas y ademas hermanos con puppy». Un día corriente pasaban fuera casi nueve horas, pero en la plaza solo dos y media. Primera entrega: cuatro actividades de los cinco juntos y dos ratos con Puppy, en el valle y en la tortuga. Faltan el reino, el remendado y las fiestas.
+El dueño lo pidió: «Deberian estar haciendo actividades en la plaza […] ve mas actividades para los hermanos veo muy pocas y ademas hermanos con puppy». Un día corriente pasaban fuera casi nueve horas, pero en la plaza solo dos y media. Primera entrega: cuatro actividades de los cinco juntos y dos ratos con Puppy, en el valle, en la tortuga y en las islas. Faltan el reino, el remendado y las fiestas.
 
 ## Qué hacen
 | Rato | Qué pasa | El detalle |
@@ -8,11 +8,13 @@ El dueño lo pidió: «Deberian estar haciendo actividades en la plaza […] ve 
 | `flota`, los barquitos | Llegan con su barquito de sombrero, lo ponen en la fuente y soplan. Al final lo sacan y se lo vuelven a poner | El de Puppy no se mueve y estorba a dos: sopla con todas sus fuerzas y moja a todos |
 | `rayuela` | Saltan por turnos sobre la rayuela de tiza; los demás aplauden en fila | Puppy salta con las orejas al aire. El más chico cae afuera, se queda sentado y se ríe |
 | `tina`, el baño de Puppy | El guía lo cepilla, el de la camisita le echa agua, el más chico hace pompas y el chiquitín espera con la toalla | Se sacude, y todos se tapan |
-| `serenata` | El músico les enseña. Entran uno por uno: tambor, maraca, pandereta y marimba | Puppy lleva el compás muy serio, con los platillos listos, y entra cuando ya todos acabaron |
+| `serenata` | El músico les enseña. Entran uno por uno, bailando: dos pasos a un lado y dos al otro. Luego cada quien tiene su turno al frente, y los demás lo voltean a ver | Puppy da una vuelta entera con los platillos abiertos, se le olvida tocarlos y entra cuando ya todos acabaron |
 | `patita`, da la patita | El de la camisita le enseña a Puppy; el guía y el chiquitín juegan con la pelota al lado | Cuando le sale, el más chico lo abraza y ya no lo suelta |
 | `arrullo` | A Puppy le gana el sueño: el chiquitín le presta su bufanda y el guía lo carga. Al despertar se la devuelve | El de la camisita calla a los oseznos; el más chico se duerme contra la pierna del guía |
 
 En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de manta, la rayuela de conchas, la tina de concha gigante, instrumentos de playa, la bufanda con flecos de conchitas y la pelota de palma tejida.
+
+En las islas, lo que hay en un barco: lanchitas de tabla con vela de lona, la rayuela hecha de banderas de señales cosidas en una lona, con cabos y ojales de latón, un bote salvavidas de bañera con su farol al lado, un balde de lona, el tambor de barril, maracas que son boyas, un pandero de salvavidas, la marimba de duelas con tubos de latón y dos tapas de ojo de buey de platillos.
 
 ## Cuándo
 - Tres ratos que eran del prado pasan a la plaza: 9:27, 10:48 y 14:12. Rotan por la fecha y ninguno se repite en el día (`hermanos-3d.js: actosDe`).
@@ -26,11 +28,11 @@ En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de manta, la
 |---|---|
 | Los sitios de los cinco y de los vecinos, y los caminos para entrar y salir | `plaza-lugares.js` |
 | Lo que hacen con el cuerpo y las manos, y qué objeto sigue a qué mano | `en-la-plaza.js` (`ACTOS`, `objetos`) |
-| Los objetos del valle, y los de la tortuga | `plaza-cosas.js` y `tortuga/plaza-cosas.js` |
+| Los objetos del valle, los de la tortuga y los de las islas | `plaza-cosas.js`, `tortuga/plaza-cosas.js` e `islas/plaza-cosas.js` |
 | Lo que hacen los vecinos mientras tanto | `plaza-vecinos.js` |
 | En qué segundo de la vuelta van | `plaza-reloj.js` |
 
-Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (44 KB; el de la tortuga, 48), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
+Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (44 KB; los de la tortuga y las islas, 48, que es el tope), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
 
 Cada rato tiene su cartel en la plaza (`dia-3d.js: MOMENTOS`) y en la cumbre (`arriba-3d.js: ANDAN`). Mientras duran, la rockola calla, como con el cartero, el almuerzo y la siesta: sus bailes usan el mismo suelo. En la «foto del día» no salen (`viaje.js: SIN_FOTO`), porque esa hoja no pide el archivo y se verían de pie.
 
@@ -42,7 +44,11 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 - **Cada postura dice cuánto cierra la patita** (`cierra`, de 0, la palma, a 1, el puño): lo que se agarra va con el puño, lo que se ofrece o se recibe, con la palma. Lo reparte `gestos.js: cierre` y lo mueve `osos.js: dedos` (817).
 - **Nadie se tapa la boca para reírse ni para callar**: la patita va bajo la barbilla o de canto, a un lado. El barquito se sujeta de sombrero por detrás de las orejas. La de Puppy sube y baja por fuera (`POR_EL_LADO`), porque su hocico es ancho.
 - **Cargar a Puppy pide brazos más largos** de lo que el motor deja (1.3 veces): esa postura lleva `estira: 1.75`. Lo que se alarga queda detrás de Puppy; asoman las dos manos. Los chicos, en la orilla de la fuente, 1.45, para pasar por encima del borde y no a través. `movimiento.mjs` lo apunta, y es a propósito.
-- **La toalla es tela**: sube recogida, pasa por encima de la cabeza y cae alrededor. Resbala por fuera de la cabeza, el hocico y las orejas (`porFuera`, `CABEZA`), cada uno medido en su hueso, porque las orejas se mecen solas.
+- **El guía talla con la mano de atrás**, la del otro lado de la cámara: con la de adelante, el antebrazo le tapaba la boca.
+- **La toalla es tela**: sube recogida, pasa por encima de la cabeza y cae alrededor, con seis pliegues, pegada al cuello y una orilla montada sobre la otra. Resbala por fuera de la cabeza, el hocico y las orejas (`porFuera`, `CABEZA`), cada uno medido en su hueso, porque las orejas se mecen solas.
+
+## El baile
+Va al compás de la canción (`en-la-plaza.js: GOLPE`, 1.12 s). `pisada` mueve a cada quien solo mientras está en el aire, así que los pies no resbalan, y nunca más de 42 cm: nadie llega al sitio del otro. `LUCEN` dice de quién es el turno. El más chico no se despega de su marimba: se corre a lo largo de ella. Lo que mueve y voltea el cuerpo va en `cambia` y no en los pasos, que lo harían mirar hacia donde camina.
 
 ## Lo que mordió
 - **Los caminos de siempre cruzan la plaza por en medio**, justo donde ahora están parados. `los_cinco_juntos` encontró treinta cambios de rato en que alguien le pasaba por encima a otro. Cada actividad trae ahora sus pasos por dos lados, el de la panadería y el del arranque (`plaza-lugares.js: lados`), y toman el más corto. Salieron de buscar el camino libre más corto con todos en su sitio, los vecinos y las cosas de los dos mapas.
@@ -50,6 +56,8 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 - **Quién sale primero.** Se prueban los seis órdenes y se queda el que deja más aire (`tres-plan.js: enSuOrden`). Los tres no saben dónde están Puppy y el más chico: si les quedan en el camino, esos dos se quitan antes (`antes`), o uno de los tres espera (`tarda`).
 - **Quien ya está en la plaza no pasa por los cruces**: al levantarse de la siesta (`desde`) y al ir con el cartero (`hacia`), cada quien va derecho.
 - **La bufanda no es una pieza fija.** Es una tira que se dobla cuadro a cuadro entre las dos patitas (`plaza-cosas.js: enlaza`); con una malla rígida flotaba como un aro. En Navidad el chiquitín ya trae una puesta, y se le veían dos: ahora presta esa, la verde, y la de la ropa se guarda mientras tanto (`arrullo`: `suya`, `deja`). Lo cuida `los_cinco_juntos`.
+- **Las narices se tocaban al secarlo.** El chiquitín y Puppy mueven la cabeza cada uno a su ritmo, y en un cuadro quedaban a 7 mm. Se midió punto por punto en toda la vuelta: ahora, 4.6 cm en el peor momento.
+- **Un archivo con copia de otro, otra vez**: el de la plaza llevaba dentro cómo camina un oso (`pasos`). Ahora cada actividad dice dónde está cada quien (`sitio`) y los pasos los pone `juegos.js: sumaPlaza`. Son 1.3 KB menos en cada mapa.
 - **En brazos no hay sombra propia**: `enBrazos` se la quita a Puppy (`compania.js`).
 - **Del 1 de diciembre al 6 de enero el portal ocupa la derecha de la plaza**: los oseznos miran desde el otro lado, delante de la fuente (`CON_EL_PORTAL`).
 - **El pueblo cambiaba de sitio justo cuando ellos se iban**, y se cruzaban todos en medio: hasta 1.6 m metidos uno en otro. Ahora no se mueve hasta que empieza lo que sigue (`hermanos-3d.js: hastaQueSalen`). Con el cartero, ellos llegan primero al buzón y él va detrás, dándoles la vuelta (`tres-plaza.js: reparten`, `rodean`).
@@ -66,8 +74,8 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 - Los vecinos, contra cada llegada y cada salida: `los_cinco_juntos` lo calcula para todo el año con cada quien en su puesto, y `los_tres_hermanos` lo mira en el valle de verdad desde los cinco minutos de antes, que es cuando el pueblo se corre.
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
-- Las manos de las seis, de cerca, en los dos mapas: dos o tres momentos de cada una.
-- `plaza_de_los_cinco`, nueva: la app compilada, en los dos mapas; el Viernes Santo y en el reino no se pide.
+- Las manos de las seis, de cerca, en los tres mapas: dos o tres momentos de cada una.
+- `plaza_de_los_cinco`, nueva: la app compilada, en los tres mapas; el Viernes Santo y en el reino no se pide.
 - Lo que tarda un cuadro contra main (con el 920 ya dentro), pintando por software: la tortuga, −4 % a las 11:00 y +1 % a las 14:27; el valle, +5 % a las 11:00 y +4 % a las 16:16. El procesador solo, igual: 11.4 ms contra 12.1, con más diferencia entre una vuelta y otra que entre las dos ramas. Con las manos ya corregidas: el valle, +3 % y +2 % (11:00 y 16:16); la tortuga, +3 % y −2 %.
 - `cuentas_del_valle` (920) mira ahora también la tina y el arrullo: con el motor que no repite cuentas, nada de la plaza se queda congelado.
 - El perro, que sigue al cartero y el 5 y el 6 de enero se sienta en otro lado (817): en cuatro días de enero, los cinco nunca le pasan a menos de 2.6 m.
@@ -80,4 +88,4 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 Con el prestamista de las actividades, `valle-3d-los-juegos-tortuga.js` pasaba de su tope de 54 KB. Bajó a 53.9 sin quitar nada: las cuentas (`sin`, `max`…) se toman una sola vez, de `juegos-base.js`, y no en cada módulo, y `brinquitos`, que hacía lo mismo que `bota`, se fue.
 
 ## Lo que falta
-El resto de las actividades (frescos, amasar, el globo, el trompo, el mandado), el reino, el remendado, las islas y las fiestas en que ayudan. También las mañanas de visita, como el 21 de enero: con la plaza ocupada pasan dos horas y media sentados arriba, igual que antes de esto.
+El resto de las actividades (frescos, amasar, el globo, el trompo, el mandado), el reino, el remendado y las fiestas en que ayudan. También las mañanas de visita, como el 21 de enero: con la plaza ocupada pasan dos horas y media sentados arriba, igual que antes de esto.

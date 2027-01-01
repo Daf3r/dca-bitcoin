@@ -675,14 +675,14 @@ Qué hace cada uno está en `valle3d/fuente/tortuga/guiones-arrecife.js`, con su
 | Atardecer, 17:36 | (−66, −60.5) | Sentado | A hombros | Sentado | – |
 | Noche, 18:45 | Su nieve | En la manta | En la manta | Lee el cuento | – |
 
-**En la plaza, los cinco** · [941](campamentos/941-los-cinco-en-la-plaza.md). En el valle y en la tortuga, los días en que la plaza está en lo de siempre: tres de los cuatro primeros, a las 9:27, 10:48 y 14:12, en lugar del juego del prado; los dos últimos, de 15:39 a 16:29.
+**En la plaza, los cinco** · [941](campamentos/941-los-cinco-en-la-plaza.md). En el valle, en la tortuga y en las islas, los días en que la plaza está en lo de siempre: tres de los cuatro primeros, a las 9:27, 10:48 y 14:12, en lugar del juego del prado; los dos últimos, de 15:39 a 16:29.
 
 | Rato | Dónde | El de la camisita | El chiquitín | El guía | Puppy | El más chico | Los vecinos |
 |---|---|---|---|---|---|---|---|
 | `flota` | Alrededor de la fuente | Sopla su barquito | Igual, y se tapa | Igual, y se seca | Sopla de más y moja a todos | Igual | Los oseznos y el cartero miran |
 | `rayuela` | De (−41.2, 106.7) a (−28.6, 106.7) | Salta primero | Salta y aplaude | Salta con cuidado | Salta con las orejas al aire | Cae afuera, sentado, y se ríe | Los oseznos y el cartero animan |
 | `tina` | (−34.6, 105.7) | Echa agua con la cubeta | Espera con la toalla y lo seca | Lo cepilla | En la tina; se sacude | Pompas de jabón | La abuela y los oseznos miran |
-| `serenata` | Medio círculo en (−36, 105) | Maraca | Pandereta | Tambor | Platillos; entra tarde | Marimba | El músico les enseña; la abuela, junto al farol, y los oseznos bailan |
+| `serenata` | Medio círculo en (−36, 105); bailan en su sitio y cada quien tiene su turno | Maracas; da una vuelta | Pandereta; brinca | Tambor; marcha | Platillos; da una vuelta y entra tarde | Marimba | El músico les enseña; la abuela, junto al farol, y los oseznos bailan |
 | `patita` | (−38.4, 106.6) | Le enseña a dar la patita | Pelota con el guía | Pelota con el chiquitín | Aprende | Lo abraza y no lo suelta | Los oseznos miran |
 | `arrullo` | (−36.2, 104.5) | Calla a los oseznos | Le presta su bufanda | Lo carga dormido | Duerme en brazos | Se duerme contra su pierna | Los oseznos, callados |
 
