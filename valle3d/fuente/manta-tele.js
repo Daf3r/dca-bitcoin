@@ -156,7 +156,7 @@ export async function manta(h) {
     return sabe.get(k);
   };
   /** Una de las miradas de PLANO. */
-  const de = (/** @type {number} */ i, /** @type {any} */ mas) => { const [t, dz, dy, alto, giro, alza, fov = 32] = PLANO[i]; return { t, fov, a: fijo(V(x + (alto < 4.5 ? aparta : 0), y + dy * E, z + dz * E)), alto: alto * E * (alto < 4 ? 1 - 0.07 * abs(aparta) : 1), giro: alto < 4 && aparta ? -Math.sign(aparta) * abs(giro) : gira(alto, giro, lado), alza, frente: alto < 4.5 ? 0.45 : 0.6, pared: true, libre: true, holgada: true, claros, ...mas }; };
+  const de = (/** @type {number} */ i, /** @type {any} */ mas) => { const [t, dz, dy, alto, giro, alza, fov = 32] = PLANO[i]; return { t, fov, a: fijo(V(x + (alto < 4.5 ? aparta : 0), y + dy * E, z + dz * E)), alto: alto * E * (alto < 4 ? 1 - 0.07 * abs(aparta) : 1), giro: alto < 4 && aparta ? -Math.sign(aparta) * abs(giro) : gira(alto, giro, lado), alza, frente: alto < 4.5 ? 0.62 : 0.9, pared: true, libre: true, holgada: true, claros, ...mas }; };
   const miradas = [
     { t: 0, ...hacia(primero.f, primero.giro, primero.alza, 13).como, libre: true, aire: true },
     de(0, { alto: (5.2 + 1.2 * lejos) * E, corre: 0.06, ve: [ella] }),

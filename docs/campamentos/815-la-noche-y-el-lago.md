@@ -37,6 +37,6 @@ Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la
 - **La ciudad del remendado también se duerme.** Sus ventanas se apagan con las del pueblo, una por una, y de madrugada quedan unas pocas (`retazos.js`). Lo mismo la torre, el taller y las casas de la rama, que seguían a los faroles y no se apagaban nunca (`remiendo/luz-propia.js: farol`). No cuesta ni un dibujo más.
 - **En las islas**: quien viaja va en la canasta de un globo amarrado, y la luna se mira por el hueco entre dos islas, encima de la escala encendida; después la cámara se aleja hasta que cabe el barco entero. Como la luna se corre con las horas, la cámara se pone donde se vea siempre por ahí, entera y desde el primer segundo (`islas/tomas-lugares.js: LUNA`). En la tortuga también se ve entera todo el rato.
 - **El farol de las casas con lona**, en las islas, atravesaba el toldo. Ahora cuelga de un brazo al lado de la puerta, debajo de él (`islas/aldea.js: casa`).
-- **La bota sale con menos hilo que el pez** (`pesca.js: ALZA`): así pasa por encima del gato y no le tapa la cara.
+- **La bota sale con menos hilo que el pez** (`pesca.js: ALZA`): así pasa por encima del gato y no le tapa la cara, y al dejarla en el muelle las manos van bajas, que el carrete le quedaba delante de un ojo.
 
 ![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)

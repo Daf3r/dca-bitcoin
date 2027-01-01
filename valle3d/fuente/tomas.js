@@ -29,7 +29,7 @@ const SALTA = 2.6;
  * @property {number} alto los metros que caben a lo alto
  * @property {number} [giro] de qué lado se mira: 0, desde el sur, que es desde donde se mira el valle; positivo, hacia el este @property {number} [alza] cuánto se mira desde arriba, en radianes @property {number} [fov]
  * @property {number} [corre] cuánto se corre a un lado lo que se mira, de −1 a 1 @property {number} [sube] y hacia abajo de la pantalla, para dejarle cielo
- * @property {any[]} [ve] a quiénes se les debe ver entera la cara (gente de actos.js) @property {number} [pega] lo que tiene pegado no estorba, en metros @property {boolean} [fija] si no se aparta de lo pedido @property {boolean} [libre] si no hace falta que se vea ese punto @property {boolean} [firme] si apartarse de lo pedido cuesta el triple @property {number} [frente] cuánto se puede abrir a un lado, a lo más: de perfil no se le ve la cara @property {any[]} [detalle] de quiénes se enseña solo una parte (las patitas, lo que hacen): el borde los puede cortar @property {boolean} [pared] si lo que se mira es una pared: ella no estorba, solo lo que tenga delante @property {boolean} [holgada] (819) si la cámara pasa entre faroles y techos: se mira todo lo que la rodea, y el camino entero en vez de seis puntos @property {any[]} [claros] (819) los puntos que se tienen que ver sin nada delante, ni un farol @property {boolean} [salta] si, cuando no se ve bien, la cámara puede pasar de la anterior a la que sigue @property {boolean} [aire] si no se le busca nada y se hace tal cual: es en el cielo, o no se sabe dónde va a estar
+ * @property {any[]} [ve] a quiénes se les debe ver entera la cara (gente de actos.js) @property {number} [pega] lo que tiene pegado no estorba, en metros @property {boolean} [fija] si no se aparta de lo pedido @property {boolean} [libre] si no hace falta que se vea ese punto @property {boolean} [firme] si apartarse de lo pedido cuesta el triple @property {number} [frente] de cuánto conviene no pasar al abrirse a un lado: de perfil no se le ve la cara @property {any[]} [detalle] de quiénes se enseña solo una parte (las patitas, lo que hacen): el borde los puede cortar @property {boolean} [pared] si lo que se mira es una pared: ella no estorba, solo lo que tenga delante @property {boolean} [holgada] (819) si la cámara pasa entre faroles y techos: se mira todo lo que la rodea, y el camino entero en vez de seis puntos @property {any[]} [claros] (819) los puntos que se tienen que ver sin nada delante, ni un farol @property {boolean} [salta] si, cuando no se ve bien, la cámara puede pasar de la anterior a la que sigue @property {boolean} [aire] si no se le busca nada y se hace tal cual: es en el cielo, o no se sabe dónde va a estar
  */
 
 /** Hasta dónde se busca lo que tapa, en metros. */
@@ -63,12 +63,11 @@ export function* compone(v, { tapa, nota, tapan, porCara, camara, deFaroles, pas
     if (q.aire) { l.push([talCual(q, as)]); continue; }
     const { giro = 0, alza = 0.12, fov = 32, corre = 0, sube = 0, ve = [], pega = 1.2, fija = false, firme = false, detalle = [] } = q, a = (q.sera ?? q.a()).clone(), suyas = [], otros = gente.filter((w) => !detalle.includes(w)), esperan = viene ? ve.filter((w) => !viene(q.t).some((k) => k.s === w.s)) : [], van = pasan.filter((w) => !detalle.some((/** @type {any} */ x) => x.s === w.s));
     for (const dg of fija ? [0] : GIROS) {
-      if (q.frente && abs(giro + dg) > max(q.frente, abs(giro))) continue;
       let mejor = null;
       for (const de of fija ? [0] : ALZAS) for (const abre of fija ? [1] : ABRE) {
         yield;
         const H = q.alto * abre, d = H / 2 / tan((fov * PI) / 360), g = giro + dg, e = alza + de, p = lugar(a, g, e, d), o = a.clone().add(new T.Vector3(-cos(g) * corre * H * as * 0.5, sube * H * 0.5, sin(g) * corre * H * as * 0.5)), F = camara(p, o, fov);
-        let mal = (abs(dg) * 0.8 + abs(de) * 1.6 + (abre - 1) * 1.3) * (firme ? 3 : 1);
+        let mal = (abs(dg) * 0.8 + abs(de) * 1.6 + (abre - 1) * 1.3) * (firme ? 3 : 1) + (q.frente ? max(0, abs(g) - max(q.frente, abs(giro))) * 3 : 0);
         if (q.holgada && !tapa.entre(p, 1.3)) continue; // pegada a un farol no va, y no hay más que hablar: lo que se castiga se reparte entre todas las miradas, y una sola mala pasaba
         if (!q.holgada && !tapa.libre(p, 1.3)) mal += 7;
         for (const x of q.claros ?? []) if (!tapa.limpia(p, x)) mal += 2.2;

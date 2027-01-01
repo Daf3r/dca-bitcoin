@@ -32,7 +32,7 @@ function acompana({ s, g }, q, polo) {
 const VOLTEA = 0.75, ALTO = 3.55 / 100;
 /** La postura con que la punta de la caña queda encima de [x, z] cuando ya se volteó. */
 function sobre([x, z]) {
-  const en = [31, 35, 27], dx = (x - MUELLE.x) / ALTO, dz = (z - (MUELLE.z - 0.1)) / ALTO, a = dx * cos(VOLTEA) - dz * sin(VOLTEA) - en[0], b = dx * sin(VOLTEA) + dz * cos(VOLTEA) - en[2] - 5, l = LARGA * 0.98;
+  const en = [32, 24, 30], dx = (x - MUELLE.x) / ALTO, dz = (z - (MUELLE.z - 0.1)) / ALTO, a = dx * cos(VOLTEA) - dz * sin(VOLTEA) - en[0], b = dx * sin(VOLTEA) + dz * cos(VOLTEA) - en[2] - 5, l = LARGA * 0.98;
   return empuna(en, [a / l, Math.sqrt(max(0.05, 1 - (a * a + b * b) / (l * l))), b / l], [44, 26, 0]);
 }
 const REPOSO = empuna([21, 37, 29], [0.14, 0.6, 0.79], [40, 24, 0]);
