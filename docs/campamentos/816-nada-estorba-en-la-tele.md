@@ -71,8 +71,13 @@ Es el único paseo en que el letrero se queda plantado: la carta se cuelga ahí.
 ## 5. El atardecer de las seis
 A las 18:01 el sol baja y se encienden los faroles en un cuarto de minuto; después la tarde vuelve despacio. Con el valle en 3D se mueve **solo la luz** (`montar.js: ocaso`, `tele-3d.js: atardece`). Antes corría la hora entera, y la plaza cambiaba de escena a la mitad de lo que se estaba viendo. Empieza solo en la portada, y una compra lo corta.
 
-## 6. Cuando llega el recuerdo
-En el reino, abajo, una torre tapaba a «Tú» y al más chico mientras llegaban. La vuelta que da la cámara a su alrededor se escoge ahora entre once, también con los que vienen caminando (`recuerdo-sitios.js: daVuelta`), y si alguien queda pegado a una orilla se voltea o se abre un poco (`conAire`).
+## 6. Cuando llega el recuerdo, y cuando sube el saldo
+En el reino, abajo, una torre tapaba a «Tú» y al más chico mientras llegaban. Y en los tres mapas, al irse la cámara con la luz, alguno quedaba detrás de algo o se salía por una orilla justo cuando el número iba subiendo.
+
+- **Los que vienen caminando también cuentan.** Al escoger dónde se para cada uno se mira también por dónde pasa hasta llegar (`recuerdo-sitios.js: acomoda`). Si aun así saldría de detrás de una torre, viene de más cerca: 9 metros, o 7, 5.4 o 4 (`MENOS`).
+- **La vuelta que da la cámara** a su alrededor se escoge entre once (`daVuelta`), y si alguien queda pegado a una orilla se voltea o se abre un poco (`conAire`).
+- **Al salir la luz, la cámara busca por dónde irse** sin perder a los seis (`seAleja`): por un lado, por arriba, más de lejos o volteando algo más hacia ellos. Cuenta lo que se ve de cada uno, que quepan en el cuadro y que la luz también se vea. Prueba 168 caminos y afina el mejor.
+- **Nada de esto para la pantalla.** Se busca de a poco, en la quinta parte de cada cuadro: lo primero, mientras se miran las estrellas; lo segundo, mientras baja la cámara.
 
 ## Lo que muerde
 - Lo que se hace de a poquitos (`tapado.js: aRatos`) va en el cuadro del valle, con `v.alCuadro`. Con su propio `requestAnimationFrame` se pintaba dos veces.

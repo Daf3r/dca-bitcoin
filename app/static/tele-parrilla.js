@@ -20,7 +20,7 @@ export const DESCANSA = 12;
  * @property {import('./tele-recuerdos.js').Recuerdo} [recuerdo]
  * @property {number} [anios]
  */
-/** @typedef {{ dia: string, recuerdos: import('./tele-recuerdos.js').Recuerdo[], lluvia?: (h: number) => boolean, neblina?: (h: number) => boolean, despejada?: (h: number) => boolean, fiesta?: (h: number) => string, cabina?: (h: number) => boolean, momento?: (h: number) => string, mapa?: string, faroles?: number }} Dia `momento`: lo que le toca a la plaza; `mapa`: '', 'reino' o 'remiendo' */
+/** @typedef {{ dia: string, recuerdos: import('./tele-recuerdos.js').Recuerdo[], lluvia?: (h: number) => boolean, neblina?: (h: number) => boolean, luna?: (h: number) => boolean, fiesta?: (h: number) => string, cabina?: (h: number) => boolean, globo?: (h: number) => boolean, horno?: (h: number) => boolean, momento?: (h: number) => string, mapa?: string, faroles?: number }} Dia `momento`: lo que le toca a la plaza; `mapa`: '', 'reino' o 'remiendo' */
 const entre = (a, b) => (/** @type {number} */ h) => h >= a && h < b;
 /** Lo que hay para enseñar, sin contar los recuerdos, que los pone cada libro. @type {Programa[]} */
 export const PROGRAMAS = [
@@ -31,16 +31,18 @@ export const PROGRAMAS = [
   { id: 'rato:peluche', familia: 'rato', titulo: 'Un rato con el cachorrito', que: 'Lo que está cocinando o jugando, desde su altura.', hecho: true, cuando: entre(6, 21.8) },
   { id: 'rato:vecino', familia: 'rato', titulo: 'Un rato con un vecino', que: 'El cartero de casa en casa, la panadera en su puerta, quien vaya en el globo: el que ande en algo.', hecho: true, cuando: entre(5, 21.8) },
   { id: 'gato', familia: 'viaje', titulo: 'A la altura del gato', que: 'El pueblo desde el suelo, por delante de las casas, siguiéndole la cola.', hecho: true, toma: true, cuando: entre(6, 22) },
-  { id: 'cabina', familia: 'viaje', titulo: 'Un viaje en la cabina', que: 'El teleférico sube con la ventana abierta.', hecho: false, cuando: (h, d) => h >= 6 && h < 22 && (d.cabina?.(h) ?? true) },
+  { id: 'cabina', familia: 'viaje', titulo: 'Un viaje en la cabina', que: 'La cámara va a su lado: pasan los pinos, se cruza con la otra y se abre el valle.', hecho: true, toma: true, cuando: (h, d) => h >= 6 && h < 22 && (d.cabina?.(h) ?? true) },
+  { id: 'globo', familia: 'viaje', titulo: 'Un paseo en globo', que: 'La cámara vuela a su lado: las dos caras en la canasta, el pueblo abajo, el lago, la montaña. Se cuenta el tramo que esté por empezar.', hecho: false, toma: true, peso: 2, cuando: (h, d) => Boolean(d.globo?.(h)) },
+  { id: 'hornada', familia: 'pueblo', titulo: 'La primera hornada', que: 'El humo de la panadería, la puerta por la que sale la canasta y la plaza que ya espera su pan.', hecho: false, toma: true, peso: 3, cuando: (h, d) => h >= 5.2 && h < 6.75 && Boolean(d.horno?.(h)) },
+  { id: 'reparto', familia: 'pueblo', titulo: 'El cartero en su reparto', que: 'De un vecino a otro, y a cada uno su carta, de mano en mano.', hecho: false, toma: true, cuando: (h, d) => h >= 7 && h < 18.5 && !d.fiesta?.(h) },
   { id: 'cuadro:rio', familia: 'cuadro', titulo: 'El río del año', que: 'De la cascada a la laguna: cada mes, un tramo de agua.', hecho: false, cuando: entre(6, 18) },
-  { id: 'cuadro:telar', familia: 'cuadro', titulo: 'La manta de la abuela', que: 'En su telar, una franja por cada semana.', hecho: false, cuando: entre(8, 18) },
-  { id: 'cuadro:piedras', familia: 'cuadro', titulo: 'La torre de piedras', que: 'En la orilla de la laguna, piedra sobre piedra.', hecho: false, cuando: entre(7, 18.5) },
+  { id: 'telar', familia: 'pueblo', titulo: 'La manta en el telar', que: 'Una franja por cada semana, tendida por la plaza; arriba se teje la de ahora, y las patitas se pasan la naveta.', hecho: false, toma: true, cuando: (h, d) => h >= 8 && h < 18 && !d.fiesta?.(h) },
   { id: 'cancion', familia: 'pueblo', titulo: 'La canción de la plaza', que: 'Alguien toca y los vecinos se acercan a oírlo: las patitas en las cuerdas y las caras de quienes lo oyen.', hecho: true, toma: true, cuando: (h, d) => (d.mapa === 'reino' || d.mapa === 'tortuga' ? d.momento?.(h) === 'cocina' : h >= 8 && h < 20) },
-  { id: 'ventanas', familia: 'pueblo', titulo: 'Detrás de las ventanas', que: 'De una casa a otra, lo que pasa adentro con la luz encendida.', hecho: false, cuando: (h) => h >= 18 && h < 22.6 },
+  { id: 'ventanas', familia: 'pueblo', titulo: 'Detrás de las ventanas', que: 'De una casa a otra: quien lee y cabecea, quien trae algo del horno, quien da las buenas noches y apaga.', hecho: true, toma: true, cuando: (h) => h >= 19 && h < 22.6 },
   { id: 'faro', familia: 'pueblo', titulo: 'La vuelta del faro', que: 'La cámara va con su luz: el lago, la playa, el puente, el pueblo.', hecho: false, cuando: (h) => h >= 18.6 },
   { id: 'fogata', familia: 'pueblo', titulo: 'Lo que cuenta la fogata', que: 'Las brasas, quien cuenta por encima de la llama, las caras de los que oyen y las chispas hasta el cielo.', hecho: true, toma: true, peso: 2, cuando: (h, d) => h >= 19 && d.momento?.(h) === 'fogata' },
-  { id: 'luna', familia: 'cielo', titulo: 'La luna en la laguna', que: 'La de esa noche, con la forma que tiene, y lo que pasa a su lado en el agua.', hecho: false, cuando: (h, d) => h >= 19 && (d.despejada?.(h) ?? true) },
-  { id: 'ranas', familia: 'viaje', titulo: 'De hoja en hoja', que: 'Una rana cruza la laguna de noche, brinco a brinco.', hecho: false, cuando: (h) => h >= 18.8 },
+  { id: 'luna', familia: 'cielo', titulo: 'La luna en el lago', que: 'La de esa noche, con la forma que tiene: primero su camino en el agua, después ella, y el tren que pasa.', hecho: true, toma: true, cuando: (h, d) => h >= 20.5 && h < 22.8 && (d.luna?.(h) ?? true) },
+  { id: 'pesca', familia: 'pueblo', titulo: 'Una mañana de pesca', que: 'El lance, la boya que se hunde y lo que sale: primero una bota, después uno de verdad, que vuelve al agua.', hecho: true, toma: true, cuando: entre(6, 9) },
   { id: 'alero', familia: 'clima', titulo: 'Bajo el alero', que: 'Llueve: la cámara se guarda y mira caer el agua desde adentro.', hecho: false, peso: 3, cuando: (h, d) => Boolean(d.lluvia?.(h)) },
   { id: 'neblina', familia: 'clima', titulo: 'El valle sale de la neblina', que: 'Primero la torre, después los techos, al final la gente.', hecho: true, toma: true, peso: 3, cuando: (h, d) => h < 8 && Boolean(d.neblina?.(h)) },
   { id: 'fiesta', familia: 'fiesta', titulo: 'La fiesta desde dentro', que: 'Entre la gente, no desde lejos.', hecho: false, peso: 3, cuando: (h, d) => Boolean(d.fiesta?.(h)) },
@@ -48,7 +50,7 @@ export const PROGRAMAS = [
 /** Los que tienen hora fija. @type {Record<number, Programa>} */
 export const FIJOS = {
   [5 * 60 + 5]: { id: 'amanece', familia: 'pueblo', titulo: 'Casa por casa', que: 'El pueblo despierta: una ventana, un humo, y la plaza que se va llenando.', hecho: true, toma: true },
-  [22 * 60 + 55]: { id: 'buenasNoches', familia: 'pueblo', titulo: 'Buenas noches', que: 'Las ventanas se apagan una por una. La última, la de la librería.', hecho: false },
+  [22 * 60 + 55]: { id: 'buenasNoches', familia: 'pueblo', titulo: 'Buenas noches', que: 'Las ventanas se apagan una por una. La última, la de la librería.', hecho: true, toma: true },
 };
 /** Entre un recuerdo y otro, una hora: aunque el día sea distinto, el gesto es el mismo, y hay quien tiene la tele puesta todo el día. (810) */
 export const CADA_RECUERDO = 6;

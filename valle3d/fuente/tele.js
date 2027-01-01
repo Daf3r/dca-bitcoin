@@ -54,6 +54,12 @@ export function enLaTele({ e, sinEspejo, osos, vecinas, hermanos, plaza, cosas, 
     },
     /** Cuánto se le da la vuelta a `k` en esta visita. Mientras se mira, la vuelta sigue muy despacio: así la pantalla nunca se queda quieta. */
     giro: (k, t) => (si && visita.k === k && VUELTAS[k] ? visita.giro + ANDA * paso(0, 1, (t - visita.t) / 70) : 0),
+    /** (819) Una vista que va de una mirada a otra mientras se está en ella: la cena. Cada tramo arranca y frena suave. Fuera de la tele y de pie, la de siempre. */
+    recorre(v, k, as, t) {
+      if (!v.tele || !si || as < 1.2 || visita.k !== k) return v;
+      const l = v.tele, s = t - visita.t, i = Math.max(1, l.findIndex((x) => x[0] > s)), [a, b] = s >= l[l.length - 1][0] ? [l[l.length - 1], l[l.length - 1]] : [l[i - 1], l[i]], c = a === b ? 1 : paso(a[0], b[0], s), va = (x, y) => x.map((n, j) => mezcla(n, y[j], c));
+      return { p: va(a[1], b[1]), o: va(a[2], b[2]), fov: mezcla(a[3], b[3], c), sola: true };
+    },
     /** (711) Los magueyes que estorban se encogen al entrar y vuelven a crecer al salir (vegetacion.js: `sinMagueyes`). (809) También los del frente de la plaza: la cámara baja a verla y tapaban a quien estuviera detrás. */
     despeja(dt, deUna, pon) {
       const va = [si, si].map(Number);

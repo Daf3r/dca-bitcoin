@@ -14,9 +14,19 @@ export const CAMBIOS = [
   {
     id: '2027-01-b-puppy-en-la-plaza',
     items: [
-      'Los hermanos y Puppy ahora también pasan el día en la plaza, entre los vecinos: en el valle, en la montaña tortuga y en las islas del cielo.',
-      'Echan barquitos a la fuente, saltan la rayuela, bailan una serenata y bañan a Puppy.',
-      'Por la tarde le enseñan a dar la pata. Después el guía lo carga dormido, con una bufanda prestada.',
+      'Los hermanos y Puppy ahora pasan el día en la plaza, entre los vecinos.',
+      'Echan barquitos a la fuente, saltan la rayuela y bailan una serenata.',
+      'Bañan a Puppy, y por la tarde le enseñan a dar la pata.',
+      'Salen en el valle, en la montaña tortuga y en las islas del cielo.',
+    ],
+  },
+  {
+    id: '2027-01-a-noches-de-la-tele',
+    items: [
+      'La tele sube en la cabina del teleférico y ve pasar los pinos con quien viaja.',
+      'Por la mañana se sienta con quien pesca en el lago. A ver qué saca.',
+      'De noche mira detrás de las ventanas, y la luna en el agua.',
+      'Cerca de las once, el pueblo apaga sus luces una por una.',
     ],
   },
   {

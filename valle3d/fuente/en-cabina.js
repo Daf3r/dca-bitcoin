@@ -20,6 +20,8 @@ const PUEBLO = new T.Vector3(-34, 3, 100), LAGO = new T.Vector3(29, 0, 98);
 const u = (y) => (y - 0.13) / (TALLA / 100);
 const BARRA = { en: [13, u(PASAMANOS) + 3.6, 28], dedos: [-0.12, -0.28, 1], palma: [0, -1, -0.25], polo: [38, 28, 2] };
 const ALLA = { en: [19, 57, 42], dedos: [0.05, 0.08, 1], palma: [-0.15, -1, 0], polo: [42, 40, 8] };
+/** (819) Por aquí pasa la patita al ir del pasamanos a la ventana y al volver: por encima del borde, no a través de la tabla. */
+const SOBRE = { en: [17, 62, 27], dedos: [0, 0.35, 1], palma: [-0.1, -1, -0.1], polo: [42, 38, 4] };
 /** Con la palma abierta, contando algo; y la del astrónomo, que señala el cielo. */
 const CUENTA = { en: [25, 61, 29], dedos: [0.25, 0.35, 0.9], palma: [-0.25, 0.9, -0.3], polo: [40, 26, 4] }, CIELO = { en: [28, 76, 30], dedos: [0.05, 0.75, 0.65], palma: [-0.2, -0.65, 0.7], polo: [46, 48, 8] };
 
@@ -124,26 +126,29 @@ export function enCabina({ tel, arboles, alPoner }) {
     return [mezcla(mezcla(tope(ya, -0.34, 0.5), sube ? 0.12 : -0.05, cruce), 0.78, voltea), mezcla(mezcla(tope(pa, -0.24, 0.1), -0.08, cruce), -0.09, voltea), vuelve ? 0 : 2 - cruce];
   }
 
+  /** Dónde va parado y hacia dónde se asoma, en la cabina: a la ventana del valle o, si la cámara va por fuera (815), a la que ella diga. */
+  const DEL_VALLE = [...SITIO, 0.1 - PI / 2], ponlo = (/** @type {number[]} */ q) => { asoma = q; con.obj.position.set(q[0], PISO_C, q[1]); };
+  let asoma = DEL_VALLE;
   /** En las estaciones, y desde un poco antes de llegar, se está con él. */
   const conEl = ({ en, u: k }) => en === 'arriba' || en === 'abajo' || k > 0.81;
   function mueveOsos(t, dt) {
-    const { en, u: k } = D.viaje, va = t - t0, parada = conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
-    // De cara a quien subió, o a la ventana: se voltea con pasitos.
-    const quiere = recien || parada ? 0.72 : -PI / 2 + 0.1, falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
+    const { en, u: k } = D.viaje, va = t - t0, sinti = porFuera > 0, parada = !sinti && conEl(D.viaje), quieta = en === 'arriba' || en === 'abajo', recien = va < 6.2;
+    // De cara a quien subió, o a la ventana: se voltea con pasitos. Si va solo y la cámara lo mira desde fuera (815), siempre a la ventana.
+    const quiere = !sinti && (recien || parada) ? 0.72 : asoma[2], falta = quiere - a.ry, paso0 = tope(falta * 2.2, -1.5, 1.5);
     a.vel = dt > 0 && dt < 0.2 ? mezcla(a.vel ?? 0, paso0, 1 - exp(-dt * 6)) : 0;
     a.ry = dt > 0 && dt < 0.2 ? a.ry + a.vel * dt : quiere;
     a.vuelta += abs(a.vel) * dt * 0.42;
     con.obj.rotation.y = a.ry;
     const anda = 0.4 * min(1, abs(a.vel) / 0.9), saluda = recien ? paso(1.9, 2.5, va) * (1 - paso(4.9, 5.5, va)) : 0;
-    const asido = (1 - paso(0.1, 0.5, abs(a.ry + PI / 2 - 0.1))) * (recien || parada ? 0 : 1);
+    const asido = (1 - paso(0.1, 0.5, abs(a.ry - asoma[2]))) * (recien || parada ? 0 : 1);
     a.asido = dt > 0 && dt < 0.2 ? mezcla(a.asido ?? 0, asido, 1 - exp(-dt * 3.2)) : asido;
     // Señala el pueblo un rato, y saluda a los de la otra cabina al cruzarse.
-    const enseña = quieta ? 0 : paso(0.16, 0.19, k) * (1 - paso(0.29, 0.32, k)) + paso(0.67, 0.7, k) * (1 - paso(0.77, 0.8, k));
-    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido;
+    const señala = (/** @type {number} */ q) => (quieta ? 0 : paso(0.16 + q, 0.19 + q, k) * (1 - paso(0.29 - q, 0.32 - q, k)) + paso(0.67 + q, 0.7 + q, k) * (1 - paso(0.77 - q, 0.8 - q, k)));
+    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido, con0 = sinti ? asoma[3] ?? 1 : 1, agarra = (sinti && asoma[4]) || [BARRA, BARRA], asida = (/** @type {number} */ l) => a.asido * (l === con0 ? 1 - hola : 1); // en la tele, con la patita que no tapa el poste; la otra no suelta el pasamanos (819)
     // En la estación cuenta algo, con la palma abierta.
     const dice = quieta && !recien ? paso(0.18, 0.32, k) * (1 - paso(0.72, 0.86, k)) * (1 - a.asido) : 0;
-    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[BARRA, a.asido]] }, { capas: [[BARRA, a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, enseña * a.asido * (1 - hola)]] }];
-    con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : 1, manos: hola > 0.001 ? undefined : manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
+    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[agarra[0], asida(-1)]] }, { capas: [[agarra[1], asida(1)], [SOBRE, señala(0) * a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, señala(0.02) * a.asido * (1 - hola)]] }];
+    con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : con0, manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
     cruza(d < 15 && !parada);
     if (suyos[0].obj.visible) suyos.forEach((s, i) => {
       // Se van volteando hacia la amarilla al pasar, cada uno a su tiempo.
@@ -159,6 +164,8 @@ export function enCabina({ tel, arboles, alPoner }) {
     /** Si hay que seguir andando aunque ya no toque: alguien va dentro. */
     get dentro() { return fase === 'va'; },
     get quien() { return D.quien; },
+    /** Si la tele la puede acompañar: nadie se subió. (815) */
+    get sola() { return fase === 'no' || porFuera > 0; },
     /** El foco del techo, si ya se está dentro: lo pone en `l` (dónde y hasta dónde alumbra). */
     luz(l) {
       const va = ahora - t0;
@@ -168,11 +175,11 @@ export function enCabina({ tel, arboles, alPoner }) {
       return true;
     },
     /** Para las pruebas: la cámara y el vecino, en las medidas de la cabina. */
-    get va() { return { ...D.viaje, camara: mia.worldToLocal(v.copy(pose.p)).toArray(), vecino: con && mia.worldToLocal(con.huesos[7].getWorldPosition(w)).toArray(), manos: con ? [11, 12].map((i) => { mia.worldToLocal(con.huesos[i].getWorldPosition(w)); return [w.x, w.y - CABINA.y0, w.z]; }) : [], roja: roja.position.distanceTo(mia.position), mira: [mira.y, mira.p] }; },
+    get va() { return { ...D.viaje, camara: mia.worldToLocal(v.copy(pose.p)).toArray(), vecino: con && mia.worldToLocal(con.huesos[7].getWorldPosition(w)).toArray(), manos: con ? [11, 12].map((i) => { mia.worldToLocal(con.huesos[i].getWorldPosition(w)); return [w.x, w.y - CABINA.y0, w.z]; }) : [], roja: roja.position.distanceTo(mia.position), mira: [mira.y, mira.p], gira: a.ry }; },
     empieza(t, fuera, dura = 3) {
       arma();
       if (fase === 'no') cambia(true);
-      fase = 'va'; porFuera = 0;
+      fase = 'va'; porFuera = 0; ponlo(DEL_VALLE);
       t0 = ahora = t;
       Object.assign(mira, { y: 0.77, p: -0.08, vy: 0, vp: 0 });
       Object.assign(a, { cerca: 0, vc: 0, ry: 0.72, vel: 0, asido: 0 });
@@ -180,8 +187,9 @@ export function enCabina({ tel, arboles, alPoner }) {
       coloca(0);
       return tarda;
     },
-    /** (815) La cámara de la tele va a su lado, por fuera: quien viaja se mueve, saluda y mira el valle, igual que cuando alguien se sube con él. Se pide en cada cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
-    acompana(t) { if (fase === 'no') { cabi.empieza(t); porFuera = t; } else if (porFuera) porFuera = t; },
+    /** (815) La cámara de la tele va a su lado, por el lado de afuera del cable, donde ni las torres ni la otra cabina se le cruzan. Quien viaja se asoma hacia ella (`q`: dónde va parado y a dónde mira), y se mueve y saluda igual que cuando alguien se sube con él. Se pide en cada
+     * cuadro; si deja de pedirse, vuelve a ser una estatua cuando ya nadie está cerca. */
+    acompana(t, q) { if (fase === 'no') { cabi.empieza(t); porFuera = t; ponlo(q); a.ry = q[2]; } else if (porFuera) { fase = 'va'; porFuera = t; } },
     /** Se baja: la cabina sigue hueca hasta que la cámara salió por la ventana y va lejos. */
     acaba(fuera, dura = 3) {
       if (fase !== 'va') return dura;
@@ -196,8 +204,8 @@ export function enCabina({ tel, arboles, alPoner }) {
       ahora = t;
       alta = alto < 1;
       if (fase === 'no') return;
-      if (porFuera && fase === 'va' && t - porFuera > 0.5) { fase = 'seVa'; fin = t + 3; porFuera = 0; }
-      if (fase === 'seVa' && t > fin) { fase = 'no'; cambia(false); return; }
+      if (porFuera && fase === 'va' && t - porFuera > 0.5) { fase = 'seVa'; fin = t + 3; }
+      if (fase === 'seVa' && t > fin) { fase = 'no'; porFuera = 0; cambia(false); return; }
       if (deUna && t - t0 < 7) t0 = t - 20; // sin movimiento no hay saludo: se llega y ya se está mirando
       const [y, p, cerca] = toca(t), corre = dt > 0 && dt < 0.2 && !deUna;
       if (corre) {

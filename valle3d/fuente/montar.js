@@ -1267,7 +1267,7 @@ export async function montar(lienzo, op) {
     if (k === 'mirador' && mirador) return mirador.vista(as, an, cartelTaller);
     if (oficio && k === juguetes?.lugar(oficio)?.vista) return juguetes.toma(oficio, as, sitioTaller);
     if (VIVAS[k]) return VIVAS[k].pose;
-    const v = VISTAS[k];
+    const v = VISTAS[k] && tv.recorre(VISTAS[k], k, as, reloj); // (819)
     if (k === 'orilla') return deOrilla();
     if (k === 'cueva') return frente(as);
     if (k === 'arriba') return asiento(as);
@@ -1276,10 +1276,10 @@ export async function montar(lienzo, op) {
     if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' || k === 'tres' ? 1.5 : k === 'claro' ? 0.82 : 1.05) / as);
-    const [abre, sube, lado] = tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
+    const [abre, sube, lado] = v.sola ? [1, 0, 0] : tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
     let fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), alLado = (/** @type {number} */ m) => o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(m));
-    if (giro) p.sub(o).applyAxisAngle(T.Object3D.DEFAULT_UP, giro).add(o); // (810)
+    if (giro && !v.sola) p.sub(o).applyAxisAngle(T.Object3D.DEFAULT_UP, giro).add(o); // (810)
     if (lado) alLado(lado);
     if (k === 'plaza' && abre > 1 && mom?.reyes.length) { const t = Math.tan((fov * Math.PI) / 360), [mas, corre] = cabida(p, o, t * as, mom.reyes); if (corre) alLado(corre); fov = grados(t * mas); } // (711)
     o.y += sube;
@@ -1302,7 +1302,7 @@ export async function montar(lienzo, op) {
   let adelanto = null, elManto = 0, hastaManto = 0;
   function conAdelanto(/** @type {any} */ i) {
     // (815) Al revés, antes de dormir: las ventanas que quedaban se apagan delante de uno, una por una.
-    if (hAhora > 21.9) return { ...i, luces: i.luces && { ...i.luces, ventanas: adelanto.ventanas ?? i.luces.ventanas, maestra: adelanto.maestra ?? i.luces.maestra } };
+    if (hAhora > 21.9) return { ...i, luces: i.luces && { ...i.luces, ventanas: adelanto.ventanas ?? i.luces.ventanas, maestra: adelanto.maestra ?? i.luces.maestra, clic: true } }; // la de la librería, de un clic
     if (hAhora > 9 || hAhora < 4.5) { adelanto = null; return i; }
     const { neblina = 9, ...l } = adelanto;
     return { ...i, neblina: Math.min(i.neblina ?? 0, neblina), luces: i.luces && { ...i.luces, ...Object.fromEntries(Object.entries(l).map(([k, x]) => [k, Math.max(i.luces[k] ?? 0, x)])) } };
@@ -1311,12 +1311,12 @@ export async function montar(lienzo, op) {
     get apagado() { return destruido; },
     e, r, cam, altoPunto, compila: (/** @type {any[]} */ l) => compila(l),
     /** (807) Quién anda por el valle ahora: de aquí saca la tele a quién mirar (actos.js). */
-    osos, vec, her, plaza, alCuadro: (/** @type {() => void} */ f) => { porRatos.push(f); }, seVa: (/** @type {any} */ s) => mom?.seVa(s) ?? Infinity, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
-    /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. */
-    cabina: { viaje: () => tel.userData.viaje, estara: (/** @type {number} */ tau, /** @type {T.Vector3} */ p) => tel.userData.estara(1, tau, p), cuerpo: tel.userData.cabinas[1], get anda() { return tel.userData.anda && cabi.fase === 'no'; }, acompana: cabi.acompana },
+    osos, vec, her, plaza, alCuadro: (/** @type {() => void} */ f) => { porRatos.push(f); }, seVa: (/** @type {any} */ s) => mom?.seVa(s) ?? Infinity, gato: gat, get escondido() { const o = vis.oculto; return o.cual === 'banca' && o.quiere === 'banca' ? null : o.cabeza ?? null; }, get gua() { return gua; }, get mirador() { return mirador; }, get letrero() { return tv.letrero; }, get cartero() { return tv.cartero; }, get palo() { return vis.palo; }, get globo() { return eng.hay && glo.grupo.visible ? glo.grupo : null; }, elGlobo: glo, get despega() { return eng.hay && glo.grupo.visible ? TIERRA - glo.s : Infinity; }, get mom() { return mom; }, get hoyEs() { return dia; }, get momento() { return momentoDe(dia); },
+    /** (815) La cabina amarilla, por fuera, y la luna: hacia dónde queda, cuánto de su cara está encendido y si se ve. Y cuánto le falta al tren para asomar. */
+    cabina: { viaje: () => tel.userData.viaje, estara: (/** @type {number} */ tau, /** @type {T.Vector3} */ p) => tel.userData.estara(1, tau, p), cuerpo: tel.userData.cabinas[1], get anda() { return tel.userData.anda && cabi.sola; }, acompana: cabi.acompana },
     /** (815) El pescador, para verlo sacar algo de la laguna; y si hoy se fue la luz. */
     pesca: { get libre() { return pes.libre && !pes.activa; }, pon: (/** @type {any} */ j) => pes.pon(j) }, get apagon() { return Boolean(inv.luces?.apagon); },
-    get luna() { return { de: U.uSolVista.value, clara: 0.5 - 0.5 * Math.cos(2 * Math.PI * UC.uFase.value), hay: UC.uLuna.value > 0.95 && UC.uGris.value < 0.3 }; },
+    tren: () => tr.userData.va(reloj), get luna() { return { de: U.uSolVista.value, clara: 0.5 - 0.5 * Math.cos(2 * Math.PI * UC.uFase.value), hay: UC.uLuna.value > 0.95 && UC.uGris.value < 0.3 }; },
     get neblina() { return tiempo.hoy.neblina; }, get llueve() { return tiempo.hoy.lluvia; }, adelanta({ manto, ...q }) { if (manto !== undefined) { elManto = manto; hastaManto = reloj + 0.5; } adelanto = { ...adelanto, ...q }; pregunta = 0; },
     get segundos() { return suHora ? suHora.s + reloj - suHora.t : delDia(laHora()); },
     get as() { return as; }, get hora() { return laHora(); }, get hoy() { return enCamino(altitud, campos).s; }, metro: (/** @type {number} */ a) => enCamino(a, campos).s,
@@ -1419,6 +1419,7 @@ export async function montar(lienzo, op) {
     cual = k;
     vira = null;
     deP = sale;
+    mediaVuelta = false;
     if (k !== 'orilla') sueltaLetrero(); // se sale desde donde esté la cámara
     letra.k = 0;
     if (k === 'historia') acomoda(0, true);
@@ -1426,6 +1427,8 @@ export async function montar(lienzo, op) {
     cenaban = deCena();
     if (k === 'claro') sigueAl.mueve(0);
     aP = vista(k);
+    // (815) De un acto a otro, o a la portada, a veces hay que dar media vuelta: ahí también gira pareja.
+    if (k === 'acto' || saleDe === 'acto') mediaVuelta = v5.copy(deP.o).sub(deP.p).setY(0).angleTo(v6.copy(aP.o).sub(aP.p).setY(0)) > (k === saleDe ? 1 : 1.75);
     // (563) Entre las pestañas y la portada la lleva un resorte: se puede cambiar de idea a medio camino.
     if (calma > 0.1 && !reposo.matches && [k, saleDe].every((q) => q === 'portada' || esFranja(q))) tira.empieza(pose, calma); else tira.deja();
     if (gru.dentro) gru.sale();
@@ -1471,13 +1474,13 @@ export async function montar(lienzo, op) {
   /** (871) Desde dónde mirar a «Tú» cuando entre una compra: se baja en cuanto se entra a la tele y, si falla, se vuelve a pedir cada medio minuto. */
   function pideTomas() { trae('vuelo-plano').catch(() => { setTimeout(() => { if (U.uTele.value) pideTomas(); }, 30_000); }); }
   /** Cuánto se gira, siempre por el lado por el que se empezó: aunque la mirada de llegada se siga moviendo, no cambia de lado a medio vuelo. */
-  let vira = null;
+  let vira = null, mediaVuelta = false;
   const tira = resorte(); // (563)
   /** Desde la canasta o la cabina se ve hasta donde acaba el agua. */
   const enAire = () => [cual, tP < 1 && saleDe].some((k) => k === 'globo' || k === 'teleferico');
   const porAqui = (d) => { vira = vira === null ? Math.atan2(Math.sin(d), Math.cos(d)) : d + 2 * Math.PI * Math.round((vira - d) / (2 * Math.PI)); return vira; };
   /** Entre dos encuadres. */
-  function entrePoses(a, b, k) {
+  function entrePoses(a, b, k, gira1 = false) {
     const p = a.p.clone().lerp(b.p, k);
     // (561) En la cabina se entra y se sale por la ventana: la curva llega derecho a ella por `boca`.
     if (a.boca || b.boca) {
@@ -1492,9 +1495,9 @@ export async function montar(lienzo, op) {
     if (a.posa) p.y = mezcla(a.p.y, b.p.y, 1 - (1 - k) ** n);
     let o = a.o.clone().lerp(b.o, k);
     // (562) Y la mirada gira pareja de un lado al otro, a lo largo de todo el vuelo: con el punto de mira en línea recta, al pasarle cerca daba un latigazo.
-    if (a.boca || b.boca) {
-      const t = k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
-      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
+    if (a.boca || b.boca || gira1) {
+      const t = gira1 ? k : k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2, da = v5.copy(a.o).sub(a.p), db = v6.copy(b.o).sub(b.p), la = da.length(), lb = db.length(), hacia = (d) => [Math.atan2(d.x, d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))];
+      const [ya, pa] = hacia(da), [yb, pb] = hacia(db), s = gira1 ? k : paso(0, 1, t), y = ya + porAqui(yb - ya) * s, c = mezcla(pa, pb, s);
       o = new T.Vector3(Math.sin(y) * Math.cos(c), Math.sin(c), Math.cos(y) * Math.cos(c)).multiplyScalar(mezcla(la, lb, s)).add(p);
     }
     return { p, o, fov: mezcla(a.fov, b.fov, k), aire: mezcla(a.aire, b.aire, k), cerca: mezcla(a.cerca ?? 4, b.cerca ?? 4, k), pisa: mezcla(a.pisa ?? 1.5, b.pisa ?? 1.5, k), posa: k > 0.99 && b.posa };
@@ -1545,9 +1548,9 @@ export async function montar(lienzo, op) {
       const pasoVuelo = cual === 'orilla' || saleDe === 'orilla' ? real : dt;
       tP = Math.min(1, tP + pasoVuelo / dura);
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
-      pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : tP === 1 && cual === 'claro' ? aP : entrePoses(deP, aP, k);
+      pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : tP === 1 && cual === 'claro' ? aP : entrePoses(deP, aP, k, mediaVuelta);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
-      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { pose.p.y += mirones.arco * Math.sin(Math.PI * k); mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
+      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { const comba = mirones.arco, seno = Math.sin(Math.PI * k), alza = (comba?.y ?? 0) * seno + (mediaVuelta && cual !== 'acto' ? 7 * Math.sin(Math.PI * Math.sqrt(k)) : 0); /* (815) dando media vuelta se pasa por encima de lo que se miraba: se sube antes */ pose.p.y += alza; if (comba) { pose.p.x += comba.x * seno; pose.p.z += comba.z * seno; } if (mediaVuelta) pose.o.y += alza; mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     } else if (!libre && tv.giro(cual, reloj)) pose = vista(cual); // (810)
@@ -1846,7 +1849,7 @@ export async function montar(lienzo, op) {
     if (typeof dia.teleferico === 'string') vecino(dia.teleferico);
     cabi.mueve(reloj, dt, { alto: as, raton: suave, deUna: reposo.matches });
     ult.mueve(reloj, { foto: FOTO, calma: reposo.matches, sola: FOTO && U.uNoche.value > 0.5 && !dia.teleferico }); // en una foto de noche, vacías
-    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? cam.position : null }); // (562)
+    eng.mueve(reloj, dt, { hoy: dia.globo, doce: op.doce ? op.doce() : dia.globo?.s === undefined ? laHora() * 3600 : (dia.globo.sale ?? 0) + dia.globo.s, seg: segundo(), alto: as, raton: suave, deUna: reposo.matches, ojo: tP === 1 && cual !== 'portada' && !libre ? (mirones?.este?.id !== 'toma:globo' && cam.position) : null }); // (562) (819) a quien vuela a su lado no se le aparta
     roc.mueve(reloj, dt);
     gal?.mueve(dt, lasDoce(reloj), yo.obj.position);
     ri.userData.llueve?.(tiempo.hoy.lluvia);
@@ -2236,7 +2239,7 @@ export async function montar(lienzo, op) {
       /** Cuánto tiene de noche la luz de ahora, de 0 a 1. Lo usan las pruebas. */
       get oscuro() { return actual.noche; },
       /** (813) Una de las tomas de tomas-guion.js, o nada si ahora no hay qué contar. */
-      toma: async (cual, n) => { actos(); return mirones?.toma(cual, n) ?? null; },
+      toma: async (...q) => { actos(); return mirones?.toma(...q) ?? null; },
       /** Los metros que hay de la cámara a una vista. */
       lejos: (k) => vista(k).p.distanceTo(cam.position),
       /** Lo que el valle les presta a esas escenas. Lo usan las pruebas. */

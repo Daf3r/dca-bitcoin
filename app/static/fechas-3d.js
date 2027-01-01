@@ -134,6 +134,8 @@ export function acampada(llegadas, f, h) {
   return h < 5.25 && llegadas.includes(new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10)) ? 'duerme' : '';
 }
 
+/** (815) Las ventanas que siguen encendidas hasta poco antes de las once: se apagan juntas con «Buenas noches», el último programa de la tele. */
+const ULTIMAS = 0.375;
 /** Las luces del pueblo, de 0 a 1. `sale`: el farolero hace su ronda (si se abre la app en ese rato, también); `faroles`: ya toca que alumbren;
  * `ventanas`: cuántas hay encendidas, que se apagan de una en una; `maestra`: la suya, la última; `horno`: el de la panadera, de cuatro a ocho
  * menos los lunes; `humo`: las cocinas de atrás. En las noches de fiesta no se apaga nadie.
@@ -143,7 +145,7 @@ export function luces(f, h, turno = '', oscuras = '') {
   const fiesta = /^(n1-|nb-|f31-|n25-|i12-|p14-|d-)/.test(turno) && !/duerme|madruga/.test(turno), lunes = new Date(`${f}T12:00:00Z`).getUTCDay() === 1, papel = oscuras === 'papel';
   return {
     sale: (h >= 17.5 && h < 18.25 && !papel) || oscuras === 'apagon', ...((papel || oscuras === 'apagon') && { apagon: papel ? 0.01 : Math.max(0.01, h - 20.5) }), faroles: h >= 17.5 || h < 7 ? 1 : 0,
-    ventanas: fiesta ? 1 : h < 5 ? 0 : h < 12 ? sube(5, 5.8, h) : h < 20 || papel ? sube(17.7, 18.6, h) : 1 - (h - 20.4 < 0 ? 0 : Math.min(1, (h - 20.4) / 2.4)),
+    ventanas: fiesta ? 1 : h < 5 ? 0 : h < 12 ? sube(5, 5.8, h) : h < 20 || papel ? sube(17.7, 18.6, h) : h < 22.95 ? Math.max(ULTIMAS, 1 - Math.max(0, h - 20.4) / 2.4) : ULTIMAS * (1 - sube(22.95, 23.05, h)),
     maestra: fiesta || (h >= 17.7 && h < 23.3) || (h >= 5.4 && h < 12) ? 1 : 0,
     horno: lunes ? 0 : sube(3.9, 4.2, h) * (1 - sube(7.6, 8.4, h)),
     humo: Math.max(sube(5.2, 5.8, h) * (1 - sube(7, 7.8, h)), sube(17.2, 17.9, h) * (1 - sube(20, 20.8, h))),

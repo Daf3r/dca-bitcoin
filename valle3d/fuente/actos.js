@@ -93,7 +93,7 @@ export function actos(v) {
   /** @type {any[]} */
   let gente = [];
   const B = new T.Vector3(), tapa = sondea(v);
-  let tMira = -9, arco = 0, turno = 0, abre = NaN, buscando = false;
+  let tMira = -9, arco = /** @type {T.Vector3 | null} */ (null), turno = 0, abre = NaN, buscando = false;
   /** El que se mira. @type {any} */
   let este = null;
   /** Los planos ya buscados, por su grupo. @type {Map<string, { t: number, plano: any, x: number, z: number }>} */
@@ -224,6 +224,11 @@ export function actos(v) {
     }
     return mal;
   }
+  /** (819) A cuántos les cruza la cara un farol. De lejos es delgado, pero la cámara gira despacio y se queda delante dos o tres segundos. */
+  const porCara = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ ve) => {
+    const t = tan((F.fov * PI) / 360);
+    return ve.reduce((n, w) => { const q = enPantalla(F, as, w), medio = (q[0] + q[2]) / 2, ancho = (q[2] - q[0]) * 0.36; return n + Number(POSTES.some(([x, z]) => { const a = x - F.p.x, c = z - F.p.z, l = a * F.f.x + c * F.f.z; return l > 1 && l < q[4] - 0.5 && abs((a * F.d.x + c * F.d.z) / l / t / as - medio) < ancho; })); }, 0);
+  };
   /** (816) A cuántos de `ve` les queda alguien de `todos` delante de la cara. */
   const tapan = (/** @type {any} */ F, /** @type {number} */ as, /** @type {any[]} */ ve, /** @type {any[]} */ todos) => ve.reduce((n, w) => { const q = enPantalla(F, as, w); return n + max(0, ...todos.filter((x) => x.s !== w.s).map((x) => delante(F, as, x, q))); }, 0);
   /** Lo que tiene de malo un plano: caras tapadas y cuerpos partidos por el borde. */
@@ -305,7 +310,7 @@ export function actos(v) {
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
   const aire = aparta(tapa, () => gente, () => este.ras), deVuelo = aparta(tapa, () => gente), Q = new T.Vector3();
   let tAire = 0, ya = 9, tVuelo = 7, salva = 0, salvaV = 0, ojo = /** @type {any} */ (null);
-  /** (816) Lo que sube el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
+  /** (816) Lo que se aparta el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
   function elArco(/** @type {T.Vector3} */ de, /** @type {T.Vector3} */ a, /** @type {number} */ tarda) {
     /** @type {Map<number, any[]>} */
     const van = new Map(), cuando = (/** @type {number} */ u) => tarda * (u < 0.5 ? Math.cbrt(u / 4) : 1 - Math.cbrt(2 * (1 - u)) / 2);
@@ -381,13 +386,13 @@ export function actos(v) {
     madruga() { mira(); casas.espera(gente, delPueblo(clases().c)); },
     /** (815) Las ventanas que dan a la calle, para las pruebas. */
     get ventanas() { return deFrente(); },
-    /** (813) Una toma de las de tomas-guion.js, con su camino ya buscado; o nada, si ahora no hay qué contar o no se ve bien de ningún lado. @param {string} cual @param {number} [cuantas] cuál de las suyas, para las pruebas @returns {Promise<(Acto & { dura: number, aparte: boolean, en: () => number }) | null>} `dura`, sin contar el vuelo (`aparte`) */
-    async toma(cual, cuantas) {
+    /** (813) Una toma de las de tomas-guion.js, con su camino ya buscado; o nada, si ahora no hay qué contar o no se ve bien de ningún lado. @param {string} cual @param {number} [cuantas] cuál de las suyas, para las pruebas @param {number[]} [tonos] (819) el de cada semana del libro, para la manta @returns {Promise<(Acto & { dura: number, aparte: boolean, en: () => number }) | null>} `dura`, sin contar el vuelo (`aparte`) */
+    async toma(cual, cuantas, tonos) {
       if (!(await sabe())) return null;
-      // (940) Con el gato la cámara va entre la gente: si están cambiando de una cosa a otra y todos cruzan la plaza, se espera a que lleguen.
-      for (const de = v.reloj; cual === 'gato' && v.mom?.deCamino && v.reloj - de < 20; await cuadro()) if (v.apagado) return null;
+      // (818) Con el gato la cámara va entre la gente, y con la panadera y el cartero hay que saber quién está: si están cambiando de una cosa a otra y todos cruzan la plaza, se espera a que lleguen.
+      for (const de = v.reloj; ['gato', 'hornada', 'reparto', 'telar'].includes(cual) && v.mom?.deCamino && v.reloj - de < 20; await cuadro()) if (v.apagado) return null;
       mira();
-      const { c } = clases(), g = (GUION[cual] ?? CIELO[cual])?.({ gente, hay: () => { tMira = -9; mira(); return gente; }, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), casas: { espera: () => casas.espera(gente, delPueblo(c)), salen: casas.salen }, visitas: (visitas ??= deVisita({ ...v.plaza, osos: v.osos, ahora: () => v.reloj })), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) }, cuantas);
+      const { c } = clases(), g = await (GUION[cual] ?? CIELO[cual])?.({ gente, tonos, hay: () => { tMira = -9; mira(); return gente; }, hermanos: new Set(gente.filter((q) => c.get(q.s) === 'hermanos').map((q) => q.s)), v, tapa, vidrios: (vidrios ??= ventanasVivas(v)), casas: { espera: () => casas.espera(gente, delPueblo(c)), salen: casas.salen }, visitas: (visitas ??= deVisita({ ...v.plaza, osos: v.osos, ahora: () => v.reloj })), manos: (q) => () => MANOS.map((i) => new T.Vector3().setFromMatrixPosition(q.s.huesos[i].matrixWorld)).reduce((a, b) => a.add(b)).multiplyScalar(0.5) }, cuantas);
       if (!g) return null;
       // La que sigue a alguien que no es del pueblo: con la cámara de «Un rato con…».
       if (g.propia) {
@@ -400,9 +405,12 @@ export function actos(v) {
         const sigue = Object.create(va, { pose: { value: (/** @type {number} */ t, /** @type {number} */ dt, /** @type {number} */ u) => { g.cada?.(0, dt); return va.pose(t, dt, u); } } });
         return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura, aparte: true, ras: true, en: () => 0 };
       }
-      const via = await aRatos(compone(v, { tapa, nota, tapan, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, g.pasos), v);
+      const busca = (/** @type {any[]} */ pasos) => aRatos(compone(v, { tapa, nota, tapan, porCara, camara, deFaroles, gente: g.gente ?? gente, viene: g.viene, pasan: gente.filter((q) => !q.s.visita && (visto.get(q.s)?.huella ?? []).length > 2 && q.anda > 0.25).flatMap((q) => visto.get(q.s).huella.filter((/** @type {any} */ _, /** @type {number} */ i) => i % 3 === 0).map((/** @type {T.Vector3} */ p) => ({ ...q, x: p.x, y: p.y, z: p.z }))) }, pasos), v);
+      let via = await busca(g.pasos);
+      // (819) Si por ahí no se puede, la otra manera de contarla que traiga la toma.
+      if (g.otros && !(via && via.mal <= (g.tope ?? 4))) via = await busca(g.otros);
       tomada = [[cual, via?.mal ?? Infinity, via?.claves.map((/** @type {any} */ k) => [k.mal, k.viaje ?? 0].map((x) => +x.toFixed(1)).join(' + '))]];
-      if (!via || via.mal > 4) { visitas.suelta(); return null; }
+      if (!via || via.mal > (g.tope ?? 4)) { visitas.suelta(); return null; }
       const sigue = rueda(v, { tapa, nota, camara, deFaroles, mira, gente: () => gente, pantalla: enPantalla, suyos: (/** @type {any} */ a, /** @type {any} */ b) => (c.get(a) ?? '') === (c.get(b) ?? ''), globo }, via.claves, { dura: g.dura, cada: g.cada, con: g.sigue });
       return { id: `toma:${cual}`, clase: 'vecinos', viveza: 1, lleva: 30, falta: Infinity, plano: sigue.toma, con: g.con, sigue, dura: g.dura, aparte: true, en: g.en ?? (() => 0) };
     },
@@ -422,12 +430,12 @@ export function actos(v) {
       for (let i = 0; i < 5; i++) { salvaV += (9 * (falta - salva) - 6 * salvaV) * h; salva += salvaV * h; }
       p.y += max(0, salva) * f;
     },
-    /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
+    /** Lo que se aparta el vuelo a medio camino, hacia arriba o hacia un lado, para no cruzar nada. */
     get arco() { return arco; },
     empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { tVuelo = tarda; arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
-    acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
+    acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : null; },
     /** La cámara, en cada cuadro. (815) `cerca`, desde dónde se pinta: a cuatro metros, a quien pasa pegado se le corta la cara y se le ve por dentro; en lo que se mira de cerca empieza antes. */
-    get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4) }; },
+    get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: min(q.cerca ?? 4, tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4)) }; },
     /** Se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */
     get suPose() {
       const { p, o, fov, lado } = este.plano, t = v.reloj, dt = tope(t - este.t, 0, 0.25), d = lado ?? camara(p, o, fov).d;

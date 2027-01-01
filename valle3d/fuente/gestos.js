@@ -274,8 +274,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
       lleva(zurdo, g * k, -36, 82.5 + 0.6 * sin(u * 3), 17, zurdo.baja, { arco: 12, polo: [-50, 52, 6] });
       return [-g * k * 0.08, g * k * 0.2, 0];
     },
-    panadera(t, k) { // ofrece el pan
-      const [g, u] = cada(t, 11, 3, 3), y = g * k * (4.5 + 0.7 * sin(u * 4)), z = g * k * 5.5;
+    panadera(t, k) { // ofrece el pan; `brinda`, cuando se le pide (819)
+      const [suyo, u] = cada(t, 11, 3, 3), g = max(suyo, brinda), y = g * k * (4.5 + 0.7 * sin(u * 4)), z = g * k * 5.5;
       su.position.set(base[8].x, base[8].y + y, base[8].z + z);
       for (const a of brazos) mueve(a, 0, y, z);
       return [-g * k * 0.05, 0, g * k * 0.09];
@@ -339,7 +339,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   }[quien] ?? (() => [0, 0, 0]);
   const ORO = new T.Quaternion();
   const pesa = peso(b, base, art.pisada);
-  let afina = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0, trote = 0;
+  let afina = 0, brinda = 0, tAntes = -99, salto0 = 0, zanco0 = 0, trote0 = 0, trote = 0;
 
   /**
    * `anda` (0 a 1) y `zanco` (vueltas de paso) para caminar; `saluda` y `brinca` de 0 a 1; `brazo`: cuál saluda (-1, 1 o 0 para los
@@ -351,7 +351,8 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * sin el retraso que suaviza los cambios de gesto: lo que se sostiene ya se mueve parejo. (834)
    * `cierra` = [izquierda, derecha], de 0 (la palma estirada) a 1 (el puño), lo lee vida.js (817); `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
    */
-  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, patas = null, dobla = 0, firme = null, cambia = false } = {}) => {
+  const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, patas = null, dobla = 0, firme = null, cambia = false, ofrece: pide = 0 } = {}) => {
+    brinda = pide;
     afina = af;
     const dt = t - tAntes;
     tAntes = t;
