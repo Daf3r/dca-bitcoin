@@ -164,7 +164,7 @@ function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05, palmas = cierra < 0.6) 
   // (817) Con el puño cerrado, las almohadillas se guardan: así esa patita puede abrirse después.
   const w = Math.max(0.02, 1 - paso(0.6, 0.85, cierra)), q = gr * w;
   if (palmas && !m.guante) m.sin(() => {
-    m.esfera(1, ALMOHADA, { y: 2.2 * gr, z: 4.35 * q, sx: 4 * q, sy: 3 * q, sz: 1.3 * q, n: 14 });
+    m.esfera(1, ALMOHADA, { y: 1.9 * gr, z: 4.95 * q, sx: 4 * q, sy: 3 * q, sz: 1.5 * q, n: 14 }); // (817) a 4.35 quedaba por debajo de la piel y solo asomaban pedacitos
     for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1 * w) * gr, z: (c[2] + Math.cos(a) * 2.1 * w) * gr, sx: 1.7 * q, sy: 1.8 * q, sz: 0.95 * q, rx: a, n: 10 });
   });
   m.m = antes;

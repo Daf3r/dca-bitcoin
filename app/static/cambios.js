@@ -21,6 +21,14 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wz-yy-cada-quien-su-turno',
+    items: [
+      'Los vecinos ya no se topan al pasar de una escena a la siguiente.',
+      'Al saludar, los osos enseñan la palma entera, con su almohadilla.',
+      'En la computadora, bajar por la página le cuesta menos trabajo.',
+    ],
+  },
+  {
     id: '2026-12-wz-y-llegan-los-reyes',
     items: [
       'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',

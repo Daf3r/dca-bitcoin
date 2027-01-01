@@ -7,6 +7,7 @@ export { anchos, guiones, invitan, prenden } from './guiones-diez.js';
 // El cartero pasa antes que el osezno y el músico deja que la panadera doble la esquina.
 export function turnos(de, k) {
   if (k === 'patria') return { ancho: { osezno: 0.45 } }; // (859) ya está ondeando su banderita: quien entra con la suya lo rodea
+  if (de === 'antorcha' && k === 'farolitos') return { salen: { osezno: 1 } };
   if (k === 'trueno') return { salen: { martillo: 4 } }; // (817) entra cuando los demás ya se guardaron: si no, da la vuelta por entre los puestos
   if (de === 'cruz' && k === 'palmas') return { salen: { osezno: 1, musico: 0.35 } };
 }
