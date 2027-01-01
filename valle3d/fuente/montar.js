@@ -13,6 +13,7 @@ import { barrio } from './barrio.js';
 import { pideCalle } from './barrio-mundo.js';
 import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
+import { MIRA_CENA } from './cena-mira.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
 import { avanzaLlegadas } from './llegadas.js';
 import { MARCA } from './marca.js';
@@ -985,7 +986,7 @@ export async function montar(lienzo, op) {
   const cu = rellanos.cumbre;
   let cualAviso = 0;
   /** (735) Desde dónde se mira la cena mientras dura, en el mapa donde la cumbre se ve de lejos. */
-  const deCena = () => (her.visitas.cena?.grupo.visible && pel?.MIRA) || null;
+  const deCena = () => (her.visitas.cena?.grupo.visible ? MIRA_CENA : null);
   const VISTAS = {
     compra: {}, // (681) hasta «Tú», al entrar una compra: su toma la da tele.js
     // (532) La noche de las Gemínidas los tres están en el prado: se mira por encima de ellos, hacia el cielo.
