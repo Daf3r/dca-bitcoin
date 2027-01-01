@@ -78,7 +78,8 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
         return h;
       }
       s.suple = (/** @type {number} */ u) => esta(u, false);
-      s.visita = (/** @type {number} */ u) => esta(u);
+      // `meta`: a dónde va o dónde está parado, y hacia dónde se queda viendo; nada, si ya va de vuelta.
+      s.visita = Object.assign((/** @type {number} */ u) => esta(u), { meta: (/** @type {number} */ u) => { const i = cual(u), { a: [x, z], mira } = tramos[i]; return v.vuelta ? null : { i, x, z, mira }; } });
       v.donde = (/** @type {number} */ u) => { const { a, ida, llega, T0 } = tramos[cual(u)], [x, z] = u < llega ? ida.en(max(0, u - T0 - SALE)) : a; return { x, z }; };
       van.add(v);
       return v.llega - ahora();
@@ -87,6 +88,13 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     quedense() { for (const v of van) v.suelta = max(ahora() + 1.2, v.vuelta ? 0 : min(v.suelta, v.llega + 1.2)); },
     /** (819) Lo que está haciendo ahora mismo, según su guion. @param {any} s */
     haciendo: (s) => pasoLibre(s, { osos, otros, ahora }).asoma([s], () => s.hace(ahora(), s)),
+    /** Cuánto tardaría de un sitio a otro y cuánto de eso iría de espaldas a quien mira el valle, sin mandarlo. @param {any} s @param {number[] | null} de @param {number[]} a */
+    mide(s, de, a) {
+      const p = pasoLibre(s, { osos, otros, ahora }), q = paseo(ruta(conGente(mapa(estorbos()), p.estaran(ahora() + 8)), de ?? p.sitio(), a), s.alto < 3 ? VEL_NINO : VEL);
+      let atras = 0;
+      for (let u = 0.25; u < q.dura; u += 0.5) if (cos(q.en(u)[2]) < -0.35) atras += 0.5;
+      return { dura: q.dura, atras };
+    },
     /** Si ahí se puede parar alguien: que no sea dentro de la fuente, de una banca o de un puesto. */
     cabe: (/** @type {number} */ x, /** @type {number} */ z) => !metido(x, z, estorbos()),
     /** Cuándo está en cada uno de sus sitios, ya volteado. @param {any} s @returns {number[]} */

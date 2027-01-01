@@ -23,6 +23,6 @@ export const LIBRERIA = [-18.4, 3.9, 93.2];
 /** «Un viaje en la cabina»: por delante, cuesta abajo. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. Empieza recién salida y acaba antes del poste de la llegada, que le cruzaría la cara. */
 export const CABINA = [[0.4, 6.6, -0.12, 0.07, 28, 0.2], [4, 6.2, -0.06, 0.07, 28, 0.2], [10, 5.8, 0.06, 0.06, 27, 0.2], [14, 6.2, 0.04, 0.06, 27, 0.2], [19, 6.8, 0.12, 0.07, 28, 0.1], [24.5, 6.6, 0.16, 0.1, 29, 0.2], [26, 8.5, 0.18, 0.18, 33, 0.15]];
 /** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: hacia adelante, cuesta abajo, que es desde donde lo mira la cámara, con el mar detrás. */
-export const ASOMA = [0.4, 0.4, 0.35];
+export const ASOMA = [0.12, 0.4, 0.35, -1];
 // (819) El globo da la misma vuelta en todos los mapas.
 export { GLOBO } from '../tomas-lugares.js';

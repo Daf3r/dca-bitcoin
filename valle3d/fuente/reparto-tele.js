@@ -13,7 +13,7 @@ const entre = (/** @type {number} */ a, /** @type {number} */ b, /** @type {numb
 /** De qué lado se les mira a los dos: casi de frente a quien la recibe. */
 export const deLado = (/** @type {number} */ g, /** @type {number} */ al) => max(-0.7, min(0.7, g + al * 0.45));
 /** Si `k` queda parado entre la cámara y ese punto. */
-const delante = (/** @type {any} */ k, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ g) => { const a = k.x - x, b = k.z - z, l = a * sin(g) + b * cos(g); return k.y < 3 && l > 0.6 && l < 7 && abs(a * cos(g) - b * sin(g)) < 1.9; };
+export const delante = (/** @type {any} */ k, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ g, ancho = 1.9) => { const a = k.x - x, b = k.z - z, l = a * sin(g) + b * cos(g); return k.y < 3 && l > 0.6 && l < 7 && abs(a * cos(g) - b * sin(g)) < ancho; };
 /** Lo que ya tenía en la patita y, encima, lo de ahora. @param {any} m @param {any[]} l */
 const encima = (m, l) => ({ capas: [...(m?.capas ?? (Array.isArray(m) ? [[m[0], 1], [m[1], m[2]]] : m ? [[m, 1]] : [])), ...l] });
 /** Con la patita así no tiene nada en ella: la puede estirar. */
@@ -30,30 +30,48 @@ const palma = (/** @type {any} */ s) => { let o = PALMA.get(s); if (!o) { PALMA.
  */
 export async function reparte(q, { gente, hermanos, v, tapa, visitas }) {
   if (!visitas.puede(q.s) || !deja({ ...visitas.haciendo(q.s), anda: 0 })) return null;
+  /** Lo que estorba desde donde se les mira: lo que tape a quien la recibe o se meta en el suelo de enfrente (el techito del nacimiento, en diciembre). */
+  const estorba = (/** @type {any} */ { w, x, z, g, al }) => {
+    const r = deLado(g, al), a = (x + w.x) / 2, b = (z + w.z) / 2, c = new T.Vector3(a + 12 * sin(r), w.y + 3.1, b + 12 * cos(r));
+    return (1 - tapa.ve(c, w)) * 5 + [1.2, 2.6].reduce((n, d) => n + (tapa.llega(c, a + d * sin(r), w.y + 0.45, b + d * cos(r), 0.3) ? 0 : 2.5), 0);
+  };
   const pueden = gente.filter((w) => w !== q && w.quien !== 'tu' && !hermanos.has(w.s) && !w.s.suple && !w.s.cede && !w.s.visita && w.anda < 0.05 && w.y < 2.5 && w.s.hace && w.x < -14 && w.x > -62 && w.z > 94 && cos(w.g) > 0.45).filter((w) => { const h = visitas.haciendo(w.s); return deja(h) && vacia(h.manos?.[0]); }).flatMap((w) => {
-    // Del lado de la patita con que la da, o un poco más adelante o más atrás si ahí hay algo: los dos quedan de cara a quien mira.
+    // Del lado de la patita con que la da, o un poco más adelante o más atrás si ahí hay algo: los dos quedan de cara a quien mira. De los que sirven, el primero sin nada delante y, si todos tienen algo, el que menos.
+    let mejor = null;
     for (const al of LADOS) {
-      const x = w.x - cos(w.g + al) * JUNTO, z = w.z + sin(w.g + al) * JUNTO;
-      if (visitas.cabe(x, z) && tapa.libre(new T.Vector3(x, w.y + 1.3, z), 0.8) && !gente.some((k) => k !== q && k !== w && (hypot(k.x - x, k.z - z) < 2.2 || (k.anda < 0.05 && delante(k, (x + w.x) / 2, (z + w.z) / 2, deLado(w.g, al)))))) return [{ w, x, z, g: w.g, al }];
+      const k = { w, x: w.x - cos(w.g + al) * JUNTO, z: w.z + sin(w.g + al) * JUNTO, g: w.g, al, tapan: 0 };
+      if (!visitas.cabe(k.x, k.z) || !tapa.libre(new T.Vector3(k.x, w.y + 1.3, k.z), 0.8) || gente.some((o) => o !== q && o !== w && (hypot(o.x - k.x, o.z - k.z) < 2.2 || (o.anda < 0.05 && delante(o, (k.x + w.x) / 2, (k.z + w.z) / 2, deLado(w.g, al)))))) continue;
+      k.tapan = estorba(k);
+      if (!mejor || k.tapan < mejor.tapan) mejor = k;
+      if (k.tapan < 2) break;
     }
-    return [];
+    return mejor ? [mejor] : [];
   });
   const lejos = (/** @type {any} */ a, /** @type {any} */ b) => hypot(a.x - b.x, a.z - b.z);
-  /** Los órdenes posibles, de tres o de dos: que camine, pero no todo el rato, y que no le dé la espalda a quien mira. @type {{ l: any[], mal: number }[]} */
+  // Lo que se camina de verdad, con sus vueltas: por la fuente o por entre la gente no es lo mismo que en línea recta. Cada tramo, en un cuadro distinto.
+  /** @type {Map<any, Map<any, { dura: number, atras: number }>>} */
+  const tramos = new Map();
+  for (const a of [q, ...pueden]) {
+    tramos.set(a, new Map());
+    for (const b of pueden) if (a !== b) { await new Promise((ya) => { v.alCuadro(ya); }); if (v.apagado || !visitas.puede(q.s)) return null; tramos.get(a)?.set(b, visitas.mide(q.s, a === q ? null : [a.x, a.z], [b.x, b.z])); }
+  }
+  /** Con cuántos más está: entre varios no se ve a quién se la da. */
+  const entran = (/** @type {any} */ k) => gente.filter((w) => w !== q && w !== k.w && w.anda < 0.05 && hypot(w.x - k.w.x, w.z - k.w.z) < 5).length;
+  /** Los órdenes posibles, de tres o de dos: que camine, pero no todo el rato ni de espaldas, y que lo reciba quien está más a la vista. @type {{ l: any[], mal: number }[]} */
   const ordenes = [];
   for (const a of pueden) for (const b of pueden) {
     if (a === b || lejos(a, b) < 3.5) continue;
     for (const c of [null, ...pueden]) {
       if (c && (c === a || c === b || lejos(b, c) < 3.5)) continue;
-      const l = c ? [a, b, c] : [a, b], pasos = [q, ...l], anda = l.reduce((n, k, i) => n + lejos(pasos[i], k), 0), sube = l.reduce((n, k, i) => n + max(0, pasos[i].z - k.z), 0);
-      ordenes.push({ l, mal: abs(anda - 24) * 0.2 + sube * 0.5 + (c ? 0 : 3) });
+      const l = c ? [a, b, c] : [a, b], va = l.map((k, i) => /** @type {{ dura: number, atras: number }} */ (tramos.get(i ? l[i - 1] : q)?.get(k))), suma = (/** @type {(x: any) => number} */ f, /** @type {any[]} */ de) => de.reduce((n, x) => n + f(x), 0);
+      ordenes.push({ l, mal: abs(suma((x) => x.dura, va) - 12) * 0.25 + suma((x) => x.atras * 0.6 + max(0, x.dura - 6) * 0.6, va) + suma((k) => entran(k) ** 2 * 0.9 + k.tapan, l) + (c ? 0 : 3) });
     }
   }
   ordenes.sort((a, b) => a.mal - b.mal);
   /** @type {any} */
   const est = { fin: Infinity, u: -99 }, cartas = [], tenia = q.s.suelto.scale.x;
-  // Sale cuando su paseo lo deje: ahora, o en unos segundos.
-  for (const [luego, { l }] of ESPERA.flatMap((e) => ordenes.slice(0, 4).map((o) => /** @type {[number, any]} */ ([e, o])))) {
+  // Sale cuando su paseo lo deje: ahora, o en unos segundos si así va con quien mejor se ve.
+  for (const [luego, { l }] of ESPERA.flatMap((e) => ordenes.slice(0, 4).map((o) => /** @type {[number, any]} */ ([e, o]))).sort((a, b) => a[0] * 0.5 + a[1].mal - b[0] * 0.5 - b[1].mal)) {
     await new Promise((ya) => { v.alCuadro(ya); });
     if (v.apagado || !visitas.puede(q.s)) return null;
     const T0 = v.reloj + luego;

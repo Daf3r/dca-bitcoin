@@ -20,6 +20,8 @@ const PUEBLO = new T.Vector3(-34, 3, 100), LAGO = new T.Vector3(29, 0, 98);
 const u = (y) => (y - 0.13) / (TALLA / 100);
 const BARRA = { en: [13, u(PASAMANOS) + 3.6, 28], dedos: [-0.12, -0.28, 1], palma: [0, -1, -0.25], polo: [38, 28, 2] };
 const ALLA = { en: [19, 57, 42], dedos: [0.05, 0.08, 1], palma: [-0.15, -1, 0], polo: [42, 40, 8] };
+/** (819) Por aquí pasa la patita al ir del pasamanos a la ventana y al volver: por encima del borde, no a través de la tabla. */
+const SOBRE = { en: [17, 62, 27], dedos: [0, 0.35, 1], palma: [-0.1, -1, -0.1], polo: [42, 38, 4] };
 /** Con la palma abierta, contando algo; y la del astrónomo, que señala el cielo. */
 const CUENTA = { en: [25, 61, 29], dedos: [0.25, 0.35, 0.9], palma: [-0.25, 0.9, -0.3], polo: [40, 26, 4] }, CIELO = { en: [28, 76, 30], dedos: [0.05, 0.75, 0.65], palma: [-0.2, -0.65, 0.7], polo: [46, 48, 8] };
 
@@ -141,12 +143,12 @@ export function enCabina({ tel, arboles, alPoner }) {
     const asido = (1 - paso(0.1, 0.5, abs(a.ry - asoma[2]))) * (recien || parada ? 0 : 1);
     a.asido = dt > 0 && dt < 0.2 ? mezcla(a.asido ?? 0, asido, 1 - exp(-dt * 3.2)) : asido;
     // Señala el pueblo un rato, y saluda a los de la otra cabina al cruzarse.
-    const enseña = quieta ? 0 : paso(0.16, 0.19, k) * (1 - paso(0.29, 0.32, k)) + paso(0.67, 0.7, k) * (1 - paso(0.77, 0.8, k));
-    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido;
+    const señala = (/** @type {number} */ q) => (quieta ? 0 : paso(0.16 + q, 0.19 + q, k) * (1 - paso(0.29 - q, 0.32 - q, k)) + paso(0.67 + q, 0.7 + q, k) * (1 - paso(0.77 - q, 0.8 - q, k)));
+    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido, con0 = sinti ? asoma[3] ?? 1 : 1, asida = (/** @type {number} */ l) => a.asido * (l === con0 ? 1 - hola : 1); // en la tele, con la patita que no tapa el poste; la otra no suelta el pasamanos (819)
     // En la estación cuenta algo, con la palma abierta.
     const dice = quieta && !recien ? paso(0.18, 0.32, k) * (1 - paso(0.72, 0.86, k)) * (1 - a.asido) : 0;
-    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[BARRA, a.asido]] }, { capas: [[BARRA, a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, enseña * a.asido * (1 - hola)]] }];
-    con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : 1, manos: hola > 0.001 ? undefined : manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
+    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[BARRA, asida(-1)]] }, { capas: [[BARRA, asida(1)], [SOBRE, señala(0) * a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, señala(0.02) * a.asido * (1 - hola)]] }];
+    con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : con0, manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
     cruza(d < 15 && !parada);
     if (suyos[0].obj.visible) suyos.forEach((s, i) => {
       // Se van volteando hacia la amarilla al pasar, cada uno a su tiempo.

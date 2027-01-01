@@ -23,12 +23,12 @@ export const LIBRERIA = [-18.4, 3.9, 93.2];
 /** «Un viaje en la cabina»: por el lado de afuera del cable. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. Empieza cuando ya pasó el poste de la salida y acaba dentro de la otra estación, entre el último poste y los suyos: ninguno le cruza la cara. */
 export const CABINA = [[6.5, 5.8, -0.1, 0.05, 28, 0.2], [12, 5.6, 0.1, 0.05, 27, 0.2], [18, 7, 0.05, 0.08, 28, 0.1], [24, 6.2, 0.1, 0.08, 28, 0.2], [28, 6.8, 0.2, 0.12, 29, 0.18], [31, 8.6, 0.5, 0.25, 32, 0.14], [32.4, 9.8, 0.72, 0.29, 33, 0.1], [33.6, 10, 0.78, 0.29, 33, 0.1]];
 /** Dónde va parado quien viaja, en la cabina, y hacia dónde se asoma: a la ventana de afuera. */
-export const ASOMA = [0.5, -0.5, 1.47];
+export const ASOMA = [0.5, -0.5, 1.47, -1];
 /** «Un paseo en globo»: los tramos de su vuelta, y en cada uno a qué segundo, cuánto abarca la cámara, de qué lado y cuánto desde arriba, su lente, cuánto lo corre del centro y cuánto cielo le deja encima. Al salir y al bajar, del lado del pueblo: del otro, quien vende los globos queda justo detrás. */
 export const GLOBO = [
   [[38, 5.8, -0.42, 0.1, 30, 0.16, 0], [47, 5.4, -0.32, 0.05, 28, 0.16, 0], [57, 18, 0, 0.12, 34, 0.1, 0.5], [70, 7.6, 0.25, 0.16, 30, 0.18, 0], [80, 7, 0.5, 0.3, 30, 0.16, 0], [90, 26, 0.36, 0.2, 36, 0.1, 0.4]],
   [[98, 8, 0.3, 0.24, 32, 0.16, 0], [111, 6.2, 0, 0.12, 28, 0.18, 0], [122, 7, -0.3, 0.2, 30, 0.16, 0], [135, 7.6, -0.1, 0.08, 30, 0.16, 0], [146, 27, 0, 0.12, 36, 0.12, 0.4]],
   [[156, 24, 0.25, 0.1, 36, 0.12, 0.4], [168, 7.4, 0.25, 0.1, 30, 0.16, 0], [180, 6, 0.05, 0.06, 28, 0.18, 0], [192, 7.4, -0.2, 0.1, 30, 0.16, 0], [204, 27, -0.25, 0.08, 36, 0.12, 0.4]],
-  [[212, 22, 0.2, 0.06, 36, 0.12, 0.4], [223, 6.4, 0.1, 0.06, 28, 0.18, 0], [238, 7.2, -0.2, 0.1, 30, 0.16, 0], [252, 7, -0.3, 0.03, 30, 0.16, 0], [262, 30, -0.2, 0.05, 38, 0.12, 0.4]],
+  [[212, 22, 0.52, 0.06, 36, 0.12, 0.4], [223, 6.4, 0.26, 0.06, 28, 0.18, 0], [238, 7.2, -0.2, 0.1, 30, 0.16, 0], [252, 7, -0.3, 0.03, 30, 0.16, 0], [262, 30, -0.2, 0.05, 38, 0.12, 0.4]],
   [[308, 25, 0.2, 0.1, 36, 0.12, 0.4], [321, 7.4, 0.12, 0.16, 30, 0.16, 0], [337, 6.4, -0.2, 0.14, 28, 0.18, 0], [350, 5.6, -0.4, 0.08, 28, 0.16, 0], [357, 10, -0.4, 0.12, 32, 0.12, 0.1]],
 ];
