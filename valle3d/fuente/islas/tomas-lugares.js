@@ -10,8 +10,11 @@ export const TECHOS = [-36, 5.4, 97];
 export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
-/** «La luna en el lago»: se mira desde donde el mar queda abierto. En cada momento: el segundo, dónde está la cámara, cuánto mira a un lado de la luna, cuánto por debajo del horizonte y su lente. */
-export const LUNA = [[0, 97, 16, 17, 0, 0.125, 20], [4, 97, 9, 13, 0, 0.118, 20.5], [12, 90, 10, 13, -0.04, 0.005, 34], [28, 79, 12.5, 17, -0.08, 0.035, 42], [36, 79, 12.5, 17, -0.08, 0.025, 42]];
+/** «La luna en el lago»: entre dos islas, encima de la escala encendida y del agua que brilla; después la cámara se aleja hasta que cabe el barco entero. Ella se corre y sube con las horas: la cámara se pone donde se vea siempre por el mismo hueco, `Q`: bajo el puente, o encima de él cuando ya va alta. */
+export const LUNA = (/** @type {number} */ rumbo, /** @type {number} */ alta) => {
+  const en = (t, z, [x, y], lado, baja, fov) => [t, x - Math.tan(rumbo) * (z - 20), y - Math.tan(alta) * (z - 20), z, lado, baja, fov], alto = alta > 0.11, mira = alto ? -0.065 : -0.02, Q = alto ? [-1.4, 28.4] : [0.4, 22.2], lejos = [alto ? -11 : -6, 17 + Math.tan(alta) * 106];
+  return [en(0, 80, Q, 0.06, 0.1, 18), en(5, 80, Q, 0.05, 0.08, 18), en(12, 80, Q, 0.02, mira, 20), en(19, 82, Q, 0.02, mira, 21), en(31, 126, lejos, 0.13, -0.07, 42), en(36, 127, lejos, 0.13, -0.07, 42)];
+};
 /** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
 export const SUBIO = 0.03;
 /** ¿Pasa el tren por delante? Si es así, se le espera. */

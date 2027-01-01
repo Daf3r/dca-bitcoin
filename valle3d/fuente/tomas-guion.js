@@ -345,6 +345,6 @@ export const GUION = {
     const { falta } = v.tren(), sale = PASA_EL_TREN ? v.reloj + (falta < 17 ? falta + 64 : falta) - 16 : v.reloj;
     /** Desde `p`, mirando `lado` de donde está ella y `baja` por debajo del horizonte. */
     const ve = (/** @type {number} */ t, /** @type {number[]} */ p, /** @type {number} */ lado, /** @type {number} */ baja, /** @type {number} */ fov) => { const g = rumbo + lado; return { t, a: fijo(V(p[0] + sin(g) * cos(baja) * d, p[1] - sin(baja) * d, p[2] - cos(g) * cos(baja) * d)), alto: 2 * d * Math.tan((fov * PI) / 360), giro: -g, alza: baja, fov, corre: 0, libre: true, aire: true }; };
-    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: LUNA.map(([t, x, y, z, lado, baja, fov]) => ve(t, [x, y, z], lado, baja, fov)) };
+    return { dura: 36, con: [], en: () => sale - v.reloj, pasos: (typeof LUNA === 'function' ? /** @type {any} */ (LUNA)(rumbo, alta) : LUNA).map((/** @type {number[]} */ [t, x, y, z, lado, baja, fov]) => ve(t, [x, y, z], lado, baja, fov)) };
   },
 };
