@@ -1,6 +1,7 @@
 // (807) Qué hay en el aire del valle, para que la cámara no mire a través de un árbol ni atraviese un techo. La tarjeta dibuja una vez el valle desde arriba y guarda, en cada cuadrito de unos
 // treinta centímetros, dónde empieza y dónde acaba lo que hay encima del suelo. Se mira lo que hay hoy: la carpa, el nacimiento o lo que se añada mañana entra sin apuntarlo en ningún lado.
 import * as T from 'three';
+import { POSTES } from './luces.js';
 import { altura, enLargo, largos } from './terreno.js';
 import { paso } from './util.js';
 
@@ -15,9 +16,13 @@ const LEJOS_BAJO = 5;
 const FUENTE = [-45.6, 104.2, 0.4];
 /** Cada cuánto se vuelve a mirar, en segundos, si no ha cambiado nada en la plaza. */
 const CADA = 900, PARTES = 4;
+/** (818) Y al abrir, una vez más al rato: hay casas y adornos que llegan cuando el valle ya está a la vista. */
+const RECIEN = 25;
 
 /** Lo que se busca o se cuenta en cada cuadro, en milisegundos: con la pantalla a 170 cuadros por segundo, cada uno dura seis. */
 const RATITO = 1.5;
+/** (819) Espera `s` segundos del valle, cuadro a cuadro: para volver a buscar cuando la plaza se despeje. @param {any} v @param {number} s */
+export const pausa = async (v, s) => { for (const de = v.reloj; v.reloj - de < s && !v.apagado; ) await new Promise((ya) => { v.alCuadro(ya); }); };
 /** (810) Una cuenta larga, un ratito en cada cuadro: de corrido eran varias décimas de segundo en un aparato lento, y se notaba el tirón. Se detiene en cada `yield`; y si el valle se apagó, se deja ahí. Va en el mismo cuadro que el valle, sin pedir otro (montar.js: `alCuadro`). @template X @param {Generator<void, X>} va @param {any} v lo que presta el valle @returns {Promise<X>} */
 export const aRatos = (va, v) => new Promise((ya, no) => {
   const sigue = () => {
@@ -39,7 +44,7 @@ export const sondea = (v) => HAY.get(v) ?? HAY.set(v, delAire(v)).get(v);
 function delAire(/** @type {any} */ v) {
   /** Lo de abajo y lo de arriba de cada cuadrito. @type {Float32Array | null} */
   let sitio = null;
-  let cuando = -1e9, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
+  let cuando = -1e9, revisado = 0, veces = 0, de = '', pide = false, van = 0, pinta = false, palo = /** @type {number[] | null} */ (null);
   /** El suelo, en una cuadrícula de un metro: no cambia, y saber su alto cuesta mucho menos que calcularlo. */
   const M = 192, suelo = new Float32Array(M * M);
   let medido = false;
@@ -109,6 +114,7 @@ function delAire(/** @type {any} */ v) {
     const fuera = [], aire = new Set();
     // El globo, si va en el aire, tampoco: cuando se use el mapa ya estará en otro lado, y a quien viaja en él no se le vería nunca. Lo cuenta quien mira (acompana.js: `estorba`).
     if (v.globo && v.globo.position.y > altura(v.globo.position.x, v.globo.position.z) + 1.5) v.globo.traverse((/** @type {any} */ o) => { aire.add(o); });
+    for (const o of e.children) if (o.userData.deToma) o.traverse((/** @type {any} */ x) => { aire.add(x); }); // (819) lo que una toma pone y quita, como el telar: el mapa dura quince minutos y ahí ya no habría nada
     v.letrero?.grupo.traverse((/** @type {any} */ o) => { aire.add(o); }); // (816) se hunde cuando la cámara sale a pasear
     e.traverseVisible((/** @type {any} */ o) => {
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
@@ -163,6 +169,7 @@ function delAire(/** @type {any} */ v) {
   }
   /** (816) A qué altura hay que pasar por ahí para no rozar lo bajo que haya alrededor (una mata, unos cristales); si no hay nada, `-Infinity`. Lo de más lejos cuenta cada vez menos: se empieza a subir antes de llegar. */
   function encimaDe(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, aire = 1.9, bajo = 3.6) {
+    if (Math.abs(v.reloj - revisado) > 1) lista(v.momento); // (818) quien ya anda de paseo también se entera de lo que acaban de poner
     let sube = 0;
     if (!medido || !sitio) return sube;
     const i0 = Math.floor((x - X0) / PASO), j0 = Math.floor((z - Z0) / PASO), n = Math.ceil(LEJOS_BAJO / PASO);
@@ -174,9 +181,33 @@ function delAire(/** @type {any} */ v) {
     }
     return sube;
   }
+  /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
+  function lista(/** @type {string} */ que) {
+    palo = v.palo ?? null;
+    revisado = v.reloj;
+    // (818) El nombre no basta: al abrir, o al pasar de una cosa a otra, lo que va en la plaza se pone después, y la cámara no sabía que ahí había una ventana de tres metros. Mientras van de camino sirve el de antes, y se rehace una sola vez, al llegar.
+    if (!pide && !(sitio && v.mom?.deCamino)) {
+      que += ` ${v.mom?.estorbos.length ?? ''}`;
+      if (que !== de || v.reloj - cuando > (veces < 2 ? RECIEN : CADA) || v.reloj < cuando) { pide = true; veces++; de = que; cuando = v.reloj; mide().then(() => dibuja(suelo)).then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
+    }
+    return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
+  }
   const VUELTA = Array.from({ length: 8 }, (_, i) => [sin((i * PI) / 4), Math.cos((i * PI) / 4)]);
   /** ¿Cabe la cámara ahí, con ese aire alrededor? */
   const libre = (/** @type {any} */ p, /** @type {number} */ aire) => !hay(p.x, p.y, p.z, aire) && VUELTA.every(([a, b]) => !hay(p.x + a * aire, p.y, p.z + b * aire, aire * 0.5));
+  /** (819) ¿Tiene todo a más de `aire`? Mira cada pedazo que lo rodea y no ocho puntos: entre uno y otro se colaban la veleta de la escuela y la estrella del árbol. */
+  function holgada(/** @type {any} */ p, /** @type {number} */ aire) {
+    if (!libre(p, min(aire, 1.9))) return false;
+    if (!sitio) return true;
+    const i0 = Math.floor((p.x - X0) / PASO), j0 = Math.floor((p.z - Z0) / PASO), n = Math.ceil(aire / PASO);
+    for (let j = max(0, j0 - n); j <= min(N - 1, j0 + n); j++) for (let i = max(0, i0 - n); i <= min(N - 1, i0 + n); i++) {
+      const k = aire * aire - (X0 + (i + 0.5) * PASO - p.x) ** 2 - (Z0 + (j + 0.5) * PASO - p.z) ** 2, b = (j * N + i) * 2;
+      if (k > 0 && p.y > sitio[b] - Math.sqrt(k) && p.y < sitio[b + 1] + Math.sqrt(k)) return false;
+    }
+    return true;
+  }
+  /** (819) El poste de un farol: desde arriba solo se ve la cabeza, y por debajo la cámara creía que se podía pasar. */
+  const poste = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ aire) => POSTES.some(([a, b]) => hypot(a - x, b - z) < aire + 0.12 && y < altura(a, b) + 5.4);
   /** ¿Se ve ese punto desde `p`? `cerca`: lo que tiene pegado no cuenta, que casi siempre es suyo. */
   function llega(/** @type {any} */ p, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, cerca = 1.1) {
     const dx = p.x - x, dy = p.y - y, dz = p.z - z, l = hypot(dx, dz), n = Math.ceil(l / 0.5);
@@ -184,13 +215,16 @@ function delAire(/** @type {any} */ v) {
     return true;
   }
   return {
-    /** Lo prepara si hace falta; dice si ya se puede usar. `que`: lo que pasa en la plaza, que es lo que cambia lo que hay. */
-    lista(/** @type {string} */ que) {
-      palo = v.palo ?? null;
-      if (!pide && (que !== de || v.reloj - cuando > CADA || v.reloj < cuando)) { pide = true; de = que; cuando = v.reloj; mide().then(() => dibuja(suelo)).then((l) => { sitio = l; }, () => { sitio = null; }).finally(() => { pide = false; }); }
-      return !pide || Boolean(sitio); // mientras se rehace, sirve el de antes
+    lista,
+    libre, holgada, hay, llega,
+    /** (819) ¿Nada en medio, ni lo más delgado? `llega` mira cada medio metro, y un farol o la cola de una estrella caben en medio. */
+    limpia(/** @type {any} */ p, /** @type {any} */ q, cerca = 1.1) {
+      const l = p.distanceTo(q), n = Math.ceil(l / 0.22);
+      for (let k = Math.ceil((cerca / l) * n); k < n - 2; k++) { const u = k / n, x = q.x + (p.x - q.x) * u, y = q.y + (p.y - q.y) * u, z = q.z + (p.z - q.z) * u; if (hay(x, y, z, 0.1) || poste(x, y, z, 0.15)) return false; }
+      return true;
     },
-    libre, hay, llega,
+    /** (819) `holgada`, y sin los postes de la plaza a menos de `aire`. */
+    entre: (/** @type {any} */ p, /** @type {number} */ aire) => !poste(p.x, p.y, p.z, aire) && holgada(p, aire),
     /** (815) ¿Queda bajo un techo (el quiosco, un portal)? Desde arriba sus columnas no se ven, y ahí la cámara las tendría pegadas. */
     bajoTecho: (/** @type {any} */ p) => VUELTA.filter(([a, b]) => { const i = Math.floor((p.x + a * 0.9 - X0) / PASO), j = Math.floor((p.z + b * 0.9 - Z0) / PASO); if (!sitio || i < 0 || j < 0 || i >= N || j >= N) return false; const y = sitio[(j * N + i) * 2]; return y > p.y && y < p.y + 7; }).length > 4,
     /** Cuánto se le ve a un oso desde ahí, de 0 a 1: la cara cuenta más que los pies. */
@@ -206,13 +240,16 @@ function delAire(/** @type {any} */ v) {
       return n / 90;
     },
     encimaDe,
-    /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. */
+    /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. Si para eso hay que subir muchísimo (la tarima del reino queda justo encima de donde para la cabina), le da la vuelta por un lado. (819) */
     arco(/** @type {any} */ a, /** @type {any} */ b, /** @type {(q: T.Vector3, u: number) => boolean} */ topa = () => false) {
       const n = Math.ceil(min(60, max(12, a.distanceTo(b) / 1.6))), q = new T.Vector3();
-      const pasa = (/** @type {number} */ s, /** @type {(u: number) => boolean} */ no) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).setY(q.y + s * sin(PI * u)); if (u > 0.06 && u < 0.97 && no(u)) return false; } return true; };
+      const pasa = (/** @type {T.Vector3} */ c, /** @type {(u: number) => boolean} */ no) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).addScaledVector(c, sin(PI * u)); if (u > 0.06 && u < 0.97 && no(u)) return false; } return true; };
       // Por encima de las cosas y, si se puede, también de la gente: `topa`, si a esa altura del vuelo hay alguien ahí. (816)
-      const altos = [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].filter((s) => pasa(s, () => !libre(q, 1.5)));
-      return altos.find((s) => pasa(s, (u) => topa(q, u))) ?? altos[0] ?? 19;
+      const altos = [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].map((s) => new T.Vector3(0, s, 0)).filter((c) => pasa(c, () => !libre(q, 1.5)));
+      const alto = altos.find((c) => pasa(c, (u) => topa(q, u))) ?? altos[0];
+      if (alto?.y < 15) return alto;
+      for (const l of [7, 11, 15, 20, 26]) for (let k = 0; k < 12; k++) { const g = (k * PI) / 6, c = new T.Vector3(l * sin(g), 0, l * Math.cos(g)); if (pasa(c, (u) => !libre(q, 3) || topa(q, u))) return c; }
+      return alto ?? new T.Vector3(0, 19, 0);
     },
     /** (809) Lo prepara para mirar a quien va por el camino. Mientras llega, nada estorba. */
     delCamino() {

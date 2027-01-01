@@ -35,6 +35,11 @@ const TOMAS = [
   ['rato:hermano', '2026-12-14', 9.9964, undefined, 15, 16],
   // (816) Con el cartero, cuando va a colgar la carta de esa hora.
   ['rato:carta', '2026-12-30', 12.8, undefined, 12],
+  // (815) Las de la noche y las de la laguna. La cabina, de bajada y de subida: sale una cada cuarenta segundos.
+  ['luna', '2026-12-22', mundo === 'remiendo' ? 20.9 : 20.5, undefined, 15], ['cabina', '2026-12-14', 9.1, undefined, 20], ['cabina', '2026-12-14', 9.1111, undefined, 20], ['ventanas', '2026-12-14', 20.5, undefined, 20], ['pesca', '2026-12-14', 7.2, undefined, 25], ['buenasNoches', '2026-12-14', 22.9168, undefined, 20],
+  // (819) La primera hornada, el reparto de la mañana (cuando ya todos están en lo suyo) y el globo, en tres de sus tramos: el que despega, el de la montaña y el que baja.
+  ['telar', '2026-12-15', { valle: 9.3, tortuga: 14.5, reino: 12.5, remiendo: 11.5, islas: 11.5 }[mundo] ?? 9.3, undefined, 20, 60],
+  ['hornada', '2026-12-15', 5.9, undefined, 20], ['reparto', '2026-12-15', 9.2, undefined, 20, 110], ['globo', '2026-12-15', 6.9917, undefined, 20, 55], ['globo', '2026-12-15', 7.0333, undefined, 20, 70], ['globo', '2026-12-15', 7.0694, undefined, 20, 45],
   ...(mundo === 'reino' ? /** @type {[string, string, number, number, number, number?][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),
 ];
 /** Pasan `seg` segundos del reloj de la página, y el director de la tele mira una vez por segundo. */
@@ -57,6 +62,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(async () => { throw new Error(`${nombre}: la tele no abrió (${JSON.stringify(await p.evaluate(() => { const w = /** @type {any} */ (window), v = w.__valle; return [Boolean(w.__tele.toma), w.__R.items?.length, v?.vista, v?.tele.va, performance.now()]; }))}${errores.length ? `; ${errores}` : ''})`); });
   // Hasta que el valle sabe qué estorba y la gente se asentó.
   await Promise.race([pasan(p, 6), falla]);
+  await p.evaluate(() => { const w = /** @type {any} */ (window), m = () => { w.__roces.alDia(w.__valle); requestAnimationFrame(m); }; m(); });
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await Promise.race([pasan(p, segundo ? 1 : 8), falla]);
@@ -91,6 +97,11 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
         /** @type {number[][]} */
         const camino = [], CINCO = ['guia', 'camisita', 'chiquitin', 'peque', 'peluche'], dijo = /** @type {{ t: number, q: string, p: number[], g: number }[]} */ ([]);
         let pregunta = 0;
+        /** (815) Quien viaja en la cabina no es de los que andan por el valle: dónde va y hacia dónde mira. */
+        const enCabina = () => {
+          const k = v.tele.presta.cabina.cuerpo, e = v.enCabina, m = k.matrixWorld.elements, [x, y, z] = e.vecino ?? [], alto = 1.66;
+          return este === 'toma:cabina' && e.vecino ? [{ quien: 'teleferico', alto, x: m[0] * x + m[4] * y + m[8] * z + m[12], y: m[1] * x + m[5] * y + m[9] * z + m[13] - 0.8 * alto, z: m[2] * x + m[6] * y + m[10] * z + m[14], g: k.rotation.y + e.gira }] : [];
+        };
         w.__dibujos = 0;
         return new Promise((ya) => {
           const mira = () => {
@@ -127,7 +138,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
               const caja = (/** @type {any} */ g, /** @type {number} */ abajo, /** @type {number} */ arriba, /** @type {number} */ ancho) => { const [x, y, l1] = en(g.x, g.y + g.alto * abajo, g.z), [x1, y1, l2] = en(g.x, g.y + g.alto * arriba, g.z), k = (ancho * g.alto) / l1 / T1 / mira1.as; return { x0: Math.min(x, x1) - k, x1: Math.max(x, x1) + k, y0: Math.min(y, y1), y1: Math.max(y, y1), l: Math.min(l1, l2) }; };
               // Con quién va ahora: un rato puede irse de uno a otro, y mientras pasa cuentan los dos.
               const ahora = v.tele.mirones.este?.con ?? [], rato = este.startsWith('rato:');
-              const todos = v.tele.mirones.gente.map((/** @type {any} */ g) => ({ g, suya: (rato ? ahora : con).includes(g.quien), es: rato ? ahora.includes(g.quien) : g.quien === con[0], q: caja(g, 0, 1.05, 0.36) })).filter((/** @type {any} */ k) => k.q.l > 0.4), dentro = (/** @type {number} */ x) => Math.max(-1, Math.min(1, x));
+              const todos = [...v.tele.mirones.gente, ...enCabina()].map((/** @type {any} */ g) => ({ g, suya: (rato ? ahora : con).includes(g.quien), es: rato ? ahora.includes(g.quien) : g.quien === con[0], q: caja(g, 0, 1.05, 0.36) })).filter((/** @type {any} */ k) => k.q.l > 0.4), dentro = (/** @type {number} */ x) => Math.max(-1, Math.min(1, x));
               for (const { g, suya, q } of todos) { const s2 = ((dentro(q.x1) - dentro(q.x0)) * (dentro(q.y1) - dentro(q.y0))) / 4; if (!suya && s2 > r.lleno) Object.assign(r, { lleno: s2, llena: `${g.quien}, a los ${s1.toFixed(1)} s` }); }
               const caras = todos.filter((/** @type {any} */ k) => k.es).map((/** @type {any} */ k) => ({ ...k, f: caja(k.g, 0.62, 0.98, 0.2) })), enteras = caras.filter((/** @type {any} */ k) => k.f.x0 > -1 && k.f.x1 < 1 && k.f.y0 > -1 && k.f.y1 < 1);
               const libres = enteras.filter((/** @type {any} */ k) => { const x = (k.f.x0 + k.f.x1) / 2, y = (k.f.y0 + k.f.y1) / 2; return !todos.some((/** @type {any} */ o1) => o1.g !== k.g && o1.q.l < k.f.l - 0.5 && x > o1.q.x0 && x < o1.q.x1 && y > o1.q.y0 && y < o1.q.y1); });

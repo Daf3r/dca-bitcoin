@@ -118,8 +118,15 @@ export function casa(m, v, o) {
       }
       if (!extra) {
         const [lx, ly, lz] = [puertaEn, 2.12, Z + 0.3];
-        m.cil(0.05, 0.05, 0.3, ROBLE, { x: lx, y: ly + 0.22, z: lz, n: 5 }).cil(0.17, 0.05, 0.14, LATON, { x: lx, y: ly + 0.17, z: lz, n: 8 });
-        v.cil(0.12, 0.12, 0.22, '#fff3d0', { x: lx, y: ly, z: lz, n: 8 });
+        if (que === 'lona') {
+          // (819) Bajo la lona el farol va al lado de la puerta, en su brazo: colgado en medio, el gancho salía por encima de la tela y la luz asomaba por debajo de las ondas.
+          const fx = lx + (semi % 2 ? 0.76 : -0.76);
+          m.caja(0.06, 0.06, 0.28, ROBLE, { x: fx, y: 1.86, z: Z + 0.13 }).cil(0.13, 0.03, 0.15, LATON, { x: fx, y: 1.76, z: Z + 0.22, n: 8 }).cil(0.07, 0.1, 0.05, LATON, { x: fx, y: 1.46, z: Z + 0.22, n: 8 });
+          v.cil(0.075, 0.095, 0.21, '#fff3d0', { x: fx, y: 1.585, z: Z + 0.22, n: 8 });
+        } else {
+          m.cil(0.05, 0.05, 0.3, ROBLE, { x: lx, y: ly + 0.22, z: lz, n: 5 }).cil(0.17, 0.05, 0.14, LATON, { x: lx, y: ly + 0.17, z: lz, n: 8 });
+          v.cil(0.12, 0.12, 0.22, '#fff3d0', { x: lx, y: ly, z: lz, n: 8 });
+        }
         PORTALES.push([...punto(lx, ly, lz), ry]);
       }
       if (chimenea) {

@@ -45,6 +45,8 @@ export function recuerdosDelLibro(items, hoy = hoyISO()) {
 }
 /** Los faroles del camino como estaban ese día: una semana, un farol; 1 si tuvo compra. */
 export const farolesDe = (items, fecha) => semanasManta(items.filter((c) => c.fecha <= fecha), fecha).celdas.map((c) => (c.n ? 1 : 0));
+/** (819) La manta de la tele: el tono de cada semana, de 0 (sin compra) a 4, de la más vieja a la de ahora. Un libro sin estrenar tiene solo la de ahora, clara: la manta que empieza. */
+export const tonosDe = (items, fecha) => { const l = semanasManta(items.filter((c) => c.fecha <= fecha), fecha).celdas.map((c) => c.tono); return l.length ? l : [0]; };
 /** Si hoy se cumplen años de él, cuántos. El 29 de febrero se recuerda el 28. */
 export function aniosDe(fecha, hoy) {
   const n = Number(hoy.slice(0, 4)) - Number(fecha.slice(0, 4)), mismo = fecha.slice(5) === hoy.slice(5) || (fecha.slice(5) === '02-29' && hoy.slice(5) === '02-28' && new Date(`${hoy.slice(0, 4)}-02-29T12:00:00Z`).getUTCDate() !== 29);

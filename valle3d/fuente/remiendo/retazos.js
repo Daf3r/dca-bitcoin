@@ -53,7 +53,7 @@ const BAJO_EL_GLOBO = 13.4;
 export const EDIFICIOS = [];
 /** (862) La fachada: lámina remachada por pisos, ventanas metidas con su marco y su reflejo, y uno que otro remiendo de tela cosido encima. */
 const FACHADA = {
-  cabeza: `${RUIDO} float venN = 0., vid = 0., canN = 0.;`,
+  cabeza: `${RUIDO} uniform vec4 uPueblo; float venN = 0., vid = 0., canN = 0.;`,
   color: /* glsl */ `vec3 P = vMundo, V = normalize(P - cameraPosition), nw = nm; float le = distance(cameraPosition, P), cer = smoothstep(75., 30., le);
     if (abs(nw.y) < .5) {
       bool la = abs(nw.x) > abs(nw.z); float u = la ? P.z : P.x; vec2 g = vec2(u/.62, P.y/.78), i = floor(g), f = fract(g), h = abs(f - vec2(.5, .48)); float r = fract(sin(dot(i + floor(P.xz/1.7), vec2(12.9, 78.2)))*437.5), v = step(h.x, .27)*step(h.y, .31), ma = step(h.x, .34)*step(h.y, .38) - v;
@@ -61,11 +61,11 @@ const FACHADA = {
       vec3 c = diffuseColor.rgb*(.86 + .20*fbm(vec2(u*.8, P.y*.5)) + .06*sin(u*31.)*cer); c *= 1. - .30*smoothstep(.05, .0, f.y) - .16*smoothstep(.93, 1., f.y); c = mix(c, c*1.5, cer*smoothstep(.055, .03, length(vec2(fract(u/.31) - .5, (f.y - .94)*2.5)))); c *= mix(1., .80, smoothstep(.55, .0, P.y - 1.2));
       vec2 gp = vec2(u/2.1, P.y/2.7) + 5.3, ip = floor(gp), fp = abs(fract(gp) - .5); float re = step(.80, azar1(ip + (la ? 7. : 0.))), bp = max(fp.x - .34, fp.y - .30); vec3 tl = mix(vec3(.62,.20,.18), mix(vec3(.16,.42,.36), vec3(.80,.56,.20), step(.6, azar1(ip + 2.))), step(.33, azar1(ip + 2.)))*(.86 + .22*step(.5, fract((u + P.y)*5.))*cer + .1*ruido(vec2(u, P.y)*4.)); c = mix(c, tl, re*step(bp, 0.)*(1. - v)*(1. - ma)); c = mix(c, vec3(.96,.90,.72), re*step(abs(bp + .035), .014)*step(.4, fract((fp.x > fp.y ? P.y : u)*3.2))*(1. - v));
       vec3 rf = reflect(V, nw); vec3 vi = mix(vec3(.030,.075,.110), vec3(.095,.170,.215), r); vi = mix(vi, vec3(.52,.74,.82), smoothstep(-.05, .5, rf.y + (r - .5)*.4)*.55); vi *= mix(.45, 1., de); vi = mix(mix(c, vi, .72), vi, cer); vi = mix(vi, vec3(.80,.74,.60), step(abs(f.x - .5), .022)*.8);
-      c = mix(c, mix(mix(c*1.12, vec3(.90,.84,.68), .45), c*.60, step(f.y, .16)), ma*mix(.35, .9, cer)); diffuseColor.rgb = mix(c, vi, v); vid = v; venN = v*step(.50, r)*(.40 + .60*r)*mix(.35, 1., de)*(1. - .6*step(abs(f.x - .5), .022)); canN = 1. - v;
+      c = mix(c, mix(mix(c*1.12, vec3(.90,.84,.68), .45), c*.60, step(f.y, .16)), ma*mix(.35, .9, cer)); diffuseColor.rgb = mix(c, vi, v); vid = v; venN = v*step(.94 - .44*uPueblo.x, r)*(.40 + .60*r)*mix(.35, 1., de)*(1. - .6*step(abs(f.x - .5), .022)); canN = 1. - v;
     } else diffuseColor.rgb *= .84 + .22*fbm(P.xz*1.6);`,
   brillo: `outgoingLight = mix(outgoingLight, mix(vec3(1.,.55,.18), vec3(1.,.80,.46), fract(venN*17.))*(.5 + .75*venN), smoothstep(.0, .3, venN)*uNoche*.92); outgoingLight += diffuseColor.rgb*vec3(.10,.17,.30)*uNoche; { vec3 rv = reflect(V, nm); outgoingLight += (uNiebla*.10*canN + vec3(1.,.96,.86)*vid*.5)*pow(max(dot(rv, normalize(vec3(.45,.55,.70))), 0.), 9.)*(1. - uNoche*.8); outgoingLight += diffuseColor.rgb*vec3(1.,.60,.26)*uNoche*canN*.55*smoothstep(3.6, .4, P.y - 1.4); }`,
 };
-/** La ciudad: torres de cuerpos que se meten, todas en una malla; las ventanas las prende el sombreador. */
+/** La ciudad: torres de cuerpos que se meten, todas en una malla; las ventanas las prende el sombreador. (819) También se va a dormir: con las del pueblo se apagan una por una (`uPueblo.x`), y de madrugada quedan unas pocas. */
 export function ciudad(libre) {
   EDIFICIOS.length = 0;
   const m = new Modelo(), az = semilla(911), C = ['#f3e3c3', '#86b9d0', '#ecca92', '#5f9ab6', '#d79a72', '#b5dcd8'];

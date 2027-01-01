@@ -40,7 +40,5 @@ export const COCINA = {
 };
 /** (733) Donde juega: la vuelta de los oseznos (vida.js), [x, z, a lo ancho, a lo hondo]; la orilla donde se sienta, [x, a qué altura, z, hacia dónde mira]; desde dónde brinca, y en cuál de sus carreras se para ahí enfrente. */
 export const JUEGA = { fuente: [-45.7, 104.2, 4.7, 4.1], orilla: [-43.26, 1.37, 104.8, 1], pie: [-42.29, 105.05], toca: 1 };
-/** (735) Desde dónde se mira la cena, { p, o, fov }, si la vista de la cumbre queda lejos. */
-export const MIRA = { p: [MX - 4, NIDO + 4.6, MZ + 33], o: [MX + 0.3, NIDO + 1.9, MZ], fov: 25 };
 /** De detrás de las casas a la puerta de la bodega, que da a la trampilla. */
 export const SALE = { de: DETRAS, entra: [[...ATAJO.puerta].reverse(), ATAJO.dentro], cruce: ['detras', 'bodega'], puerta: 'bodega' };

@@ -5,7 +5,7 @@ import * as T from 'three';
 import { presentes } from './actos.js';
 import { sube } from './recuerdo-mundo.js';
 import { ruta } from './recuerdo-ruta.js';
-import { acomoda, ANDA, hacia, MIDE, mira, orbita, punto } from './recuerdo-sitios.js';
+import { acomoda, hacia, MIDE, mira, orbita, punto, seAleja } from './recuerdo-sitios.js';
 import { sondea } from './tapado.js';
 import { enLargo } from './terreno.js';
 import { arranca, mezcla, paso, tope } from './util.js';
@@ -52,7 +52,9 @@ export function recuerdo(v, op) {
  */
 function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro = null, luegoSemanas = null, noche = 0.2, cubre, alFin }, mano) {
   const de = (l, u) => { const q = tope(u) * (l.length - 1), i = min(l.length - 2, floor(q)); return l.length > 1 ? mezcla(l[i], l[i + 1], q - i) : l[0]; }, metro = (u) => max(3, v.metro(de(alts, u)));
-  const s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined, de0 = max(0.4, s - ANDA);
+  const s = metro(0), as = v.as, casa = v.casa(), { h0, hoyS, luz, tapa } = mano, delCielo = mano.giro !== undefined;
+  /** Cuántos metros caminan hasta llegar, y desde dónde viene «Tú». */
+  let anda1 = 9, de0 = max(0.4, s - anda1);
   // A la noche se llega por el lado corto: de mañana, el sol vuelve por donde salió; de tarde, se pone.
   const aNoche = h0 < 12.5 ? NOCHE : NOCHE + 24, deNoche = h0 > 19.3 || h0 < 5, arriba = new T.Vector3(...CIELO), alto = v.casa().p.clone().add(new T.Vector3(0, 3, -6));
   let t = delCielo ? P.cambia : 0, fue = false, volvio = false, saluda = false, sono = false, repartio = false, corto1 = null, toma = null, dist = 0, sAntes = de0, sitios = null;
@@ -81,26 +83,41 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
     for (const q of fuera) q.obj.visible = false;
   }
   const vuelven = () => { for (const q of fuera) q.obj.visible = true; fuera.clear(); if (aparto) v.e.traverse((/** @type {any} */ o) => o.userData.aparta?.([])); aparto = false; };
-  const busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, cubre?.(), vecinos);
-  function piensa(todo = false) {
-    for (const de = performance.now(); !luego;) {
+  /** @type {any} */
+  let busca = acomoda(s, as, tapa, bandera >= 0 ? v.tela(bandera) : null, cubre?.(), vecinos, casa.p), lista = false;
+  function piensa(todo = false, dt = 0) {
+    for (const de = performance.now(); !lista;) {
       const q = busca.next();
-      if (q.done) { [sitios, toma] = [q.value.en, q.value.toma]; traza(); } else if (!todo && performance.now() - de > 3) break;
+      if (q.done) {
+        if (luego) { luego = q.value; lista = true; break; }
+        [sitios, toma, anda1] = [q.value.en, q.value.toma, q.value.anda]; sAntes = de0 = max(0.4, s - anda1); luego = traza();
+        // Lo que falta, por dónde se va con la luz, se busca mientras baja de las estrellas.
+        busca = seAleja(traza, [0.06, 0.13, 0.2, 0.28, 0.37, 0.46, 0.55, 0.64, 0.75, 0.88].map((u) => mezcla(P.corre, P.hoy, u)), (q1) => enLargo(metro(subeLuz(q1))).p, q.value.todos, as, tapa, cubre?.());
+        break;
+      }
+      if (!todo && performance.now() - de > tope(200 * dt, 3, 8)) break; // la quinta parte del cuadro
     }
   }
-  /** La cámara, de las estrellas de aquel día a la portada de hoy. */
-  function traza() {
-    const yo = enLargo(s).p;
+  /** La cámara, de las estrellas de aquel día a la portada de hoy. Al irse con la luz: cuánto por un lado y cuánto más arriba, al salir y después, cuánto los mira a ellos y cuánto más lejos se va (seAleja). @param {number[]} [como] */
+  function traza([l1, l2, a1, a2, junto, lejos] = [0, 0, 0, 0, 0, 0]) {
+    const yo = enLargo(s).p, van = Object.values(sitios).reduce((m, q) => m.add(q.p), yo.clone()).divideScalar(1 + Object.keys(sitios).length).add(new T.Vector3(0, 3, 0));
     const { fov } = toma, [[p0, d0], [p1, d1]] = orbita(toma), alza1 = d0.clone().setY(0).normalize().multiplyScalar(cos(0.66)).setY(sin(0.66)), k = (q, a, d, f = fov, aire = 0.2) => [q, a.toArray(), mira(a, d).toArray(), f, aire], l = [k(P.cambia, alto, arriba, 36)];
     const frente = p0.clone().add(new T.Vector3(0, 5, 6));
     l.push(k(P.cambia + 0.9, alto, arriba, 36), k(P.cruza + 0.35, alto.clone().lerp(frente, 0.55), alza1, 36)); // quieta un momento, y de las estrellas se baja hacia ellos
     l.push(k(P.ve, p0, d0), k(P.corre - 0.1, p1, d1));
     // Con la luz: siempre en la recta que va de ella a la portada, que desde ahí todo el camino se ve.
     const cerca = tope(p1.distanceTo(yo) / casa.p.distanceTo(yo), 0.2, 0.6);
-    for (const u of [0.3, 0.55, 0.8]) { const q = mezcla(P.corre, P.hoy, u), x = enLargo(metro(subeLuz(q))).p, a = x.clone().lerp(casa.p, mezcla(cerca, 0.72, u)); l.push(k(q, a, hacia(a, x.clone().add(new T.Vector3(-3 * u, 5 + 3 * u, 0))), mezcla(fov, 33, u))); }
-    const fin = enLargo(metro(1)).p, a = fin.clone().lerp(casa.p, 0.86);
-    l.push(k(P.hoy + 0.25, a, hacia(a, fin.clone().add(new T.Vector3(-2, 7, 0))), 32), k(P.arriba2 + 0.2, casa.p.clone().add(new T.Vector3(0, 2, -4)), arriba, 36), k(P.cambia2 + 0.35, casa.p, arriba, 36), k(P.casa, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire), k(P.fin, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire));
-    luego = ruta(l, P.fin, 0.45);
+    const sale = [[0.3, l1, a1, 1], [0.55, l2, a2, 0.85], [0.8, 0.4 * l2, 0.4 * a2, 0.6]].map(([u, lado, sube1, n]) => {
+      const q = mezcla(P.corre, P.hoy, u), x = enLargo(metro(subeLuz(q))).p, a = x.clone().lerp(casa.p, min(0.93, mezcla(cerca, 0.72, u) + lejos * n)), al = new T.Vector3(casa.p.z - x.z, 0, x.x - casa.p.x).normalize();
+      a.addScaledVector(al, lado).add(new T.Vector3(0, sube1, 0));
+      return k(q, a, hacia(a, x.clone().add(new T.Vector3(-3 * u, 5 + 3 * u, 0)).lerp(van, junto * n)), mezcla(fov, 33, u));
+    });
+    // Al arrancar los lleva en el mismo sitio del cuadro: si no, de camino a lo lejos se le salían por una orilla.
+    const a0 = p1.clone().lerp(new T.Vector3(...sale[0][1]), 0.42), d0a = d1.clone().add(hacia(a0, van)).sub(hacia(p1, van)).normalize();
+    l.push(k(mezcla(P.corre, P.hoy, 0.12), a0, d0a), ...sale);
+    const fin = enLargo(metro(1)).p, a = fin.clone().lerp(casa.p, min(0.97, 0.86 + 0.4 * lejos));
+    l.push(k(P.hoy + 0.25, a, hacia(a, fin.clone().add(new T.Vector3(-2, 7, 0)).lerp(van, 0.5 * junto)), 32), k(P.arriba2 + 0.2, casa.p.clone().add(new T.Vector3(0, 2, -4)), arriba, 36), k(P.cambia2 + 0.35, casa.p, arriba, 36), k(P.casa, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire), k(P.fin, casa.p, hacia(casa.p, casa.o), casa.fov, casa.aire));
+    return ruta(l, P.fin, 0.45);
   }
   const aquel = () => { fue = true; v.dia(aAquel(), s, false); v.apie(true); v.semanas(semanas, s); if (bandera >= 0) v.bandera(bandera, 0); };
   const hoy = () => { volvio = true; vuelven(); if (saluda) v.saluda(false); v.apie(false); v.dia(aHoy(), null, true); v.semanas(null); v.tu(hoyS, 0, hoyS); luz.pon(0, 0, 0); };
@@ -134,7 +151,7 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
   function losCinco(dt) {
     const [u, a] = vieneEn();
     return Object.fromEntries(Object.entries(sitios).map(([q, { m, l }], i) => {
-      const alto1 = MIDE[q], conEl = m < s && (q === 'peluche' || q === 'peque' || abs(l) < 2), m0 = max(0.4, m - ANDA), va = conEl ? mezcla(m0, m, u) : m, p = conEl ? punto(va, l * paso(0.55, 0.95, u)) : punto(m, l), anda = conEl && m - m0 > 2 ? a : 0, w = atiende(q, p, alto1, dt, conEl ? haciaCamara(p) : undefined);
+      const alto1 = MIDE[q], conEl = m < s && (q === 'peluche' || q === 'peque' || abs(l) < 2), m0 = max(0.4, m - anda1), va = conEl ? mezcla(m0, m, u) : m, p = conEl ? punto(va, l * paso(0.55, 0.95, u)) : punto(m, l), anda = conEl && m - m0 > 2 ? a : 0, w = atiende(q, p, alto1, dt, conEl ? haciaCamara(p) : undefined);
       const ry = w.ry + corto(cuesta(va) - w.ry) * anda, brinca = q === 'peluche' || q === 'peque' ? fiesta() && ((t * 1.7 + i * 0.4) % 1) : 0, c = t + i * 2.3, hola = !conEl && t > P.ve - 0.6 && t < P.para + 0.4 && q !== 'chiquitin' ? 1 : 0;
       const H = { anda: max(anda, w.va * (1 - anda)), zanco: ((conEl ? (m - m0) * u : 0) + w.pasos) / (0.577 * alto1), manos: [null, null], gira: w.gira * (1 - anda), cielo: w.cielo, cola: 1 - 0.4 * anda, mece: 0.22 * sin(c * 1.1) * (1 - anda), ladea: 0.05 * sin(c * 0.6), saluda: hola * paso(P.ve - 0.6, P.ve, t) * (1 - paso(P.para - 0.2, P.para + 0.4, t)), brazo: l < 0 ? -1 : 1 };
       if (brinca && brinca < 0.6 && floor(t * 1.7 + i * 0.4) % 3) H.brinca = brinca / 0.6;
@@ -190,7 +207,7 @@ function uno(v, { alts, secas, semanas, bandera = -1, aAquel, aHoy, cuenta, otro
         return false;
       }
       t += dt;
-      if (!luego && (tapa.miraCamino || t > P.cambia + 0.4)) piensa(t > P.cambia + 0.8);
+      if (!luego ? tapa.miraCamino || t > P.cambia + 0.4 : !lista && t > P.cambia + 0.9) piensa(t > (luego ? P.ve - 0.8 : P.cambia + 0.8), dt);
       v.sol(((alumbra() % 24) + 24) % 24);
       if (!fue) {
         const u = 1 - arranca(tope((t - P.atras) / (P.arriba - P.atras)), 0.2, 0.3), va = metro(u);

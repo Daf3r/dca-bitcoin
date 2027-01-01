@@ -20,6 +20,8 @@ El dueño, 29 dic 2026: «la historia la cuenta el valle, no un objeto encima».
 - nadie se cruza con nadie al llegar: la prueba mide a los seis en cada cuadro;
 - si un vecino estorba justo ahí, ese día no sale, y vuelve al regresar a hoy.
 
+Al salir la luz, la cámara se va con ella sin perder a los seis: cómo lo busca está en el [816](816-nada-estorba-en-la-tele.md), punto 6.
+
 Qué tapa la vista lo dice `tapado.js` con lo que hay de verdad en el valle.
 
 ## Cada recuerdo, su cielo
@@ -32,6 +34,6 @@ En «Tu cuenta», «Ver la historia completa» abre la tele y pasa los recuerdos
 Una compra nueva gana siempre, en menos de dos segundos. Al salir de la tele se vuelve a hoy. Cambiar de ventana no lo corta: está en el [810](810-la-tele-todo-el-dia.md).
 
 ## Se miró
-Los seis recuerdos en los tres mapas; el camino entero de cada mapa, en dieciséis sitios; de día y de noche; un libro con una sola compra y otro sin campamentos. Quedan tres sitios regulares: en el reino, a 0.093 y 0.657 del camino, el guía sale a medias; en el valle, a 0.970, casi en la cumbre, el de la camisita queda detrás de «Tú».
+Los seis recuerdos en los tres mapas; el camino entero de cada mapa, en catorce sitios; de día y de noche; un libro con una sola compra y otro sin campamentos. A los seis se les ve la cara desde que la cámara baja del cielo, y también mientras la luz sube y el saldo va creciendo; lo más que se pierde a uno es un segundo, en el reino, cuando pasa una torre.
 
 `node valle3d/rodar.mjs … --sitios 16` pone el recuerdo en dieciséis lugares del camino para mirarlos todos. `tests/tele_en_vivo.mjs` lo prueba en los tres mapas, y en el valle también la historia completa: los días en orden y una sola vez, las flechas, y Escape, que vuelve a hoy sin salir de la tele.

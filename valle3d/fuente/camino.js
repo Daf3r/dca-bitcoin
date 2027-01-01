@@ -61,7 +61,7 @@ export function brillo({ dia = '#ffffff', noche = '#ffc765', fuerza = 1.15, vert
             float hV = smoothstep(-.05, .16, rV.y + .05*sin(rV.x*17. + rV.z*9.) + .03*sin(rV.x*41. + 1.)), kV = (1. - claro)*step(abs(nV.y), .5), fV = fract(uV.x*.42 + uV.y*.30 + dot(cameraPosition.xz, vec2(.021, .013))), bV = smoothstep(.30, .33, fV)*smoothstep(.52, .49, fV) + smoothstep(.57, .59, fV)*smoothstep(.65, .63, fV);
             outgoingLight = mix(outgoingLight, mix(vec3(.030,.075,.060), mix(vec3(.16,.40,.55), uNiebla, .45), hV), kV*(.34 + .50*pow(1. - abs(dot(dV, nV)), 2.5))); outgoingLight += uNiebla*bV*kV*(.09 + .19*hV); }
         #endif
-        if (uCuerda > -.5) en *= prendido(vMundo, claro, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
+        if (uCuerda > -.5) en *= prendido(vMundo, ${LUZ_PROPIA.farol ?? 'claro'}, vAz)*(1. - uCuerda*uPueblo.w); // (533) las bombillas de colores van con la corriente
         outgoingLight = mix(outgoingLight*mix(vec3(1.), uLuz, .35)*mix(vec3(1.), vec3(.24,.28,.42), uNoche), enc, en); // de noche, apagado es oscuro${LUZ_PROPIA.color}
         #include <opaque_fragment>
         gl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);

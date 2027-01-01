@@ -3,6 +3,7 @@
 // Su paseo se ensaya entero una sola vez, al armar el valle, y se guarda: así, en cada instante del reloj están siempre en el mismo sitio.
 import * as T from 'three';
 import { animal } from './animales.js';
+import { metido } from './camina.js';
 import { PISO } from './pueblo.js';
 import { altura } from './terreno.js';
 import { mezcla, paso, tope } from './util.js';
@@ -150,8 +151,42 @@ export function mascotas(osos) {
     Object.assign(perro, suyos[puesto = toca1]);
     perro.va.mueve(0, false, PERRO, true); // allá todavía no hay nadie: si no es de golpe, llega andando
   };
+  /** (819) Si al cartero lo mandan a otro lado (en la tele: de-visita.js), el perro que lo venía siguiendo se va con él: por donde él pasó, y sentado a verlo cuando se para. Después alcanza su paseo de siempre. */
+  let sigue = null;
+  /** Dónde espera mientras el cartero da una carta: [ángulo desde donde mira, a cuánto]. Del lado de la patita libre, que del otro está quien la recibe; atrás si cabe y, si no, adelante. */
+  const LADOS = [[-1.95, 2.1], [-2.4, 2.1], [-1.5, 2.3], [-0.95, 2.3], [-1.2, 3]];
+  const elCartero = osos.todos.find((s) => s.quien === 'cartero');
+  const detras = (t) => {
+    const d = perro.donde(t), { x, z } = elCartero.obj.position;
+    if (!sigue) {
+      if (!elCartero.visita || !perro.ahora || perro.va.modo === 'fuera' || Math.hypot(d.x - x, d.z - z) > 4.5) return d;
+      sigue = { a: Object.assign(andarin(d, { zancada: 1.3 }), { anda: d.anda, zanco: d.zanco, sienta: d.sienta }), t, x, z, dx: Math.sin(d.ry), dz: Math.cos(d.ry), quieto: 0, k: 0 };
+    }
+    const q = sigue, { a } = q;
+    if (t < q.t - 0.1 || t > q.t + 2) { sigue = null; return d; }
+    const l = Math.hypot(x - q.x, z - q.z);
+    if (l > 0.06) Object.assign(q, { dx: (x - q.x) / l, dz: (z - q.z) / l, x, z, quieto: 0 }); else q.quieto += Math.max(0, t - q.t);
+    // Poco antes de llegar se adelanta y lo espera sentado: si llegara detrás de él, se quedaría delante de la carta.
+    const m = elCartero.visita?.meta?.(t) ?? null;
+    if (q.lado && (!m || (m.i !== q.de && Math.hypot(x - q.px, z - q.pz) > 1.6))) q.lado = null;
+    if (m && !q.lado && Math.hypot(m.x - x, m.z - z) < 7) {
+      const sitios = LADOS.map(([g, r]) => [m.x + r * Math.sin(m.mira + g), m.z + r * Math.cos(m.mira + g)]).filter(([a1, b1]) => { const ux = m.x - x, uz = m.z - z, k = tope(((a1 - x) * ux + (b1 - z) * uz) / (ux * ux + uz * uz || 1), 0, 1); return !metido(a1, b1) && Math.hypot(x + ux * k - a1, z + uz * k - b1) > 1.3; }), holgado = ([a1, b1]) => !osos.todos.some((s) => s !== elCartero && s.obj.visible && Math.hypot(s.obj.position.x - a1, s.obj.position.z - b1) < 1.7);
+      Object.assign(q, { lado: sitios.find(holgado) ?? sitios[0] ?? [m.x + 3 * Math.sin(m.mira - 1.2), m.z + 3 * Math.cos(m.mira - 1.2)], de: m.i, px: m.x, pz: m.z });
+    }
+    for (; q.t < t; q.t += DT) {
+      if (!elCartero.visita) { if (a.va(d.x, d.z, 3.4, { mira: d.ry, sienta: d.sienta > 0.5 }) < 0.4) q.k += DT / 0.7; continue; }
+      const para = q.quieto > 0.25;
+      const [px, pz] = q.lado ?? [x - q.dx * 2.2, z - q.dz * 2.2];
+      a.va(px, pz, q.lado ? 4.2 : para ? 2 : 3.1, { mira: Math.atan2(x - a.x, z - a.z), sienta: Boolean(q.lado), llega: q.lado ? 0.16 : 0.3 });
+      const ex = a.x - x, ez = a.z - z, e = Math.hypot(ex, ez) || 1;
+      if (e < 1.7) { a.x = x + (ex / e) * mezcla(e, 1.7, 0.2); a.z = z + (ez / e) * mezcla(e, 1.7, 0.2); }
+    }
+    if (q.k >= 1) { sigue = null; return d; }
+    const k = paso(0, 1, q.k);
+    return { ...d, x: mezcla(a.x, d.x, k), z: mezcla(a.z, d.z, k), ry: a.ry + cerca(d.ry, a.ry) * k, anda: mezcla(a.anda, d.anda, k), zanco: a.zanco, sienta: mezcla(paso(0, 1, a.sienta), d.sienta, k) };
+  };
   const mueve = (m, t, toca, yaEsta, extra, salto = 0) => {
-    const d = m.va.mueve(t, toca, m.donde(t), yaEsta);
+    const d = m.va.mueve(t, toca, m === perro ? detras(t) : m.donde(t), yaEsta);
     m.ahora = d && { ...d }; m.cuando = t;
     if (!d) { m.q.obj.visible = m.p.obj.visible = false; return null; }
     const sentado = d.sienta > 0.985, o = (sentado ? m.q : m.p), brinca = d.salto > 0 ? Math.sin(d.salto * Math.PI) * 0.9 : 0;
