@@ -15,8 +15,8 @@ const { sin, cos, PI, max, min, atan2, abs } = Math, entre = (u, a, b, c, d) => 
 export const MIRA_PESCA = { p: [31.4, 4.9, 106.2], o: [38.55, 2.0, 97.2], fov: 32 };
 /** Dónde está la boya cuando cae: `lado`, de 0 a 1. */
 const CAE = (lado) => [37.5 + 1.5 * lado, 99.05 + 0.25 * sin(PI * lado)];
-/** Lo que mide la caña desde la mano, en medidas de oso, y el hilo que cuelga cuando no está en el agua, en metros. */
-const LARGA = 84, CUELGA = 1.15, ENSENA = 1.5;
+/** Lo que mide la caña desde la mano, en medidas de oso, y el hilo que cuelga cuando no está en el agua, en metros. La bota se enseña con menos: más abajo le quedaba delante de la cara al gato. (819) */
+const LARGA = 84, CUELGA = 1.15, ENSENA = 1.5, ALZA = 0.55;
 
 /** La mano derecha en la caña, con la caña apuntando a `s`: los dedos la rodean y la palma mira hacia adentro. */
 function empuna(en, s, polo) {
@@ -152,7 +152,7 @@ export function pesca({ osos }) {
     if (f === 'vacio') return { ...o, jala: entre(u, 0, 0.22, 0.7, 1.2), dos: 0, otra: entre(u, 0.25, 0.5, 0.85, 1.2), bajaC: 0.15, gira: 0.28 * sin(u * 9) * entre(u, 0.3, 0.45, 0.8, 1.1) };
     if (f === 'sale') {
       const da = entre(u, 2.35, 2.9, 3.62, 4.2), luce = entre(u, 0.95, 1.25, 2.1, 2.4);
-      return { ...o, jala: 1, otra: luce, vuelta: da, baja: (bota ? 0 : 1) * entre(u, 2.4, 2.95, 3.7, 4.3), lejos: (bota ? 1 : 0) * entre(u, 2.4, 2.95, 3.7, 4.3), gira: bota ? 0.3 * sin(u * 8) * luce : 0.16 * luce, bajaC: bota ? 0.32 * luce : 0.3 * da, cielo: bota ? 0 : 0.3 * luce, mece: (bota ? 0 : 0.9 * sin(u * 8)) * luce };
+      return { ...o, jala: 1, otra: luce, vuelta: da, baja: (bota ? 0 : 1) * entre(u, 2.4, 2.95, 3.7, 4.3), lejos: (bota ? 1 : 0) * entre(u, 2.4, 2.95, 3.7, 4.3), gira: (bota ? 0.2 + 0.2 * sin(u * 8) : 0.16) * luce, bajaC: bota ? 0.32 * luce : 0.3 * da, cielo: bota ? 0 : 0.3 * luce, mece: (bota ? 0 : 0.9 * sin(u * 8)) * luce };
     }
     return { ...o, dos: 0, otra: juego?.saco.some(NADA) ? entre(u, 0.2, 0.6, 5.2, 5.8) * (0.86 + 0.14 * sin(t * 9)) : entre(u, 0.2, 0.6, 1.8, 2.4), gira: -0.35 * entre(u, 0.4, 1, 5, 5.6), mece: 0.6 * sin(t * 4) * entre(u, 0.4, 0.8, 5, 5.6) };
   }
@@ -243,7 +243,7 @@ export function pesca({ osos }) {
         cae = f === 'muerde' ? 0.03 : 0.5 - 0.25 * this.pica * Number(f === 'tantea');
         if (f === 'espera') toca = u + 0.08;
       } else if (f === 'sale') {
-        const vuelve = paso(3.6, 4.1, u), va = paso(2.95, 3.5, u), l = mezcla(mezcla(ENSENA, NADA(juego.pieza) ? 3.05 : 2.75, va), CUELGA, vuelve), v = paso(0.12, 0.95, u);
+        const vuelve = paso(3.6, 4.1, u), va = paso(2.95, 3.5, u), l = mezcla(mezcla(NADA(juego.pieza) ? ENSENA : ALZA, NADA(juego.pieza) ? 3.05 : 2.75, va), CUELGA, vuelve), v = paso(0.12, 0.95, u);
         cuelga(l, 0.4 + 2.2 * (1 - paso(0.9, 2, u)));
         // Lo último lo hace el tino: primero queda encima y luego baja, justo encima de la cubeta o de su sitio en las tablas.
         const [bx, bz] = NADA(juego.pieza) ? CUBETA : alMuelle(juego.pieza), tino = paso(2.45, 3.0, u) * (1 - vuelve);

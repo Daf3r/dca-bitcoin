@@ -10,8 +10,8 @@ export const TECHOS = [-36, 5.4, 97];
 export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
-/** «La luna en el lago»: aquí se mira desde el otro lado, donde es mar abierto y las tortugas duermen flotando. Entra por encima de las palmas y acaba con el caparazón encendido y su cascada. En cada momento: el segundo, dónde está la cámara, cuánto mira a un lado de la luna, cuánto por debajo del horizonte y su lente. */
-export const LUNA = [[0, 97, 16, 17, 0, 0.125, 20], [4, 97, 9, 13, 0, 0.118, 20.5], [12, 90, 10, 13, -0.04, 0.005, 34], [28, 79, 12.5, 17, -0.08, 0.035, 42], [36, 79, 12.5, 17, -0.08, 0.025, 42]];
+/** «La luna en el lago»: aquí se mira desde el otro lado, donde es mar abierto y las tortugas duermen flotando. Entra por encima de las palmas y acaba con el caparazón encendido y su cascada. En cada momento: el segundo, dónde está la cámara, cuánto mira a un lado de la luna, cuánto por debajo del horizonte y su lente; y si ya va alta, se mira más arriba, que siempre se vea entera. */
+export const LUNA = (/** @type {number} */ _, /** @type {number} */ alta) => [[0, 97, 16, 17, 0, 0.1, 21], [4, 97, 9, 13, 0, 0.09, 21.5], [12, 90, 10, 13, -0.04, 0.005, 34], [28, 79, 12.5, 17, -0.08, 0.035, 42], [36, 79, 12.5, 17, -0.08, 0.025, 42]].map(([t, x, y, z, lado, baja, fov]) => [t, x, y, z, lado, Math.min(baja, (0.66 * fov * Math.PI) / 360 - alta), fov]);
 /** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
 export const SUBIO = 0.03;
 /** ¿Pasa el tren por delante? Si es así, se le espera. */
