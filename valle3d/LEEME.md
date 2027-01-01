@@ -89,7 +89,7 @@ Lo pidió el dueño el 24 dic 2026, después de ver el gato de la mochila mal pu
 
 1. **Ningún oso encima de otro**, dentro de otro ni dentro de un objeto; tampoco al cruzarse o al llegar.
 2. **Nada raro**: proporciones, cuellos, brazos y patas en su sitio; nada flota ni se hunde.
-3. **Las manos hacen lo que hace el oso**: lo que sostiene está en la mano y la sigue, la mano llega a lo que toca, y no se mete en el cuerpo ni se dobla al revés. Quien lleva algo saluda con la otra (`brazo: -1` o `1`; con `0` saludan las dos).
+3. **Las manos hacen lo que hace el oso**: lo que sostiene está en la mano y la sigue, la mano llega a lo que toca, y no se mete en el cuerpo ni se dobla al revés. Quien lleva algo saluda con la otra (`brazo: -1` o `1`; con `0` saludan las dos). Lo que se agarra lleva el puño cerrado (`gestos.js: empuna`), lo que se recibe o se ofrece, la palma abierta (`cierra: [izquierda, derecha]`), y en un aplauso las palmas se tocan. [[817](../docs/campamentos/817-arreglos-de-enero.md)]
 4. **El movimiento es parejo**, sin tirones ni deformaciones.
 
 `movimiento.mjs` ya mide casi todo: cabezas y torsos que se enciman, patitas dentro de un cuerpo, picos en la malla (un puño o una falda que se estira al mover el brazo) y tirones. `--seguidos` lo mide también de camino, y `cumbre`, `rueda`, `playa`, `ronda`, `geminidas` y `orilla`, lo que no es un momento de la plaza. No ve si un gesto se entiende: eso se mira en imagen.

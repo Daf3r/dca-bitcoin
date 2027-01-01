@@ -99,6 +99,13 @@ export const TOMA = {
 };
 /** Por dónde pasa lo que agarra una patita, desde la muñeca: hacia los dedos y hacia la palma. */
 export const AGARRE = [0, 4.6, 4.8];
+/** (817) La postura de un puño en un palo o en una cuerda, dicha para la derecha: `p`, por dónde pasa; `eje`, hacia dónde va; `dedos` y `palma`, hacia dónde caen, más o menos: se acomodan solos a lo que agarran. */
+export function empuna(p, eje, dedos, palma, polo) {
+  const a = new T.Vector3(...eje).normalize(), y = new T.Vector3(...dedos), z = new T.Vector3();
+  y.addScaledVector(a, -y.dot(a)).normalize();
+  if (z.crossVectors(a, y).dot(W.set(...palma)) < 0) z.negate();
+  return { en: p.map((v, k) => v - AGARRE[1] * y.getComponent(k) - AGARRE[2] * z.getComponent(k)), dedos: y.toArray(), palma: z.toArray(), polo };
+}
 
 /** @param {string} quien @param {T.Bone[]} b @param {number[][]} puntos @param {any} art lo que dejó dicho el molde: brazos, orejas, sentado */
 export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
@@ -335,7 +342,7 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
    * `despega`, cómo recoge las piernas quien salta del muelle al agua (772).
    * `patas` = [izquierda, derecha], cada una { rx, rz, pie, x, y, z, k }: de rodillas, sentado o nadando; `dobla`, cuánto se inclina hacia delante; `firme` = [izquierda, derecha], cuánto obedece esa patita a lo que agarra,
    * sin el retraso que suaviza los cambios de gesto: lo que se sostiene ya se mueve parejo. (834)
-   * `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
+   * `cierra` = [izquierda, derecha], de 0 (la palma estirada) a 1 (el puño), lo lee vida.js (817); `aparta`, cuánto separa de la cara la patita con que saluda (681); `apoya`, 0 si lo que lleva no llega al suelo, como un tazón. (732)
    */
   const anima = (t, { anda = 0, zanco = 0, apoyoCorto = false, zancadaTrote = 0, saluda = 0, enAlto = 0, aparta = 0, brinca = 0, mira = [0, 0], brazo: cual = -1, mece = 0, cielo = 0, brio = 1, manos, barre = 0, baja = 0, gira = 0, ladea = 0, duerme = 0, afina: af = 0, sacude = 0, pata = 0, monta = 0, despega, abierto = 0, prepara = 0, apoya = 1, sienta = 0, patalea = 0, asienta = 0, viento = 0, alarga = null, voltea = 0, vuela: flota = 0, bota = 0, patas = null, dobla = 0, firme = null, cambia = false } = {}) => {
     afina = af;

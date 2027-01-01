@@ -715,7 +715,7 @@ export async function montar(lienzo, op) {
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
     vis.ponLugar(undefined, Boolean(dia.circense));
     if (sirve) { losTrae(); calleTrae(); gal?.baja?.(); }
-    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan, reyes: dia.reyes }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 

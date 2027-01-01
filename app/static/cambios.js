@@ -20,6 +20,15 @@ export const CAMBIOS = [
     ],
   },
   {
+    id: '2026-12-wz-y-llegan-los-reyes',
+    items: [
+      'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
+      'En el circo las manos ya agarran bien: la cuerda, el mazo y las pelotas.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
+    ],
+  },
+  {
     id: '2026-12-wz-un-valle-mas-ligero',
     items: [
       'El agua del lago acompaña a la cámara cuando viaja, sin saltar al llegar.',
