@@ -1,10 +1,10 @@
 // (816) Nada estorba en la tele. En la portada, lo que se lee arriba tiene detrás solo cielo: ni un castillo, ni una isla, ni un monte, en ventanas de todas las formas; y desde 740 px de ancho, acostada,
 // lo demás lo dice el letrero del prado, que no se sale de lo que ninguna tele recorta ni les tapa las patas a los que andan por ahí. Mientras la cámara pasea no hay ni una letra encima; al volver, el saldo
 // ya está a plena vista antes de que la cámara se pare. Y quien lo oye con lector de pantalla lo tiene siempre. Con el valle de verdad, sin pintar un píxel.
-//   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo o tortuga
+//   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo, tortuga o islas
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const mundo = process.env.MUNDO || 'valle', b = await chromium.launch(), s = await servidor('anio');
@@ -19,6 +19,7 @@ const LETRAS = () => [...document.querySelectorAll('#s-saldo-v, #tv-fija, #tv-tu
 });
 const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: '9.5', dia: '2026-12-30', hoy: '2026-12-30', config: { tresd: '3d' } });
 p.setDefaultTimeout(90_000);
+await p.addInitScript(SIN_FUNCION);
 try {
   for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;') }); });
@@ -46,13 +47,22 @@ try {
     }
     if (height > width && !letras.some((l) => l.que === 'tv-turno')) mal.push(`${que}: de pie cabe el tercer renglón`);
     if (donde !== 'prado') continue;
-    const { cajas, tapa } = await p.evaluate(() => {
+    const mira = (anda = 0.25) => p.evaluate((lento) => {
       const v = /** @type {any} */ (window).__valle, c = v.tele.caja, fuera = (/** @type {any} */ q) => { const a = v.tele.enPantalla(q.x - q.alto * 0.36, q.y, q.z), z = v.tele.enPantalla(q.x + q.alto * 0.36, q.y + q.alto, q.z); return (Math.max(0, Math.min(z[0], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[1], c[3]) - Math.max(z[1], c[1]))) / ((z[0] - a[0]) * (a[1] - z[1])); };
       v.tele.actos();
       v.tele.mirones.mira();
-      return { cajas: ['a', 'b', 'c'].map((k) => /** @type {[string, number[]]} */ ([k, v.tele.orillas(k).map((/** @type {number} */ q, /** @type {number} */ i) => q / (i % 2 ? innerHeight : innerWidth))])), tapa: v.tele.mirones.gente.filter((/** @type {any} */ q) => q.x > -14 && q.z > 90 && q.z < v.tele.letrero.en.z && q.anda < 0.25).map((/** @type {any} */ q) => [q.quien, +fuera(q).toFixed(2)]).filter((/** @type {any[]} */ q) => q[1] > 0.12) };
-    });
-    // A quien va de paso lo tapa un momento, y ya: cuenta quien está ahí.
+      return { cajas: ['a', 'b', 'c'].map((k) => /** @type {[string, number[]]} */ ([k, v.tele.orillas(k).map((/** @type {number} */ q, /** @type {number} */ i) => q / (i % 2 ? innerHeight : innerWidth))])), tapa: v.tele.mirones.gente.filter((/** @type {any} */ q) => q.x > -14 && q.z > 90 && q.z < v.tele.letrero.en.z && q.anda < lento).map((/** @type {any} */ q) => [q.quien, +fuera(q).toFixed(2)]).filter((/** @type {any[]} */ q) => q[1] > 0.12) };
+    }, anda);
+    let { cajas, tapa } = await mira();
+    // A quien va de paso lo tapa un momento, y ya: cuenta quien sigue ahí. En las islas, el que les da la lección a los hermanos llega, se para medio minuto detrás del letrero y se va; con una sola
+    // mirada, esto salía bien o mal según el segundo en que tocara. Quien solo se mueve sigue contando: se tiene que haber ido.
+    for (let i = 0; tapa.length && i < 15; i++) {
+      await p.waitForTimeout(6000);
+      await enCasa();
+      await p.waitForFunction(() => { const v = /** @type {any} */ (window).__valle; return v.enPortada && v.tele.va === 1 && v.tele.letrero.puesto; });
+      const quienes = new Set((await mira(99)).tapa.map(([q]) => q));
+      tapa = tapa.filter((/** @type {any[]} */ [q]) => quienes.has(q));
+    }
     // Con el farolito a la izquierda; de la tabla de abajo a los pies van unos centímetros de poste y de pasto. (859) En lo peor del vaivén: la cámara se mece en ciclos de casi un minuto, y en un solo instante a veces cabía y a veces no.
     // Y en los tres claros donde se puede plantar, no solo en el de hoy.
     for (const [k, caja] of cajas) if (caja[0] < 0.03 || caja[2] > 0.97 || caja[3] > 0.985) mal.push(`${que}: en el claro ${k}, el letrero se sale (${caja.map((x) => x.toFixed(3))})`);

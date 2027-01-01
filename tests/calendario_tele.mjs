@@ -67,14 +67,14 @@ async function recorre(/** @type {string} */ mundo) {
     return { ratos: ratos.size, van, tapados, estorba, diez: v.tele.gente.some((/** @type {any} */ o) => o.quien === conDiez) };
   }, { remiendo: 'armadura', reino: 'juglar', tortuga: 'coquera' }[mundo] ?? '');
   if (DICE) console.log(JSON.stringify(r));
-  if (mundo !== 'valle') cumple(r.diez, `${mundo}: con los diez en la plaza`);
+  if (!['valle', 'islas'].includes(mundo)) cumple(r.diez, /* (901) en las islas, los diez viven arriba, en su isla */ `${mundo}: con los diez en la plaza`);
   cumple(!r.tapados.length, `${mundo}: ${r.ratos} ratos del año, ${JSON.stringify(r.van)}; ${r.tapados.length ? `tapa a ${r.tapados.slice(0, 6).join('; ')}` : 'el letrero no le tapa el cuerpo a nadie'}`);
   cumple(!r.estorba.length, `${mundo}: los animales no se quedan detrás del letrero${r.estorba.length ? `: ${r.estorba.slice(0, 4).join('; ')}` : ''}`);
   cumple(Boolean(r.van.a && r.van.b && r.van.c), `${mundo}: usa sus tres claros`);
   await cerrar();
 }
 const t0 = Date.now();
-await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga']).map(recorre));
+await Promise.all((UNO ? [UNO] : ['valle', 'reino', 'remiendo', 'tortuga', 'islas']).map(recorre));
 await b.close();
 s.parar?.();
 console.log(mal ? `calendario_tele: ${mal} mal` : `calendario_tele: bien (${((Date.now() - t0) / 1000).toFixed(0)} s)`);

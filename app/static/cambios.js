@@ -12,6 +12,32 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-x-islas-del-cielo',
+    items: [
+      'Dos mapas nuevos: las islas del cielo y la montaña tortuga. Están en «Tu cuenta», Apariencia.',
+      'En las islas, la montaña es un barco que flota, con diez marineros a bordo.',
+      'Abajo, el pueblo es un puerto, y el lago tiene ocho paradas nuevas.',
+      'A los Reyes ya les quedan bien las coronas, y en el circo las manos agarran bien.',
+    ],
+  },
+  {
+    id: '2026-12-wz-yy-cada-quien-su-turno',
+    items: [
+      'Los vecinos ya no se topan al pasar de una escena a la siguiente.',
+      'Al saludar, los osos enseñan la palma entera, con su almohadilla.',
+      'En la computadora, bajar por la página le cuesta menos trabajo.',
+    ],
+  },
+  {
+    id: '2026-12-wz-y-llegan-los-reyes',
+    items: [
+      'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
+      'En el circo las manos ya agarran bien: la cuerda, el mazo y las pelotas.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
+    ],
+  },
+  {
     id: '2026-12-wz-un-valle-mas-ligero',
     items: [
       'El agua del lago acompaña a la cámara cuando viaja, sin saltar al llegar.',

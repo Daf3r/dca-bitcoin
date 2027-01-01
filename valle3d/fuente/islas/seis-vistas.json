@@ -1,0 +1,32 @@
+[
+  {
+    "nombre": "01-frente", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[31,50,109],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  },
+  {
+    "nombre": "02-frente-der", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[127.7,50,58.7],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  },
+  {
+    "nombre": "03-derecha", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[149,50,-9],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  },
+  {
+    "nombre": "04-detras", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[31,50,-127],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  },
+  {
+    "nombre": "05-izquierda", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[-87,50,-9],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  },
+  {
+    "nombre": "06-frente-izq", "an": 1920, "al": 1080,
+    "dia": {"hoy":"2026-07-08","hora":16.7,"turno":"tp-lluvia","tiempo":{"lluvia":0.7,"gris":0.925,"viento":0.35,"charcos":0.55}},
+    "foto": {"p":[-65.7,50,58.7],"o":[31,38,-9],"fov":37,"cerca":0.5,"horas":["dia"],"t":5,"altitud":0.55}
+  }
+]

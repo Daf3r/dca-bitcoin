@@ -317,9 +317,12 @@ export function reyes() {
     const m = new Modelo(), o = new Modelo();
     figura(m, 0, 0, manto, tunica, 1.2, 0, { cofia: false, y: 0 });
     m.en({ s: 1.2 }, () => o.en({ s: 1.2 }, () => {
-      // La corona, con sus puntas y sus piedras.
-      o.torno([[0.27, 0], [0.31, 0], [0.33, 0.13], [0.3, 0.13]], ORO, { y: 1.62, n: 20 });
-      for (let k = 0; k < 7; k++) { const a = k * 0.8976; o.pon(new T.ConeGeometry(0.06, 0.17, 4), '#ffd76a', { x: Math.sin(a) * 0.31, y: 1.82, z: Math.cos(a) * 0.31 }); m.esfera(0.035, ['#d93a32', '#3f7fd0', '#2f9a62'][k % 3], { x: Math.sin(a + 0.45) * 0.335, y: 1.7, z: Math.cos(a + 0.45) * 0.335, n: 6 }); }
+      // La corona, con sus puntas y sus piedras, asentada entre las orejas: antes le quedaban veinte centímetros de aire. (817)
+      const asiento = { s: 0.78, y: 0.2, z: 0.06 };
+      m.en(asiento, () => o.en(asiento, () => {
+        o.torno([[0.27, 0], [0.31, 0], [0.33, 0.13], [0.3, 0.13]], ORO, { y: 1.62, n: 20 });
+        for (let k = 0; k < 7; k++) { const a = k * 0.8976; o.pon(new T.ConeGeometry(0.06, 0.17, 4), '#ffd76a', { x: Math.sin(a) * 0.31, y: 1.82, z: Math.cos(a) * 0.31 }); m.esfera(0.035, ['#d93a32', '#3f7fd0', '#2f9a62'][k % 3], { x: Math.sin(a + 0.45) * 0.335, y: 1.7, z: Math.cos(a + 0.45) * 0.335, n: 6 }); }
+      }));
       // Oro, incienso y mirra.
       if (i === 0) m.bloque(0.24, 0.16, 0.18, '#8a4e24', { y: 0.72, z: 0.52, r: 0.02 }), o.bloque(0.26, 0.05, 0.2, ORO, { y: 0.82, z: 0.52, r: 0.02 });
       else if (i === 1) o.torno([[0, 0], [0.08, 0], [0.04, 0.06], [0.12, 0.16], [0.1, 0.22], [0.03, 0.3], [0, 0.32]], ORO, { y: 0.66, z: 0.52, n: 12 });

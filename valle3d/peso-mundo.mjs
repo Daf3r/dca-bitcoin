@@ -45,7 +45,7 @@ import { montar } from './montar.js';
 let hasta = -9; const EN = ${Number(process.env.EN ?? 40)};
 // Primero los que hay en todos los mapas y después los propios de este, con «Tú» en lo suyo.
 const DE_TODOS = ['faro', 'molino', 'embarcadero', 'arco', 'garzas', 'vado', 'escalinata', 'ninfas'], PROPIOS = Object.keys(HAY).filter((id) => id !== 'prado' && !DE_TODOS.includes(id));
-const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada', 'aleta', 'perla'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
+const LUGARES = [...DE_TODOS, ...PROPIOS].map((id) => { const ancho = ['arco', 'escalinata', 'dedal', 'puntada', 'aleta', 'perla', 'granproa', 'campanaislas'].includes(id) ? 36 : 18; hasta += ancho; return { id, nombre: id, cifra: '1', abajo: '2', region: 'lago', ancho, x: hasta - ancho / 2, hecho: false }; });
 const LETRERO = (an, al) => ${process.env.SIN_LETRERO ? 'null' : `an > 1000 ? [an * 0.837, al - 8, { k: 36.4, alto: 151, tablas: [[0, 55, 246, 66], [-39, 122, 170, 52]], farol: [92, 100, 46], dice: [['El molino', 0, 62, 23, 'serif'], ['77,000', -30, 122, 26, 'sans-serif']] }]
   : al > an ? [an - 77, al - 7, { k: 15, alto: 117, tablas: [[0, 88, 138, 44]], farol: [0, 117], dice: [['El molino', 0, 96, 15, 'serif']] }] : [an - 87, al - 7, { k: 12, alto: 58, tablas: [[0, 31, 134, 40]], farol: [0, 58], dice: [['El molino', 0, 38, 14, 'serif']] }]`};
 window.mide = async (an, al, ligero, { solo, ...op }) => {

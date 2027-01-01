@@ -2,7 +2,7 @@
 // Que detrás del saldo solo haya cielo, que «Tú» quepa y que el letrero no se recorte lo mide vuelo_tele.mjs, sin pintar.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, PINTADA, servidor } from './segunda_base.mjs';
+import { pagina, PINTADA, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 import { sinTapar } from './tele_leida.mjs';
 
@@ -47,6 +47,7 @@ try {
     p.setDefaultTimeout(120000);
     if (!pinta) for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
     await p.addInitScript(CUENTA);
+    await p.addInitScript(SIN_FUNCION);
     await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo; window.__lleva = () => ahora() - desde;') }); });
     await abrir('/#tv');
     await p.waitForSelector('html[data-tv][data-tresd]', { state: 'attached' });

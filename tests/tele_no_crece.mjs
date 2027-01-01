@@ -1,7 +1,7 @@
 // (810) La tele puede quedarse abierta días enteros: lo de ayer no se queda. Dos vueltas al mismo día, con las mismas paradas (un rato con un hermano, el gato, un recuerdo, Puppy, la canción y
 // las luces de noche) y lo que la tele escoja en medio; al acabar cada una se recoge la basura y se pesa, y la segunda no pesa más de un cinco por ciento más que la primera. Aparte se cuentan las
 // formas que siguen en la tarjeta sin estar ya en la escena: eso no se ve en la memoria de la página, y en un día de tele eran ocho osos y letreros. Con el valle de verdad y sin pintar un píxel.
-//   node tests/tele_no_crece.mjs            · MUNDO=reino, remiendo o tortuga; DIAS=4, más vueltas; SEGUIDOS=1, cada una en el día que sigue, que además trae cosas nuevas; DICE=1, parada por parada
+//   node tests/tele_no_crece.mjs            · MUNDO=reino, remiendo, tortuga o islas; DIAS=4, más vueltas; SEGUIDOS=1, cada una en el día que sigue, que además trae cosas nuevas; DICE=1, parada por parada
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { relojDeCine } from '../valle3d/reloj-de-cine.mjs';
@@ -11,7 +11,7 @@ import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const mundo = process.env.MUNDO || 'valle', SEGUIDOS = Boolean(process.env.SEGUIDOS), DIAS = Number(process.env.DIAS) || 2, DE = Date.parse('2026-12-09T00:00:00-06:00'), CRECE = 1.05;
 /** (920) Los programas que se piden a mitad de un dibujo y los materiales que se tiran en la segunda vuelta, por mapa. */
-const TARDE = /** @type {Record<string, number[]>} */ ({ valle: [11, 64], reino: [14, 72], remiendo: [15, 72], tortuga: [15, 104] });
+const TARDE = /** @type {Record<string, number[]>} */ ({ valle: [11, 64], reino: [14, 72], remiendo: [15, 72], tortuga: [15, 104], islas: [13, 57] });
 /** A qué hora, y qué se le pide. */
 const PARADAS = /** @type {[number, string, string][]} */ ([[8.35, 'rato', 'hermano'], [10.1, 'toma', 'gato'], [11.3, 'envivo', 'recuerdo'], [15.8, 'rato', 'peluche'], [18.2, 'toma', 'cancion'], [20.4, 'envivo', 'luzPorSemana']]);
 const s = await servidor('anio'), b = await chromium.launch();
@@ -25,7 +25,7 @@ try {
   await p.addInitScript({ content: `window.__desde = ${DE + 8.2 * 3600e3}; (${relojDeCine})(0, window.__desde);` });
   await p.route('**/paisaje-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = v;', 'valle = window.valle = v;').replace('function alaTele() {', 'window.tele = tele;\nfunction alaTele() {') }); });
   // El valle nunca da pasos de más de 50 ms; aquí los da de medio segundo.
-  await p.route(/valle-3d(-reino|-remiendo|-tortuga)?\.js/, async (r) => { const q = await r.fetch(), t = await q.text(), n = t.replace(/Math\.min\(\.05,/, 'Math.min(window.__dt||.05,').replace(/Math\.min\(\.25,/, 'Math.min(window.__dt||.25,'); assert.equal(n.length, t.length + 26, 'montar.js: su paso ya no se llama así'); await r.fulfill({ response: q, body: n }); });
+  await p.route(/valle-3d(-reino|-remiendo|-tortuga|-islas)?\.js/, async (r) => { const q = await r.fetch(), t = await q.text(), n = t.replace(/Math\.min\(\.05,/, 'Math.min(window.__dt||.05,').replace(/Math\.min\(\.25,/, 'Math.min(window.__dt||.25,'); assert.equal(n.length, t.length + 26, 'montar.js: su paso ya no se llama así'); await r.fulfill({ response: q, body: n }); });
   await abrir('/#tv');
   await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.valle?.hermanos?.con?.peque && w.tele?.turno && w.valle.tele.va === 1; });
   await p.evaluate(() => {

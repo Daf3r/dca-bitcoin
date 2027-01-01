@@ -111,7 +111,7 @@ const LIBROS = [101e3, 107e3, 115e3, 251e3, 262e3, 28e4, 5e5, 505e3, 52e4, 5756e
 });
 const b = await chromium.launch();
 try {
-  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga']).map(async (mundo) => {
+  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga', 'islas']).map(async (mundo) => {
     process.env.MUNDO = mundo; // `build` lo lee al llamarlo
     const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);

@@ -372,6 +372,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [813 · Las tomas de la tele](campamentos/813-las-tomas-de-la-tele.md): las ideas aprobadas que ya se ven, cómo se escribe una y qué pasa si no se puede contar.
 - [814 · El cielo del reino, de cerca](campamentos/814-el-cielo-del-reino.md): la función de la tarima contada cada hora, el duelo y las visitas al prado.
 - [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
+- [817 · Arreglos de enero](campamentos/817-arreglos-de-enero.md): las coronas de los Reyes, el perro, los peces de la cubeta y el circo, con sus manos: cómo se abre y se cierra una patita; los turnos para que nadie se roce al cambiar de escena, y cómo se miden con días enteros.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
@@ -424,6 +425,12 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [890 · Seis horas en la tele y en la portada](campamentos/890-seis-horas-en-la-tele-y-en-la-portada.md) con los tres mapas, la recuperación de WebGL y lo que queda en memoria al apagar el 3D.
 - [891 · Menos espera en las pruebas de GitHub](campamentos/891-menos-espera-en-las-pruebas-de-github.md) con los tiempos, el reparto, la comparación de cobertura y la primera nota del molino.
 - [892 · Retiros y saldo a la vista](campamentos/892-retiros-y-saldo-a-la-vista.md) con las correcciones de la comisión, el borrador y el cierre del día, y los encuadres pendientes.
+- [900 · Las islas del cielo](campamentos/900-islas-del-cielo.md): **el quinto mapa**: el barco que es una montaña, el puerto, la tripulación y sus visitas; dónde está cada cosa.
+- [901 · Las islas entran a la app](campamentos/901-las-islas-entran-a-la-app.md): qué se registró, sus ocho paradas, sus momentos y lo que pesa; por qué no tiene `.bin`.
+- [902 · Lo que se arregló en las islas](campamentos/902-lo-que-se-arreglo-en-las-islas.md): la revisión lugar por lugar, con lo que se veía mal y dónde quedó corregido.
+- [903 · Las fotos de las islas](campamentos/903-las-fotos-de-las-islas.md): sus tomas propias, la foto fija y las láminas que no podían ser las del valle.
+- [904 · Las islas en la tele, y la maqueta en su frasco](campamentos/904-las-islas-en-la-tele.md): sus lugares, el barril, el velero de luces, el barquito del recuerdo y la botella.
+- [905 · Las islas, pulidas antes de entrar](campamentos/905-las-islas-pulidas.md): la canaleta, la loma, las flores, los barcos con globo, las manos una por una y los detalles del repaso; de dónde se quitó peso.
 - [920 · El valle no repite cuentas](campamentos/920-el-valle-no-repite-cuentas.md): las matrices que ya no se rehacen, el reflejo antes del cuadro, cómo se comprobó que nada se queda congelado y qué se cubrió.
 - [921 · El agua, mientras la cámara viaja](campamentos/921-el-agua-mientras-la-camara-viaja.md): el reflejo que se quedaba quieto en el viaje y cada cuántos cuadros se rehace.
 - [922 · Medir también la tele](campamentos/922-medir-tambien-la-tele.md): `/medir` espera al valle, mide la tele quieta y de viaje, dice el mapa y separa el procesador de la tarjeta; el comparador lo lee.

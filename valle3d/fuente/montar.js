@@ -15,6 +15,7 @@ import { dondeJuegan, miraLaCalle } from './barrio-plano.js';
 import { halos } from './camino.js';
 import { caminoEncendido, caras, refugios, rio } from './ladera.js';
 import { avanzaLlegadas } from './llegadas.js';
+import { MARCA } from './marca.js';
 import { acomodaRotulo, AHORRA, CEDE_EL_PASO, COPOS, CUMBRE, ENCUADRE, MIRA_DE_PIE, NO_TAPA, prepara, PRISA, ROTULOS, SUELO, VISTAS as SUYAS } from './mundo.js';
 import { cielo, nubes, UC, UN } from './cielo.js';
 import { companero, NOMBRES } from './companero.js';
@@ -278,8 +279,9 @@ export async function montar(lienzo, op) {
   if (op.marcas?.length) {
     const m = new Modelo();
     for (const a of op.marcas) {
-      const { p, t } = enCamino(a, campos), ry = Math.atan2(t.x, t.z);
+      const { p, t, s } = enCamino(a, campos), ry = Math.atan2(t.x, t.z);
       m.en({ x: p.x, y: p.y, z: p.z, ry }, () => {
+        if (MARCA) return MARCA(m, s);
         m.bloque(2.1, 0.12, 0.42, '#f7e7c2', { y: 0.2, r: 0.04 });
         for (const x of [-1.5, 1.5]) m.bloque(0.42, 1.15, 0.42, '#e9d7ae', { x, y: 0.5, r: 0.07 }).bloque(0.56, 0.18, 0.56, '#c98a3c', { x, y: 1.1, r: 0.05 });
       });
@@ -699,7 +701,7 @@ export async function montar(lienzo, op) {
     if (paseo.d && paseo.nav !== Boolean(dia.navidad)) ponOrilla(paseo.d);
     vis.ponLugar(undefined, Boolean(dia.circense));
     if (sirve) { losTrae(); calleTrae(); gal?.baja?.(); }
-    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan }, FOTO || !cuadro, FOTO || reposo.matches);
+    vis.pon({ fauna: dia.fauna, animal: cabeAnimal(momento, dia.animal) ? dia.animal : '', solos: !momento || momento === 'sombra', venada: dia.venada, gato: dia.gato, andan: dia.andan, reyes: dia.reyes }, FOTO || !cuadro, FOTO || reposo.matches);
     pide();
   }
 
@@ -992,7 +994,7 @@ export async function montar(lienzo, op) {
       const [x, z, , g] = cieloAbierto.sitio(as < 1.07), en = (a, b) => [x + a * Math.cos(g) + b * Math.sin(g), z + b * Math.cos(g) - a * Math.sin(g)], [px, pz] = en(-1.2, 16.5), [ox, oz] = en(0.4, -14);
       return { p: [px, altura(x, z) + 3.1, pz], o: [ox, altura(x, z) + 5.6, oz], fov: 38 };
     },
-    get tu() { const { x, y, z } = tu.p; return { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
+    get tu() { const { x, y, z } = tu.p; return SUYAS.tu?.(tu) ?? { p: [x - 8, y + 9, z + 32], o: [x - 1, y + 3.7, z], fov: 27 }; },
     // Un letrero de cerca, desde donde ningún árbol lo tape.
     get letrero() {
       const q = avisos.sitios[cualAviso], o = [q.x, q.y + 2.3, q.z];

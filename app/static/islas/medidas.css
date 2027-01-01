@@ -1,0 +1,110 @@
+/* (656) Lo que en este mapa mide otra cosa, porque sale de su foto. Lo escribe valle3d/todas.py; el servidor lo pone al final de styles.css. */
+.pu-f-plaza-alero { left: 43.23%; top: 42.57%; width: 56.77%; height: 42.57%; }
+.pu-f-plaza-tablon { left: 15%; top: 47.46%; width: 48.65%; height: 34.06%; }
+.pu-f-plaza-mesa { left: 32.19%; top: 70.11%; width: 25%; height: 14.13%; }
+.pu-f-plaza-banda { left: 0%; top: 66.49%; width: 23.96%; height: 30.25%; }
+.pu-f-plaza-musica { left: 0%; top: 66.3%; width: 25.52%; height: 28.8%; }
+.pu-f-plaza-misa { left: 0%; top: 67.03%; width: 29.38%; height: 26.99%; }
+.pu-f-plaza-refugio { left: 10.83%; top: 32.61%; width: 85.1%; height: 61.96%; }
+.pu-f-escuela-banda { left: 7.08%; top: 51.63%; width: 30.21%; height: 34.6%; }
+.pu-f-casa-pared-jade { left: 27.6%; top: 42.39%; width: 45%; height: 31.34%; }
+.pu-f-casa-pared-coral { left: 27.6%; top: 23.55%; width: 45%; height: 50.18%; }
+.pu-f-casa-pared-lago { left: 27.6%; top: 42.39%; width: 45%; height: 31.34%; }
+.pu-f-casa-teja-cafe { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.76%; }
+.pu-f-casa-teja-pino { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.76%; }
+.pu-f-casa-casita-1 { left: 0%; top: 30.25%; width: 28.75%; height: 33.15%; }
+.pu-f-casa-casita-2 { left: 71.98%; top: 26.27%; width: 15%; height: 36.59%; }
+.pu-f-casa-casita-3 { left: 4.58%; top: 21.01%; width: 26.25%; height: 31.52%; }
+.pu-f-casa-casita-4 { left: 63.33%; top: 6.88%; width: 17.29%; height: 31.34%; }
+.pu-f-casa-casita-5 { left: 75.73%; top: 11.78%; width: 15.31%; height: 51.09%; }
+.pu-f-casa-correo { left: 5.94%; top: 54.89%; width: 34.27%; height: 36.23%; }
+.pu-f-casa-navidad { left: 7.71%; top: 40.4%; width: 92.29%; height: 46.56%; }
+.pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.48%; height: 8.51%; }
+.viva-primera-3 { --n: 16; left: 0.0%; top: -1.55%; width: 100.0%; height: 101.55%; } .viva-primera-3 > i { }
+.lb[data-vive] .lamina-campamento-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 8.69% 19.13%, 8.69% 38.94%, 24.92% 38.94%, 24.92% 19.13%, 8.69% 19.13%, 0 0); }
+.viva-campamento-1 { --n: 22; left: 8.19%; top: 18.23%; width: 17.23%; height: 21.61%; } .viva-campamento-1 > i { }
+.viva-campamento-2 { --n: 16; left: -1.27%; top: -2.07%; width: 101.27%; height: 102.07%; } .viva-campamento-2 > i { }
+.lb[data-vive] .lamina-torre-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 9.75% 32.67%, 9.75% 51.18%, 28.72% 51.18%, 28.72% 32.67%, 9.75% 32.67%, 0 0); }
+.viva-torre-1 { --n: 22; left: 9.25%; top: 31.77%; width: 19.97%; height: 20.31%; } .viva-torre-1 > i { }
+.viva-sendero-2 { --n: 28; left: -5.07%; top: -1.25%; width: 105.07%; height: 101.25%; } .viva-sendero-2 > i { }
+.lb[data-vive] .lamina-muelle-1 { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 42.59% 36.73%, 42.59% 70.06%, 49.50% 70.06%, 49.50% 36.73%, 42.59% 36.73%, 0 0); }
+.viva-muelle-1 { --n: 16; left: 42.09%; top: 35.83%; width: 7.91%; height: 35.13%; } .viva-muelle-1 > i { }
+.viva-tren-2 { --n: 16; left: -1.27%; top: -2.08%; width: 101.27%; height: 102.08%; } .viva-tren-2 > i { }
+.viva-bosque-2 { --n: 28; left: -11.54%; top: -2.19%; width: 111.88%; height: 102.19%; } .viva-bosque-2 > i { }
+.viva-carta-2 { --n: 28; left: -6.28%; top: -2.82%; width: 106.28%; height: 102.82%; } .viva-carta-2 > i { }
+.lamina-bosque-2 { aspect-ratio: 589/411; }
+.lamina-campamento-1 { aspect-ratio: 1240/673; }
+.lamina-campamento-2 { aspect-ratio: 471/483; }
+.lamina-carta-2 { aspect-ratio: 494/638; }
+.lamina-cumbre-1 { aspect-ratio: 1240/562; }
+.lamina-primera-1 { aspect-ratio: 1240/408; }
+.lamina-primera-2 { aspect-ratio: 1240/486; }
+.lamina-primera-3 { aspect-ratio: 311/323; }
+.lamina-racha-1 { aspect-ratio: 1240/377; }
+.lamina-sendero-2 { aspect-ratio: 434/480; }
+.lamina-torre-1 { aspect-ratio: 1232/768; }
+.lamina-tren-2 { aspect-ratio: 472/481; }
+.foto-lugar-redmar { background-image: url("foto-lugar-redmar-dia.webp"); }
+html[data-navidad] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-redmar { background-image: url("foto-lugar-redmar-noche-navidad.webp"); }
+.foto-lugar-veleria { background-image: url("foto-lugar-veleria-dia.webp"); }
+html[data-navidad] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-veleria { background-image: url("foto-lugar-veleria-noche-navidad.webp"); }
+.foto-lugar-botadura { background-image: url("foto-lugar-botadura-dia.webp"); }
+html[data-navidad] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-botadura { background-image: url("foto-lugar-botadura-noche-navidad.webp"); }
+.foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-dia.webp"); }
+html[data-navidad] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-cofagaviotas { background-image: url("foto-lugar-cofagaviotas-noche-navidad.webp"); }
+.foto-lugar-barriles { background-image: url("foto-lugar-barriles-dia.webp"); }
+html[data-navidad] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-barriles { background-image: url("foto-lugar-barriles-noche-navidad.webp"); }
+.foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-dia.webp"); }
+html[data-navidad] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-pozonubes { background-image: url("foto-lugar-pozonubes-noche-navidad.webp"); }
+.foto-lugar-granproa { background-image: url("foto-lugar-granproa-dia.webp"); }
+html[data-navidad] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-granproa { background-image: url("foto-lugar-granproa-noche-navidad.webp"); }
+.foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-dia.webp"); }
+html[data-navidad] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-dia-navidad.webp"); }
+html[data-cielo="amanecer"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-amanecer.webp"); }
+html[data-navidad][data-cielo="amanecer"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-amanecer-navidad.webp"); }
+html[data-cielo="atardecer"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-atardecer.webp"); }
+html[data-navidad][data-cielo="atardecer"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-atardecer-navidad.webp"); }
+html[data-cielo="noche"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-noche.webp"); }
+html[data-navidad][data-cielo="noche"] .foto-lugar-campanaislas { background-image: url("foto-lugar-campanaislas-noche-navidad.webp"); }
