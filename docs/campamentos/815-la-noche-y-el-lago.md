@@ -1,6 +1,6 @@
 # 815 · La noche y el lago, de cerca
 
-Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la cabina, detrás de las ventanas, una mañana de pesca y buenas noches. Son tomas ([813](813-las-tomas-de-la-tele.md)): solo cámara y lo que ya vive en el valle, en los cuatro mapas. Nada va encima de la pantalla.
+Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la cabina, detrás de las ventanas, una mañana de pesca y buenas noches. Son tomas ([813](813-las-tomas-de-la-tele.md)): solo cámara y lo que ya vive en el valle, en los cinco mapas. Nada va encima de la pantalla.
 
 ## Qué se ve
 
@@ -29,5 +29,12 @@ Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la
 - **Las casas que se apagan van al centro**, no a un lado con zacate vacío en medio.
 - **El giro de regreso es parejo.** De la cabina a la portada hay media vuelta: ahora se reparte en todo el vuelo y la cámara sube siete metros, así no pasa pegada al techo de la estación.
 - **Las patitas, de cerca**: la caña va dentro del puño y quien saluda lo hace con la palma abierta.
+
+## Segundo repaso, y las islas (1 ene 2027)
+- **El sedal nace siempre en la punta de la caña.** A veces quedaba suelto en el aire: la caña se veía recta aunque estuviera doblada. Lo que se dobla cuadro por cuadro ya no lleva versión ligera para lejos (`detalle.js`), porque al soltarla la tarjeta gráfica se quedaba con la forma vieja.
+- **La cabina del reino arranca cuando el poste ya pasó** (`reino/tomas-lugares.js: CABINA`).
+- **La cena del remendado se ve de cerca y cambia de mirada**: los cinco, las caras de los tres hermanos y los dos amigos del tablado. Va de una a otra despacio, en la misma visita (`remiendo/peluche-lugares.js: MIRA.tele`, `tele.js: recorre`). Solo en la tele; en la app y en el teléfono sigue la de antes.
+- **La ciudad del remendado también se duerme.** Sus ventanas se apagan con las del pueblo, una por una, y de madrugada quedan unas pocas (`retazos.js`). Lo mismo la torre, el taller y las casas de la rama, que seguían a los faroles y no se apagaban nunca (`remiendo/luz-propia.js: farol`). No cuesta ni un dibujo más.
+- **En las islas**: quien viaja va en la canasta de un globo amarrado, y la luna se mira por el hueco entre dos islas, encima de la escala encendida; después la cámara se aleja hasta que cabe el barco entero. Como la luna se corre con las horas, la cámara se pone donde se vea siempre por ahí (`islas/tomas-lugares.js: LUNA`).
 
 ![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)

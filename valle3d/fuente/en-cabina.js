@@ -144,10 +144,10 @@ export function enCabina({ tel, arboles, alPoner }) {
     a.asido = dt > 0 && dt < 0.2 ? mezcla(a.asido ?? 0, asido, 1 - exp(-dt * 3.2)) : asido;
     // Señala el pueblo un rato, y saluda a los de la otra cabina al cruzarse.
     const señala = (/** @type {number} */ q) => (quieta ? 0 : paso(0.16 + q, 0.19 + q, k) * (1 - paso(0.29 - q, 0.32 - q, k)) + paso(0.67 + q, 0.7 + q, k) * (1 - paso(0.77 - q, 0.8 - q, k)));
-    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido, con0 = sinti ? asoma[3] ?? 1 : 1, asida = (/** @type {number} */ l) => a.asido * (l === con0 ? 1 - hola : 1); // en la tele, con la patita que no tapa el poste; la otra no suelta el pasamanos (819)
+    const d = roja.position.distanceTo(mia.position), cerca = parada ? 0 : 1 - paso(7, 9.5, d), hola = cerca * a.asido, con0 = sinti ? asoma[3] ?? 1 : 1, agarra = (sinti && asoma[4]) || [BARRA, BARRA], asida = (/** @type {number} */ l) => a.asido * (l === con0 ? 1 - hola : 1); // en la tele, con la patita que no tapa el poste; la otra no suelta el pasamanos (819)
     // En la estación cuenta algo, con la palma abierta.
     const dice = quieta && !recien ? paso(0.18, 0.32, k) * (1 - paso(0.72, 0.86, k)) * (1 - a.asido) : 0;
-    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[BARRA, asida(-1)]] }, { capas: [[BARRA, asida(1)], [SOBRE, señala(0) * a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, señala(0.02) * a.asido * (1 - hola)]] }];
+    const manos = saluda > 0.001 ? undefined : dice > 0.001 ? [null, { capas: [[CUENTA, dice * (0.94 + 0.06 * sin(t * 5.2))]] }] : [{ capas: [[agarra[0], asida(-1)]] }, { capas: [[agarra[1], asida(1)], [SOBRE, señala(0) * a.asido * (1 - hola)], [D.quien === 'astronomo' ? CIELO : ALLA, señala(0.02) * a.asido * (1 - hola)]] }];
     con.anima(t, { anda, zanco: a.vuelta, saluda: max(saluda, hola), brazo: saluda > 0.001 ? -1 : con0, manos, gira: !recien && !parada ? 0.5 * paso(0.3, 0.33, k % 0.5) * (1 - paso(0.4, 0.43, k % 0.5)) * (1 - cerca) : 0 });
     cruza(d < 15 && !parada);
     if (suyos[0].obj.visible) suyos.forEach((s, i) => {

@@ -24,8 +24,11 @@ export const NOCHE = [[-31.2, 3.15, 68.3], [-46.4, 3.4, 68.9], [-42.9, 3.4, 68.7
 /** «Buenas noches»: el escaparate de la librería, que se apaga el último. */
 export const LIBRERIA = [-18.4, 3.9, 93.2];
 /** «Un viaje en la cabina»: aquí es la canasta de un globo amarrado. A los cuántos segundos de salir de arriba, cuánto abarca la cámara, a qué lado de la cara de quien viaja se pone, cuánto sube, su lente y cuánto lo corre del centro. */
-export const CABINA = [[6.5, 5.8, -0.1, 0.05, 28, 0.2], [12, 5.6, 0.1, 0.05, 27, 0.2], [18, 7, 0.05, 0.08, 28, 0.1], [24, 6.2, 0.1, 0.08, 28, 0.2], [28, 6.8, 0.2, 0.12, 29, 0.18], [31, 8.6, 0.5, 0.25, 32, 0.14], [33.6, 10, 0.78, 0.29, 33, 0.1]];
+export const CABINA = [[6.5, 5.8, -0.1, 0.05, 28, 0.2], [9.6, 5.8, 0, 0.05, 28, 0.12], [12, 5.8, 0.08, 0.05, 28, 0.14], [18, 7, 0.05, 0.08, 28, 0.1], [24, 6.2, 0.1, 0.08, 28, 0.2], [28, 6.8, 0.2, 0.12, 29, 0.18], [31, 8.6, 0.5, 0.25, 32, 0.14], [33.6, 10, 0.78, 0.29, 33, 0.1]];
+const MIMBRE = { dedos: [-0.12, -0.28, 1], palma: [0, -1, -0.25], polo: [38, 28, 2] };
+/** (819) Cómo se agarra de la canasta: una patita en el pasamanos de adentro y la otra encima del borde de mimbre, sin atravesarlo. */
+const AGARRA = [{ ...MIMBRE, en: [13, 38.4, 23] }, { ...MIMBRE, en: [13, 50, 35] }];
 /** Dónde va parado quien viaja, en la canasta, y hacia dónde se asoma. */
-export const ASOMA = [0.5, -0.5, 1.47, -1];
+export const ASOMA = [0.5, -0.5, 1.47, -1, AGARRA];
 // (819) El globo da la misma vuelta en todos los mapas.
 export { GLOBO } from '../tomas-lugares.js';

@@ -1,6 +1,6 @@
 # 819 · De mano en mano
 
-Tercer grupo de las veinte ideas de la tele: un paseo en globo, la primera hornada, el cartero en su reparto y la manta en el telar. Son tomas ([813](813-las-tomas-de-la-tele.md)), en los cuatro mapas, y nada va encima de la pantalla. En tres de ellas **las patitas son la escena**: la canasta, la carta y la naveta.
+Tercer grupo de las veinte ideas de la tele: un paseo en globo, la primera hornada, el cartero en su reparto y la manta en el telar. Son tomas ([813](813-las-tomas-de-la-tele.md)), en los cinco mapas, y nada va encima de la pantalla. En tres de ellas **las patitas son la escena**: la canasta, la carta y la naveta.
 
 ## Qué se ve
 
@@ -20,12 +20,12 @@ Un lugar no vuelve antes de unos diez minutos y la misma idea no vuelve antes de
 - **El telar** (`telar-tele.js`) se pone cuando la cámara no mira la plaza y se quita cuando vuelve a dejar de mirarla. Aunque una compra corte la toma, nadie lo ve aparecer ni desaparecer. La naveta pasa de una patita a la otra por detrás de los hilos, y la que queda libre baja el peine dos veces.
 - **Quién teje**: la abuela y, si anda en otra cosa, quien sepa de hilos o de paños; si no, cualquier grande de la plaza con las patitas libres (`manta-tele.js: TEJEN`).
 - **Dónde cabe**: se revisa por dónde van a pasar todos, segundo a segundo, mientras dura la toma. La manta nunca queda en el camino de nadie, y nadie queda pegado a quien teje. Esa búsqueda se reparte en varios cuadros para que la imagen no se trabe.
-- **Cada mapa teje a su manera** (`telar-suyo.js`): en el valle, añil en un telar de madera; en el reino, un tapiz granate con filo de oro; en el remendado, retazos entre dos agujas clavadas; en la tortuga, un petate de palma teñida.
+- **Cada mapa teje a su manera** (`telar-suyo.js`): en el valle, añil en un telar de madera; en el reino, un tapiz granate con filo de oro; en el remendado, retazos entre dos agujas clavadas; en la tortuga, un petate de palma teñida; en las islas, la vela de la próxima salida, entre dos palos de barco.
 - La franja sale más oscura cuanto más se guardó esa semana y queda clara si no hubo compra. No dice ninguna cifra.
 
 ## La mañana de los hermanos
 
-«Un rato con un hermano» fallaba algunas veces según el segundo en que empezaba: la cámara pasaba rozando algo, o perdía la cara de quien jugaba. Ahora se prueba desde muchos segundos distintos, no desde uno.
+«Un rato con un hermano» fallaba algunas veces según el segundo en que empezaba: la cámara pasaba rozando algo, o perdía la cara de quien jugaba. Ahora se probó desde doce segundos distintos o más en cada uno de los cinco mapas, no desde uno.
 
 - **Mira más lejos antes de moverse** (`acompana.js: porArriba`): revisa metro a metro por dónde va a pasar en los próximos tres segundos, y empieza a subir antes de llegar.
 - **Revisa todo lo que la rodea** (`tapado.js: holgada`). Antes preguntaba por ocho puntos alrededor, y entre uno y otro se colaban la veleta de la escuela y la estrella del árbol de la plaza.
