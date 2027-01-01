@@ -1257,15 +1257,18 @@ export function oso(cual, { alto = 3.3, fase = 0, cabeza: giro = 0, con = null }
     if (palma?.g !== cuerpo.geometry) { if (palma?.k) mueveDedos(palma, 0); palma = k ? deParEnPar(cuerpo.geometry, art) : null; }
     if (palma && palma.k !== k) mueveDedos(palma, k);
   };
-  /** (817) Cuánto cierra cada patita: `pide` = [izquierda, derecha], de 0 (la palma estirada) a 1 (el puño en un palo); sin nada, como va siempre. Cambia poco a poco y solo mueve los puntos de esa mano. */
-  const puestos = [null, null], dedos = (pide, t) => puestos.forEach((q, i) => {
-    const pon = (v) => { const k = Math.round(v * 24) / 24; if (q.va !== k) { mueveDedos({ ...q, a: k === q.suyo ? q.de : (q.hechas[k] ??= q.hecha(k)) }, 1); q.va = k; } };
+  /** (817) Cuánto cierra cada patita: `pide` = [izquierda, derecha], de 0 (la palma estirada) a 1 (el puño en un palo); sin nada, como va siempre. Cambia poco a poco y solo mueve los puntos de esa mano.
+   * (941) Se arma una mano por cada sexto de cierre y entre dos se mezcla; lo armado, y que una forma ligera no tiene dedos que mover, se recuerda por forma. */
+  const SEXTOS = 6, sabidas = [new WeakMap(), new WeakMap()], puestos = [null, null], dedos = (pide, t) => puestos.forEach((q, i) => {
+    const en = (n) => (q.hechas[n] ??= q.hecha(n / SEXTOS));
+    const pon = (v) => { const k = Math.round(v * 24) / 24; if (q.va !== k) { const n = Math.min(SEXTOS - 1, Math.floor(k * SEXTOS)), x = k * SEXTOS - n; mueveDedos(Math.abs(k - q.suyo) < 1 / 48 ? { ...q, a: q.de } : { ...q, de: en(n), a: x ? en(n + 1) : en(n) }, x); q.va = k; } };
     if (q && q.g !== cuerpo.geometry) { pon(q.suyo); q = puestos[i] = null; }
     if (!q) {
       if (pide?.[i] === undefined) return;
-      q = puestos[i] = dedosDe(cuerpo.geometry, art, i);
+      q = sabidas[i].get(cuerpo.geometry);
+      if (q === undefined) sabidas[i].set(cuerpo.geometry, q = dedosDe(cuerpo.geometry, art, i) ?? false);
       if (!q) return;
-      Object.assign(q, { hechas: {}, c: q.suyo, t: -99, va: q.suyo });
+      q.hechas ??= {}; puestos[i] = Object.assign(q, { c: q.suyo, t: -99, va: q.suyo });
     }
     const meta = pide?.[i] ?? q.suyo, dt = t - q.t;
     q.c = dt >= 0 && dt < 0.2 ? q.c + Math.max(-6 * dt, Math.min(6 * dt, meta - q.c)) : meta;

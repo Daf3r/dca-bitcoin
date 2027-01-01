@@ -1,10 +1,10 @@
 // (941) Las actividades de los cinco en la plaza: los barquitos en la fuente, la rayuela, el baño de Puppy y la serenata. Es un archivo aparte (aparte.js): se pide de día con el de los juegos, y si no llega se quedan de pie en su sitio.
 // Dónde está cada una, en plaza-lugares.js; a qué hora y qué día, en app/static/hermanos-3d.js (`actosDe`). Lo que llevan es de cada mapa: `<mundo>/plaza-cosas.js`. Todo sale del segundo de la vuelta (`u`): a la misma hora, lo mismo en todos los aparatos.
 import * as T from 'three';
-import { TOMA as V } from './gestos.js';
-import { ABRAZA, APLAUDE, bota, CINCO, L, pasos, posa, RADIO, TAPA } from './juegos-base.js';
+import { empuna, TOMA as V } from './gestos.js';
+import { ABRAZA, APLAUDE, bota, CINCO, L, pasos, posa, RADIO } from './juegos-base.js';
 import * as C from './plaza-cosas.js';
-import { ACTOS as DONDE, EN_LA_FUENTE, FUENTE, RAYUELA, TINA } from './plaza-lugares.js';
+import { ACTOS as DONDE, A_LA_ORILLA, EN_LA_FUENTE, FUENTE, RAYUELA, TINA } from './plaza-lugares.js';
 import { TOCA } from './plaza-reloj.js';
 import { PISO } from './pueblo.js';
 import { capas, entre } from './tres-lugares.js';
@@ -41,27 +41,36 @@ function actua(u, l, H = { cola: 1 }) {
 /** Quieto, sin quedarse congelado: respira, mira alrededor y pasa el peso de una pata a la otra. */
 const vivo = (q, u, mas = {}) => { const s = u + CINCO.indexOf(q) * 1.7; return { cola: 1, mece: 0.3 * sin(s * 1.1), gira: 0.22 * sin(s * 0.6), manos: [null, null], ...mas }; };
 const en = (r, q) => DONDE[r].en[q];
-/** Aplaude; quien tiene el hocico largo, más abajo. */
-const aplaude = (q, u) => { const [a, b, k] = APLAUDE(u), m = HOCICO[q] ? (p) => ({ ...p, en: [p.en[0], p.en[1] - 8, p.en[2] + 3] }) : (p) => p; return [m(a), m(b), k]; };
+/** Un puño en lo que agarra: por dónde pasa, hacia dónde va, y hacia dónde caen los dedos y la palma. */
+const puno = (...a) => ({ ...empuna(...a), cierra: 1 }), tres = (a, b, k) => a.map((x, i) => mezcla(x, b[i], k));
+/** Se ríe con las dos patitas en la panza, y se protege con la palma por delante, a un lado: la cara siempre a la vista. */
+const RIE = V.panza, ESCUDO = { en: [29, 49, 24], dedos: [-0.1, 0.96, 0.15], palma: [-0.1, -0.1, 1], polo: [46, 30, -2], cierra: 0.06 };
+/** «¡Ay!»: las dos patitas juntas debajo de la barbilla, sin taparse la boca. */
+const bajoLaBarba = (q) => (HOCICO[q] ? { ...V.junta, en: [V.junta.en[0], 30, 31] } : { ...V.junta, en: [V.junta.en[0], 34, 30] });
+/** Aplaude: las palmas se juntan de verdad y se separan; `n`, cuánto se abren, y en 0 se quedan juntas. Quien tiene el hocico largo, más abajo. */
+const aplaude = (q, u, n = 1) => { const [a, b, k] = APLAUDE(u), m = (p) => ({ ...p, en: HOCICO[q] ? [p.en[0], p.en[1] - 8, p.en[2] + 3] : p.en, cierra: 0.1 }); return [m(a), m(b), k * n]; };
 
 // ── 1. Los barquitos en la fuente ──
+/** El borde de la fuente: a cuánto del medio y a qué altura, en metros. Los chicos tienen el hombro más bajo que él: pasan la patita por encima, nunca a través. */
+const BORDE = { r: 2.53, alto: 0.98 };
 /** Con la patita en el agua, y la otra en la orilla. */
-const AL_AGUA = { en: [13, 37, 46], dedos: [-0.1, -0.3, 1], palma: [0, -1, 0.1], polo: [40, 28, 4] }, ORILLA = { en: [20, 40, 34], dedos: [-0.15, -0.1, 1], palma: [0, -1, 0.1], polo: [40, 28, 2] };
+const AL_AGUA = Object.fromEntries(CINCO.map((q) => [q, { en: [HOCICO[q] ? 20 : 13, max(37, (100 * (BORDE.alto + 0.13)) / L[q]), 46], dedos: [-0.1, -0.35, 0.95], palma: [0, -1, 0.1], polo: [40, 30, 4], cierra: 0.15, estira: 1.45 }]));
+const ORILLA = Object.fromEntries(CINCO.map((q) => [q, { en: [HOCICO[q] ? 25 : 20, (100 * BORDE.alto) / L[q] + 6, (100 * (A_LA_ORILLA[q] - BORDE.r)) / L[q] - 4.6], dedos: [-0.15, -0.1, 1], palma: [0, -1, 0.1], polo: [42, 30, 2], cierra: 0.15, estira: 1.45 }]));
 const FLOTA = 42;
 /** Lo que mide el barquito de cada quien: según su dueño, que le tiene que quedar de sombrero. */
 const MIDE = (q) => C.BARCO.mide * (0.55 + 0.16 * L[q]);
-/** Con el barquito agarrado de la proa y de la popa: `alto`, de enfrente del pecho a encima de la cabeza. */
-const AGARRA = (q, alto = 0) => ({ en: [mezcla((50 * MIDE(q)) / L[q] + 1.5, max(35, (50 * MIDE(q)) / L[q] + 11), alto) + (HOCICO[q] ? 9 * sin(PI * alto) : 0), mezcla(40, 80, alto), mezcla(37, 0, alto)], dedos: [-0.15, mezcla(0.25, 0.85, alto), mezcla(1, 0.4, alto)], palma: [-1, 0.1, 0], polo: [44, mezcla(24, 58, alto), 4] });
-/** El barquito es también su sombrero: se lo quita, lo pone en el agua y al final lo saca y se lo vuelve a poner. `puesto`: cuánto lo tiene en la cabeza; `enElAgua`, cuánto flota; lo demás, en las patitas. */
-const PONE = 2.8, SACA = 31.4, SE_LO_PONE = 33.4;
-const enLaCabeza = (u) => 1 - paso(1, 2, u) * (1 - paso(SE_LO_PONE, SE_LO_PONE + 1, u)), flota1 = (u) => paso(PONE, PONE + 0.9, u) * (1 - paso(SACA, SACA + 1, u));
-/** Las dos patitas arriba, por fuera de las orejas. */
-const ARRIBA = (q) => (HOCICO[q] ? { ...V.sube, en: [42, 74, 0] } : V.sube);
-/** Cuándo sopla cada quien. Los de la izquierda mandan los suyos al frente; de este lado, el de Puppy no se mueve y se hace fila detrás, hasta que sopla con todas sus fuerzas y salen los tres. */
-const SOPLAN = { chiquitin: 6.2, camisita: 7.6, peque: 9, guia: 10.4, peluche: 12 }, MOJA = 17.4, VUELVEN = 25.4, DE_ESTE_LADO = [P, B, G];
+/** Con el barquito entre las dos palmas, una en la proa y la otra en la popa, enfrente de la panza; `alto`, cuánto lo levanta. */
+const AGARRA = (q, alto = 0) => ({ en: [(50 * MIDE(q)) / L[q] + 2, (q === K ? 41 : 36) + 10 * alto, 34], dedos: [-0.15, 0.15, 1], palma: [-1, 0.1, 0], polo: [44, 20 + 8 * alto, 4], cierra: 0.3 });
+/** El barquito es también su sombrero: se agacha y le cae en las manos, lo pone en el agua y al final lo saca, lo avienta y le cae otra vez en la cabeza. `puesto`: cuánto lo tiene en la cabeza; `enElAgua`, cuánto flota; lo demás, en las patitas. */
+const PONE = 2.8, SACA = 31.4, SE_LO_PONE = 33.6;
+const enLaCabeza = (u) => 1 - paso(1, 1.8, u) * (1 - tope((u - SE_LO_PONE) / 0.95)), flota1 = (u) => paso(PONE, PONE + 0.9, u) * (1 - paso(SACA, SACA + 1, u));
+/** Las dos patitas arriba, por detrás de las orejas: a los de lado, el brazo les tapaba la cara. */
+const ARRIBA = (q) => ({ ...V.sube, en: [HOCICO[q] ? 40 : V.sube.en[0], HOCICO[q] ? 74 : V.sube.en[1], -13], cierra: 0.1 });
+/** Cuándo sopla cada quien. Los de la izquierda mandan los suyos al frente; de este lado, el de Puppy no se mueve y el del guía se queda atorado detrás, hasta que sopla con todas sus fuerzas y salen los dos. */
+const SOPLAN = { chiquitin: 6.2, camisita: 7.6, peque: 9, guia: 10.4, peluche: 12 }, MOJA = 17.4, VUELVEN = 25.4, DE_ESTE_LADO = [P, G];
 /** En qué grado de la fuente va el barquito de `q`. */
 function barco(q, u) {
-  const de = EN_LA_FUENTE[q], a = C.BARCO.alla[q], i = DE_ESTE_LADO.indexOf(q), sale = i < 0 ? SOPLAN[q] + 0.7 : MOJA + 0.1 + i * 0.12, espera = i > 0 ? EN_LA_FUENTE[P] + i * C.BARCO.lugar : de;
+  const de = C.BARCO.parte?.[q] ?? EN_LA_FUENTE[q], a = C.BARCO.alla[q], i = DE_ESTE_LADO.indexOf(q), sale = i < 0 ? SOPLAN[q] + 0.7 : MOJA + 0.1 + i * 0.12, espera = i > 0 ? EN_LA_FUENTE[P] + i * C.BARCO.lugar : de; // `parte`: donde lo ponen los de la izquierda, si el de siempre les deja poco lugar
   const k = i > 0 ? paso(SOPLAN[q] + 0.7, SOPLAN[q] + 3, u) : 0, m = paso(sale, sale + (i < 0 ? 3.4 : 4.6), u), v = paso(VUELVEN + 0.6, VUELVEN + 6, u), va = mezcla(mezcla(de, espera, k), a, m);
   return { g: mezcla(va, de, v), choca: i < 0 ? 0 : entre(sale + 3.6, sale + 4, sale + 4.4, sale + 5.4, u) };
 }
@@ -74,10 +83,10 @@ const flota = acto(FLOTA, {
   queda: vivo,
   hace(q, u) {
     const s = SOPLAN[q], esP = q === P, mio = barco(q, u), suyo = barco(P, u), ve = paso(13, 14, u) * (1 - paso(24, 25, u));
-    const l = [[(v) => AGARRA(q, 1 - paso(1, 2, v)), 0, PONE + 1], [AL_AGUA, PONE - 0.3, 4.8], ['baja', 1.8, 4.8, 0.75], ['prepara', 1.8, 4.8, 0.5], [ORILLA, s - 1.2, s + 2.6], ['baja', s - 1, s + 2.4, 0.65], ['prepara', s - 0.9, s + 0.3, 0.8]];
-    if (esP) l.push([ORILLA, 13, MOJA + 0.6], ['baja', 13, MOJA + 0.5, 0.85], ['prepara', 14, 15.2, 0.9], ['prepara', MOJA - 1.4, MOJA, 1], [V.alas, MOJA + 0.1, MOJA + 5.2]);
-    else l.push([(v, i) => (i ? V.panza : V.boca), MOJA + 0.6 + 0.2 * CINCO.indexOf(q), 23.6], ['cielo', MOJA + 0.8, 22, 0.25], [(v, i) => (i ? { ...AL_AGUA, en: [AL_AGUA.en[0] + 5 * sin(v * 5), AL_AGUA.en[1], AL_AGUA.en[2] - 3 + 3 * cos(v * 5)] } : ORILLA), VUELVEN - 0.6, VUELVEN + 5.6], ['baja', VUELVEN - 0.6, VUELVEN + 5.6, 0.6]);
-    l.push([AL_AGUA, SACA - 0.8, SACA + 1], ['baja', SACA - 0.8, SACA + 1.2, 0.7], [(v) => AGARRA(q, paso(SE_LO_PONE, SE_LO_PONE + 1, v)), SACA + 0.2, SE_LO_PONE + 1.9], [ARRIBA(q), SE_LO_PONE + 1.4, 41.4, 0.9], ['brinca', SE_LO_PONE + 2.1 + 0.15 * CINCO.indexOf(q), esP ? 6 : 4]);
+    const l = [[AGARRA(q), 0.5, PONE + 0.9], ['baja', 0.3, 2.3, 0.9], ['dobla', 0.3, 2.3, 0.24], [AL_AGUA[q], PONE - 0.3, 4.8], ['baja', 2, 4.8, 0.75], ['prepara', 1.8, 4.8, 0.5], [ORILLA[q], s - 1.2, s + 2.6], ['baja', s - 1, s + 2.4, 0.65], ['prepara', s - 0.9, s + 0.3, 0.8]];
+    if (esP) l.push([ORILLA[q], 13, MOJA + 0.6], ['baja', 13, MOJA + 0.5, 0.85], ['prepara', 14, 15.2, 0.9], ['prepara', MOJA - 1.4, MOJA, 1], [V.alas, MOJA + 0.1, MOJA + 5.2]);
+    else l.push([RIE, MOJA + 0.6 + 0.2 * CINCO.indexOf(q), 23.6], ['cielo', MOJA + 0.8, 22, 0.25], [(v, i) => (i ? { ...AL_AGUA[q], en: [AL_AGUA[q].en[0] + 5 * sin(v * 5), AL_AGUA[q].en[1], AL_AGUA[q].en[2] - 3 + 3 * cos(v * 5)] } : ORILLA[q]), VUELVEN - 0.6, VUELVEN + 5.6], ['baja', VUELVEN - 0.6, VUELVEN + 5.6, 0.6]);
+    l.push([AL_AGUA[q], SACA - 0.8, SACA + 1], ['baja', SACA - 0.8, SACA + 1.2, 0.7], [(v) => AGARRA(q, 1.6 * entre(SE_LO_PONE - 0.25, SE_LO_PONE + 0.1, SE_LO_PONE + 0.3, SE_LO_PONE + 0.8, v)), SACA + 0.2, SE_LO_PONE + 0.8], ['prepara', SE_LO_PONE - 0.9, SE_LO_PONE + 0.1, 0.9], ['cielo', SE_LO_PONE - 0.2, SE_LO_PONE + 1.1, 0.3], [ARRIBA(q), SE_LO_PONE + 1, 41.4, 0.9], ['brinca', SE_LO_PONE + 1.5 + 0.15 * CINCO.indexOf(q), esP ? 6 : 4]);
     const H = actua(u, l), risa = esP ? 0 : entre(MOJA + 0.8, MOJA + 1.4, 22.6, 23.6, u), sacude = esP ? entre(MOJA + 2, MOJA + 2.5, MOJA + 4, MOJA + 4.7, u) : 0;
     H.gira = (H.gira ?? 0) + hacia(q, mezcla(mio.g, suyo.g, esP ? 0 : ve)) * entre(4, 5, 30, 31, u);
     H.mece = 0.25 * sin(u * 1.1 + CINCO.indexOf(q)) + 0.5 * risa * sin(u * 9 + CINCO.indexOf(q)) + 1.3 * sacude * sin(u * 21);
@@ -96,6 +105,8 @@ const MAL = 4, TROPIEZA = SALE + BRINCO * (MAL + 1), TARDA = 4.2, AFUERA = [RAYU
 function turno(u) { const n = min(4, floor(u / PASO)), w = u - n * PASO; return { n, w: n < 4 || w < TROPIEZA ? w : max(TROPIEZA, w - TARDA), cae: n < 4 ? -1 : w - TROPIEZA }; }
 /** Cuánto está sentado. */
 const sentado = (u) => { const { cae } = turno(u); return entre(-0.16, 0.12, TARDA - 1.1, TARDA - 0.3, cae); };
+/** Cae con peso: toca el suelo, rebota dos veces, cada vez menos, y se queda. En metros. */
+const rebota = (c) => 0.2 * sin(PI * tope((c - 0.14) / 0.3)) + 0.06 * sin(PI * tope((c - 0.44) / 0.18));
 const cuantos = (q) => { const i = SALTAN.indexOf(q); return i ? 5 - i : 0; };
 /** Dónde pisa en el brinco `n`, y el camino de la casilla del cielo a la fila. */
 const casilla = (n) => (n < 0 ? RAYUELA.sale : RAYUELA.casillas[n] ?? RAYUELA.fin);
@@ -117,7 +128,7 @@ const rayuela = acto(RAYA, {
     const w = salta(q, u);
     if (w < 0) return {};
     const s = q === B ? sentado(u) : 0;
-    return { anda: d.anda * (1 - paso(SALE - 0.25, SALE, w) * (1 - paso(CAE, CAE + 0.3, w))), y: PISO + 0.02 - 0.115 * L[q] * s };
+    return { anda: d.anda * (1 - paso(SALE - 0.25, SALE, w) * (1 - paso(CAE, CAE + 0.3, w))), y: PISO + 0.02 - 0.115 * L[q] * s + (q === B ? rebota(turno(u).cae) : 0) };
   },
   queda: (q, u) => ({ ...vivo(q, u), manos: q === K ? [null, null] : [aplaude(q, u), aplaude(q, u)].map((m) => ({ capas: [[m, entre(0.6, 1.2, 3.4, 4.2, u)]] })) }),
   hace(q, u) {
@@ -126,44 +137,71 @@ const rayuela = acto(RAYA, {
       const alza = entre(SALE - 0.5, SALE, CAE, CAE + 0.6, w), unPie = (j) => (j < 0 || j === 3 || j === 5 || j > 6 || (q === B && j === MAL) ? 0 : 1), s = q === B ? sentado(u) : 0, H = { cola: 1, brinca: v >= 0 && v < 8 && !(q === B && cae >= 0 && cae < TARDA) ? v - i : 0, prepara: entre(0.3, 0.9, SALE - 0.05, SALE + 0.2, w), mece: 0, manos: [capas([{ ...V.alas, en: [V.alas.en[0], V.alas.en[1] + 7 * sin(u * 10), V.alas.en[2]] }, alza]), capas([{ ...V.alas, en: [V.alas.en[0], V.alas.en[1] - 7 * sin(u * 10), V.alas.en[2]] }, alza])] };
       // En las casillas de una va en un pie; en las de dos, con los dos.
       if (v >= 0 && v < 8) H.patas = [{ k: 0 }, { rx: 0.9, k: mezcla(unPie(i - 1), unPie(i), paso(0.05, 0.7, v - i)) * (1 - s) }];
-      // ¡Pum! Sentado, mira a los demás, se ríe y se sacude.
-      if (s) Object.assign(H, { sienta: s, patalea: 0.8 * entre(1.2, 1.7, TARDA - 1.3, TARDA - 0.8, cae), prepara: 0.5 * entre(-0.1, 0, 0.1, 0.4, cae), ladea: 0.16 * s * sin(cae * 7) * (1 - paso(0.2, 1.3, cae)), gira: -0.5 * entre(1, 1.6, TARDA - 1.4, TARDA - 0.8, cae), cielo: 0.25 * s, manos: H.manos.map((m, j) => capas(...(m?.capas ?? []).map(([p, k]) => [p, k * (1 - s)]), [V.boca, j ? 0 : s * entre(0.9, 1.5, TARDA - 1.4, TARDA - 0.8, cae)])) });
+      // ¡Pum! Rebota, se queda viendo la raya que pisó, y entonces se ríe.
+      if (s) Object.assign(H, { sienta: s, patalea: 0.8 * entre(1.8, 2.2, TARDA - 1.3, TARDA - 0.8, cae), prepara: 0.9 * entre(0.02, 0.1, 0.14, 0.26, cae) + 0.45 * entre(0.38, 0.46, 0.48, 0.58, cae), ladea: 0.16 * s * sin(cae * 7) * (1 - paso(0.2, 0.9, cae)), gira: 0.62 * entre(0.5, 0.8, 1.6, 2, cae) - 0.4 * entre(1.9, 2.3, TARDA - 1.4, TARDA - 0.8, cae), baja: 0.55 * entre(0.5, 0.8, 1.5, 1.9, cae), cielo: 0.25 * entre(1.7, 2.1, TARDA - 1.2, TARDA - 0.6, cae), manos: H.manos.map((m, j) => capas(...(m?.capas ?? []).map(([p, k]) => [p, k * (1 - s)]), [RIE, s * entre(1.6, 2.1, TARDA - 1.4, TARDA - 0.8, cae)])) });
       return H;
     }
     // Los que esperan la siguen con la mirada y aplauden.
     const [x, z, ry] = enRayuela(q, u), [a, b] = enRayuela(quien, u), m = n < 4 ? entre(0.4, 1.2, 7.4, 8.4, u % PASO) : entre(0.4, 1.2, 7.4 + TARDA, 8.4 + TARDA, u - 4 * PASO), pena = entre(0.1, 0.8, 2.6, 3.4, cae), s = u + CINCO.indexOf(q) * 0.7, ap = m * (1 - pena) * (0.35 + 0.65 * paso(-0.2, 0.4, sin(s * 0.9)));
-    return { cola: 1, gira: tope(corto(atan2(a - x, b - z) - ry), -0.8, 0.8) * m, mece: 0.35 * sin(u * 3.1 + CINCO.indexOf(q)) + 0.3 * entre(1.4, 2, 3.6, 4.4, cae) * sin(u * 9), manos: [capas([aplaude(q, u), ap], [V.boca, pena]), capas([aplaude(q, u), ap], [V.panza, pena])] };
+    return { cola: 1, gira: tope(corto(atan2(a - x, b - z) - ry), -0.8, 0.8) * m, mece: 0.35 * sin(u * 3.1 + CINCO.indexOf(q)) + 0.3 * entre(1.4, 2, 3.6, 4.4, cae) * sin(u * 9), manos: [0, 1].map(() => capas([aplaude(q, u), ap], [bajoLaBarba(q), pena])) };
   },
 });
 
 // ── 3. El baño de Puppy ──
-const BANO = 48, ENTRA = 2.2, SACUDE = 19.6, SALE_T = 25, SECA = 28.4, ORILLA_T = en('tina', P), DENTRO = [TINA[0], TINA[1], 0.02];
+const BANO = 48, ENTRA = 2.2, SACUDE = 19.6, SALE_T = 25, SECA = 28.4, ORILLA_T = en('tina', P), DENTRO = [TINA[0], TINA[1], 0.02], LA_ECHA = [SECA - 0.5, SECA + 1.4], LA_QUITA = [40.2, 42.2];
+/** Puppy, adentro de la toalla: las dos patitas recogidas en la panza, sin salirse de la tela. */
+const ACURRUCA = { en: [11, 24, 21], dedos: [-0.85, 0.1, 0.35], palma: [-0.2, 0, -1], polo: [25, 16, 2] };
+/** Cuánto lleva puesta la toalla, y cuánto la levanta para pasarla por encima de la cabeza. */
+/** La cabeza, el hocico y las orejas de Puppy, cada uno en medidas de su hueso: [hueso, centro, radios]. Lo que se le echa encima resbala por fuera, también con la oreja al vuelo. */
+const CABEZA = [[2, [0, 21, 0], [29.4, 29.4, 29.6]], [2, [0, 15, 19], [18, 15, 25]], [15, [-5.5, -16, -4], [14, 23, 10.5]], [16, [5.5, -16, -4], [14, 23, 10.5]]];
+/** Saca `v` (del mundo) de esos bultos, por lo más corto desde su centro. */
+function porFuera(huesos, v, aire) {
+  for (const [n, [x, y, z], [a, b, c]] of CABEZA) {
+    huesos[n].worldToLocal(v); const r = Math.hypot((v.x - x) / a, (v.y - y) / b, (v.z - z) / c) / aire;
+    if (r < 1) { const k = 1 / max(r, 0.05); v.set(x + (v.x - x) * k, y + (v.y - y) * k, z + (v.z - z) * k); }
+    huesos[n].localToWorld(v);
+  }
+  return v;
+}
+const envuelto = (u) => paso(...LA_ECHA, u) * (1 - paso(...LA_QUITA, u)), porArriba = (u) => entre(SECA - 0.9, SECA - 0.1, SECA + 0.4, SECA + 1.1, u) + entre(40, 40.9, 41.5, 42.3, u);
 /** Cuánto lleva dentro de la tina, y a cuánto del suelo va por el aire. */
 const adentro = (u) => paso(ENTRA + 0.05, ENTRA + 0.85, u) * (1 - paso(SALE_T + 0.05, SALE_T + 0.85, u)), porElAire = (u) => max(sin(PI * tope((u - ENTRA) / 0.9)), sin(PI * tope((u - SALE_T) / 0.9))) ** 1.4;
-/** Con el cepillo de mango largo; con la cubeta, llena y volcada; con la toalla abierta; y con el aro de las pompas. */
-const FROTA = (u) => ({ en: [20 + 5 * sin(u * 6.5), 47 + 3 * cos(u * 6.5), 40], dedos: [-0.25, -0.1, 1], palma: [-0.2, -1, 0], polo: [42, 34, 0] }), CUBETA = { en: [16.5, 39, 37], dedos: [-0.2, 0.2, 1], palma: [-1, 0, 0], polo: [40, 22, 2] }, TOALLA = { en: [23, 50, 33], dedos: [-0.1, 0.35, 0.9], palma: [-0.3, -0.9, 0.2], polo: [42, 32, 2] }, AL_SOPLO = { en: [14, 40, 50], dedos: [-0.3, 0.75, 0.5], palma: [-0.9, 0, -0.2], polo: [40, 30, 4] }, ALTO = { en: [15, 44, 50], dedos: [-0.15, 0.95, 0.2], palma: [0, 0.2, 1], polo: [42, 34, 4] };
+/** El cepillo, agarrado del mango por arriba: listo (`k` = 0) o con las cerdas en la cabeza de Puppy, dando vueltitas. `CERDAS`: a dónde llegan y hacia dónde empujan. */
+const CERDAS = { en: [0, 71, 54], sale: [0.1, 0.9, -0.42], largo: 27, alto: 7 }; // en medidas del guía, que está inclinado
+const frotando = (u) => { const [x, y, z] = CERDAS.en, c = [x + 4.5 * sin(u * 6.5), y + 1.4 * cos(u * 6.5), z + 2.6 * cos(u * 6.5)].map((v, i) => v + CERDAS.alto * CERDAS.sale[i]), de = [18 + 2 * sin(u * 6.5), 56 + cos(u * 6.5), 35]; return { de, eje: c.map((v, i) => v - de[i]) }; };
+const FROTA = (k, u = 0) => { const { de, eje } = frotando(u), l = Math.hypot(...eje); return puno(tres([26, 37, 24], de, k), tres([-0.1, 0.92, 0.38], eje.map((v) => v / l), k), tres([-1, 0.1, 0.5], [-1, 0.1, 0.15], k), tres([-0.3, 0, -1], [0, -1, -0.1], k), [46, mezcla(20, 36, k), 2]); };
+/** La cubeta, entre las dos palmas: enfrente de la panza, o en alto para vaciarla. El aro de las pompas, del mango. */
+const CUBETA = (k) => ({ en: [20.6, mezcla(34, 41, k), mezcla(30, 38, k)], dedos: [-0.12, 0.15, 1], palma: [-1, 0, 0], polo: [45, mezcla(22, 34, k), 0], cierra: 0.2 });
+/** La toalla, de las dos puntas de arriba: abierta de par en par (`k` = 0) o cerrada sobre el pecho de Puppy; `y`, cuánto la levanta. Nunca la suelta. */
+const TOALLA = (k = 0, y = 0, z = 0) => puno([mezcla(31, 9.5, k), mezcla(43, 36, k) + y, mezcla(29, 33, k) + z], tres([1, 0, 0], [0.45, 0, 0.9], k), tres([0, 0.15, 1], [-1, 0.1, 0.3], k), [0, -1, 0.1], [44, 26 + 0.6 * y, 0]);
+const DEL_ARO = [-0.28, 0.66, 0.7], AL_SOPLO = puno([19, 33, 34], DEL_ARO, [-0.3, -0.1, 1], [-1, 0, 0], [42, 20, 2]);
+const ARRIMA = 0.165, VUELCA = 1;
 export const vuelca = (u) => entre(8.4, 9.3, 11, 12, u);
 const tina = acto(BANO, {
   sitio(q, u) {
     const a = en('tina', q);
-    if (q === P) { const k = adentro(u); return [mezcla(a[0], DENTRO[0], k), mezcla(a[1], DENTRO[1], k), mezcla(a[2], DENTRO[2], k)]; }
-    // El chiquitín se le acerca con la toalla.
-    if (q === Q) { const k = paso(SECA - 1.6, SECA, u) * (1 - paso(43, 45.4, u)); return [mezcla(a[0], ORILLA_T[0] - 1.32, k), mezcla(a[1], ORILLA_T[1] - 0.35, k), mezcla(a[2], 1.25, k)]; }
+    const k = adentro(u), va = paso(SECA - 2.8, SECA - 0.7, u) * (1 - paso(43, 45.6, u));
+    if (q === P) return [mezcla(a[0], DENTRO[0], k), mezcla(a[1], DENTRO[1], k), mezcla(mezcla(a[2], DENTRO[2], k), -1.15, va)];
+    // El chiquitín se le acerca con la toalla, y quedan de perfil, uno frente al otro.
+    if (q === Q) return [mezcla(a[0], ORILLA_T[0] - 1.58, va), mezcla(a[1], ORILLA_T[1] - 0.22, va), mezcla(a[2], 1.43, va)];
+    // El de la camisita se arrima a vaciar la cubeta, y se hace para atrás.
+    if (q === K) { const c = 1 - ARRIMA * entre(7, 8.4, 11.6, 13, u); return [TINA[0] + (a[0] - TINA[0]) * c, TINA[1] + (a[1] - TINA[1]) * c, a[2]]; }
     return a;
   },
   cambia: (q, u, d) => (q === P ? { anda: 0, y: PISO + 0.02 + 0.24 * adentro(u) + 1.05 * porElAire(u) } : {}),
-  queda: (q, u) => vivo(q, u, q === B ? { manos: [null, AL_SOPLO] } : q === K ? { manos: [CUBETA, CUBETA] } : q === Q ? { manos: [TOALLA, TOALLA] } : {}),
+  queda: (q, u) => vivo(q, u, q === B ? { manos: [null, AL_SOPLO] } : q === K ? { manos: [CUBETA(0), CUBETA(0)] } : q === Q ? { manos: [TOALLA(), TOALLA()] } : q === G ? { manos: [null, FROTA(0)] } : {}),
   hace(q, u) {
     const i = CINCO.indexOf(q), tapa = entre(SACUDE + 0.3 + i * 0.12, SACUDE + 0.9 + i * 0.12, SACUDE + 3.4, SACUDE + 4.4, u), rie = entre(SACUDE + 4, SACUDE + 4.6, SECA, SECA + 1, u), H = { cola: 1, mece: 0.3 * sin(u * 1.1 + i) + 0.4 * rie * sin(u * 9 + i), gira: 0, manos: [null, null] };
     if (q === P) {
-      const s = entre(SACUDE, SACUDE + 0.5, SACUDE + 3, SACUDE + 3.6, u), seca = entre(SECA, SECA + 0.8, 40, 41, u), feliz = entre(5, 6, 18.4, 19.2, u);
+      const s = entre(SACUDE, SACUDE + 0.5, SACUDE + 3, SACUDE + 3.6, u), seca = entre(SECA - 0.8, SECA, 41.3, 42.1, u), feliz = entre(5, 6, 18.4, 19.2, u);
       return { cola: 1, prepara: entre(ENTRA - 0.5, ENTRA - 0.1, ENTRA + 0.1, ENTRA + 0.3, u) + entre(SALE_T - 0.5, SALE_T - 0.1, SALE_T + 0.1, SALE_T + 0.3, u), cielo: 0.22 * feliz, duerme: 0.75 * feliz * (0.5 + 0.5 * sin(u * 0.9)) + seca * 0.6 * (0.5 + 0.5 * sin(u * 1.4)), mece: 1.7 * s * sin(u * 23) + 0.6 * seca * sin(u * 8) + 0.35 * feliz * sin(u * 2.2), ladea: 0.24 * s * sin(u * 23 + 0.8), gira: 0.35 * s * sin(u * 23) + 0.25 * feliz * sin(u * 1.1), escucha: [s * (0.5 + 0.5 * sin(u * 23)), s * (0.5 - 0.5 * sin(u * 23))],
-        brinca: bota(44.6, 3, u), manos: [0, 1].map((j) => capas([{ ...V.sube, en: [44, 70 + 4 * sin(u * 5 + j * 2), -2] }, 0.85 * feliz], [V.alas, s], [V.junta, 0.8 * seca])) };
+        brinca: bota(44.6, 3, u), manos: [0, 1].map((j) => capas([{ ...V.sube, en: [44, 70 + 4 * sin(u * 5 + j * 2), -2] }, 0.85 * feliz * (1 - 0.9 * entre(6.6, 7.6, 12.4, 13.6, u))], [V.alas, s], [ACURRUCA, seca])) };
     }
-    if (q === G) { const f = entre(4.4, 5.4, 18.2, 19.2, u) * (1 - tapa); H.manos = [capas([TAPA, tapa], [V.reposa, 0.6 * f]), capas([FROTA(u), 1 - tapa])]; H.baja = 0.45 * f; H.dobla = 0.15 * f; H.gira = 0.1 * f; }
-    if (q === K) { const v = vuelca(u); H.manos = [capas([CUBETA, 1 - 0.4 * tapa], [TAPA, 0 * tapa]), CUBETA]; H.baja = 0.2 * v; H.cielo = -0.1 * v; H.ladea = 0.1 * v; H.duerme = tapa; H.gira = -0.35 * tapa; }
-    if (q === Q) { const f = entre(SECA + 0.4, SECA + 1, 40, 41.4, u); H.manos = [0, 1].map((j) => ({ ...TOALLA, en: [TOALLA.en[0] - 4 * f, TOALLA.en[1] + 3 * f * sin(u * 8 + j * PI), TOALLA.en[2] + 4 * f] })); H.duerme = tapa; H.gira = -0.4 * tapa; H.mece += 0.4 * f * sin(u * 8); }
-    if (q === B) { const f = entre(0.4, 1.2, SACUDE - 0.4, SACUDE + 0.4, u) + entre(30, 31, 45, 46, u), o = sin(u * 0.8); H.manos = [capas([ALTO, tapa]), capas([AL_SOPLO, 1])]; H.prepara = 0.35 * f * (0.5 + 0.5 * o); H.cielo = 0.25 * f; H.duerme = tapa; H.brinca = bota(SACUDE + 5, 2, u); }
+    if (q === G) { const f = entre(4.4, 5.6, 18, 19.2, u); H.manos = [capas([ESCUDO, tapa], [V.reposa, 0.6 * f], [RIE, 0.8 * rie]), FROTA(f, u)]; H.baja = 0.45 * f; H.dobla = 0.16 * f; H.gira = 0.1 * f + 0.35 * tapa; H.duerme = tapa; }
+    if (q === K) { const v = vuelca(u), a = entre(6.2, 7.4, 12, 13.2, u); H.manos = [CUBETA(a), CUBETA(a)]; H.dobla = -0.05 * a; H.cielo = 0.35 * v; H.ladea = 0.1 * v; H.duerme = tapa; H.gira = -0.35 * tapa; }
+    // La abre, se la pasa por encima de la cabeza y le seca la espalda, un tirón de cada lado, sin soltar las puntas.
+    if (q === Q) { const f = envuelto(u), v = sin(u * 7) * entre(SECA + 1.4, SECA + 2, 39.4, 40.2, u), y = 21 * porArriba(u) + 7 * tapa; H.manos = [0, 1].map((j) => capas([TOALLA(f, y, (j ? 2.6 : -2.6) * v), 1])); H.dobla = 0.1 * max(f, porArriba(u)); H.duerme = tapa; H.gira = -0.4 * tapa - 0.2 * f; H.mece += 0.3 * v; }
+    if (q === B) { const f = entre(0.4, 1.2, SACUDE - 0.4, SACUDE + 0.4, u) + entre(30, 31, 45, 46, u), o = sin(u * 0.8); H.manos = [capas([ESCUDO, tapa], [RIE, 0.8 * rie]), AL_SOPLO]; H.prepara = 0.35 * f * (0.5 + 0.5 * o); H.cielo = 0.25 * f; H.duerme = tapa; H.brinca = bota(SACUDE + 5, 2, u); }
     return H;
   },
 });
@@ -174,8 +212,16 @@ const CANTA = 50, { fin: FIN, tarde: TARDE } = TOCA;
 const ENTRAN = { guia: 3, camisita: 8, chiquitin: 13, peque: 18, peluche: TARDE }, PULSO = 2 * PI / 1.12;
 /** Cuánto toca ya, y el compás. */
 export const toca = (q, u) => entre(ENTRAN[q], ENTRAN[q] + 0.8, FIN - 0.4, FIN, u), pulso = (u, k = 1) => sin(u * PULSO * k);
-const PALO = (k) => ({ en: [15, 47 + 9 * max(0, k), 33], dedos: [-0.25, -0.15 + 0.35 * max(0, k), 1], palma: [0, -1, -0.1], polo: [38, 34, 2] }), MARACA = (k) => ({ en: [31, 53 + 5 * k, 27], dedos: [-0.05, 0.9, 0.35], palma: [-0.9, 0, 0.1], polo: [44, 34, 4] }), PLATILLO = (k) => ({ en: [6 + 27 * k, 42, 37 - 5 * k], dedos: [0, 0.8, 0.6 - 0.3 * k], palma: [-1 + 0.4 * k, 0, 0.75 * k], polo: [42, 34, 2] });
-const PANDERO = [{ en: [21, 32, 35], dedos: [-0.1, 0.72, 0.62], palma: [-0.95, 0, 0.1], polo: [42, 30, 4] }, (k) => ({ en: [5 + 14 * k, 37, 39], dedos: [-0.45, 0.75, 0.4], palma: [-0.95, 0, -0.1], polo: [42, 36, 2] })];
+/** El tambor del guía: dónde le cuelga, delante de la panza y por debajo de los puños. La baqueta va del puño al cuero; `k`, cuánto la levanta. */
+const TAMBOR = [23, 41], BAQUETA = (k) => { const de = tres([18.4, 42.2, 24.5], [20, 45, 25], k), a = tres([6, 36.4, 39], [11, 49, 42], k); return puno(de, a.map((x, i) => x - de[i]), [-1, 0.2, 0.2], [0, -1, 0], [44, 30, 2]); };
+/** La baqueta de la marimba. */
+const PALO = (k) => ({ en: [15, 44 + 9 * max(0, k), 38], dedos: [-0.25, -0.15 + 0.35 * max(0, k), 1], palma: [0, -1, -0.1], polo: [38, 34, 2] });
+/** La maraca, tomada del mango: afuera del hombro, con el morro por encima del puño y lejos de la cara. */
+const SE_ABRE = [0.42, 0.86, 0.3], MARACA = (k) => puno([35, 35 + 3.4 * k, 22 + 1.5 * k], [SE_ABRE[0] + 0.1 * k, SE_ABRE[1], SE_ABRE[2] - 0.2 * k], [-0.2, 0, 1], [-1, 0, 0], [46, 22, -2]);
+/** El platillo va en la patita, detrás del disco y metida en la correa: de las dos abiertas a las dos juntas. */
+const PLATILLO = (k) => ({ en: tres([10.2, 31, 37], [34, 33, 22], k), dedos: tres([0, 0.8, 0.6], [0.1, 0.75, 0.65], k), palma: tres([-1, 0, 0], [-0.75, 0, 0.66], k), polo: [44, 24, -2] });
+/** El pandero: una patita lo agarra del aro, delante de la barriga y con el cuero hacia arriba y al frente; la otra le pega con la palma abierta. */
+const CUERO = [0, 0.8, 0.6], PANDERO = [puno([16, 32, 31], [0, 0.6, -0.8], CUERO, [-1, 0, 0], [42, 20, 2]), (k) => ({ en: [9.6 + 3 * k, 39.5 + 8 * k, 31 + 4 * k], dedos: [-0.6, -0.35 + 0.3 * k, 0.72], palma: [0, -0.8, -0.6], polo: [42, 32, 2], cierra: 0.08 })];
 const serenata = acto(CANTA, {
   sitio: (q) => en('serenata', q),
   queda: (q, u) => { const h = tocando(q, 0, 0); return { ...vivo(q, u), manos: h }; },
@@ -193,12 +239,13 @@ const serenata = acto(CANTA, {
 });
 /** Las dos patitas con su instrumento; `k`, cuánto toca. Sin tocar también lo tienen en las manos. */
 function tocando(q, u, k) {
-  const p = pulso(u), n = pulso(u, 2);
-  if (q === G) return [PALO(k * p), PALO(-k * p)];
+  const n = pulso(u, 2), sube = (fase) => abs(sin((u * PULSO) / 2 + fase)) ** 1.25;
+  // Una baqueta cae cuando la otra va arriba; el pandero suena en cada compás.
+  if (q === G) return [BAQUETA(k * sube(0)), BAQUETA(k * sube(PI / 2))];
   if (q === K) return [MARACA(k * n), MARACA(-k * n)];
-  if (q === Q) return [PANDERO[0], PANDERO[1](1 - k * max(0, p))];
-  if (q === B) return [PALO(k * n), PALO(-k * n)].map((x) => ({ ...x, en: [x.en[0], x.en[1] - 3, x.en[2] + 5] }));
-  const c = u < TARDE - 0.35 ? 1 : 1 - paso(TARDE - 0.12, TARDE, u) + paso(TARDE + 0.1, TARDE + 0.6, u); // ¡chas!
+  if (q === Q) return [PANDERO[0], PANDERO[1](mezcla(0.5, sube(0), k))];
+  if (q === B) return [PALO(k * n), PALO(-k * n)];
+  const c = 1 - paso(TARDE - 0.42, TARDE, u) * (1 - paso(TARDE + 0.16, TARDE + 0.9, u)); // ¡chas!
   return [PLATILLO(c), PLATILLO(c)];
 }
 
@@ -207,13 +254,18 @@ function tocando(q, u, k) {
 const PASE = 5.4, VA = [1.2, 2.4], VIENE = [3.8, 5], LECCION = 48.6;
 /** Las tres pruebas: pone la barbilla, da las dos y, ¡ahora sí!, da una. Después, el abrazo. */
 const BARBILLA = [4.4, 5.6, 8.2, 9.2], LAS_DOS = [12, 13, 15.6, 16.6], UNA = [19.4, 20.8, 25, 26], ABRAZO = [30.6, 32, 41, 42.4];
-const PIDE = { en: [2, 31, 46], dedos: [-0.05, 0.1, 1], palma: [0, 1, 0.1], polo: [36, 18, 6] }, SE_LA_DA = { en: [2, 43, 47], dedos: [-0.05, -0.1, 1], palma: [0, -1, 0.1], polo: [36, 30, 6] };
+/** La palma que pide, abierta y hacia arriba; la misma, debajo de la barbilla; y la patita de Puppy, que se posa encima. El de la camisita usa la del lado de la cámara, y Puppy la de enfrente. */
+const PIDE = { en: [9, 27, 36], dedos: [-0.05, 0.06, 1], palma: [0, 1, 0], polo: [40, 14, 4], cierra: 0.04 }, EN_LA_PALMA = { en: [2.5, 24, 41], dedos: [0, 0.1, 1], palma: [0, 1, 0], polo: [38, 10, 6], cierra: 0.12 }, SE_LA_DA = { en: [12, 47.5, 38], dedos: [-0.08, -0.1, 1], palma: [0, -1, 0.05], polo: [38, 34, 4] };
+/** El abrazo, de frente y con la cara volteada a la cámara: una patita por delante y la otra por la espalda. */
+const POR_DELANTE = { en: [4, 38, 35], dedos: [-0.35, 0.25, 0.9], palma: [-0.75, 0, 0.65], polo: [40, 26, 8], cierra: 0.1 }, POR_LA_ESPALDA = { en: [32, 40, 30], dedos: [0.5, 0.1, 0.85], palma: [-0.8, 0, 0.6], polo: [44, 28, 0], cierra: 0.1 };
+/** Se dan la patita: las dos suben y bajan juntas. */
+const sacudida = (p, n, u) => ({ ...p, en: [p.en[0], p.en[1] + n * sin((u - 21) * 7), p.en[2]] });
 const abrazados = (u) => entre(...ABRAZO, u);
 const patita = acto(LECCION, {
   sitio(q, u) {
     const [x, z, ry] = en('patita', q), [xp, zp] = en('patita', P);
-    if (q === B) { const k = paso(28.6, 30.6, u) * (1 - paso(43, 45.6, u)); return [mezcla(x, xp + 1.24, k), mezcla(z, zp + 0.3, k), mezcla(ry, -0.12, k)]; }
-    if (q === P) return [x, z, mezcla(ry, 0.12, paso(28.4, 29.8, u) * (1 - paso(43, 44.4, u)))];
+    if (q === B) { const k = paso(28.6, 30.6, u) * (1 - paso(43, 45.6, u)); return [mezcla(x, xp + 1.26, k), mezcla(z, zp + 0.1, k), mezcla(ry, -1.3, k)]; }
+    if (q === P) return [x, z, mezcla(ry, 1.1, paso(28, 29.8, u) * (1 - paso(43, 44.8, u)))];
     return [x, z, ry];
   },
   queda: (q, u) => ({ ...vivo(q, u), manos: q === G ? [ABRAZA(L[q]), ABRAZA(L[q])] : [null, null] }),
@@ -228,18 +280,18 @@ const patita = acto(LECCION, {
     if (q === K) {
       // Le pide la patita con la palma arriba; se ríe, dice que no con la cabeza y vuelve a enseñarle.
       const pide = max(entre(2, 3, 9.2, 10.2, u), entre(11, 12, 16.6, 17.6, u), entre(17.8, 18.8, 25.2, 26.4, u)), no = entre(8.8, 9.3, 10.4, 11, u) + entre(16.2, 16.7, 17.6, 18.2, u), feliz = entre(26, 26.8, 29.6, 30.4, u), rie = entre(33, 34, 39, 40, u);
-      return { ...H, baja: 0.5 * pide, prepara: 0.3 * pide, gira: 0.42 * no * sin(u * 8), mece: H.mece + 0.5 * (a + d + rie) * sin(u * 8.6), cielo: -0.1 * pide + 0.2 * feliz, brinca: bota(26.2, 4, u),
-        manos: [capas([V.junta, 0.75 * pide], [V.sube, feliz], [V.boca, rie]), capas([{ ...PIDE, en: [PIDE.en[0], PIDE.en[1] + 5 * a + (si > 0.9 ? 3.4 * sin((u - 21) * 7) : 0), PIDE.en[2]] }, pide], [V.sube, feliz], [V.panza, rie])] };
+      return { ...H, baja: 0.3 * pide, dobla: 0.1 * pide, gira: 0.42 * no * sin(u * 8), mece: H.mece + 0.5 * (no + rie) * sin(u * 8.6), cielo: 0.2 * feliz, brinca: bota(26.2, 4, u),
+        manos: [capas([sacudida(PIDE, 3.4 * si, u), pide * (1 - a)], [EN_LA_PALMA, pide * a], [V.sube, feliz], [RIE, rie]), capas([PIDE, d], [V.reposa, 0.7 * max(0, pide - d)], [V.sube, feliz], [RIE, rie])] };
     }
     if (q === P) {
-      const duda = entre(2.6, 3.4, 4.2, 4.8, u) + entre(10.4, 11.2, 12, 12.6, u) + entre(17.8, 18.6, 19.4, 20, u), feliz = entre(26, 26.6, 28, 28.6, u);
-      return { ...H, ladea: 0.24 * duda * (u > 10 && u < 13 ? -1 : 1) + 0.1 * k, baja: 0.75 * a, prepara: 0.35 * a, mece: H.mece + 0.9 * (a + d + si) * sin(u * 9) * 0.4 + 0.5 * k * sin(u * 1.8), cielo: 0.2 * si + 0.3 * k * entre(33, 33.6, 35, 36, u), brinca: bota(26.4, 3, u), duerme: 0.8 * k * paso(35, 36.5, u), escucha: [duda, 0],
-        manos: [capas([SE_LA_DA, d], [V.alas, 0.6 * entre(30.4, 31, 32.4, 33.4, u)], [ARRIBA(q), feliz], [V.cruza, 0]), capas([{ ...SE_LA_DA, en: [SE_LA_DA.en[0], SE_LA_DA.en[1] + (si > 0.9 ? 4.7 * sin((u - 21) * 7) : 0), SE_LA_DA.en[2]] }, max(d, si)], [ARRIBA(q), feliz], [V.rodea, k * paso(32.4, 33.6, u)])] };
+      const duda = entre(2.6, 3.4, 4.2, 4.8, u) + entre(10.4, 11.2, 12, 12.6, u) + entre(17.8, 18.6, 19.4, 20, u), feliz = entre(26, 26.6, 28, 28.6, u), cola = 0.4 * (a + d + si) * (1 - paso(0.1, 0.6, max(d, si))) + 0.5 * k;
+      return { ...H, ladea: 0.24 * duda * (u > 10 && u < 13 ? -1 : 1), baja: 0.85 * a, dobla: 0.1 * a, prepara: 0.35 * a, gira: -0.7 * k, mece: H.mece * (1 - max(d, si)) + cola * sin(u * 1.8), cielo: 0.2 * si, brinca: bota(26.4, 3, u), duerme: 0.8 * k * paso(35, 36.5, u), escucha: [duda, 0],
+        manos: [capas([SE_LA_DA, d], [ARRIBA(q), feliz], [POR_DELANTE, k]), capas([sacudida(SE_LA_DA, 4.7 * si, u), max(d, si)], [ARRIBA(q), feliz], [POR_LA_ESPALDA, k])] };
     }
     // El más chico: mira, brinca del gusto, corre y lo abraza. No lo suelta.
-    const mira = 1 - paso(27.6, 28.4, u), gusto = entre(20.6, 21.2, 27.4, 28, u);
-    return { ...H, gira: -0.2 * mira, ladea: -0.14 * k, mece: H.mece + 0.7 * k * sin(u * 1.8), duerme: k * paso(32.6, 33.6, u), brinca: bota(26.2, 2, u), cielo: 0.15 * k,
-      manos: [capas([V.junta, 0.8 * mira * (1 - gusto)], [aplaude(q, u), gusto * mira], [V.rodea, k]), capas([V.junta, 0.8 * mira * (1 - gusto)], [aplaude(q, u), gusto * mira], [V.cruza, k])] };
+    const mira = 1 - paso(27.6, 28.4, u), gusto = entre(20.6, 21.2, 27.4, 28, u), cerca = paso(29.4, 30.6, u) * (1 - paso(42, 43, u));
+    return { ...H, gira: -0.2 * mira + 0.8 * cerca, mece: H.mece + 0.5 * k * sin(u * 1.8), duerme: k * paso(32.6, 33.6, u), brinca: bota(26.2, 2, u), cielo: 0.1 * k,
+      manos: [capas([V.junta, 0.8 * mira * (1 - gusto)], [aplaude(q, u), gusto * mira], [POR_LA_ESPALDA, k]), capas([V.junta, 0.8 * mira * (1 - gusto)], [aplaude(q, u), gusto * mira], [POR_DELANTE, k])] };
   },
 });
 
@@ -247,7 +299,9 @@ const patita = acto(LECCION, {
 const DUERME = 101, CARGA = [12.2, 14.2], BAJA = [86, 88], SE_SIENTA = [19.4, 20.6, 84, 85.2], PRESTA = [4.3, 9.3], DEVUELVE = [90.6, 95.6];
 /** Cuánto lo lleva ya en brazos; y de quién es la bufanda: 0, del chiquitín; 1, la tiene puesta Puppy. */
 const enBrazos = (u) => paso(...CARGA, u) * (1 - paso(...BAJA, u)), prestada = (u) => tope((u - PRESTA[0]) / (PRESTA[1] - PRESTA[0])) - tope((u - DEVUELVE[0]) / (DEVUELVE[1] - DEVUELVE[0]));
-const DEBAJO = [{ en: [17, 18.5, 35], dedos: [-0.55, 0.05, 0.85], palma: [0, 1, -0.2], polo: [40, 14, 4] }, { en: [21, 24.5, 34], dedos: [-0.6, 0.05, 0.8], palma: [0, 1, -0.2], polo: [42, 18, 4] }];
+/** Los brazos del guía: lo toma de los costados (`k` = 0) y lo acuna (`k` = 1), con un brazo por debajo de la espalda y el otro por debajo de las piernas; las dos manos asoman por enfrente. */
+const COSTADOS = { en: [17, 25, 38], dedos: [-0.25, 0.1, 0.95], palma: [-1, 0, -0.2], polo: [42, 20, 2], cierra: 0.12, estira: 1.3 }, DEBAJO = [{ en: [21, 15, 39], dedos: [-0.3, 0.5, 0.8], palma: [-0.1, 0.8, -0.6], polo: [44, 12, 6], cierra: 0.35, estira: 1.75 }, { en: [6, 18, 39], dedos: [-0.3, 0.5, 0.8], palma: [-0.1, 0.8, -0.6], polo: [46, 22, 14], cierra: 0.35, estira: 1.75 }];
+const acuna = (i, k) => posa(COSTADOS, DEBAJO[i], k);
 /** Las manos con la bufanda: la agarran del nudo, la pasan por encima de la cabeza, la llevan al frente y se la pasan a Puppy por encima de la suya. */
 const CON_BUFANDA = [[0, 16, 45, 28], [0.12, 17, 46, 29], [0.32, 26, 60, 26], [0.5, 25, 50, 34], [0.68, 30, 57, 38], [0.88, 22, 41, 46], [1, 14, 38, 48]];
 const PONE_BUFANDA = (k) => { const i = max(1, CON_BUFANDA.findIndex(([a]) => k <= a)), a = CON_BUFANDA[i - 1], b = CON_BUFANDA[i], w = paso(a[0], b[0], k), [x, y, z] = [1, 2, 3].map((n) => mezcla(a[n], b[n], w)); return { en: [x, y, z], dedos: [-0.35, 0.35, 0.85], palma: [-0.9, 0, -0.35], polo: [44, y - 18, 2] }; };
@@ -256,21 +310,22 @@ const pecho = new T.Vector3(), ejeY = new T.Vector3(), rumbo = new T.Euler(0, 0,
 function enSuPecho(p, guia, k) {
   if (!guia || !k) return {};
   guia.obj.updateMatrixWorld(true);
-  const ry = guia.obj.rotation.y, rz = -(PI / 2 - 0.38) * k, rx = -0.4 * k, l = L.peluche;
-  guia.huesos[1].localToWorld(pecho.set(-7, 21.5, 39));
+  const ry = guia.obj.rotation.y, rz = -(PI / 2 - 0.26) * k, rx = -0.4 * k, l = L.peluche;
+  guia.huesos[1].localToWorld(pecho.set(-6, 22, 34.5));
   ejeY.set(0, 1, 0).applyEuler(rumbo.set(rx, ry, rz));
   const c = paso(0, 1, k), y = [pecho.x - ejeY.x * 0.43 * l, pecho.y - ejeY.y * 0.43 * l, pecho.z - ejeY.z * 0.43 * l];
   for (let i = 0; i < 3; i++) p[i] += (y[i] - p[i]) * c;
   p[3] += corto(ry - p[3]) * c;
   return { rx, rz, enBrazos: c };
 }
+const SHH = { en: [-1, 40, 38], dedos: [-0.12, 0.98, 0.1], palma: [-0.98, -0.12, -0.15], polo: [38, 22, 10], cierra: 0.12 };
 const arrullo = acto(DUERME, {
   sitio(q, u) {
     const [x, z, ry] = en('arrullo', q), [xg, zg] = en('arrullo', G);
     // El chiquitín se arrima a ponérsela, y luego les deja lugar; el más chico se va a recostar.
     if (q === Q) { const k = paso(2, 4, u) * (1 - paso(9.7, 11.6, u)) + paso(88.2, 90.2, u) * (1 - paso(96, 98, u)); return [mezcla(x, -34.5, k), mezcla(z, 105.55, k), mezcla(ry, -1.45, k)]; }
     if (q === P) return [x, z, mezcla(ry, 1.35, paso(2.2, 3.8, u) * (1 - paso(9.8, 11.4, u)) + paso(88.6, 90, u) * (1 - paso(96, 97.4, u)))];
-    if (q === B) { const k = paso(16, 18.8, u) * (1 - paso(85.6, 88, u)); return [mezcla(x, xg + 1.52, k), mezcla(z, zg + 0.24, k), mezcla(ry, -0.22, k)]; }
+    if (q === B) { const k = paso(16, 18.8, u) * (1 - paso(85.6, 88, u)); return [mezcla(x, xg + 1.64, k), mezcla(z, zg + 0.24, k), mezcla(ry, -0.22, k)]; }
     return [x, z, ry];
   },
   cambia(q, u, d) {
@@ -283,22 +338,23 @@ const arrullo = acto(DUERME, {
     const i = CINCO.indexOf(q), k = enBrazos(u), H = { cola: 1, mece: 0.2 * sin(u * 0.9 + i), gira: 0, manos: [null, null] }, calla = (a) => entre(a, a + 0.8, a + 3.4, a + 4.2, u);
     if (q === P) {
       // Cabecea, se restriega un ojo, bosteza… y ya en brazos, ni se entera.
-      const s = 1 - paso(CARGA[0], CARGA[0] + 0.6, u), n = max(0, sin(u * 1.35)) ** 2 * s * paso(0, 1, u), despierta = entre(84, 85.4, 88, 89, u);
+      const s = 1 - paso(CARGA[0], CARGA[0] + 0.6, u), n = max(0, sin(u * 1.35)) ** 2 * s * paso(0, 1, u), despierta = entre(88, 88.7, 89.8, 90.6, u), recogidas = entre(CARGA[0] - 0.4, CARGA[0] + 0.5, 87.4, 88.4, u);
       return { ...H, cola: k ? 0.15 : 1, baja: 0.55 * n + 0.1 * k, duerme: min(1, max(n * 1.3, 0.35 * s, entre(CARGA[0], CARGA[0] + 1.6, 83, 84.6, u))) * (u > 88 ? 0 : 1), mece: H.mece * (1 - k) + 0.5 * n * sin(u * 0.7), ladea: 0.12 * n + 0.05 * k * sin(u * 0.7), brinca: bota(98.3, 2, u), sienta: 0.35 * k,
-        manos: [capas([V.panza, k * (1 - despierta)], [V.alas, 0.8 * despierta]), capas([{ en: [38, 73, 23], dedos: [-0.6, 0.7, 0.1], palma: [-0.5, 0, -1], polo: [50, 50, 4] }, entre(1, 1.8, 3.6, 4.4, u)], [V.panza, k * (1 - despierta)], [V.alas, 0.8 * despierta])] };
+        manos: [capas([V.panza, recogidas], [ARRIBA(q), 0.9 * despierta]), capas([{ en: [38, 73, 23], dedos: [-0.6, 0.7, 0.1], palma: [-0.5, 0, -1], polo: [50, 50, 4] }, entre(1, 1.8, 3.6, 4.4, u)], [V.panza, recogidas], [ARRIBA(q), 0.9 * despierta])] };
     }
     if (q === G) {
       const carga = entre(CARGA[0] - 1, CARGA[0], CARGA[1] - 0.6, CARGA[1] + 0.8, u) + entre(BAJA[0] - 0.8, BAJA[0] + 0.6, BAJA[1], BAJA[1] + 1, u), m = entre(CARGA[0] - 1.2, CARGA[0] + 0.2, BAJA[1], BAJA[1] + 1.2, u), canta = k * (0.5 + 0.5 * sin(u * 0.33));
-      return { ...H, baja: 0.55 * carga + 0.22 * k, prepara: 0.8 * carga, mece: H.mece * (1 - k) + 0.75 * k * sin(u * 0.9), gira: 0.12 * k, ladea: 0.05 * k * sin(u * 0.9), duerme: 0.55 * canta, manos: [capas([DEBAJO[0], m]), capas([DEBAJO[1], m])] };
+      return { ...H, baja: 0.55 * carga + 0.22 * k, prepara: 0.8 * carga, mece: H.mece * (1 - k) + 0.75 * k * sin(u * 0.9), gira: 0.12 * k, ladea: 0.05 * k * sin(u * 0.9), duerme: 0.55 * canta, dobla: 0.12 * carga, manos: [0, 1].map((j) => capas([acuna(j, paso(0.25, 0.9, k)), m])) };
     }
     if (q === Q) {
-      const b = prestada(u), va = u < 50 ? entre(PRESTA[0] - 0.7, PRESTA[0], PRESTA[1], PRESTA[1] + 0.7, u) : entre(DEVUELVE[0] - 0.7, DEVUELVE[0], DEVUELVE[1], DEVUELVE[1] + 0.7, u), mima = entre(15, 16, 26, 27, u) + entre(52, 53, 62, 63, u);
-      return { ...H, gira: 0.1 * k, baja: 0.2 * mima, cielo: 0.15 * va, manos: [capas([PONE_BUFANDA(b), va], [V.junta, 0.8 * k]), capas([PONE_BUFANDA(b), va], [V.junta, 0.8 * k * (1 - mima)], [{ en: [10, 47 + 2 * sin(u * 2.6), 44], dedos: [-0.1, 0.3, 1], palma: [-0.2, -1, 0], polo: [38, 34, 4] }, mima])], brinca: bota(98.4, 2, u) };
+      // Ya sin bufanda, los acompaña con las patitas en la panza, meciéndose al mismo compás.
+      const b = prestada(u), va = u < 50 ? entre(PRESTA[0] - 0.7, PRESTA[0], PRESTA[1], PRESTA[1] + 0.7, u) : entre(DEVUELVE[0] - 0.7, DEVUELVE[0], DEVUELVE[1], DEVUELVE[1] + 0.7, u), quieto = entre(11.4, 12.6, 86.6, 88, u), m = capas([PONE_BUFANDA(b), va], [V.panza, quieto]);
+      return { ...H, mece: H.mece * (1 - quieto) + 0.6 * quieto * sin(u * 0.9), gira: 0.1 * k, ladea: 0.06 * quieto * sin(u * 0.9), duerme: 0.5 * quieto * (0.5 + 0.5 * sin(u * 0.33 + 1)), cielo: 0.15 * va, manos: [m, m], brinca: bota(98.4, 2, u) };
     }
     if (q === K) {
-      // Vigila que nadie haga ruido: ¡shh!, a un lado y al otro.
+      // Vigila que nadie haga ruido: ¡shh!, a un lado y al otro, con los dedos hasta la barbilla: la boca se le ve.
       const c = calla(21) + calla(43) + calla(66), v = entre(30, 31, 39, 40, u) + entre(54, 55, 63, 64, u);
-      return { ...H, gira: -0.75 * c + 0.1 * v, baja: 0.15 * c + 0.25 * v, prepara: 0.12 * c, manos: [capas([V.panza, 0.8 * k * (1 - v)], [V.junta, v]), capas([{ ...V.boca, en: [6, 53, 35], dedos: [-0.15, 0.95, 0.1] }, c], [V.junta, v])], brinca: bota(98.2, 2, u) };
+      return { ...H, gira: -0.75 * c + 0.1 * v, baja: 0.15 * c + 0.25 * v, prepara: 0.12 * c, manos: [capas([V.panza, 0.8 * k * (1 - v)], [V.junta, v]), capas([SHH, c], [V.junta, v])], brinca: bota(98.2, 2, u) };
     }
     // El más chico: lo mira, bosteza, se sienta contra la pierna del guía y se duerme también.
     const s = entre(...SE_SIENTA, u), d = entre(23, 26, 81, 83, u), bosteza = entre(13, 13.8, 15, 15.8, u);
@@ -311,7 +367,7 @@ export const ACTOS = { flota, rayuela, tina, serenata, patita, arrullo };
 Object.assign(ACTOS.flota, { barco }); // para los barquitos (`objetos`) y las pruebas
 
 // ── Lo que llevan y lo que hay ──
-const M = new T.Matrix4(), A = new T.Vector3(), E = new T.Vector3(), O = new T.Quaternion(), O2 = new T.Quaternion(), DE_LADO = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.35), R = new T.Euler(), NADA = new T.Matrix4().makeScale(0, 0, 0);
+const M = new T.Matrix4(), A = new T.Vector3(), E = new T.Vector3(), W = new T.Vector3(), O = new T.Quaternion(), O2 = new T.Quaternion(), DE_LADO = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.35), R = new T.Euler(), NADA = new T.Matrix4().makeScale(0, 0, 0);
 /** Varias copias de una misma pieza en un solo dibujo: los barquitos, las baquetas, las gotas. */
 function copias(una, n, tonos) {
   let m; una.traverse((o) => { m ??= o.isMesh ? o : undefined; });
@@ -322,16 +378,20 @@ function copias(una, n, tonos) {
   return o;
 }
 /** Gotas que saltan de `de` en el segundo `t0`: suben, se abren y caen. */
-function gotas(o, i0, n, u, t0, de, { abre = 1.2, sube = 1.6, r = 0.07, dura = 0.9, seguido = 0 } = {}) {
+function gotas(o, i0, n, u, t0, de, { abre = 1.2, sube = 1.6, r = 0.07, dura = 0.9, seguido = 0, cae = 0.5, largo = 1.25 } = {}) {
   for (let i = 0; i < n; i++) {
     const w = u - t0 - (i / n) * seguido, v = w / dura, a = i * 2.4, s = 0.5 + 0.5 * sin(i * 7.7);
     if (v <= 0 || v >= 1) { o.setMatrixAt(i0 + i, NADA); continue; }
     const k = r * (0.6 + 0.7 * s) * (1 - v * 0.5);
-    o.setMatrixAt(i0 + i, M.makeScale(k, k * 1.25, k).setPosition(de[0] + sin(a) * abre * (0.4 + 0.6 * s) * v, de[1] + sube * (0.6 + 0.6 * s) * 4 * v * (1 - v) * 0.6 - 0.5 * v * v, de[2] + cos(a) * abre * (0.4 + 0.6 * s) * v));
+    o.setMatrixAt(i0 + i, M.makeScale(k, k * largo, k).setPosition(de[0] + sin(a) * abre * (0.4 + 0.6 * s) * v, de[1] + sube * (0.6 + 0.6 * s) * 4 * v * (1 - v) * 0.6 - cae * v * v, de[2] + cos(a) * abre * (0.4 + 0.6 * s) * v));
   }
 }
 /** Un ancla en esa patita: lo que se le cuelga queda a plomo en la postura `toma`, en medidas de oso. */
 const mano = (s, i, toma) => { const g = new T.Group(); s.da(i, g, toma); return g; };
+/** Lo mismo, pero acostado en la mano: con los ejes de la patita (Y, hacia los dedos; Z, hacia la palma). */
+const enMano = (s, i, toma) => { const g = mano(s, i, toma), l = i ? 1 : -1, { dedos: [x, y, z], palma: [a, b, c] } = toma, Y = new T.Vector3(x * l, y, z).normalize(), Z = new T.Vector3(a * l, b, c); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); g.quaternion.setFromRotationMatrix(M.makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z)); return g; };
+/** Y a lo largo de lo que agarra: el eje `de` de la pieza va hacia `a`, dicho para la derecha. */
+const aLoLargo = (s, i, toma, de, [x, y, z]) => { const g = mano(s, i, toma); g.quaternion.setFromUnitVectors(E.set(...de), A.set(i ? x : -x, y, z).normalize()); return g; };
 const donde = (o) => { o.updateWorldMatrix(true, false); return o.matrixWorld; };
 
 /** Lo de cada actividad, como lo pide los-juegos.js (`COSAS`). */
@@ -398,8 +458,8 @@ export const objetos = (pieza) => ({
         A.setFromMatrixPosition(donde(puesto[i][0])).add(E.setFromMatrixPosition(donde(puesto[i][1]))).multiplyScalar(0.5); A.y -= 0.12 * MIDE(q);
         A.lerp(E.set(x, PISO + C.BARCO.agua + 0.018 * sin(ola * 2.3), z), n); A.y += 0.5 * sin(PI * n);
         O.setFromEuler(R.set(0.05 * n * sin(ola * 1.9), atan2(z - b, a - x) + 0.12 * n * sin(ola * 0.7), n * (0.06 * sin(ola * 2.1) + 0.3 * choca * sin(u * 14)), 'YXZ'));
-        // De sombrero, entre las orejas.
-        if (c > 0) { A.lerp(h.localToWorld(E.set(0, C.BARCO.gorro, 0)), c); A.y += 0.14 * sin(PI * c); O.slerp(h.getWorldQuaternion(O2).multiply(DE_LADO), c); }
+        // De sombrero, entre las orejas. Al quitárselo cae hacia el frente, por fuera de la cara; al ponérselo sube más alto que él y le cae encima.
+        if (c > 0) { const al = L[q] * sin(PI * c), sube = w > SE_LO_PONE, f = quien(q).obj.rotation.y; A.lerp(h.localToWorld(E.set(0, C.BARCO.gorro - (HOCICO[q] ? 5 : 0), 0)), c); A.y += (sube ? 0.62 : 0.1) * al; A.x += sin(f) * (sube ? 0.3 : 0.4) * al; A.z += cos(f) * (sube ? 0.3 : 0.4) * al; O.slerp(h.getWorldQuaternion(O2).multiply(DE_LADO), c); }
         M.compose(A, O, E.setScalar(s));
         cascos.setMatrixAt(i, M); velas.setMatrixAt(i, M);
       });
@@ -413,36 +473,62 @@ export const objetos = (pieza) => ({
     return { que: [suelo], mueve(_u, { hay }) { suelo.userData.pinta?.(hay); } };
   },
   tina() {
-    const t = pieza(C.tina), gorro = pieza(C.espumita), toalla = pieza(C.toalla), cubeta = pieza(C.cubeta), cepillo = pieza(C.cepillo), aro = pieza(C.pompero), pompas = C.pompas(), agua = copias(pieza(C.gota), 46);
+    const t = pieza(C.tina), gorro = pieza(C.espumita), toalla = pieza(C.toalla), cubeta = pieza(C.cubeta), cepillo = pieza(C.cepillo), aro = pieza(C.pompero), boca = new T.Group(), pompas = C.pompas(), agua = copias(pieza(C.gota), 63), HI = new T.Vector3(), HD = new T.Vector3(), ANTE = new T.Vector3();
     let puesto = null;
+    let tela; toalla.traverse((o) => { if (o.isMesh) tela ??= o; }); tela.frustumCulled = false;
     return { que: [t, gorro, toalla, cubeta, cepillo, aro, pompas, agua], mueve(u, { quien, hay }) {
       t.position.set(TINA[0], PISO + 0.02, TINA[1]); t.scale.setScalar(max(0.001, hay));
-      puesto ??= { [K]: [0, 1].map((i) => mano(quien(K), i, CUBETA)), [Q]: [0, 1].map((i) => mano(quien(Q), i, TOALLA)), cepillo: (() => { const g = mano(quien(G), 1, FROTA(0)); g.add(cepillo); return g; })(), aro: (() => { const g = mano(quien(B), 1, AL_SOPLO); g.add(aro); return g; })(), gorro: (() => { const g = new T.Group(); g.position.y = -49; g.add(gorro); quien(P).huesos[2].add(g); return g; })() };
+      puesto ??= (() => {
+        const delCepillo = mano(quien(G), 1, FROTA(1)), delAro = aLoLargo(quien(B), 1, AL_SOPLO, [0, 1, 0], DEL_ARO), sobre = new T.Group(), Z = new T.Vector3(...frotando(0).eje).normalize(), Y = new T.Vector3(...CERDAS.sale);
+        // El mango, a lo largo del puño; las cerdas, hacia la cabeza.
+        Y.addScaledVector(Z, -Y.dot(Z)).normalize(); delCepillo.quaternion.setFromRotationMatrix(M.makeBasis(new T.Vector3().crossVectors(Y, Z), Y, Z)); cepillo.position.z = CERDAS.largo - 19; delCepillo.add(cepillo);
+        boca.position.y = 15.4; aro.add(boca); delAro.add(aro); sobre.position.y = -49; sobre.add(gorro); quien(P).huesos[2].add(sobre);
+        return { [K]: [0, 1].map((i) => mano(quien(K), i, CUBETA(0))), [Q]: [0, 1].map((i) => mano(quien(Q), i, TOALLA())) };
+      })();
       // Un gorrito de espuma, desde que el guía frota hasta que se sacude.
       gorro.scale.setScalar(max(0.001, hay * paso(5, 9, u) * (1 - paso(SACUDE + 0.4, SACUDE + 2, u))));
       for (const o of [cepillo, aro]) o.scale.setScalar(max(0.001, hay));
-      // La cubeta, entre las dos patitas de quien la lleva; se vuelca hacia la tina.
+      // La cubeta, entre las dos patitas de quien la lleva; se vuelca hacia la tina, y el agua sale por su orilla.
       const s = quien(K), v = vuelca(u), l = s.alto / 100;
       A.setFromMatrixPosition(donde(puesto[K][0])).add(E.setFromMatrixPosition(donde(puesto[K][1]))).multiplyScalar(0.5);
-      cubeta.position.copy(A); cubeta.position.y += 0.12 * v; cubeta.rotation.set(1.75 * v, s.obj.rotation.y, 0, 'YXZ'); cubeta.scale.setScalar(max(0.001, l * hay));
-      const ry = s.obj.rotation.y;
-      gotas(agua, 0, 20, u, 9, [A.x + sin(ry) * 0.75, A.y - 0.05, A.z + cos(ry) * 0.75], { abre: 0.28, sube: 0.1, r: 0.075, dura: 0.55, seguido: 2 });
-      gotas(agua, 20, 26, u, SACUDE + 0.3, [TINA[0], PISO + 1.7, TINA[1]], { abre: 2.6, sube: 1.5, r: 0.075, dura: 1, seguido: 2.6 });
-      // La toalla: abierta en las patitas del chiquitín, y después sobre los hombros de Puppy.
-      const c = quien(Q), k = paso(SECA, SECA + 0.9, u) * (1 - paso(41, 42, u));
-      A.setFromMatrixPosition(donde(puesto[Q][0])).add(E.setFromMatrixPosition(donde(puesto[Q][1]))).multiplyScalar(0.5);
-      const p = quien(P); p.obj.updateMatrixWorld(true);
-      toalla.position.copy(A).lerp(p.huesos[1].localToWorld(E.set(0, 30, -3)), k); toalla.position.y += 0.25 * sin(PI * k);
-      toalla.rotation.set(0, c.obj.rotation.y + corto(p.obj.rotation.y - c.obj.rotation.y) * k, 0); toalla.scale.set(max(0.001, hay * mezcla(1, 1.06, k)), max(0.001, hay), max(0.001, hay * mezcla(0.22, 1, k)));
-      pompas.userData.mueve(u, donde(puesto.aro), hay);
+      cubeta.position.copy(A); cubeta.rotation.set(VUELCA * v, s.obj.rotation.y, 0, 'YXZ'); cubeta.scale.setScalar(max(0.001, l * hay)); cubeta.updateMatrixWorld(true);
+      cubeta.localToWorld(A.set(0, 12, 13));
+      gotas(agua, 0, 36, u, 9, [A.x, A.y, A.z], { abre: 0.15, sube: 0.03, r: 0.1, dura: 0.42, seguido: 2, cae: 0.85, largo: 2.6 });
+      // Lo que le queda adentro.
+      const { lleno, vacio, r: [r0, r1] } = C.CUBETA, n = paso(8.9, 11, u) * (1 - paso(24, 27, u)), re = mezcla(r0, r1, n);
+      agua.setMatrixAt(62, M.compose(cubeta.localToWorld(A.set(0, mezcla(lleno, vacio, n), 0)), cubeta.quaternion, E.set(re, 0.8, re).multiplyScalar(max(0.001, l * hay))));
+      gotas(agua, 36, 26, u, SACUDE + 0.3, [TINA[0], PISO + 1.7, TINA[1]], { abre: 2.6, sube: 1.5, r: 0.075, dura: 1, seguido: 2.6 });
+      // La toalla, colgada de los dos puños del chiquitín: el medio pasa por encima de la cabeza de Puppy y le cae por la espalda, y las puntas se quedan en sus manos.
+      toalla.visible = hay > 0.01;
+      const c = quien(Q), p = quien(P), ec = c.alto / 100, pc = c.obj.position, pp = p.obj.position, frente = atan2(pc.x - pp.x, pc.z - pp.z) - p.obj.rotation.y, va = envuelto(u), tira = 0.035 * sin(u * 7) * entre(SECA + 1.4, SECA + 2, 39.4, 40.2, u);
+      p.obj.updateMatrixWorld(true); HI.setFromMatrixPosition(donde(puesto[Q][0])); HD.setFromMatrixPosition(donde(puesto[Q][1])); ANTE.set(sin(c.obj.rotation.y), 0, cos(c.obj.rotation.y));
+      // Primero sube recogida, luego pasa por encima y al final cae alrededor: el hocico y las orejas de Puppy nunca la cruzan.
+      const alza = paso(0, 0.36, va) * (1 - paso(0.56, 1, va)), pasa = paso(0.28, 0.66, va), vuela = paso(0.2, 0.5, va) * (1 - paso(0.56, 0.9, va)), arriba = pp.y + p.alto * 1.16;
+      C.tiende(tela, (x, y, q) => {
+        const d = abs(2 * x - 1), h = 1 - paso(0.82, 1, d), s = h * vuela, cae = (46 - 6 * va * h) * (1 - 0.6 * alza * h) * y * hay * ec;
+        q.copy(HI).lerp(HD, mezcla(-0.03, 1.03, x)); q.y += (1.6 - 3 * (1 - d * d)) * ec; q.addScaledVector(ANTE, ec * (0.6 + 2.2 * y) * sin(x * 22) * (1 - va * h));
+        if (va && h) {
+          const a = frente + 0.5 + (x + tira) * (2 * PI - 1), r = mezcla(25, 32, paso(0, 0.24, y)) + 1.5 * y + (0.3 + 1.1 * y) * sin(x * 31);
+          p.huesos[1].localToWorld(W.set(sin(a) * r, 35.5 - 6 * paso(0, 0.24, y), cos(a) * r * 0.96));
+          q.lerp(W, pasa * h); q.y = mezcla(q.y, arriba, alza * h);
+        }
+        q.y -= cae * (1 - 0.85 * s); q.addScaledVector(ANTE, cae * 0.85 * s);
+        if (va) q.copy(porFuera(p.huesos, W.copy(q), 1 + 0.1 * sin(PI * va)).lerp(q, paso(0.94, 1, d)));
+      }, 0.05 * hay);
+      const rb = quien(B).obj.rotation.y; boca.updateWorldMatrix(true, false); pompas.userData.mueve(u, boca.matrixWorld, hay, [0.34 * sin(rb), 0.34 * cos(rb)]);
       agua.instanceMatrix.needsUpdate = true;
     } };
   },
   serenata() {
-    const tambor = C.tambor(), marimba = pieza(C.marimba), palos = copias(pieza(C.baqueta), 4), maracas = copias(pieza(C.maraca), 2, C.MARACAS), pandero = pieza(C.pandero), platillos = copias(pieza(C.platillo), 2);
+    const tambor = C.tambor(...TAMBOR), marimba = pieza(C.marimba), palos = copias(pieza(C.baqueta), 4), maracas = copias(pieza(C.maraca), 2, C.MARACAS), pandero = pieza(C.pandero), platillos = copias(pieza(C.platillo), 2), LOS_DOS = [0, 1];
     let puesto = null;
     return { que: [tambor, marimba, palos, maracas, pandero, platillos], mueve(_u, { quien, hay }) {
-      puesto ??= (() => { quien(G).huesos[1].add(tambor); const m = { palos: [G, B].flatMap((q) => [0, 1].map((i) => mano(quien(q), i, q === G ? PALO(0) : { ...PALO(0), en: [15, 44, 38] }))), maracas: [0, 1].map((i) => mano(quien(K), i, MARACA(0))), platillos: [0, 1].map((i) => mano(quien(P), i, PLATILLO(0))), pandero: mano(quien(Q), 0, PANDERO[0]) }; m.pandero.add(pandero); return m; })();
+      puesto ??= (() => {
+        quien(G).huesos[1].add(tambor); tambor.position.y = -12;
+        const m = { palos: [...LOS_DOS.map((i) => aLoLargo(quien(G), i, BAQUETA(0), [0, 0, 1], [-12.4, -5.8, 14.5])), ...LOS_DOS.map((i) => mano(quien(B), i, PALO(0)))], maracas: LOS_DOS.map((i) => aLoLargo(quien(K), i, MARACA(0), [0, 1, 0], SE_ABRE)), platillos: LOS_DOS.map((i) => enMano(quien(P), i, PLATILLO(0))), pandero: mano(quien(Q), 0, PANDERO[0]) };
+        // El origen del pandero es la orilla que agarra: de ahí, el aro va hacia el otro lado.
+        m.pandero.quaternion.setFromRotationMatrix(M.makeBasis(A.set(0, -CUERO[2], CUERO[1]), E.set(1, 0, 0), new T.Vector3(...CUERO))); m.pandero.add(pandero); return m;
+      })();
       tambor.scale.setScalar(max(0.001, hay)); pandero.scale.setScalar(max(0.001, hay));
       const [x, z, ry] = en('serenata', B), l = L.peque / 100;
       marimba.position.set(x + sin(ry) * 1.02, PISO + 0.02, z + cos(ry) * 1.02); marimba.rotation.y = ry; marimba.scale.setScalar(max(0.001, l * hay));

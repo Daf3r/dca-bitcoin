@@ -73,7 +73,7 @@ export function respira(q, u, T, resto) {
 /** Un juego: lo que dura, por dónde van y qué hacen. `anda` y `mira`, como los pide `libreto`; `hace`, como la pide `actua`: una lista, o una función del segundo que la da. */
 export const juego = (T, R) => ({ T, va: Object.fromEntries(CINCO.map((q) => [q, libreto(q, T, R[q].anda, R[q].mira)])), hace: (q, u, resto) => (u < 0 || u >= T ? respira(q, u, T, resto) : actua(u, typeof R[q].hace === 'function' ? R[q].hace(u) : R[q].hace)) });
 /** Una postura a medio camino entre dos. */
-export const posa = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, A[n].map((v, i) => mezcla(v, B[n][i], k))]));
+export const posa = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, typeof A[n] === 'number' ? mezcla(A[n], B[n] ?? A[n], k) : A[n].map((v, i) => mezcla(v, B[n][i], k))]));
 /** Se agacha a tomar algo del pasto, o a dejarlo, a los `a` segundos. */
 export const agacha = (a) => [['prepara', a - 0.8, a + 0.8, 0.9], ['baja', a - 0.8, a + 0.8, 0.6]];
 /** El radio de la pelota. */

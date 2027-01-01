@@ -4,7 +4,7 @@ import * as T from 'three';
 import { ALMEJA } from './almeja.js';
 import { arma, enCapa } from './enseres.js';
 import { MAR, caracol, estrella, manta, valva } from './piezas-mar.js';
-import { bufanda as tejida, enElSuelo, monton, nudo as nudoTejido, tela } from '../plaza-cosas.js';
+import { bufanda as tejida, correa, enElSuelo, monton, nudo as nudoTejido, toalla as deTela } from '../plaza-cosas.js';
 import { RAYUELA } from './plaza-lugares.js';
 import { PISO } from './pueblo.js';
 import { mezcla, Modelo, paso, semilla } from './util.js';
@@ -14,16 +14,22 @@ export * from '../plaza-cosas.js';
 const { PI, abs, cos, floor, max, min, sin } = Math, ARO = 2 * PI, C0 = new T.Color(), C1 = new T.Color(), tono = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), min(1, max(0, t))).getHexString()}`;
 
 // ── La fuente ── Por fuera de las tortuguitas de piedra, entre los chorros y la orilla.
-export const BARCO = { gorro: 51, r: () => 1.94, agua: 0.8, mide: 0.74, lugar: 20, alla: { peluche: 6, peque: 26, guia: 46, chiquitin: 300, camisita: 278 } }, TONOS = ['#ff9a86', '#ffc95c', '#c7a5f5', '#fff1dc', '#ff8fb0'];
-/** Media concha de abanico, boca arriba. */
+export const BARCO = { gorro: 48, r: () => 1.94, agua: 0.8, mide: 0.92, lugar: 29, alla: { peluche: 8, guia: 39, chiquitin: 301, camisita: 274, peque: 247 }, parte: { chiquitin: 284, camisita: 252, peque: 222 } }, TONOS = ['#7fd6ca', '#ffc95c', '#c7a5f5', '#fff1dc', '#ff8fb0'];
+/** Una canoa de concha: larga y baja, con los rayos de proa a popa, el nácar por dentro y el filo claro. */
 export function casco(m) {
-  m.en({ x: -0.5, y: 0.17, ry: PI / 2, rx: PI / 2 }, () => valva(m, { alto: 1, ancho: 0.62, rayos: 7, onda: 0.035, hondo: 0.34, orejas: false, n: 3, filas: 6, C: ['#f3c3b2', '#ffffff', '#ffffff', '#ffe0d6'] }));
+  const N = 26, K = 20, borda = (d) => 0.15 + 0.1 * d ** 2.4, quilla = (d) => 0.015 + 0.13 * d ** 3.2, manga = (d) => 0.165 * (1 - d * d) ** 0.55;
+  const pared = (g) => (i, j) => {
+    const x = i / N - 0.5, d = abs(2 * x), a = (j / K - 0.5) * PI, c = cos(a), ralla = g ? 0 : 0.007 * cos(a * 22) * (1 - d ** 4), w = max(0, manga(d) - g) + ralla, y0 = quilla(d) + g * 0.9;
+    return [x * (1 - g * 0.6), borda(d) - (borda(d) - y0) * c ** 0.75, sin(a) * w, g ? '#fff6ee' : tono(tono('#ffffff', '#dcbcae', 0.5 - 0.5 * cos(a * 22)), '#fff8f0', paso(0.3, 0, c))];
+  };
+  m.pon(...manta(N, K, pared(0)), { de: 'concha' }).pon(...manta(N, K, pared(0.02), true), { de: 'concha' });
+  for (const l of [-1, 1]) m.tubo(Array.from({ length: 15 }, (_, i) => { const x = i / 14 - 0.5, d = abs(2 * x); return [x * 1.01, borda(d), manga(d) * l]; }), 0.013, '#fffaf2', { n: 6, tramos: 28, de: 'concha' });
 }
-/** La vela: una punta de hoja de palma. */
+/** La vela: un triángulo de manta clara en su palo, con una franja de coral, igual que la de papel del valle. */
 export function vela(m) {
-  m.tubo([[0.02, 0.0, 0], [0.03, 0.36, 0], [0, 0.74, 0]], 0.016, '#a87a50', { n: 6, tramos: 4 });
-  const hoja = (d) => (i, j) => { const u = i / 6, v = (j / 10) * 2 - 1, w = 0.36 * min(1, u / 0.1 + 0.3) ** 0.5 * (1 - u) ** 0.8 + 0.004; return [0.03 + 0.11 * (1 - v * v) * sin(PI * u) + d, 0.13 + 0.62 * u - 0.05 * abs(v) * (1 - u), v * w, abs(v) < 0.12 || (j % 2 === 0 && abs(v) < 0.86) ? '#d8efb4' : tono('#5fae5c', '#96cf74', u)]; };
-  m.pon(...manta(6, 10, hoja(0.008), true), { de: 'hoja' }).pon(...manta(6, 10, hoja(-0.008)), { de: 'hoja' });
+  m.tubo([[0, 0.04, 0], [0.004, 0.42, 0], [0, 0.8, 0]], 0.017, '#a87a50', { n: 7, tramos: 5, de: 'palo' });
+  const pano = (g) => (i, j) => { const v = i / 12, h = (j / 10) * 2 - 1, w = 0.3 * (1 - v) + 0.004; return [h * w, 0.17 + 0.6 * v - 0.03 * (1 - h * h) * (1 - v), 0.022 + 0.07 * (1 - h * h) * sin(PI * min(1, v * 1.15 + 0.08)) + g, i === 2 || i === 3 ? '#ff9d88' : '#fff7e6']; };
+  m.pon(...manta(12, 10, pano(0.006), true), { de: 'algodon' }).pon(...manta(12, 10, pano(-0.006)), { de: 'algodon' });
 }
 
 // ── La rayuela ──
@@ -60,14 +66,14 @@ export function tina(m) {
   const N = 90, az = semilla(9), K = ALMEJA, H = 0.86, F = [[0.42, 0.1], [0.86, 0.2], [1.12, 0.46], [1.26, 0.74], [1.34, H]], D = [[1.3, H + 0.02], [1.2, 0.8], [1.14, 0.66]];
   const pliega = (a, k) => { const w = cos(a * 9); return [1 + 0.075 * w * k, 0.14 * w * k * k]; };
   // Por fuera, los pliegues bajan hasta el pie; el filo sube y baja con ellos.
-  const punto = ([r, y], k, a) => { const [p, s] = pliega(a, k); return [sin(a) * r * p * 1.1, y + s, cos(a) * r * p]; };
+  const punto = ([r, y], k, a) => { const [p, s] = pliega(a, k); return [sin(a) * r * p * 1.03, y + s, cos(a) * r * p]; };
   m.pon(...manta(12, N, (i, j) => { const a = (j / N) * ARO, t = (i / 12) * 4, n = min(3, floor(t)), v = t - n, q = F[n].map((z, l) => mezcla(z, F[n + 1][l], v)), k = t / 4, w = 0.5 + 0.5 * cos(a * 9), banda = 0.5 + 0.5 * cos(k * 17); return [...punto(q, k, a), tono(tono(K.fuera, K.raya, w * 0.8 + 0.2 * banda), K.filo, paso(0.86, 1, k))]; }, true), { de: 'concha' });
   m.pon(...manta(3, N, (i, j) => { const a = (j / N) * ARO; if (!i) return [...punto(F[4], 1, a), K.filo]; const q = D[i - 1]; return [...punto(q, 1 - 0.28 * i, a), i < 2 ? K.nacar : i === 2 ? (j % 6 < 2 ? K.lunar : K.manto) : K.manto2]; }, true), { de: 'concha' });
-  m.pon(new T.CircleGeometry(1.2, 32).rotateX(-PI / 2), '#a9ece2', { y: 0.68, sx: 1.1 });
-  m.en({ y: 0.7 }, () => monton(m, 46, 1.02, 0.05, 0.2, az)); for (let i = 0; i < 9; i++) { const a = 0.35 + i * 0.13; m.esfera(0.15 * (0.7 + 0.6 * az()), '#ffffff', { x: sin(a) * 1.44, y: H + 0.02 - 0.07 * (i % 3), z: cos(a) * 1.32, n: 9, de: 'algodon' }); }
+  m.pon(new T.CircleGeometry(1.2, 32).rotateX(-PI / 2), '#a9ece2', { y: 0.68, sx: 1.03 });
+  m.en({ y: 0.7 }, () => monton(m, 46, 1.02, 0.05, 0.2, az)); for (let i = 0; i < 9; i++) { const a = 0.35 + i * 0.13; m.esfera(0.15 * (0.7 + 0.6 * az()), '#ffffff', { x: sin(a) * 1.37, y: H + 0.02 - 0.07 * (i % 3), z: cos(a) * 1.32, n: 9, de: 'algodon' }); }
   for (let i = 0; i < 7; i++) m.esfera(0.13 * (0.6 + 0.6 * az()), '#ffffff', { x: 0.8 + az() * 0.6, y: 0.04, z: 1.3 + az() * 0.3, sy: 0.5, n: 8, de: 'algodon' });
   for (let i = 0; i < 7; i++) { const a = i * 0.898 + 0.3; m.pon(new T.IcosahedronGeometry(0.3, 1), ['#f1ddca', '#e8b9a4', '#f6e6cf'][i % 3], { x: sin(a) * 1.0, y: 0.09, z: cos(a) * 0.92, sx: 1.15, sy: 0.75, ry: a, de: 'estrella' }); }
-  m.en({ x: -2.02, z: -0.75, ry: 0.4 }, () => {
+  m.en({ x: 2.3, z: 0.62, ry: -0.5 }, () => {
     m.pon(new T.IcosahedronGeometry(0.46, 2), '#e8c9ae', { y: 0.22, sx: 1.05, sy: 0.62, sz: 0.86, de: 'estrella' });
     // Medio coco con el jabón adentro, la esponja y una estrellita.
     m.torno([[0, 0], [0.13, 0.02], [0.2, 0.1], [0.215, 0.2], [0.19, 0.2], [0.17, 0.12], [0, 0.07]], (_x, y) => (y > 0.185 ? '#fff6e4' : '#7a4a2a'), { x: -0.14, y: 0.48, n: 18, de: 'corteza' }).esfera(0.13, '#ffd9b0', { x: -0.14, y: 0.63, sy: 0.6, n: 12 }).esfera(0.05, '#ffffff', { x: -0.08, y: 0.71, n: 8 });
@@ -75,14 +81,13 @@ export function tina(m) {
   });
 }
 /** La toalla, con su orilla de mar. El origen, en los hombros. */
-export function toalla(m) {
-  tela(m, 26, 12, (u, v) => { const a = -2.15 + 4.3 * u, r = 0.6 + 0.06 * v + 0.035 * v * sin(a * 9), y = 0.16 - 1.02 * v - 0.05 * cos(a * 4.5) * v; return [sin(a) * r, y, -cos(a) * r * 0.92, sin(a), -cos(a)]; }, (_x, y) => (y < -0.56 && y > -0.8 ? MAR.poza : y < -0.44 && y > -0.52 ? '#8fe0d0' : '#fff6e6'), 'algodon', 0.05);
-}
+export const toalla = (m) => deTela(m, ['#fff6e6', MAR.poza, '#8fe0d0']);
 /** La cubeta: un coco grande, con su asa de soga. */
+export const CUBETA = { lleno: 9, vacio: 5.4, r: [14.3, 6] };
 export function cubeta(m) {
   m.chica = 0;
   m.torno([[0, -17], [6, -16.4], [12.6, -11], [16.6, -1], [16.9, 9], [15.6, 12], [14, 12], [14.6, 7], [0, 6]], (_x, y) => (y > 11 ? '#fff6e4' : y > 9.4 ? '#e8cfa6' : '#7d4d2c'), { n: 26, de: 'corteza' });
-  m.cil(14.4, 14.4, 0.8, '#a9ece2', { y: 9, n: 22 }); m.tubo([[-16, 9, 0], [-14, 21, 3], [0, 26, 4], [14, 21, 3], [16, 9, 0]], 1.3, MAR.soga2, { n: 7, tramos: 18, de: 'soga' });
+  m.tubo([[-16.6, 8.6, 0], [-17.4, 6, 9], [-9.4, 2.4, 18.4], [0, 1.4, 20], [9.4, 2.4, 18.4], [17.4, 6, 9], [16.6, 8.6, 0]], 1.3, MAR.soga2, { n: 7, tramos: 18, de: 'soga' });
   for (const l of [-1, 1]) m.esfera(2.3, MAR.soga, { x: 16.4 * l, y: 8.6, n: 9, de: 'soga' });
 }
 /** El cepillo: un palo del mar con su mazo de fibra de coco. */
@@ -98,14 +103,14 @@ export function pompero(m) { m.chica = 0; m.tubo([[0, -8, 0], [0.5, 0, 0], [0, 1
 // ── La serenata ──
 export const MARACAS = ['#ffd9c9', '#c6f0e2'];
 /** El tambor de tronco lavado, con su cuero amarrado; va en el cuerpo del osito. */
-export function tambor() {
+export function tambor(y = 27, z = 37) {
   const m = new Modelo();
-  m.en({ y: 27, z: 37, rx: 0.16 }, () => {
+  m.en({ y, z, rx: 0.16 }, () => {
     m.torno([[0, -10], [14.6, -10], [16.4, -7], [15, 0], [16.4, 7], [15, 9.6], [0, 9.8]], (_x, y) => (y > 9 ? '#fff1d6' : MAR.tronco3), { n: 26, de: 'palo' });
     for (const y of [-6.6, 6.6]) m.pon(new T.TorusGeometry(16.7, 1.2, 7, 26).rotateX(PI / 2), MAR.soga, { y, de: 'soga' });
     for (let i = 0; i < 10; i++) { const a = i * 0.6283, w = 0.314; m.tubo([[cos(a) * 16.9, 6, sin(a) * 16.9], [cos(a + w) * 15.9, 0, sin(a + w) * 15.9], [cos(a + 2 * w) * 16.9, -6, sin(a + 2 * w) * 16.9]], 0.6, i % 2 ? MAR.coral : MAR.poza, { n: 5, tramos: 4 }); }
   });
-  for (const k of [-1, 1]) m.tubo([[15 * k, 33, 33], [19 * k, 42, 19], [14 * k, 50, 8]], 1.5, MAR.soga, { n: 6, tramos: 10, de: 'soga' });
+  for (const k of [-1, 1]) m.tubo([[15 * k, y + 6, z - 4], [19 * k, 42, 19], [14 * k, 50, 8]], 1.5, MAR.soga, { n: 6, tramos: 10, de: 'soga' });
   return enCapa(arma(m));
 }
 export const baqueta = (m) => { m.chica = 0; m.tubo([[0, 0, -6], [0.5, 0.3, 6], [0, 0, 19]], 1.05, MAR.tronco3, { n: 7, tramos: 6, de: 'palo' }).esfera(3, MAR.coral, { z: 20.5, n: 10, de: 'soga' }); };
@@ -138,10 +143,11 @@ export function marimba(m) {
   }
   m.en({ y: Y - 6, z: 9.6 }, () => { for (let i = 0; i < 8; i++) m.en({ x: -30 + i * 8.6, y: 2, rx: PI, rz: PI, ry: 0, s: 6.4 }, () => valva(m, { alto: 1, rayos: 5, n: 2, filas: 3, hondo: 0.2, orejas: false, C: [i % 2 ? MAR.coral : MAR.poza, MAR.cal, MAR.cal, MAR.rosa] })); });
 }
-/** Los platillos: dos conchas de abanico grandes, con su lazo. */
+/** Los platillos: dos conchas de abanico grandes, con la patita detrás, metida en su lazo de soga. */
 export function platillo(m) {
   m.chica = 0;
-  m.en({ y: -13, z: 1, ry: PI / 2 }, () => valva(m, { alto: 28, ancho: 1.2, rayos: 11, n: 3, filas: 7, hondo: 0.24, onda: 0.022, C: [MAR.coral, '#ffd9cb', MAR.cal, '#ffe4da'] }));
+  m.en({ y: -13.6, z: 5.4, ry: PI }, () => valva(m, { alto: 29, ancho: 1.2, rayos: 11, n: 3, filas: 7, hondo: 0.14, onda: 0.022, C: [MAR.coral, '#ffd9cb', MAR.cal, '#ffe4da'] }));
+  correa(m, MAR.soga2, 'soga');
 }
 // ── Con Puppy ──
 /** La bufanda del mar: de espuma, coral y poza, con conchitas en lugar de fleco. */

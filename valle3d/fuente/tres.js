@@ -4,7 +4,7 @@ import * as T from 'three';
 import { entre as funde, gira } from './camina.js';
 import { halos } from './camino.js';
 import { arma } from './enseres.js';
-import { TOMA as V } from './gestos.js';
+import { cierre, TOMA as V } from './gestos.js';
 import { oso, pielTocada } from './osos.js';
 import { casa, CON_ELLOS, cosasDeRato, PUERTAS } from './tres-casa.js';
 import { ARCO, bisagra, hoja, HUECO, NIEVE, PANO, penumbra, porton } from './tres-cosas.js';
@@ -446,6 +446,7 @@ export function tres({ alCambiar, viejos, vecino }) {
           H.saluda = 0;
         }
         o.anima(t, o.ultimo = { ...H, brazo: H.brazo ?? -1, mira });
+        o.dedos?.(cierre(H.manos), t); // (941) el puño en lo que agarra, la palma en lo que recibe
         if (H.inclina) o.huesos[1].rotation.x += H.inclina; // la reverencia, desde la cadera
         enLaAcera?.(o);
         if (o.quien === 'chiquitin') marcaToque(o, H.monta ?? 0);

@@ -9,6 +9,7 @@ import { PISO } from './pueblo.js';
 import { semilla } from './util.js';
 
 const { PI, abs, cos, floor, max, min, sin } = Math;
+const enC = new T.Vector3(), masA = new T.Vector3(), tira = new T.Vector3(), cara = new T.Vector3(), canto = new T.Vector3(), nor = new T.Vector3(), HACIA = new T.Matrix4();
 /** Una manta de `n` por `k` puntos: `f(u, v)`, con los dos de 0 a 1, da [x, y, z]. Con sus dos caras. */
 export function tela(m, n, k, f, color, de, grueso = 0.03) {
   for (const lado of [1, -1]) {
@@ -22,10 +23,10 @@ export function tela(m, n, k, f, color, de, grueso = 0.03) {
 
 // ── La fuente ──
 /** `r`: a cuánto del medio van los barquitos en cada grado (se arriman al centro para no topar con el de siempre); `agua`, su altura; `gorro`, a qué altura le queda en la cabeza a un oso; lo que miden; los grados que ocupa cada uno en la fila, y a dónde llegan: todos al frente, a la vista. */
-export const BARCO = { gorro: 48, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -30, peque: 4, guia: 34, chiquitin: 296, camisita: 262 } }, TONOS = ['#e8573c', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a'];
+export const BARCO = { gorro: 48, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -6, guia: 34, chiquitin: 320, camisita: 285, peque: 251 } }, TONOS = ['#3f7fd0', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a']; // el rojo es el de siempre, que ya está en el agua
 /** El casco se pinta de un color cada uno; la vela, del papel. */
 export const casco = (m) => dobla(m, '#ffffff', 'casco'), vela = (m) => dobla(m, '#ffffff', 'vela');
-export const gota = (m) => m.esfera(1, '#dff4ff', { n: 8 });
+export const gota = (m) => m.esfera(1, '#b4e4f8', { n: 8 });
 
 // ── La rayuela ──
 /** Pintada con tiza en las losas: siete casillas y el cielo. Es un dibujo tendido en el suelo, con su luz y sus sombras. */
@@ -81,7 +82,7 @@ export function tina(m) {
   // La espuma, que se sale por un lado.
   m.en({ y: 0.72 }, () => monton(m, 46, R - 0.16, 0.05, 0.2, az)); for (let i = 0; i < 9; i++) { const a = 0.35 + i * 0.13; m.esfera(0.15 * (0.7 + 0.6 * az()), ESPUMA, { x: sin(a) * (R + 0.02), y: H - 0.02 - 0.06 * (i % 3), z: cos(a) * (R + 0.02), n: 9, de: 'algodon' }); }
   for (let i = 0; i < 7; i++) m.esfera(0.13 * (0.6 + 0.6 * az()), ESPUMA, { x: 0.75 + az() * 0.6, y: 0.04, z: 1.25 + az() * 0.3, sy: 0.5, n: 8, de: 'algodon' });
-  m.en({ x: -2.02, z: -0.75, ry: 0.4 }, () => {
+  m.en({ x: 2.2, z: 0.62, ry: -0.5 }, () => {
     m.bloque(0.72, 0.08, 0.5, '#c98a4c', { y: 0.46, r: 0.03, de: 'madera' }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.cil(0.04, 0.05, 0.44, '#a86a35', { x: a * 0.28, y: 0.22, z: b * 0.17, n: 8, de: 'madera' });
     m.bloque(0.26, 0.12, 0.17, '#ff9fb8', { x: -0.17, y: 0.56, ry: 0.3, r: 0.05 }); m.esfera(0.05, ESPUMA, { x: -0.12, y: 0.63, n: 8 }).esfera(0.035, ESPUMA, { x: -0.21, y: 0.63, n: 8 });
     m.torno([[0, 0], [0.1, 0], [0.11, 0.05], [0.11, 0.26], [0.05, 0.34], [0.05, 0.38], [0, 0.38]], '#2fa39c', { x: 0.17, y: 0.5, n: 16 }).cil(0.055, 0.055, 0.07, '#ffd45e', { x: 0.17, y: 0.91, n: 12 }).cil(0.113, 0.113, 0.12, '#fff4dc', { x: 0.17, y: 0.65, n: 16 });
@@ -90,15 +91,28 @@ export function tina(m) {
 /** El gorrito de espuma, encima de la cabeza: en medidas de oso, con el suelo en los pies. */
 export function espumita(m) { const az = semilla(12); m.chica = 0; m.en({ y: 93, z: 0 }, () => { monton(m, 20, 17, 8, 7, az); m.esfera(5.4, ESPUMA, { y: 14, n: 10, de: 'algodon' }).esfera(3.4, ESPUMA, { y: 20, x: 1.6, n: 9, de: 'algodon' }); }); }
 /** La toalla: abraza por detrás y por los lados, y cae en pliegues. El origen, en los hombros. */
-export function toalla(m) {
-  tela(m, 26, 12, (u, v) => { const a = -2.15 + 4.3 * u, r = 0.6 + 0.06 * v + 0.035 * v * sin(a * 9), y = 0.16 - 1.02 * v - 0.05 * cos(a * 4.5) * v; return [sin(a) * r, y, -cos(a) * r * 0.92, sin(a), -cos(a)]; }, (_x, y) => (y < -0.62 && y > -0.74 ? '#ff8f7a' : y < -0.5 && y > -0.56 ? '#2fa39c' : '#fff3dc'), 'algodon', 0.05);
+export const toalla = (m, c = ['#fff3dc', '#ff8f7a', '#2fa39c']) => tela(m, PANO.N, PANO.M, (u, v) => [u, -v, 0, 0, 1], (_x, y) => (y < -0.7 && y > -0.84 ? c[1] : y < -0.6 && y > -0.67 ? c[2] : c[0]), 'algodon', 0);
+/** La toalla es tela de verdad: por dónde va cada punto lo dice `por(u, v)` en cada cuadro, de una orilla a la otra y de arriba abajo. `grueso`, en metros. */
+export const PANO = { N: 34, M: 12 };
+const PUNTOS = Array.from({ length: (PANO.N + 1) * (PANO.M + 1) }, () => new T.Vector3());
+export function tiende(malla, por, grueso = 0.05) {
+  const { N, M } = PANO, p = malla.geometry.attributes.position, n = malla.geometry.attributes.normal, F = PUNTOS.length, en = (i, j) => PUNTOS[i * (M + 1) + j];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) por(i / N, j / M, en(i, j));
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) {
+    nor.crossVectors(cara.subVectors(en(min(N, i + 1), j), en(max(0, i - 1), j)), tira.subVectors(en(i, min(M, j + 1)), en(i, max(0, j - 1)))).normalize();
+    const k = i * (M + 1) + j, q = PUNTOS[k], g = (grueso / 2) * min(1, 0.25 + min(i, N - i, j, M - j));
+    for (const l of [1, -1]) { const w = l > 0 ? k : k + F; p.setXYZ(w, q.x + nor.x * g * l, q.y + nor.y * g * l, q.z + nor.z * g * l); n.setXYZ(w, nor.x * l, nor.y * l, nor.z * l); }
+  }
+  p.needsUpdate = n.needsUpdate = true;
 }
 /** La cubeta de lámina, con su agua. El origen, donde la toman las dos patitas. */
+/** A qué altura le llega el agua, llena y ya vaciada, y lo que mide ahí. */
+export const CUBETA = { lleno: 9.4, vacio: -13.6, r: [15, 11.6] };
 export function cubeta(m) {
   m.chica = 0;
   m.torno([[0, -17], [12, -17], [12.6, -15.5], [16.2, 11], [17.4, 12], [16, 13], [14.8, 12], [11.6, -14], [0, -14.6]], '#8fb4c9', { n: 26, de: 'metal' });
   for (const y of [-6, 4]) m.pon(new T.TorusGeometry(13.1 + (y + 17) * 0.13, 0.7, 7, 26).rotateX(PI / 2), '#5f8aa3', { y });
-  m.cil(15, 15, 0.8, '#bfe8f2', { y: 9.4, n: 22 }); m.tubo([[-16, 11, 0], [-14, 22, 3], [0, 27, 4], [14, 22, 3], [16, 11, 0]], 0.9, '#5f8aa3', { n: 6, tramos: 18 });
+  m.tubo([[-16.6, 10, 0], [-17, 7, 9], [-9, 3.4, 18], [0, 2.4, 19.6], [9, 3.4, 18], [17, 7, 9], [16.6, 10, 0]], 0.9, '#5f8aa3', { n: 6, tramos: 18 });
 }
 /** El cepillo de mango: el origen, donde lo agarra; las cerdas, hacia abajo y al frente. */
 export function cepillo(m) {
@@ -112,12 +126,12 @@ export function pompero(m) { m.chica = 0; m.cil(1.1, 1.3, 17, '#ff8f7a', { y: 2,
 export function pompas(n = 9) {
   const o = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), mate({ vertexColors: false, color: '#d9f3ff', transparent: true, opacity: 0.42, depthWrite: false }, { liso: true, color: 'float bo = 1. - abs(dot(nm, normalize(cameraPosition - vMundo))); diffuseColor.rgb = mix(vec3(.72,.92,1.), mix(vec3(1.,.72,.88), vec3(1.,.95,.6), .5 + .5*nm.y), bo*bo); diffuseColor.a = mix(.16, .9, bo*bo);' }), n), M = new T.Matrix4(), A = new T.Vector3();
   o.frustumCulled = false; o.layers.set(1);
-  o.userData.mueve = (u, de, hay) => {
+  o.userData.mueve = (u, de, hay, [dx, dz] = [0, 0]) => {
     for (let i = 0; i < n; i++) {
       const D = 6.2, k = floor((u + i * (D / n)) / D), w = u + i * (D / n) - k * D, v = w / D, sopla = (k * D - i * (D / n) > 0.6 && k * D - i * (D / n) < 18.4) || k * D - i * (D / n) > 30.4, s = 0.5 + 0.5 * sin(i * 5.1 + k * 2.3), r = (0.1 + 0.13 * s) * min(1, w * 2.2) * (v > 0.97 ? max(0, (1 - v) / 0.03) * 1.3 : 1) * hay;
-      A.setFromMatrixPosition(de); A.y += 0.32;
+      A.setFromMatrixPosition(de);
       if (!sopla || u < 0) { o.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; }
-      o.setMatrixAt(i, M.makeScale(r, r, r).setPosition(A.x + 0.1 * w + 0.3 * sin(w * 0.8 + i) * v + 0.24 * (s - 0.5) * w, A.y + 0.46 * w + 0.1 * sin(w * 1.7 + i), A.z + 0.22 * w * s));
+      o.setMatrixAt(i, M.makeScale(r, r, r).setPosition(A.x + dx * w + 0.3 * sin(w * 0.8 + i) * v + 0.24 * (s - 0.5) * w, A.y + 0.46 * w * min(1, 0.3 + 0.5 * w) + 0.1 * sin(w * 1.7 + i) * v, A.z + dz * w + 0.1 * w * s));
     }
     o.instanceMatrix.needsUpdate = true;
   };
@@ -142,7 +156,6 @@ export function bufanda(m, tonos = BUFANDA.tonos) {
 export function fleco(m) { m.chica = 0; m.bloque(9, 1.6, 3, BUFANDA.tonos[3], { r: 0.7, de: 'algodon' }); for (let k = 0; k < 5; k++) m.cil(0.8, 0.5, 5, BUFANDA.fleco, { x: -3.4 + k * 1.7, y: -2.8, n: 6, de: 'algodon' }); }
 /** El nudo. */
 export function nudo(m, tonos = BUFANDA.tonos) { m.chica = 0; m.esfera(5.6, tonos[0], { sy: 0.9, sz: 0.8, n: 14, de: 'algodon' }); m.torno([[4.6, -1.5], [5.7, -1.2], [5.7, 1.2], [4.6, 1.5]], tonos[1], { n: 16, de: 'algodon' }); }
-const enC = new T.Vector3(), masA = new T.Vector3(), tira = new T.Vector3(), cara = new T.Vector3(), canto = new T.Vector3(), nor = new T.Vector3(), HACIA = new T.Matrix4();
 /** Pone la tira por donde dice `por(s, v)`, con `s` de una punta a la otra; `lado` y `alza`: hacia dónde le queda la derecha y qué es arriba; `l`: lo que mide una medida de oso ahí. Devuelve cómo quedan las dos puntas. */
 export function enlaza(malla, por, lado, alza, l, puntas) {
   const { M } = BUFANDA, p = malla.geometry.attributes.position, n = malla.geometry.attributes.normal;
@@ -194,5 +207,14 @@ export function marimba(m) {
     m.torno([[0, 0], [2.6, 1], [3.4, 5], [2.3, 11], [1.5, 15 - i * 0.6]], '#c98a4c', { x, y: Y - 20 + i * 0.5, n: 10, de: 'madera' });
   }
 }
-/** El platillo de latón, con su correa. */
-export function platillo(m) { m.chica = 0; m.en({ rz: PI / 2 }, () => { m.torno([[0, 3], [3.4, 2.6], [5, 0.6], [15.4, -0.6], [15.8, -1.1], [15, -1.2], [5, -0.2], [0, 1.6]], '#ffc94d', { n: 30, de: 'metal' }); m.pon(new T.TorusGeometry(10, 0.3, 5, 30).rotateX(PI / 2), '#d99a2b', { y: 0.35 }); m.tubo([[-3, 3, 0], [0, 6.4, 0], [3, 3, 0]], 1, '#a03a2a', { n: 6, tramos: 8, de: 'cuero' }); }); }
+/** La correa de un platillo: sale del disco y da la vuelta por detrás de la patita. En los ejes de la mano, desde donde agarra. */
+export const correa = (m, tono, de) => m.tubo([[-6.4, 0.6, 3.6], [-9.3, 0.6, -2.4], [-6.6, 0.6, -10.2], [0, 0.6, -12.3], [6.6, 0.6, -10.2], [9.3, 0.6, -2.4], [6.4, 0.6, 3.6]], 1.35, tono, { n: 7, tramos: 30, de });
+/** El platillo de latón: el disco cerrado, con su cúpula, y la patita detrás, metida en la correa. En los ejes de la mano: la palma empuja el disco. */
+export function platillo(m) {
+  m.chica = 0;
+  m.en({ y: 0.6, z: 4.8, rx: PI / 2 }, () => {
+    m.torno([[0, -3.1], [2.4, -2.9], [4.6, -1.7], [6.2, -0.4], [11, 0], [15.4, 0.7], [15.9, 1.05], [15.3, 1.3], [11, 0.7], [6.4, 0.35], [4.2, -0.9], [2, -2], [0, -2.2]], '#ffc94d', { n: 34, de: 'metal' });
+    for (const r of [8.6, 12.2]) m.pon(new T.TorusGeometry(r, 0.26, 5, 34).rotateX(PI / 2), '#d99a2b', { y: 0.06 + r * 0.045 });
+  });
+  correa(m, '#a03a2a', 'cuero');
+}
