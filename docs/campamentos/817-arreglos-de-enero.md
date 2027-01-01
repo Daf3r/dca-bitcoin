@@ -84,6 +84,14 @@ La piel de esos tres se arma unos veinte segundos antes, con lo demás de ese vi
 ## 13. Cinco pinos que crecían dentro de otro árbol
 Al agrupar el bosque de la ladera (873), cuatro pinos chicos quedaron dentro de la copa de un árbol redondo, uno de ellos a trece centímetros del tronco; en la tortuga pasaba con uno. Se corrieron a metro y medio, donde no estorban a nadie (`arbolado.js: MUDA`, y la lista propia de la tortuga). Se mudan y no se quitan: si falta uno, giran todos los demás. Quedan pinos chicos a medio metro de otro pino chico, y así se dejan: es un bosque.
 
+## 14. El puntito negro de lo que se guarda
+Cuando un oso guarda lo que lleva siempre (el palo del osezno, la canasta, los globos), ese objeto se encoge hasta casi cero. Pero su contorno no se encogía: se empuja hacia afuera lo mismo que el de una pieza entera, y quedaba un puntito negro en el aire, en el osezno justo al lado de la cara. Se notó al filmar el café.
+
+Ahora el tope de ese empuje va con el tamaño del hueso (`osos.js: materialContorno`): lo que mide cero no tiene contorno. Así ya lo hacía el contorno de los osos lejanos, que se dibujan juntos; los dos quedaron iguales y comparten programa, así que la tarjeta prepara uno menos. De cerca, los retratos del osezno, la abuela y el de los globos salen idénticos, punto por punto, salvo ese puntito.
+
+## 15. El año que apenas empieza
+El 1 de enero, «Tu historia» decía «Un año sin compras.» del año que tenía unas horas. Ahora el año en curso dice «Este año, aún sin compras.»; uno que ya pasó sigue diciendo lo de antes (`historia.js: hojear`).
+
 ## Cuatro pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
