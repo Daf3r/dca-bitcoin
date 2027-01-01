@@ -1,0 +1,186 @@
+diff --git a/valle3d/fuente/una-pieza.js b/valle3d/fuente/una-pieza.js
+index 83b68fae8..7d9dd7d87 100644
+--- a/valle3d/fuente/una-pieza.js
++++ b/valle3d/fuente/una-pieza.js
+@@ -3,7 +3,6 @@
+ // la que cada pieza es un hueso. Quien las mueve no se entera: siguen en su sitio de la escena, en la mano de quien las lleve, y de ahí se lee dónde
+ // están en cada cuadro. Se ve igual que por separado.
+ import * as T from 'three';
+-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { sombraLigera } from './util.js';
+
+ /** Lo que tiene más triángulos que esto va aparte: suele estar quieto, y lo quieto tiene su sombra guardada (sombras.js). */
+@@ -68,7 +67,8 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna
+     let v0 = 0;
+     const van = []; // cada hueso: de quién es, qué pieza de la escena lo mueve y cómo se llega a él desde las medidas de la forma
+     const partes = quien.map(({ o, g: de, k }, i) => {
+-      const a = new T.BufferGeometry(), n = de.attributes.position.count, si = new Uint16Array(n * 4), sw = new Uint8Array(n * 4), I = de.index ? Uint32Array.from(de.index.array) : Uint32Array.from({ length: n }, (_x, j) => j);
++      const a = new T.BufferGeometry(), n = de.attributes.position.count, si = new Uint16Array(n * 4), sw = new Uint8Array(n * 4), I = de.index ? new Uint32Array(de.index.array) : new Uint32Array(n);
++      if (!de.index) for (let j = 0; j < n; j++) I[j] = j;
+       if (o.isSkinnedMesh) {
+         const suyos = new Map(), { bones, boneInverses } = o.skeleton, { skinIndex, skinWeight } = de.attributes, enBytes = skinWeight.array instanceof Uint8Array;
+         for (let j = 0; j < n * 4; j++) {
+@@ -82,7 +82,14 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna
+         for (let j = 0; j < n; j++) { si[j * 4] = van.length; sw[j * 4] = 255; }
+         van.push({ o, h: o, inv: new T.Matrix4().makeScale(1 / k, 1 / k, 1 / k) });
+       }
+-      for (const [q, x] of Object.entries(de.attributes)) if (!/^skin/.test(q)) a.setAttribute(q, q === 'position' ? x.clone().applyMatrix4(M.makeScale(k, k, k)) : q === 'normal' && o.material.side === T.BackSide ? new T.BufferAttribute(Float32Array.from({ length: n * 3 }, (_x, j) => k * x.getComponent((j / 3) | 0, j % 3)), 3) : x);
++      for (const [q, x] of Object.entries(de.attributes)) if (!/^skin/.test(q)) {
++        if (q === 'position') a.setAttribute(q, x.clone().applyMatrix4(M.makeScale(k, k, k)));
++        else if (q === 'normal' && o.material.side === T.BackSide) {
++          const y = new Float32Array(n * 3);
++          for (let j = 0; j < y.length; j++) y[j] = k * x.getComponent((j / 3) | 0, j % 3);
++          a.setAttribute(q, new T.BufferAttribute(y, 3));
++        } else a.setAttribute(q, x);
++      }
+       a.setAttribute('talla', new T.BufferAttribute(new Float32Array(n).fill(1 / k), 1)); // (879) por cuánto se multiplica para volver a las medidas de la pieza: en esas va su textura. Suelta, no la lleva y se lee cero
+       a.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
+       a.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); // en bytes, como los de los osos
+@@ -93,7 +100,7 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna
+       Object.assign(quien[i], { I, v0, grandes: de.userData.grandes ?? I.length });
+       v0 += n;
+       return a;
+-    }), g = sombraLigera(mergeGeometries(partes), partes);
++    }), g = sombraLigera(partes);
+     // (690) Dónde quedó cada una: lo grande de todas va primero, y lo chico, al final.
+     let ini = 0, fin = quien.reduce((s, q) => s + q.grandes, 0);
+     for (const q of quien) { q.ini = ini; q.fin = fin; ini += q.grandes; fin += q.I.length - q.grandes; }
+@@ -161,11 +168,15 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna
+     const l = montones().get(k), m = l?.length > 1 ? piel(l[0]) : null;
+     if (!m) return;
+     for (const o of l) alCambiar?.(o); // que recupere su forma entera
+-    const j = funde(l);
+-    if (!m.lista) { // la primera vez con este material: mientras se prepara, siguen por separado
+-      m.espera = compila([j.p]).then(() => { m.lista = true; turno = 0; j.p.geometry.dispose(); j.p.skeleton.dispose(); });
++    if (!m.lista) {
++      // (934) Three sólo necesita la clase, el material y los atributos que eligen el programa.
++      // El molde se presta para compilar. La junta real se hace una sola vez, al usarla.
++      const p = new T.SkinnedMesh(forma(l[0]), m.mat);
++      p.receiveShadow = l[0].receiveShadow;
++      m.espera = compila([p]).then(() => { m.lista = true; turno = 0; });
+       return;
+     }
++    const j = funde(l);
+     for (const { o } of j.quien) { o.layers.mask = 0; o.castShadow = false; o.userData.entera = true; }
+     e.add(j.p);
+     juntas.set(k, j);
+diff --git a/valle3d/fuente/util.js b/valle3d/fuente/util.js
+index 151cd6aff..d885aa86d 100644
+--- a/valle3d/fuente/util.js
++++ b/valle3d/fuente/util.js
+@@ -1,5 +1,6 @@
+ // Herramientas comunes: azar con semilla, ruido suave y un «modelador» que junta muchas piezas en una sola geometría.
+ import * as T from 'three';
++import { mergeAttributes } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { tintura } from './tinta.js';
+ import { CAPAS, capaDe } from './texturas.js';
+
+@@ -287,23 +288,39 @@ export class Modelo {
+     return junta;
+   }
+ }
+-/** (690) `junta` es la suma de `de`, en ese orden: lo chico de cada una pasa al final, como en `geometria`. */
+-export function sombraLigera(junta, de) {
+-  if (!de.some((g) => g.userData.grandes)) return junta;
+-  const x = junta.index.array, orden = x.slice();
+-  let v = 0;
+-  for (const chico of [false, true]) {
+-    let ini = 0;
+-    for (const { index: { count: n }, userData: { grandes = n } } of de) {
+-      const trozo = chico ? x.subarray(ini + grandes, ini + n) : x.subarray(ini, ini + grandes);
+-      orden.set(trozo, v);
+-      v += trozo.length;
+-      ini += n;
+-    }
+-    if (!chico) junta.userData.grandes = v;
++// (934) El índice final de las piezas con huesos, sin pasar por una lista de números
++// ni copiar el índice completo para reordenarlo. El contorno conserva su orden.
++export function indicesJuntos(de, g, sombra = false) {
++  let puntos = 0, n = 0, grandes = 0, separa = false;
++  for (const q of de) {
++    puntos += q.attributes.position.count;
++    n += q.index.count;
++    grandes += q.userData.grandes ?? q.index.count;
++    if (sombra && q.userData.grandes) separa = true;
++  }
++  const a = puntos > 65535 ? new T.Uint32BufferAttribute(n, 1) : new T.Uint16BufferAttribute(n, 1);
++  let base = 0, v = 0, fin = grandes;
++  for (const q of de) {
++    const x = q.index.array, k = separa ? q.userData.grandes ?? x.length : x.length;
++    for (let i = 0; i < k; i++) a.array[v++] = x[i] + base;
++    for (let i = k; i < x.length; i++) a.array[fin++] = x[i] + base;
++    base += q.attributes.position.count;
++  }
++  if (separa) g.userData.grandes = grandes;
++  // Three reserva 65535. Un contorno puede dejar sin usar los últimos puntos.
++  if (puntos > 65535) {
++    let j = n;
++    while (j && a.array[j - 1] < 65535) j--;
++    if (!j) { g.setIndex(new T.Uint16BufferAttribute(a.array, 1)); return; }
+   }
+-  junta.index.array.set(orden);
+-  return junta;
++  g.setIndex(a);
++}
++/** Las piezas llevan los mismos atributos, índice y medida de sombra (690). */
++export function sombraLigera(de) {
++  const g = new T.BufferGeometry();
++  for (const k of Object.keys(de[0].attributes)) g.setAttribute(k, mergeAttributes(de.map((q) => q.attributes[k])));
++  indicesJuntos(de, g, true);
++  return g;
+ }
+ /** (810) Una lista que recuerda solo las `n` últimas cosas que se usaron: la tele se queda abierta días enteros, y lo de cada día se quedaba para siempre. @param {number} n */
+ export function recientes(n) {
+diff --git a/valle3d/fuente/vecindad-junta.js b/valle3d/fuente/vecindad-junta.js
+index 69f7ce813..93a9a2b4a 100644
+--- a/valle3d/fuente/vecindad-junta.js
++++ b/valle3d/fuente/vecindad-junta.js
+@@ -2,8 +2,7 @@
+ // tres, y con el teléfono acostado el valle se pasaba de su tope. Aquí sus formas se juntan en una sola pieza, con los huesos de todos: tres dibujos
+ // en total, y cada quien se sigue moviendo por su cuenta con sus propios huesos (gestos.js no se entera).
+ import * as T from 'three';
+-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+-import { sombraLigera } from './util.js';
++import { sombraLigera, indicesJuntos } from './util.js';
+
+ /** Quien no está se encoge hasta no verse. No a cero: el contorno necesita saber hacia dónde mira cada cara. */
+ const NADA = 1e-4;
+@@ -22,24 +21,29 @@ export function juntos(G, K) {
+     arma(todos) {
+       quita();
+       if (!todos.length) return;
+-      const huesos = [], dan = [], van = [], linea = [];
+-      let mat = null, n = 0;
++      const huesos = [], dan = [], van = [], linea = [], desde = [];
++      let mat = null;
+       for (const s of todos) {
+         s.talla ??= s.obj.scale.clone();
+         s.partes ??= s.obj.children.filter((o) => /** @type {any} */ (o).isSkinnedMesh);
+         mat ??= s.partes.map((p) => p.material);
+         for (const p of s.partes) p.removeFromParent();
+-        const g = s.partes[0].geometry.clone(), si = g.attributes.skinIndex.array; // cada quien, con sus huesos en la lista de todos
+-        for (let k = 0; k < si.length; k++) si[k] += huesos.length;
+-        van.push(g);
+-        for (const k of s.partes[1].geometry.index.array) linea.push(k + n);
+-        n += g.attributes.position.count;
++        van.push(s.partes[0].geometry);
++        linea.push(s.partes[1].geometry);
++        desde.push(huesos.length);
+         huesos.push(...s.partes[0].skeleton.bones);
+         dan.push(...s.partes[0].skeleton.boneInverses);
+       }
+-      const esq = new T.Skeleton(huesos, dan), piel = sombraLigera(mergeGeometries(van), van), borde = new T.BufferGeometry();
++      const esq = new T.Skeleton(huesos, dan), piel = sombraLigera(van), borde = new T.BufferGeometry();
++      // Sólo se ajusta la copia final. Los moldes se comparten con los demás vecinos.
++      let i = 0;
++      const si = piel.attributes.skinIndex.array;
++      for (const [j, g] of van.entries()) {
++        const fin = i + g.attributes.skinIndex.array.length;
++        for (; i < fin; i++) si[i] += desde[j];
++      }
+       for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) borde.setAttribute(k, piel.attributes[k]); // los mismos puntos: en la gráfica no ocupan dos veces
+-      borde.setIndex(linea);
++      indicesJuntos(linea, borde);
+       piezas = [piel, borde].map((g, i) => {
+         const o = new T.SkinnedMesh(g, mat[i]);
+         o.bind(esq, new T.Matrix4());

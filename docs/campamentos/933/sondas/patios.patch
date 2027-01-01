@@ -1,0 +1,78 @@
+--- a/valle3d/fuente/montar.js
++++ b/valle3d/fuente/montar.js
+@@ -133,6 +133,7 @@
+   granos(LIGERO ? 128 : 256);
+   const elTren = trae('tren-vestido').catch(() => null); // (876) el de este mapa; si tarda, sale en cuanto llegue
+   await Promise.all([espera(), prepara(), Promise.race([elTren, new Promise((f) => setTimeout(f, 4000))])]);
++  if (!FOTO && !hay('oficios-casa')) trae('oficios-casa').catch(() => {});
+   const recorte = op.recorte === false ? null : optimizarEnvios(r);
+   const e = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 4, 4200);
+   /** Lo pequeño no hace falta en el espejo del agua. */
+@@ -524,14 +525,20 @@
+   // (777) Una sola llegada por escena. Una vista cerrada mientras se descarga
+   // no deja un juego huérfano en la siguiente.
+   let juguetes = null, oficio = '', esperandoOficios = null;
+-  function armaOficios(m) {
+-    if (!m || juguetes || destruido) return;
+-    juguetes = m.oficiosCasa({
+-      e, cam, orilla: ori, sinEspejo,
++  let guardados = null;
++  function construyeOficios(m, espera = false) {
++    return m.oficiosCasa({
++      e, cam, orilla: ori, sinEspejo, espera,
+       suena(tipo, nota) {
+         if (!FOTO && !document.hidden) document.dispatchEvent(new CustomEvent('libro:instrumento', { detail: { tipo, nota } }));
+       },
+     });
++  }
++  function armaOficios(m) {
++    if (!m || juguetes || destruido) return;
++    juguetes = guardados ?? construyeOficios(m);
++    guardados?.pone();
++    guardados = null;
+     juguetes.fecha(dia);
+     juguetes.ponOrilla(paseo.d);
+     pide();
+@@ -2054,6 +2061,12 @@
+     e.traverseVisible((o) => { ya.push(o); });
+     const vistos = new Set(ya);
+     e.traverse((o) => { if (/** @type {any} */ (o).material && !vistos.has(o)) luego.push(o); });
++    // Las mismas piezas entran en la escena después del primer dibujo, en su orden original.
++    const artesanos = hay('oficios-casa');
++    if (artesanos && !juguetes) {
++      guardados = construyeOficios(artesanos, true);
++      for (const g of guardados.patios) g.traverseVisible((o) => { if (o.material) ya.push(o); });
++    }
+     await prepara(ya);
+     if (cachorrito) await Promise.race([cachorrito, new Promise((si) => { setTimeout(si, 350); })]);
+     seEnsena = true;
+--- a/valle3d/fuente/oficios-casa.js
++++ b/valle3d/fuente/oficios-casa.js
+@@ -5,7 +5,7 @@
+ import { barniz } from './moldes-de-casa.js';
+ import { altura } from './terreno.js';
+
+-export function oficiosCasa({ e, cam, orilla, sinEspejo, suena }) {
++export function oficiosCasa({ e, cam, orilla, sinEspejo, suena, espera = false }) {
+   const acabado = { ...barniz(), suena };
+   const piezas = talleres.map((q) => {
+     const juguete = q.crea(acabado), { grupo } = juguete.instrumento;
+@@ -13,7 +13,7 @@
+     grupo.rotation.y = q.giro ?? 0;
+     grupo.position.set(q.x, q.y + (q.suelo ? altura(q.x, q.z) : 0), q.z);
+     grupo.visible = !q.orilla;
+-    (q.orilla ? orilla.grupo : e).add(grupo);
++    if (!espera) (q.orilla ? orilla.grupo : e).add(grupo);
+     sinEspejo(grupo);
+     return { ...q, ...juguete, grupo, puesto: null };
+   });
+@@ -28,6 +28,9 @@
+     // Los ejes de madera de los patios comparten el barniz. La pieza de la
+     // orilla cambia de sitio y se ve a solas, en otra cámara.
+     patios: piezas.filter((q) => !q.orilla).map((q) => q.grupo),
++    pone() {
++      for (const q of piezas) (q.orilla ? orilla.grupo : e).add(q.grupo);
++    },
+     get lista() {
+       return piezas.filter((q) => q.grupo.visible).map(({ id, titulo, tocar, notas, orilla: lugar }) => ({ id, titulo, tocar, notas, lugar }));
+     },

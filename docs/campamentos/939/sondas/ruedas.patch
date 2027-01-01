@@ -1,0 +1,16 @@
+--- a/valle3d/fuente/tren.js
++++ b/valle3d/fuente/tren.js
+@@ -142,8 +142,11 @@
+       if (!lejos) for (const l of [-1, 1]) bielas.push([l, ...[junta?.(l) ?? new Modelo().caja(0.01, 0.01, 0.01, '#000000'), larga(l), embolo(l)].map((x) => { const o = new T.Mesh(forma1(x), mm); o.castShadow = o.receiveShadow = true; fino.add(o); return o; })]);
+     }
+     F.nivel.lejos = false;
+-    g.traverse((o) => { if (o.isMesh) { o.layers.mask = hg.layers.mask; o.userData.tanda = lejos && ejes.getObjectById(o.id) ? 'lejos' : 'cerca'; } }); // (869) fuera del espejo del agua, como todo el tren; y cada versión, en su propio montón (una-pieza.js)
+-    for (const o of van.children) o.traverse((q) => { q.userData.tanda = 'lejos'; });
++    // (939) Las ruedas y luces de lejos pueden estar ya unidas. Devolverles la capa al hacer
++    // la versión de cerca obligaría a deshacer esa unión y a subirla de nuevo por cada vagón.
++    for (const parte of g.children) if (lejos || parte !== van) parte.traverse((o) => {
++      if (o.isMesh) { o.layers.mask = hg.layers.mask; o.userData.tanda = parte === van ? 'lejos' : 'cerca'; }
++    });
+     if (!lejos) g.userData.hecha = 1;
+   }
+   /** Le pone lo suyo a cada pieza: de una vez, lo de lejos; lo de cerca, cuando haga falta o a ratos (`mira`). */

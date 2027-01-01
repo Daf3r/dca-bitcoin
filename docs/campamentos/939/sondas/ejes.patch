@@ -1,0 +1,64 @@
+--- a/valle3d/fuente/una-pieza.js
++++ b/valle3d/fuente/una-pieza.js
+@@ -139,29 +139,34 @@
+       a.needsUpdate = true;
+     }
+   }
++  function descarta({ p }) { p.geometry.dispose(); p.skeleton.dispose(); }
+   /** Las piezas de un montón vuelven a dibujarse solas. */
+-  function suelta(k) {
++  function suelta(k, guarda = false) {
+     const j = juntas.get(k);
+     if (!j) return;
+     juntas.delete(k);
+     alCambiar?.(j.p);
+     j.p.removeFromParent();
+-    j.p.geometry.dispose();
+-    j.p.skeleton.dispose();
++    if (!guarda) descarta(j);
+     for (const { o, capas, sombra, entera } of j.quien) {
+       if (!(o.layers.mask & CAPAS)) o.layers.mask = capas;
+       o.castShadow ||= sombra;
+       if (entera === undefined) delete o.userData.entera; else o.userData.entera = entera;
+     }
+   }
+-  function arma(k) {
++  // (939) Preparar otro vagón devuelve una capa a piezas de lejos que ya estaban juntas.
++  // Solo en ese mismo paso, si vuelven exactamente las mismas, se aprovechan los búferes.
++  function arma(k, antes = null) {
+     suelta(k);
+     esperan.delete(k);
+     for (const r of [...raices(), ...bichos()]) r.updateWorldMatrix(true, true);
+     const l = montones().get(k), m = l?.length > 1 ? piel(l[0]) : null;
+     if (!m) return;
+     for (const o of l) alCambiar?.(o); // que recupere su forma entera
+-    const j = funde(l);
++    const igual = antes && l.length === antes.quien.length && antes.quien.every(({ o, g, v, mat, k: escala }, i) =>
++      o === l[i] && o.geometry === g && g.attributes.position.version === v && o.material === mat &&
++      Math.fround(o.matrixWorld.getMaxScaleOnAxis()) === Math.fround(escala) && o.matrixWorld.determinant() >= 0);
++    const j = igual ? antes : funde(l);
+     if (!m.lista) { // la primera vez con este material: mientras se prepara, siguen por separado
+       m.espera = compila([j.p]).then(() => { m.lista = true; turno = 0; j.p.geometry.dispose(); j.p.skeleton.dispose(); });
+       return;
+@@ -192,12 +197,19 @@
+     /** Antes de cada cuadro, con todo ya en su sitio. @param {T.Vector3} ojo desde dónde se mira */
+     mueve(ojo) {
+       if (parada) return;
+-      for (const [k, j] of juntas) if (mal(j)) { suelta(k); turno = 0; }
++      let anterior;
++      for (const [k, j] of juntas) if (mal(j)) {
++        const guarda = !deUna && !anterior && j.p.castShadow && j.quien[0].o.userData.tanda === 'lejos';
++        if (guarda) anterior = { k, j };
++        suelta(k, guarda);
++        turno = 0;
++      }
+       // En vivo, un montón por cuadro: así no se nota ni cuando a todos les cambia la ropa.
+       if (deUna) for (const k of faltan()) arma(k);
+       else if (turno-- <= 0) {
+         const [k, otro] = faltan();
+-        if (k) arma(k);
++        try { if (k) arma(k, anterior?.k === k ? anterior.j : null); }
++        finally { if (anterior && juntas.get(anterior.k) !== anterior.j) descarta(anterior.j); }
+         turno = otro ? 0 : CADA;
+       }
+       // Se coloca donde la más cercana, que es la que dice con cuánto detalle se dibujan.

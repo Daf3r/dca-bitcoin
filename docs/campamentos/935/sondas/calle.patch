@@ -1,0 +1,207 @@
+diff --git a/valle3d/fuente/barrio.js b/valle3d/fuente/barrio.js
+index 8039911fb..acd81b166 100644
+--- a/valle3d/fuente/barrio.js
++++ b/valle3d/fuente/barrio.js
+@@ -572,9 +572,24 @@ export function barrio({ alCambiar } = {}) {
+     estorba = despeja(vaCasa, { calle: calle !== null, arriba: va('arriba') !== null, ultima: ult !== null, obras: obras.map(([id]) => id), arbol: p.arbol });
+     return G;
+   }
+-  const arma = (p) => { for (const g = porPartes(p); ;) { const { done, value } = g.next(); if (done) return value; } };
+   /** Con qué piezas se armó la calle que se ve, y la que se está armando poco a poco (`llega`). */
+   let con = null, cuece = null;
++  function* instalar(p, { deUna = true } = {}) {
++    const c = p ? [p.n, p.parte, p.obras, p.lleva, floor(p.arbol * 4)].join() : '';
++    if (c === clave) return false;
++    acaba();
++    cuece = null;
++    const primera = clave === '', viejo = dentro ?? (!deUna && p?.antes && primera ? yield* porPartes(p.antes) : null), antes = dentro ? era : p?.antes;
++    clave = c;
++    era = p;
++    dentro = estorba = null;
++    if (p && (p.n || p.parte !== null || p.obras || p.lleva || p.arbol)) grupo.add((dentro = yield* porPartes(p)));
++    const l = !deUna && viejo && dentro && antes && cuanto(p) > cuanto(antes) ? cambian(antes, p) : [];
++    if (l.length) empieza(viejo, antes, l, l[0]);
++    else if (viejo) tira(viejo);
++    adorna();
++    return true;
++  }
+   return {
+     grupo,
+     get estorba() { return estorba; },
+@@ -599,22 +614,11 @@ export function barrio({ alCambiar } = {}) {
+       if (u > 1.12) acaba();
+     },
+     /** @param {any} p cómo está el pueblo; con `antes`, cómo estaba ayer: la primera vez que se mira la calle se ve pasar de uno a otro @param {{ deUna?: boolean }} [op] `deUna`: sin verlo subir */
+-    pon(p, { deUna = true } = {}) {
+-      const c = p ? [p.n, p.parte, p.obras, p.lleva, floor(p.arbol * 4)].join() : '';
+-      if (c === clave) return false;
+-      acaba();
+-      cuece = null;
+-      const primera = clave === '', viejo = dentro ?? (!deUna && p?.antes && primera ? arma(p.antes) : null), antes = dentro ? era : p?.antes;
+-      clave = c;
+-      era = p;
+-      dentro = estorba = null;
+-      if (p && (p.n || p.parte !== null || p.obras || p.lleva || p.arbol)) grupo.add((dentro = arma(p)));
+-      const l = !deUna && viejo && dentro && antes && cuanto(p) > cuanto(antes) ? cambian(antes, p) : [];
+-      if (l.length) empieza(viejo, antes, l, l[0]);
+-      else if (viejo) tira(viejo);
+-      adorna();
+-      return true;
++    pon(p, op) {
++      const g = instalar(p, op);
++      for (;;) { const { done, value } = g.next(); if (done) return value; }
+     },
++    instalar,
+     /**
+      * (668) Llegó lo que este mapa tenía aparte (barrio-mundo.js): la calle se arma otra vez con ello, una casa por cuadro (con `deUna`, entera), para que nada se trabe. Si algo de eso se está viendo,
+      * sube delante de uno; si no, ya está cuando se llega a ella. @returns {boolean | undefined} si cambió, o nada mientras se arma
+diff --git a/valle3d/fuente/vecindad.js b/valle3d/fuente/vecindad.js
+index 2f2c607a1..9b3e6a93c 100644
+--- a/valle3d/fuente/vecindad.js
++++ b/valle3d/fuente/vecindad.js
+@@ -297,24 +297,26 @@ export function vecindad({ alCambiar } = {}) {
+     }
+     return R;
+   }
++  function* instalar(p, { deUna = true } = {}) {
++    const n = p?.n ?? 0, primera = !todos.length && !estan.length, l = PASOS.slice(0, n).flatMap((x) => x.quien ?? []), llega = PASOS.find((x) => x.id === (p?.recien || p?.nuevo));
++    nuevo = llega?.quien?.[0] ?? '';
++    fiesta = p?.nuevo === 'todos';
++    if (l.join() === estan.join()) return false;
++    estan = l;
++    plan = null;
++    clave = '';
++    let mas = false;
++    // Quien llega hoy sale de su casa cuando ya está terminada; los demás ya están en lo suyo.
++    for (const q of l) if (!todos.some((s) => s.quien === q)) { nace(q).estrena = !deUna && (primera ? !!p.antes && !PASOS.slice(0, p.antes.n).some((x) => x.quien?.includes(q)) : true) ? (primera ? 7 : 5) : 0; mas = true; yield; }
++    alCambiar?.(G);
++    if (mas) { G.add(S); J.arma(todos); }
++    return mas;
++  }
+   return {
+     grupo: G, todos,
+     /** Quiénes viven aquí ese día (pueblo-crece.js). Devuelve si hay alguien nuevo que vestir. */
+-    pon(p, { deUna = true } = {}) {
+-      const n = p?.n ?? 0, primera = !todos.length && !estan.length, l = PASOS.slice(0, n).flatMap((x) => x.quien ?? []), llega = PASOS.find((x) => x.id === (p?.recien || p?.nuevo));
+-      nuevo = llega?.quien?.[0] ?? '';
+-      fiesta = p?.nuevo === 'todos';
+-      if (l.join() === estan.join()) return false;
+-      estan = l;
+-      plan = null;
+-      clave = '';
+-      let mas = false;
+-      // Quien llega hoy sale de su casa cuando ya está terminada; los demás ya están en lo suyo.
+-      for (const q of l) if (!todos.some((s) => s.quien === q)) { nace(q).estrena = !deUna && (primera ? !!p.antes && !PASOS.slice(0, p.antes.n).some((x) => x.quien?.includes(q)) : true) ? (primera ? 7 : 5) : 0; mas = true; }
+-      alCambiar?.(G);
+-      if (mas) { G.add(S); J.arma(todos); }
+-      return mas;
+-    },
++    pon(p, op) { return entera(instalar(p, op)); },
++    instalar,
+     /** A quién le toca asomarse a la plaza: toda la semana al que acaba de llegar y, en un día corriente, a uno distinto cada día, un rato en cuatro de las horas. */
+     asoma: (fecha, h) => (nuevo ? (h >= 8 && h < 20 ? nuevo : '') : estan.length && [9, 11, 14, 16].includes(h) ? estan[floor(azar(fecha, 'asoma') * estan.length)] : ''),
+     /** @param {number} t el reloj de la escena @param {{ s: number, fecha: string, cabe: boolean, llueve: boolean, deUna: boolean, mira: number[], quieto: boolean, ojo?: T.Vector3, obra?: '' | 'espera' | 'sube' }} op `s`, los segundos del día; `cabe`, si en la plaza hay sitio; `obra`, cómo va la casa que sube (barrio.js) */
+diff --git a/valle3d/fuente/montar.js b/valle3d/fuente/montar.js
+index bd9364a72..302b00e4d 100644
+--- a/valle3d/fuente/montar.js
++++ b/valle3d/fuente/montar.js
+@@ -2,6 +2,7 @@
+ // (`principal.js`) o la app (`app/static/paisaje-3d.js`).
+ import { ALERO, FAROL } from './quiosco.js';
+ import * as T from 'three';
++import { abreCalle } from './abre-calle.js';
+ import { optimizarEnvios } from './visible.js';
+ import './fuera-de-vista.js'; // (864)
+ import './quietas.js'; // (920)
+@@ -113,7 +114,7 @@ export const TURNOS = { ...MOMENTO, ...DIARIO, ...MOMENTO_MUNDO };
+ /**
+  * Monta el valle en un lienzo. Quien lo llama pone la página: el tamaño (`caja`), los rótulos y los controles.
+  * @param {HTMLCanvasElement} lienzo
+- * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, ver?: number[], gl?: WebGL2RenderingContext,
++ * @param {{ caja: () => [number, number], hilo?: () => Worker, entero?: boolean, hora?: string, vista?: string, t?: number, foto?: boolean, fijo?: boolean, prepara?: string, ver?: number[], gl?: WebGL2RenderingContext,
+  *   margen?: () => [number, number], pie?: () => number, marcas?: number[], letreros?: { a: number, cifra: string, dia: string, rango: number }[], poste?: () => [number, number, number] | null, altitud?: number, campos?: number, orilla?: any, nivel?: number, semanas?: number[], companero?: string, alAjustar?: (nivel: number) => void, alPintar?: () => void, alCambiar?: () => void, alPerder?: () => void }} op
+  */
+ export async function montar(lienzo, op) {
+@@ -608,7 +609,7 @@ export async function montar(lienzo, op) {
+     viene.then(() => { calle = 'llega'; if (!destruido) pide(); }).catch(() => { calle = ''; });
+   };
+   let miraba; // desde dónde se mira la plaza ahora: entre dos canciones también puede cambiar
+-  function ponDia(d, antes = momentoDe(dia)) {
++  function ponDia(d, antes = momentoDe(dia), entrada = null) {
+     const antesPlata = dia.plata;
+     dia = { ...dia, ...d };
+     if (dia.navidad && !nav) {
+@@ -683,9 +684,9 @@ export async function montar(lienzo, op) {
+     if (bib.pon(dia.obra)) sinEspejo(bib.grupo);
+     if (hue2.pon(dia.huerto)) sinEspejo(hue2.grupo);
+     if (cir.pon(dia.circo)) sinEspejo(cir.grupo);
+-    if (bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(estorba); }
++    if (entrada?.casas ?? bar.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) { sinEspejo(bar.grupo); veg.userData.despeja(estorba); }
+     bar.festeja(Boolean(dia.navidad));
+-    if (vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
++    if (entrada?.vecinos ?? vec.pon(dia.pueblo, { deUna: FOTO || reposo.matches || !!dia.deUna })) sinEspejo(vec.grupo);
+     if (her.pon(dia.hermanos)) { sinEspejo(her.grupo); veg.userData.despeja(estorba); }
+     if (her.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
+     if (her.visitas.compania?.abriga(Boolean(dia.navidad))) sinEspejo(her.grupo);
+@@ -1713,7 +1714,7 @@ export async function montar(lienzo, op) {
+   };
+
+   // ── El bucle ──
+-  let tAntes = 1, antes = 0, pedido = 0, pedidos = 0, viva = !document.hidden, ventana = 0, n60 = 0, fps = 0, estreno = 5, otroNivel = false;
++  let tAntes = 1, antes = 0, pedido = 0, pedidos = 0, viva = false, ventana = 0, n60 = 0, fps = 0, estreno = 5, otroNivel = false;
+   /** (478) La ventanita que tiene el lienzo: sus cuadros y su reloj son los de ella. @type {any} */
+   let ventanita = null;
+   const pide = () => {
+@@ -2015,19 +2016,23 @@ export async function montar(lienzo, op) {
+   let helado = false;
+   /** Prepara los sombreadores de una lista de piezas sin detener la pantalla. */
+   const compila = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).catch(() => {});
+-  document.addEventListener('visibilitychange', alVer);
+   const perdido = (ev) => {
+     ev.preventDefault();
+     viva = false;
+     alPerder?.();
+   };
+   lienzo.addEventListener('webglcontextlost', perdido);
++  const partes = !FOTO && (op.prepara ?? new URLSearchParams(globalThis.location?.search).get('prepara')) !== 'no';
++  const entrada = partes && op.dia?.pueblo ? await abreCalle(bar, vec, op.dia, reposo.matches, espera, LIGERO) : null;
++  // (935) La pestaña puede cambiar durante una pausa de la calle.
++  viva = !document.hidden && !r.getContext().isContextLost();
++  document.addEventListener('visibilitychange', alVer);
+   reposo.addEventListener('change', pide);
+
+   mide();
+   compa.pon(op.companero);
+   alla.ponCompanero(op.companero);
+-  if (op.dia) ponDia(op.dia);
++  if (op.dia) ponDia(op.dia, undefined, entrada);
+   ponOrilla(op.orilla);
+   alCambiar?.();
+   if (FOTO) {
+diff --git a/valle3d/fuente/abre-calle.js b/valle3d/fuente/abre-calle.js
+new file mode 100644
+index 000000000..1f1d747f2
+--- /dev/null
++++ b/valle3d/fuente/abre-calle.js
+@@ -0,0 +1,21 @@
++// (935) Antes de que la cámara pida un dibujo. La primera calle se arma con
++// las mismas piezas que al cambiar de día, sin enseñar una casa a medias.
++export async function abreCalle(bar, vec, dia, reposo, cede, ligero) {
++  const { pueblo, deUna } = dia, op = { deUna: reposo || Boolean(deUna) };
++  const limite = ligero ? 4 : 7;
++  let desde = performance.now(), pasos = 0;
++  const arma = async (g) => {
++    for (;;) {
++      const r = g.next();
++      if (r.done) return r.value;
++      if (++pasos < 3 && performance.now() - desde < limite) continue;
++      if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
++      else await cede();
++      desde = performance.now();
++      pasos = 0;
++    }
++  };
++  const casas = await arma(bar.instalar(pueblo, op));
++  const vecinos = await arma(vec.instalar(pueblo, op));
++  return { casas, vecinos };
++}
