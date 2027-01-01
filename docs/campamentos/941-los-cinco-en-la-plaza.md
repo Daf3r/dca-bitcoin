@@ -22,6 +22,8 @@ En las islas, lo que hay en un barco: lanchitas de tabla con vela de lona, la ra
 - Los vecinos se acercan unos minutos antes, esperan tranquilos y aplauden cuando empieza (`plaza-reloj.js: empezo`).
 - Solo si la plaza está en lo de siempre (`PLAZA_LIBRE`) y no llueve. El mercado del sábado, el periódico del domingo, una fiesta o una meta mandan igual que antes, y ese rato vuelve a ser del prado.
 - El día que el gato amanece en el borde de la fuente no hay barquitos: los taparía.
+- En las islas, de lunes a viernes, el rato de las 9:27 sigue siendo del prado: la visita de las mareas los espera en cuanto llegan a la escuela, y de la plaza el pueblo sale tarde (`CON_LECCION`; lo mira `islas/comprobar-ratos.mjs`).
+- En la tele, lo de la plaza se puede volver a ver a los cinco minutos y medio, y no a los diez: dura casi media hora y cada quien tiene su turno. Detrás de la fuente no hay buen plano de uno solo, y la cámara esperaba de más en la portada, 39 % del tiempo (`actos.js: OTRO_TURNO`, `director-tele.js: vuelve`; lo mide `cuotas_tele`).
 
 ## Dónde está cada cosa
 | Qué | Dónde |

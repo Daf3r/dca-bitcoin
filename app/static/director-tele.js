@@ -4,8 +4,8 @@
 import { FIESTA, interes, planoSiguiente } from './director-camara.js';
 
 /**
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], rato?: string }} Acto `lleva`, en segundos (negativo: aún no empieza);
- *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya; `con`: quiénes salen, si se sabe; `rato`: a quién se acompaña (811), y a eso se sale siempre de la portada
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], rato?: string, vuelve?: number }} Acto `lleva`, en segundos (negativo: aún no empieza);
+ *   `falta`, `Infinity` si no se sabe; `recien`: hace cuánto se le vio por primera vez, si es alguien que llegó; `lejos`: los metros que hay de la cámara de ahora a la suya; `con`: quiénes salen, si se sabe; `rato`: a quién se acompaña (811), y a eso se sale siempre de la portada; `vuelve`: (941) en cuántos segundos se puede volver a ver, si no es lo de siempre
  * @typedef {import('./director-camara.js').Pasa & { actos: Acto[], este?: { viveza: number, cabe: boolean } | null, lejos?: (lugar: string) => number, pesca?: boolean }} PasaTele `este`: cómo va lo que se mira; `lejos`: los metros que hay hasta un lugar; `pesca`: si hay quien pesque en el muelle
  * @typedef {{ id: string, parte: string, lugar: string, desde: number, hasta: number, con?: string[] }} Visto lo que ya se vio, en segundos del reloj de la tele
  * @typedef {{ id: string, parte: string, lugar: string, segundos: number, calma: number, acto?: Acto }} Plano
@@ -90,7 +90,7 @@ export function planoDeTele(d, { vistos, ahora, toca }) {
   /** @type {Acto[]} */
   const w = /** @type {any} */ (interes(d)), sitios = ['tu', 'laguna', 'milpa', 'escuela', 'orilla', 'playa'].filter((k) => /** @type {any} */ (w)[k] > (VACIOS[k] ?? 0.12) && (k !== 'laguna' || noche || d.pesca !== false || w.laguna > 2)).map((k) => ({ id: k, clase: 'otros', lugar: k, viveza: min(1.6, /** @type {any} */ (w)[k] * 0.6), lleva: 60, falta: Infinity }));
   const plaza = { id: 'plaza', clase: 'plaza', lugar: 'plaza', viveza: FIESTA.has(d.momento ?? '') || d.cohetes ? 1.25 : d.lluvia && d.lluvia > 0.2 ? 0.9 : 0.62, lleva: 60, falta: Infinity };
-  const fiesta = plaza.viveza > 1, todos = [...d.actos, plaza, ...sitios].filter(cabe), frescos = todos.filter((a) => hace(a) >= NO_VUELVE || (fiesta && parteDe(a.clase) === 'plaza' && hace(a) >= EN_LA_FIESTA));
+  const fiesta = plaza.viveza > 1, todos = [...d.actos, plaza, ...sitios].filter(cabe), frescos = todos.filter((a) => hace(a) >= (a.vuelve ?? NO_VUELVE) || (fiesta && parteDe(a.clase) === 'plaza' && hace(a) >= EN_LA_FIESTA));
   // Sin nada nuevo que ver, se espera en la portada; si se alarga, lo que lleve más sin verse.
   const van = frescos.length || !enCasa || lleva < ESPERA ? frescos : todos.filter((a) => hace(a) >= NI_ASI).sort((x, y) => hace(y) - hace(x)).slice(0, 1);
   const mejor = van.map((a) => ({ a, n: nota(a) })).sort((x, y) => y.n - x.n || (x.a.id < y.a.id ? -1 : 1))[0];

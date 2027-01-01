@@ -42,7 +42,7 @@ const PEGADO = 9, PRONTO = 20, DE_VUELTA = -230;
 
 /**
  * Lo que pasa: `lleva` y `falta`, en segundos (negativo, si aún no empieza; `Infinity`, si no se sabe); `viveza`, de 0 a 1.
- * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], gente?: any[], quienes?: any[], sigue?: any, rato?: string }} Acto
+ * @typedef {{ id: string, clase: string, viveza: number, lleva: number, falta: number, lugar?: string, recien?: number, plano?: any, lejos?: number, con?: string[], gente?: any[], quienes?: any[], sigue?: any, rato?: string, vuelve?: number }} Acto
  * `lugar`: la vista que ya tiene (montar.js: VISTAS); `plano`: su cámara, si es suya; sin ninguna de las dos, se le busca.
  */
 /** @type {Map<string, (v: any) => { actos?: Acto[], de?: string, son?: any[] } | null>} */
@@ -50,6 +50,8 @@ const FUENTES = new Map();
 /** Quien lleva su propia cuenta la dice aquí: `f(v)` devuelve sus `actos` y, si son de alguna clase, quiénes `son` y de cuál (`de`). */
 export const anota = (/** @type {string} */ nombre, /** @type {any} */ f) => { FUENTES.set(nombre, f); return () => FUENTES.delete(nombre); };
 
+/** (941) Lo de los cinco en la plaza dura casi media hora y cada quien tiene su turno: se vuelve a verlo antes que lo demás, en segundos. */
+const OTRO_TURNO = 330;
 /** (809) En el prado corren de un lado a otro y, con todo adentro, quedaban chicos y con mucho pasto vacío. La tele se acerca y voltea con ellos, como con los demás; en sus otros ratos, su vista de siempre. */
 const enSuPrado = (/** @type {any} */ v, /** @type {string} */ r) => (RATO[r]?.prado && v.as >= 1.2 ? { prado: true } : { lugar: 'tres' });
 /** De dónde se les mira en el prado, [x, y, z], a qué altura y a qué fondo, cuánto abarca y, de lado, de dónde se escoge. */
@@ -60,7 +62,7 @@ anota('hermanos', (v) => {
   const { her } = v, a = her.anda, son = [...her.todos, ...Object.values(her.visitas).flatMap((/** @type {any} */ x) => x.todos)], l = [];
   if (a?.fuera || !a) {
     const r = a && her.ratos[a.rato];
-    if (a?.fuera && !a.van && a.mira) l.push({ id: `tres:${a.rato}`, clase: 'hermanos', ...enSuPrado(v, a.rato),  viveza: a.rato === 'siesta' ? 0.45 : 0.95, lleva: r ? v.segundos - r.c0 : 60, falta: r ? r.c0 + r.dura - v.segundos : Infinity });
+    if (a?.fuera && !a.van && a.mira) l.push({ id: `tres:${a.rato}`, clase: 'hermanos', ...enSuPrado(v, a.rato), ...(RATO[a.rato]?.plaza && { vuelve: OTRO_TURNO }),  viveza: a.rato === 'siesta' ? 0.45 : 0.95, lleva: r ? v.segundos - r.c0 : 60, falta: r ? r.c0 + r.dura - v.segundos : Infinity });
   } else if (!a.van) l.push({ id: `cumbre:${a.rato}`, clase: 'hermanos', lugar: 'cumbre', viveza: { duermen: 0.12, descansan: 0.5, despiertan: 0.4 }[a.rato] ?? 0.9, lleva: 60, falta: Infinity });
   // Lo que viene: con el vuelo contado, se llega justo.
   const sigue = her.viajes.find((/** @type {any} */ [, b, r]) => b > v.segundos && her.ratos[r]);

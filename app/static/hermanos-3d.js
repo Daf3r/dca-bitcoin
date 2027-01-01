@@ -54,6 +54,8 @@ export const EN_LA_PLAZA_LOS_CINCO = [...new Set([...Object.values(ACTOS), ...Ob
 const CON_EL = [[15.65, 16.06], [16.13, 16.48]], LUEGO = [16.65, 16.49];
 /** A qué horas empieza un juego que, si la plaza está en lo de siempre, se hace en la plaza; y con qué momentos de la plaza cabe: ni el mercado del sábado ni el periódico del domingo se quitan. */
 const TOCA_PLAZA = [9.45, 10.8, 14.2], PLAZA_LIBRE = ['manana', 'mananaLibre', 'cafe', 'tortillas', 'salida', 'siesta', 'tarde', 'vuelta'];
+/** En las islas, de lunes a viernes la visita de las mareas los espera en cuanto llegan a la escuela (islas/horas-islas.js): antes de ella juegan en el prado, que de la plaza el pueblo saldría tarde. @param {string} mundo @param {string} f */
+const CON_LECCION = (mundo, f) => mundo === 'islas' && ![0, 6].includes(new Date(`${f}T12:00:00Z`).getUTCDay());
 /** Qué hacen ese día en la plaza cada vez que toca: van rotando por la fecha y ninguna se repite. @param {string} f @param {string} [mundo] @returns {string[]} */
 export function actosDe(f, mundo = '') {
   // Si el gato amaneció en el borde de la fuente, los barquitos son otro día: los taparía.
@@ -98,7 +100,7 @@ export function ratosDe(C, f, hoy = {}, mundo = '') {
   salen.push(...deFiesta.map(([a, b], i) => /** @type {[string, number, number]} */ ([juegos[juegos.length - SIN_MESA.length + i], a, b])));
   // (941) Tres de esos ratos los pasan en la plaza, si está en lo de siempre. Cuando en el prado hay circo, también: la plaza es suya.
   const actos = actosDe(f, mundo);
-  TOCA_PLAZA.forEach((a, i) => { const [, , b] = RATOS.find(([r, de]) => r === 'juegan' && de === a) ?? [], ya = salen.find((r) => r[1] === a); if (!actos[i] || !b || !cabe(a, b, PLAZA_LIBRE)) return; if (ya) ya[0] = actos[i]; else salen.push([actos[i], a, b]); });
+  TOCA_PLAZA.forEach((a, i) => { const [, , b] = RATOS.find(([r, de]) => r === 'juegan' && de === a) ?? [], ya = salen.find((r) => r[1] === a); if (!actos[i] || !b || (i === 0 && CON_LECCION(mundo, f)) || !cabe(a, b, PLAZA_LIBRE)) return; if (ya) ya[0] = actos[i]; else salen.push([actos[i], a, b]); });
   const mimos = MIMOS[mundo] ?? [], [[tarda], [, acaba]] = [CON_EL[0], CON_EL[1]], sigue = salen.find((r) => r[1] === LUEGO[0]);
   // Si después no hay a qué jugar (la posada, casi siempre), ese rato se queda como estaba.
   if (mimos.length && sigue && cabe(tarda, acaba, PLAZA_LIBRE)) {
