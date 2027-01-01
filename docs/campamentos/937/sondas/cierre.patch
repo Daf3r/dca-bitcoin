@@ -1,0 +1,97 @@
+diff --git a/valle3d/fuente/carteles.js b/valle3d/fuente/carteles.js
+index 0835aa55a..dd1fb9f87 100644
+--- a/valle3d/fuente/carteles.js
++++ b/valle3d/fuente/carteles.js
+@@ -40,4 +40,10 @@ const FRAUNCES = 'Fraunces, "Fraunces reserva", serif', BRICOLAGE = 'Bricolage,
+ let OBRA;
+
++/** La madera se comparte hasta cerrar el mapa, incluso si ya se retiró el último cartel. */
++export function sueltaCarteles() {
++  OBRA?.dispose();
++  for (const g of Object.values(obras)) g.dispose();
++}
++
+ /**
+  * @param {{ nombre: string, cifra: string, abajo: string, reverso?: [string, string, string], hecho?: boolean }} q
+diff --git a/valle3d/fuente/orilla.js b/valle3d/fuente/orilla.js
+index 18004c697..f1ea95b44 100644
+--- a/valle3d/fuente/orilla.js
++++ b/valle3d/fuente/orilla.js
+@@ -8,5 +8,5 @@ import { barrido, brillo, halos } from './camino.js';
+ import { EPOCA } from './epoca.js';
+ import { formaBuzon } from './buzon.js';
+-import { banderin, cartel } from './carteles.js';
++import { banderin, cartel, sueltaCarteles } from './carteles.js';
+ import { detenido } from './detenido.js';
+ import { CAMPO } from './orilla-campo.js';
+@@ -170,4 +170,6 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
+     const m = new Modelo(), v = new Modelo(), h = new Modelo(), y = (x, z) => suelo(q.x + x, z);
+     return {
++      /** Materiales de varios lugares. Se sueltan juntos al cerrar la orilla. */
++      compartidos: materiales(),
+       m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra, hojas: materiales().hojas, brilla: materiales().luz, agua: materiales().agua,
+       hal: (...a) => q.halos.push(a), lamp: (...a) => q.lamparas.push(a), extra: (o) => { O.add(o); return o; }, en: (o, f) => m.en(o, () => v.en(o, () => h.en(o, f))),
+@@ -673,4 +675,5 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
+       ponBanderines([]);
+       junta();
++      sueltaCarteles();
+       for (const m of Object.values(MAT ?? {})) m.dispose(); // (812) son de todos los valles: sin esto recuerdan el motor que los pintó
+     },
+diff --git a/valle3d/fuente/tortuga/atras-tarde.js b/valle3d/fuente/tortuga/atras-tarde.js
+index 6b3623ca3..2dd331c05 100644
+--- a/valle3d/fuente/tortuga/atras-tarde.js
++++ b/valle3d/fuente/tortuga/atras-tarde.js
+@@ -2,9 +2,9 @@
+ import * as T from 'three';
+
+-const PIEZA = 'playa-tortuga';
++const PIEZA = 'playa-tortuga', vacia = new T.Group(), cerrada = () => false;
+ /** Dónde van las olas de este valle: lo hace `deAtras` y lo cuelga playa.js. */
+-export const OLAS = { al: new T.Group() };
++export const OLAS = { al: vacia };
+ /** Si ahora se ve esa playa y no la llenó la gente: lo preguntan las que anidan (anidan.js). */
+-export const ATRAS = { libre: () => false };
++export const ATRAS = { libre: cerrada };
+ /**
+  * @param {(m: any) => T.Object3D} vida lo que hay en la arena, con lo que trae el archivo
+@@ -17,4 +17,6 @@ export function deAtras(vida, { hay, trae }) {
+   const pon = (m) => { esta = true; olas.add(m.olas()); arena.add(vida(m)); for (const g of [olas, arena]) g.traverse((o) => { o.layers.set(1); }); };
+   G.add(arena); ATRAS.libre = () => se && esta && G.visible;
++  // Los dos enlaces públicos son de este montaje hasta que se apague.
++  G.userData.suelta = () => { if (OLAS.al === olas) { OLAS.al = vacia; ATRAS.libre = cerrada; } };
+   const ya = hay(PIEZA);
+   if (ya) pon(ya);
+@@ -24,5 +26,5 @@ export function deAtras(vida, { hay, trae }) {
+     if (!si || esta || viene) return;
+     viene = true;
+-    trae(PIEZA).then((m) => { if (!esta) pon(m); pide?.(); }).catch(() => {});
++    trae(PIEZA).then((m) => { if (OLAS.al !== olas) return; if (!esta) pon(m); pide?.(); }).catch(() => {});
+   };
+   return G;
+diff --git a/valle3d/fuente/tortuga/en-la-arena.js b/valle3d/fuente/tortuga/en-la-arena.js
+index 2ef830015..01d73b4cc 100644
+--- a/valle3d/fuente/tortuga/en-la-arena.js
++++ b/valle3d/fuente/tortuga/en-la-arena.js
+@@ -137,5 +137,5 @@ export function tela(c, nx, ny, en, tono, voltea = false) {
+   const g = new T.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, C1 = new Float32Array(p.count * 3), UV = Array.from({ length: p.count }, (_, i) => [p.getX(i) + 0.5, 0.5 - p.getY(i)]), K = new T.Color(); UV.forEach(([u, v], i) => K.set(tono(u, v)).toArray(C1, i * 3)); g.setAttribute('color', new T.BufferAttribute(C1, 3)); g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(p.count), 1));
+   if (voltea) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; }
+-  const mat = (tela.mat ??= mate({ side: T.DoubleSide }, { brillo: 'outgoingLight += diffuseColor.rgb*mix(.26, .05, uNoche);' })), o = c.extra(new T.Mesh(g, mat)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const mueve = (f) => { UV.forEach(([u, v], i) => p.setXYZ(i, ...f(u, v))); p.needsUpdate = true; g.computeVertexNormals(); }; mueve(en); return { o, mueve };
++  const mat = (c.compartidos.tela ??= mate({ side: T.DoubleSide }, { brillo: 'outgoingLight += diffuseColor.rgb*mix(.26, .05, uNoche);' })), o = c.extra(new T.Mesh(g, mat)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const mueve = (f) => { UV.forEach(([u, v], i) => p.setXYZ(i, ...f(u, v))); p.needsUpdate = true; g.computeVertexNormals(); }; mueve(en); return { o, mueve };
+ }
+ /** Una soga que se mueve entre puntos: `f(pts)`. */
+diff --git a/valle3d/fuente/tortuga/vida-playa.js b/valle3d/fuente/tortuga/vida-playa.js
+index cf6950b83..5cd21746d 100644
+--- a/valle3d/fuente/tortuga/vida-playa.js
++++ b/valle3d/fuente/tortuga/vida-playa.js
+@@ -201,5 +201,10 @@ function quieto(dentro) {
+ let G = null;
+ /** El grupo, todavía vacío: el pueblo se arma antes que el suelo. */
+-export const vidaDePlaya = () => (G = new T.Group());
++export function vidaDePlaya() {
++  const playa = G = new T.Group();
++  // Un cierre tardío no debe soltar el suelo de la playa siguiente.
++  playa.userData.suelta = () => { if (G === playa) G = suelo = null; };
++  return playa;
++}
+ /** Ya con el suelo: `alto(x, z)`, lo alto de su malla. */
+ export function llenaLaPlaya(alto) { if (!G || G.children.length) return; suelo = alto; G.add(quieto(true), soloSinMesa(quieto(false)), tortuguitas(), cangrejos()); }

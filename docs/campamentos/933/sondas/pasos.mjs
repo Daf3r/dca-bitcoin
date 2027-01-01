@@ -1,3 +1,4 @@
+import {origen as abreOrigen,compruebaHilo} from '../../932/sondas/origen.mjs';
 // Dónde se arman las formas, también antes del primer dibujo. No mide tiempo de GPU.
 // MODO=no node docs/campamentos/933/sondas/pasos.mjs reino > /tmp/pasos-reino.json
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -32,11 +33,12 @@ const hilo=readFileSync(join(arbol,'app/static/detalle-3d.js'),'utf8');
 const navegador=await chromium.launch();
 try{
   const p=await navegador.newPage({viewport:{width,height},hasTouch:movil});
+  await abreOrigen(p);
   const errores=[];
   p.on('pageerror',e=>errores.push(e.message));
   p.on('request',q=>{if(q.url().startsWith('http'))errores.push('Red');});
-  await p.context().setOffline(true);
   await p.setContent('<canvas class="valle-3d"></canvas>');
+  const verAyudante=await compruebaHilo(p);
   for(const f of [sinTarjeta,cuentas,appSinTarjeta])await p.evaluate(f);
   await p.evaluate(relojDeCine,hora);
   await p.evaluate(()=>{__congela();cuentas.reloj();});
@@ -122,7 +124,7 @@ try{
     }finally{if(cambio)delete document.hidden;if(devuelve)delete cola.yield;v?.destruye();URL.revokeObjectURL(obrero);}
   },{mapa,modo,cuadros,hilo,hora,fijo,width,height,hz,sinCola:process.env.SIN_COLA==='1',cambio:process.env.VISIBILIDAD_933||''});
   assert.deepEqual(errores,[]);
-  console.log(JSON.stringify({mapa,modo,hora,fijo,hz,cuadros,...datos}));
+  console.log(JSON.stringify({mapa,ayudante:await verAyudante(),modo,hora,fijo,hz,cuadros,...datos}));
   assert(datos.total>0 && datos.dibujos>0);
   assert.equal(datos.ligero,movil);
   if(movil && hz>=60 && cuadros>=hz)

@@ -25,6 +25,16 @@ for(const f of archivos){
   const datos=readFileSync(f,'utf8').trim().split('\n').map(l=>JSON.parse(l));
   const mapa=datos[0].mapa;
   assert.equal(datos.length,13,mapa+' requiere el control sin lluvia y las dos series completas');
+  const conHilo=datos.filter(q=>q.ayudante!==undefined);
+  if(conHilo.length||process.env.CON_HILO_930==='1'){
+    assert.equal(conHilo.length,13,'No se puede combinar una serie sin ayudante con una verificada');
+    for(const q of conHilo){
+      assert.equal(q.ayudante.length,1);
+      const [h]=q.ayudante;
+      assert(h.tipo==='module'&&h.errores===0&&h.cierres===1&&
+        Number.isInteger(h.pedidos)&&Number.isInteger(h.respuestas)&&h.respuestas>0&&h.pedidos>=h.respuestas);
+    }
+  }else console.error(mapa+': serie histórica sin constancia del proceso auxiliar');
   for(const entrada of ['seco','golpe','gradual']){
     const lista=datos.filter(v=>v.entrada===entrada);
     assert.equal(lista.map(q=>q.letra).join(''),entrada==='seco'?'A':'ABCADA');

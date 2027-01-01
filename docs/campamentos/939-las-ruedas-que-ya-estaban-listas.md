@@ -37,9 +37,9 @@ git -C "$DESPUES" apply "$S/ruedas.patch"
 for mapa in valle reino remiendo tortuga
 do
   node "$S/vagones.mjs" "$mapa" || exit 1
-  VILLA_939="$ANTES" node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-a.json" || exit 1
+  VILLA_939="$ANTES" COLA_939=1 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-a.json" || exit 1
   VILLA_939="$DESPUES" CUMPLE=1 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-b.json" || exit 1
-  VILLA_939="$ANTES" node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-vuelta.json" || exit 1
+  VILLA_939="$ANTES" COLA_939=1 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-vuelta.json" || exit 1
   node "$S/contrasta.mjs" "/tmp/$mapa-a.json" "/tmp/$mapa-b.json" "/tmp/$mapa-vuelta.json" || exit 1
 done
 ```
@@ -141,9 +141,9 @@ VILLA_939="$DESPUES" node "$S/relevo.mjs" || exit 1
 for mapa in valle reino remiendo tortuga
 do
   node "$S/carga.mjs" "$mapa" || exit 1
-  VILLA_939="$ANTES" node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-a.json" || exit 1
-  VILLA_939="$DESPUES" CUMPLE=B6 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-b6.json" || exit 1
-  VILLA_939="$ANTES" node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-vuelta.json" || exit 1
+  VILLA_939="$ANTES" COLA_939=1 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-a.json" || exit 1
+  VILLA_939="$DESPUES" COLA_939=1 CUMPLE=B6 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-b6.json" || exit 1
+  VILLA_939="$ANTES" COLA_939=1 node "$S/rastro.mjs" "$mapa" > "/tmp/$mapa-vuelta.json" || exit 1
   CUMPLE=B6 node "$S/contrasta.mjs" "/tmp/$mapa-a.json" "/tmp/$mapa-b6.json" "/tmp/$mapa-vuelta.json" || exit 1
   TREN_932=1 node docs/campamentos/932/sondas/portadas.mjs "$mapa" pc || exit 1
 done
@@ -152,7 +152,7 @@ done
 `VILLA_939="$ANTES" node "$S/relevo.mjs"` debe fallar en la condición `igual`. Para comprobar los orígenes del primer ensayo, conservar una tercera copia con solo `ruedas.patch` y asignar su ruta a `B5`. Este recorrido cambia la cámara y el reloj para que coincidan con la serie de imágenes de escritorio. El último argumento de [posiciones.mjs](939/sondas/posiciones.mjs) es opcional si solo se examina B5.
 
 ```bash
-MATRIZ=no VILLA_939="$ANTES" node "$S/rastro.mjs" valle > /tmp/939-ma.json
+MATRIZ=no VILLA_939="$ANTES" COLA_939=1 node "$S/rastro.mjs" valle > /tmp/939-ma.json
 MATRIZ=no VILLA_939="$B5" node "$S/rastro.mjs" valle > /tmp/939-mb.json
 MATRIZ=si VILLA_939="$B5" node "$S/rastro.mjs" valle > /tmp/939-mc.json
 MATRIZ=no VILLA_939="$DESPUES" node "$S/rastro.mjs" valle > /tmp/939-md.json
@@ -188,9 +188,9 @@ Se compiló desde `valle3d` mediante `node compilar.mjs --app` con Node 22.24.0.
 
 En las Islas el paquete inicial supera al Valle en 62,1 KB. Al contar la tripulación, las fiestas y las obras se llega a la cifra de la tabla. La variación de descarga no se resta de los bytes enviados a las memorias de WebGL. Son recorridos distintos de los datos.
 
-### Costo al construir los cuatro coches
+### Costo al construir los cuatro coches en la primera serie
 
-Para cada mapa se abrió primero el motor de referencia, luego el que puede reutilizar las piezas y por último otro de referencia. En los tres casos se ejecutaron 192 pasos a 180 Hz simulados. La comprobación se hizo en el mismo navegador sin rasterizar. Se contaron las solicitudes de `bufferData` de la apertura y de esos pasos. Los dos controles coinciden en todos los campos de [contrasta.mjs](939/sondas/contrasta.mjs).
+Para cada mapa se abrió primero el motor de referencia, luego el que puede reutilizar las piezas y por último otro de referencia. En los tres casos se ejecutaron 192 pasos a 180 Hz simulados. La comprobación se hizo en el mismo navegador sin rasterizar. Se contaron las solicitudes de `bufferData` de la apertura y de esos pasos. Esta primera serie usó una página sin origen HTTP. Para valorar las proporciones, usar la repetición con el proceso auxiliar verificado al final del documento. Los dos controles coinciden en todos los campos de [contrasta.mjs](939/sondas/contrasta.mjs).
 
 | Mapa | A y retirada, bytes | B6, bytes | Bytes evitados | Reducción | Máximo de llamadas | Máximo de triángulos | Programas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -264,4 +264,126 @@ for mapa in valle reino remiendo tortuga islas; do
 done
 ```
 
-El HTML de la [895 con el tren](https://github.com/Daf3r/dca-bitcoin/blob/03d2da47e96f8762f0a7defbad227bb49c32a166/docs/campamentos/895-cuadro-a-cuadro.md) se generó a partir de las mismas versiones de los cinco motores. Se comprobó el ciclo de 25 recorridos, las cien filas de piezas y los diez pares en ambos tipos de informe. La prueba en el navegador del laboratorio valida el instrumento. No mide el tiempo de una tarjeta dedicada.
+La primera edición de la [895 con el tren](https://github.com/Daf3r/dca-bitcoin/blob/03d2da47e96f8762f0a7defbad227bb49c32a166/docs/campamentos/895-cuadro-a-cuadro.md) se generó a partir de las mismas versiones de los cinco motores. Se comprobó el ciclo de 25 recorridos, las cien filas de piezas y los diez pares en ambos tipos de informe. La prueba en el navegador del laboratorio valida el instrumento. No mide el tiempo de una tarjeta dedicada.
+
+## Cuando el proceso auxiliar responde durante el recorrido
+
+La [revisión de la 895](https://github.com/Daf3r/dca-bitcoin/blob/b7e632c5f70d83c7e6f74be7698a044c155c87c1/docs/campamentos/895-cuadro-a-cuadro.md#control-completo-desde-disco-en-los-cinco-mapas) sustituye la primera edición del tren. SHA-256 del HTML que se debe medir en la PC, `3557160ad56264f76ccc422b6b7cc4bdb0438b55aec06bff1b9e17e473b1f0c6`. Se ensayaron desde disco 25 aperturas y se observaron 573 respuestas. El archivo local exige que el ayudante funcione. En las pruebas de laboratorio se verifica [el módulo original](932-antes-de-levantar-la-foto.md#qué-proceso-hizo-el-detalle). No hay medida de tiempo en la PC que se pueda deducir de estas comprobaciones.
+
+### El control que falló en Remiendo
+
+Con el módulo activo, la referencia sin parche y la retirada del parche no coincidieron la primera vez. Se contaron 400 106 176 y 400 375 524 triángulos respectivamente en la suma de los cuadros. Esa serie no sirve para aceptar el cambio. Se registró entonces el paso en que se entrega cada simplificación y el número de llamadas y triángulos de cada dibujo.
+
+En una misma versión de referencia se esperó el mensaje real antes de dar al motor su siguiente respuesta. En la segunda pasada se retuvo una vez la cola en el paso 107. La respuesta 105 pasó al 108 y las que le seguían se atendieron en orden. En la tercera se retiró la espera adicional. El total fue 400 106 176, 400 375 524 y 400 106 176. La diferencia se repartió entre trece dibujos, del 109 al 125. Ni las llamadas, ni el máximo de triángulos, ni los bytes de los búferes cambiaron. Se reprodujo la magnitud exacta del desfase sin tocar el tren. No hay registro de entregas de la primera toma que permita identificar retrospectivamente la hora de su respuesta 105.
+
+Con `ANTES` apuntando a `019ad21a`, usar la [prueba de demora](939/sondas/demora.mjs) sobre tres montajes iguales. Si no existe una respuesta en el paso pedido o si difieren los dos controles, la prueba debe fallar.
+
+```bash
+S="$PWD/docs/campamentos/939/sondas"
+tmp=$(mktemp -d)
+for vuelta in a demora retirada; do
+  paso=0
+  if [ "$vuelta" = demora ]; then paso=107; fi
+  VILLA_939="$ANTES" COLA_939=1 RETRASO_939="$paso" \
+    node "$S/rastro.mjs" remiendo > "$tmp/$vuelta" || exit 1
+done
+node "$S/demora.mjs" "$tmp/a" "$tmp/demora" "$tmp/retirada"
+```
+
+
+### Cinco mapas, el mismo reloj y las mismas respuestas
+
+La primera repetición con `COLA_939=1` igualó las respuestas y el dibujo cuadro por cuadro en los cinco mapas. Quedó una diferencia de calendario en los dos controles de Valle, Reino e Islas. Cinco enlaces fuera del dibujo coincidían con el paso 74 o el 75 según el momento en que se había creado el documento. Se fijó también el origen del reloj a 1 048 576 ms. Con ambas condiciones, el registro completo de la referencia y el de la retirada coincidieron en los cinco mapas. [El comparador](939/sondas/contrasta.mjs) comprueba esa igualdad, la secuencia de entregas y todas las parejas de llamadas y triángulos, incluso cuando la suma del recorrido ya coincide.
+
+| Mapa | A y retirada, bytes | B6, bytes | Bytes evitados | Reducción | Respuestas aplicadas por pasada | Máx. llamadas | Máx. triángulos | Programas |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Valle | 113 015 798 | 105 315 542 | 7 700 256 | 6,81 % | 100 | 235 | 3 185 405 | 102 |
+| Reino | 158 113 966 | 137 515 102 | 20 598 864 | 13,03 % | 108 | 245 | 3 518 953 | 97 |
+| Remiendo | 129 305 786 | 122 262 050 | 7 043 736 | 5,45 % | 121 | 256 | 3 540 968 | 122 |
+| Tortuga | 116 395 820 | 108 286 412 | 8 109 408 | 6,97 % | 110 | 237 | 2 940 660 | 98 |
+| Islas | 122 404 654 | 114 704 398 | 7 700 256 | 6,29 % | 68 | 248 | 3 077 554 | 95 |
+
+Fueron tres montajes independientes por mapa a 1910 × 946, con 192 avances a 180 Hz simulados. En cada uno de los tres grupos hubo 507 respuestas válidas repartidas entre los cinco mapas. Las peticiones se completaron y se cerró el proceso auxiliar. El primer grupo sumó 639 236 024 bytes de `bufferData` y B6, 588 083 504. La diferencia fue de 51 152 520 bytes. Es la suma de cinco aperturas. No representa una descarga, una reserva permanente de memoria ni una mejora de tiempo. El numerador del ahorro es idéntico al del primer ensayo. El total sobre el que se calcula el porcentaje ahora incluye el trabajo que el ayudante llega a entregar.
+
+Con las dos copias de `019ad21a` y el parche `ejes.patch` aplicado únicamente en `DESPUES`, ejecutar en una carpeta de resultados nueva.
+
+```bash
+S="$PWD/docs/campamentos/939/sondas"
+tmp=$(mktemp -d)
+for mapa in valle reino remiendo tortuga islas; do
+  for tipo in A B6 V; do
+    arbol="$ANTES"
+    exige=""
+    if [ "$tipo" = B6 ]; then arbol="$DESPUES"; exige=B6; fi
+    VILLA_939="$arbol" ORIGEN_939=fijo COLA_939=1 CUMPLE="$exige" \
+      node "$S/rastro.mjs" "$mapa" > "$tmp/$mapa-$tipo" || exit 1
+  done
+  CUMPLE=B6 node "$S/contrasta.mjs" "$tmp/$mapa-A" "$tmp/$mapa-B6" "$tmp/$mapa-V" || exit 1
+done
+```
+
+
+### Imágenes de B6 con el ayudante en marcha
+
+Se repitieron las doce parejas por mapa y por pantalla del ensayo de `019ad21a`, en una página de origen fijo, activando `TREN_932=1 ORIGEN_932=fijo PAR=no,si` con la sonda del 932. En cada uno de los veinte montajes se comprobó que el módulo del ayudante contestó y se cerró sin errores. Se observaron 2 090 respuestas. En cada pareja coincidieron las llamadas, los triángulos y cada canal RGBA.
+
+| Perfil | Pares | Píxeles cotejados | Diferencias |
+|---|---:|---:|---:|
+| Escritorio, 960 × 475 | 60 | 27 360 000 | 0 |
+| Teléfono, 390 × 844 | 60 | 19 749 600 | 0 |
+
+La repetición reemplaza el control anterior para valorar los porcentajes y confirmar las imágenes. No se suman ambas pruebas para duplicar el tamaño de la muestra. El límite del teléfono se comprobó con el reloj de la [938](938-un-ritmo-que-divida-la-pantalla.md). La aportación de B6 a los tiempos de la apertura en la computadora sigue pendiente.
+
+
+### ¿Se ven las piezas que cambian?
+
+El indicador `visible` de un grupo no garantiza que pinte un píxel. En la portada normal de Islas se detectó el grupo lejano en escritorio, con 1 025 píxeles afectados al ocultarlo en el control. En vertical la primera comprobación estricta falló. El grupo estaba habilitado pero ni la primera ni la última muestra lo enviaron a la cámara principal. Empezar el viaje en el dibujo 50 tampoco aseguró la primera muestra.
+
+La [prueba de aportación](939/sondas/aporte.mjs) pide la cámara de la estación en el dibujo 10. Exige que haya llegado antes de medir las piezas. Registra el grupo opaco lejano de las ruedas en la pasada principal, con las piezas del tren identificadas por su padre. El control tiene cuatro aperturas en contextos separados.
+
+1. Referencia con el grupo completo.
+2. B6 con el grupo completo. Debe reutilizar el mismo objeto en lugar de crearlo otra vez.
+3. Referencia con descarte de la rasterización **solo** durante la llamada del grupo en la última reconstrucción. Se restaura el estado en `finally`. La prueba exige diferencias en esa captura y en ninguna otra.
+4. Referencia original completa. Las cinco capturas tienen que coincidir con la primera apertura.
+
+El descarte es una comprobación de sensibilidad exclusiva de la sonda. Todas las propuestas conservan la imagen completa. Para repetir, `ANTES` y `DESPUES` apuntan a los dos árboles con fuentes de la comparación de B6.
+
+```sh
+for mapa in valle reino remiendo tortuga islas; do
+  for perfil in pc telefono; do
+    ANTES="$ANTES" DESPUES="$DESPUES" ORIGEN_932=fijo TREN_932=1 \
+      PAR=no,si,no,no APORTE_939=1 ESTACION_939=1 \
+      node docs/campamentos/932/sondas/portadas.mjs "$mapa" "$perfil" || exit 1
+  done
+done
+```
+
+
+En `019ad21a` y B6 el grupo observado tiene quince piezas. En las dos pantallas se registró la última reconstrucción en el dibujo 86. Los 40 montajes de la prueba de la estación dieron 3 400 respuestas del ayudante. Los 50 pares de referencia y B6 coincidieron en sus 19 629 000 píxeles. Las 50 comparaciones tras retirar el descarte coincidieron de nuevo. El control positivo cambió una captura en cada una de las diez combinaciones previstas.
+
+| Mapa | Píxeles afectados al ocultar el grupo en escritorio | En vertical | Diferencias con el tren completo |
+|---|---:|---:|---:|
+| Valle | 11 752 | 4 859 | 0 |
+| Reino | 12 509 | 4 960 | 0 |
+| Remiendo | 10 779 | 4 993 | 0 |
+| Tortuga | 11 621 | 4 818 | 0 |
+| Islas | 11 752 | 4 858 | 0 |
+
+También se repitió la serie de 120 parejas de portada para guardar los PNG y comparar sus huellas SHA-256. Las 120 coincidieron por completo. Es una repetición de la serie anterior, no otras 120 combinaciones de horas y cámaras.
+
+
+### Doce horas de tele por mapa y versión
+
+Con la referencia del PR 305 y B6 se hicieron diez recorridos entre las 17:30 y las 05:30. Las dos copias tienen 4 741 archivos comprobados cada una y solo varían los cinco paquetes de los mapas. El procedimiento y el balance completo están en el documento 896 de `codex/investigacion-rendimiento`. Se conservó un renderizador por sesión durante las 250 lecturas y no se perdió el contexto. Son horas simuladas con WebGL por software.
+
+Los valores finales son **referencia / B6**. Las tres primeras medidas de memoria se expresan en MiB. El número de destinos distintos cuenta las muestras donde la lista de vistas no fue la misma, de 147 por pareja.
+
+| Mapa | Muestras con destinos distintos | JS al final | Búferes al final | Texturas al final | Geometrías al final | Texturas vivas |
+|---|---:|---:|---:|---:|---:|---:|
+| Valle | 23 | 63,27 / 63,33 | 93,40 / 94,52 | 254,73 / 254,73 | 465 / 466 | 61 / 61 |
+| Reino | 39 | 72,24 / 72,51 | 154,35 / 154,54 | 255,12 / 255,12 | 590 / 597 | 103 / 103 |
+| Remiendo | 44 | 68,84 / 69,34 | 111,62 / 112,14 | 256,17 / 256,17 | 539 / 548 | 69 / 69 |
+| Tortuga | 37 | 76,06 / 76,95 | 111,48 / 111,07 | 259,06 / 259,06 | 542 / 546 | 69 / 69 |
+| Islas | 54 | 65,27 / 64,25 | 116,24 / 115,91 | 256,71 / 256,71 | 471 / 461 | 67 / 66 |
+
+En ambos grupos la memoria de JavaScript después de recoger basura sigue al alza, con una pendiente de 0,53 a 0,70 MiB por hora tras la tercera hora. No se demuestra que B6 la cambie. Hay 197 discrepancias de destinos en 735 comparaciones. El recuento de bytes de la prueba controlada mide trabajo evitado durante la apertura. No es memoria que quede libre toda la noche ni predice los cuadros por segundo en Brave.

@@ -1,3 +1,4 @@
+import {origen as abreOrigen,compruebaHilo} from '../../932/sondas/origen.mjs';
 // Las marcas se añaden al paquete de diagnóstico en memoria. El navegador se desconecta antes de montar.
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
@@ -57,13 +58,15 @@ const hilo=readFileSync(join(arbol,'app/static/detalle-3d.js'),'utf8');
 const b=await chromium.launch();
 try{
   const p=await b.newPage({viewport:posiciones?{width:960,height:475}:{width:1910,height:946},deviceScaleFactor:1});
+  await abreOrigen(p);
   const errores=[];
   p.on('pageerror',e=>errores.push(e.name));
   p.on('request',q=>{if(q.url().startsWith('http'))errores.push('Red')});
-  await p.context().setOffline(true);
   await p.setContent('<canvas class="valle-3d"></canvas>');
+  const verAyudante=await compruebaHilo(p);
   for(const f of [sinTarjeta,cuentas,appSinTarjeta])await p.evaluate(f);
   await p.evaluate(relojDeCine,posiciones?11:39640/3600);
+  const fijo=posiciones||process.env.ORIGEN_939==='fijo';
   await p.evaluate(fija=>{
     __congela();
     if(fija){
@@ -74,9 +77,16 @@ try{
       if(performance.now()!==origen)throw Error('No se fijó la referencia de tiempo');
     }
     cuentas.reloj();
-  },posiciones);
+  },fijo);
   await p.addScriptTag({content:js.text});
-  const datos=await p.evaluate(observa,{mapa,cuadros,hz,hilo,posiciones,modo:process.env.MODO||'no'});
+  const cola=process.env.COLA_939==='1',retraso=Number(process.env.RETRASO_939||0);
+  assert(Number.isSafeInteger(retraso)&&retraso>=0&&(!retraso||cola));
+  const datos=await p.evaluate(observa,{mapa,cuadros,hz,hilo,posiciones,cola,retraso,modo:process.env.MODO||'no'});
+  if(fijo)datos.origen=2**20;
+  assert(datos.entregas.every(([paso,id],i)=>id===i+1&&paso>=0));
+  assert.equal(datos.pintados.length,datos.conteo);
+  assert.equal(datos.pintados.reduce((s,r)=>s+r[1],0),datos.total.triangulos);
+  assert.equal(datos.pintados.reduce((s,r)=>s+r[0],0),datos.total.dibujos);
   assert.deepEqual(errores,[]);
   assert(datos.alAbrir && datos.programas>0 && datos.enDibujo>0);
   const u=datos.uso;
@@ -84,7 +94,7 @@ try{
   assert.equal(u.antes,u.primero+u.detras+u.despues+u.sinEstreno);
   assert(datos.detalles.some(q=>q.uniones.length));
   assert(datos.detalles.every(q=>q.fuera>=0 && q.huesos<=q.T));
-  console.log(JSON.stringify(datos));
+  console.log(JSON.stringify({...datos,ayudante:await verAyudante()}));
   const exige=process.env.CUMPLE;
   if(exige){
     assert(['1','B5','B6'].includes(exige));

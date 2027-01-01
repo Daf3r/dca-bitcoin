@@ -2,6 +2,21 @@
 
 El objetivo es distinguir tres trabajos que pueden coincidir en el mismo cuadro. Un programa se enlaza, las formas se envían a la tarjeta y los personajes actualizan sus huesos. Una coincidencia temporal por sí sola no demuestra qué trabajo detuvo a la página.
 
+## Guía de revisión de las partes B y C
+
+La referencia común a los cinco mapas es `019ad21a`, tras el PR 305. El experimento inicial que se documenta más abajo es anterior. Esta rama guarda las pruebas y las propuestas en documentos. **Nada se activa en la aplicación.** Las pruebas de origen, proceso auxiliar y reloj posteriores tienen prioridad sobre las primeras comprobaciones de cantidades y de imagen.
+
+| Parte | Decisión y resultado que se puede repetir | Falta para integrar |
+|---|---|---|
+| B, primeros intentos | El [tren por pasos](931-el-tren-por-pasos.md) y la [apertura detrás de la foto](932-antes-de-levantar-la-foto.md) no demuestran una mejora. Las [uniones](934-las-piezas-en-su-destino.md) y el [barrio por partes](935-la-calle-detras-de-la-foto.md) se probaron también en orden inverso. Tampoco pasan. | Se descartan esas variantes. La 895 anterior no confirmaba qué proceso resolvía el detalle. No se atribuye la causa de los tirones a una sola función. |
+| B, trabajo repetido | La [reutilización de las ruedas](939-las-ruedas-que-ya-estaban-listas.md#cinco-mapas-el-mismo-reloj-y-las-mismas-respuestas) evita cuatro reconstrucciones por mapa y 51 152 520 bytes de búfer en la suma de cinco recorridos. No equivale a ese ahorro en memoria simultánea ni en la descarga. Se descarta B5 por una diferencia en imagen. | Probar únicamente B6 con la 895 que reconoce al ayudante. Revisar foto, primer segundo y excesos de 16 ms en ambos órdenes por mapa. |
+| B, trabajo repartido | Los [talleres de la orilla](933-donde-se-arman-las-formas.md) se pueden separar del recinto sin reducir el trabajo total. | Antes de considerarlo hay que medir la espera de la descarga diferida y el pico al terminarla. |
+| C, llegadas | La [primera lluvia](936-llegar-a-tiempo-con-la-lluvia.md) pasó de dos enlaces al entrar a cero y recuperó los dos al retirar la reserva. [Visitas, nieve y fiestas](937-lo-que-aparece-en-la-plaza.md) tienen costes y tiempos de entrada distintos. | Probar por separado la anticipación, el primer dibujo y los siguientes. Vigilar que el aviso de los adornos no cambie su entrada. No se modifican los efectos. |
+| C, salida | El [cierre tras una visita](937-lo-que-aparece-en-la-plaza.md#al-apagar-tras-una-visita-a-la-orilla) pasó de dos escenas anteriores vivas a cero y volvió a dos. Se observa al desmontar y volver a montar, incluso sin cambiar de mapa. | Confirmar en la PC con los testigos de recolección. Al apagar en Islas queda un enlace propio del puerto. Se indica su ubicación sin modificar el mapa. |
+| C, ritmo | El [control de cadencia](938-un-ritmo-que-divida-la-pantalla.md) conserva los 30 cuadros por segundo del perfil de teléfono. | Valorar la opción en pantalla rápida, en portada y durante el viaje de la cámara. La caída al deslizar en Brave sigue abierta. |
+
+Para la primera decisión solo se necesita el archivo del tren. La [895 de la investigación](https://github.com/Daf3r/dca-bitcoin/blob/e68e44b7c019d89c1fd7ae8db3a84d07b6d3a404/docs/campamentos/895-cuadro-a-cuadro.md) mide la computadora del dueño. El orden de preparación y la cantidad de datos que se ahorran en el laboratorio no sustituyen esa medición. Los resultados privados de la PC se mantienen fuera de este repositorio.
+
 ## Ensayo de intervención y retirada
 
 [Ensayo](930/sondas/ensayo.mjs) · [Medidas](930/sondas/mide.mjs) · [Resumen](930/sondas/resume.mjs)
@@ -14,7 +29,7 @@ for mapa in valle reino remiendo tortuga
 do
   node docs/campamentos/930/sondas/ensayo.mjs "$mapa" > "/tmp/930-$mapa.jsonl" || exit 1
 done
-node docs/campamentos/930/sondas/resume.mjs /tmp/930-*.jsonl > /tmp/930.tsv
+CON_HILO_930=1 node docs/campamentos/930/sondas/resume.mjs /tmp/930-*.jsonl > /tmp/930.tsv
 ```
 
 Misma portada, hora, datos ficticios y nivel de detalle que la 895, con ventana de 960 × 475 y el reloj controlado. Cada serie usa el mismo navegador y una página con escena y contexto nuevos por condición. Así se puede retirar una intervención de verdad. Dejar de llamar a una función en la misma escena mantendría los recursos en caché.
@@ -107,3 +122,18 @@ Un primer envío `G` puede quedar después de adelantar los datos. Por ejemplo, 
 **Decisión.** Hay evidencia para preparar el programa del reflejo y dar a las goteras sus atributos antes de preparar el programa del lienzo. Para las formas interesa escalonar el trabajo y reutilizar sus atributos. El experimento con el material neutro determinó qué se puede adelantar, a costa de una pasada adicional. No es una implementación para la app. Tampoco conviene adelantar todos los recursos que un recorrido concreto encontró en dos segundos. El control seco demuestra que se incluirían tareas independientes.
 
 Falta medir el beneficio temporal en una tarjeta real con la 895, incluida la preparación que ocurre antes de llover. Cero enlaces durante la entrada no significa cero tirones. Los resultados anteriores no justifican modificar la lluvia, la espuma, el reflejo ni los movimientos de los osos.
+
+## Repetición del experimento inicial con respuestas del ayudante
+
+Se volvió a usar `b74d8ba6` con los cuatro mapas de aquel momento. En esta segunda serie se exigió una página de origen local, un ayudante de tipo módulo por apertura, al menos una respuesta, terminación del ayudante y cero errores. Hubo 52 aperturas. El [resumen](930/sondas/resume.mjs) con `CON_HILO_930=1` rechaza los archivos que no demuestren ese recorrido.
+
+| Mapa | Respuestas / solicitudes | Enlaces en los primeros 200 ms de cada entrada, A B C A D A | Actualizaciones de textura en esos 200 ms, suma de ambas series |
+|---|---:|---|---:|
+| Valle | 898 / 923 | 2, 1, 1, 2, 0, 2 | 1 032 |
+| Reino | 921 / 945 | 2, 1, 1, 2, 0, 2 | 1 176 |
+| Remiendo | 902 / 927 | 2, 1, 1, 2, 0, 2 | 1 176 |
+| Tortuga | 802 / 823 | 2, 1, 1, 2, 0, 2 | 1 032 |
+
+Las 4 416 actualizaciones fueron de huesos. No se vio una fuente de textura nueva en los primeros 200 ms. En las 48 llegadas de lluvia se conservaron los instantes, destinos y piezas de los enlaces de la primera serie. Al entrar de golpe, la referencia volvió a pedir el lienzo a los 0 ms y el reflejo a los 50 ms. En la llegada gradual fue primero el reflejo a los 50 ms y luego el lienzo a los 100 ms.
+
+En cambio, la cantidad de bytes que se envía en esa ventana depende de qué respuestas hayan llegado ya. Por ejemplo, en los tres controles A del Valle, con la lluvia de golpe, se enviaron 120 064, 234 064 y 183 322 bytes. Usar la diferencia entre dos de esas ventanas para atribuir un ahorro a la precarga daría un resultado incluso sin cambiar nada. Por eso se separa el diagnóstico de programas de la [comparación con respuestas sincronizadas](936-llegar-a-tiempo-con-la-lluvia.md) de los cinco mapas.

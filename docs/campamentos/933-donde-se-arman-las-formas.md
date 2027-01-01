@@ -86,8 +86,17 @@ for m in valle reino remiendo tortuga islas; do
   i=0
   for arbol in "$A" "$B" "$C" "$A"; do
     i=$((i+1))
-    VILLA_939="$arbol" CUADROS=32 node docs/campamentos/939/sondas/rastro.mjs "$m" > "$salida/$m-$i" || exit 1
+    VILLA_939="$arbol" COLA_939=1 CUADROS=32 node docs/campamentos/939/sondas/rastro.mjs "$m" > "$salida/$m-$i" || exit 1
   done
   node "$patios/compara-patios.mjs" "$salida/$m-1" "$salida/$m-2" "$salida/$m-3" "$salida/$m-4" || exit 1
 done
 ```
+
+### Repetición con trabajo en el proceso auxiliar
+
+Se repitió la serie completa de cuatro pasos por mapa en el [origen de prueba](932-antes-de-levantar-la-foto.md#qué-proceso-hizo-el-detalle). La misma cantidad de posiciones se adelantó al primer dibujo. Sumadas las cinco aperturas, fueron 461 480 posiciones. Esto no reduce el total de posiciones construidas. La preparación adicional de programas desplazó siete enlaces de después de la entrega a antes de la entrega. La retirada recuperó la referencia en las cinco series, con la verificación del ayudante en cada apertura. No se ha demostrado que ese cambio de momento haga visible la imagen antes.
+
+El primer control con la cámara de portada incluyó 40 pares de imágenes (15 703 200 píxeles), sin diferencias de color, llamadas ni triángulos. Esa comprobación inicial usó una página sin origen HTTP. Se separa de la serie que exige respuestas del ayudante.
+
+
+El segundo control de imagen sí exigió respuestas del proceso auxiliar, con `ORIGEN_932=fijo PAR=no,si` y la copia que solo aplica `patios.patch`. En los cinco mapas se tomaron cuatro fotos por pantalla y por versión, al empezar, de día, bajo la lluvia y de noche. Hubo 2 090 respuestas en los veinte montajes. Los 40 pares volvieron a coincidir en los 15 703 200 píxeles, las llamadas y los triángulos. Para contar muestras de la ruta con ayudante se usan solo estos 40 pares.

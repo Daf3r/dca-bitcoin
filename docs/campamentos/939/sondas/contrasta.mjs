@@ -24,7 +24,19 @@ export function cuenta(q){
   };
 }
 function serie(rutas){
-  const [a,b,v]=rutas.map(f=>cuenta(JSON.parse(readFileSync(f,'utf8'))));
+  const tomas=rutas.map(f=>JSON.parse(readFileSync(f,'utf8')));
+  for(const q of tomas){
+    assert.equal(q.origen,tomas[0].origen,'No mezclar orígenes del reloj');
+    assert.equal(q.cola,tomas[0].cola,'No mezclar relojes de detalle');
+    assert(!q.retraso,'El retraso solo sirve para la prueba de causa');
+    if(q.cola&&process.env.CUMPLE==='B6'){
+      assert.deepEqual(q.entregas,tomas[0].entregas,'Difieren las entregas de detalle');
+      assert.deepEqual(q.pintados,tomas[0].pintados,'Difieren las llamadas o los triángulos de un cuadro');
+    }
+  }
+  if(tomas[0].origen&&tomas[0].cola&&process.env.CUMPLE==='B6')
+    assert.deepEqual(tomas[0],tomas[2],'Cambió el detalle de la referencia al retirar la intervención');
+  const [a,b,v]=tomas.map(cuenta);
   assert(a&&b,'Uso: node contrasta.mjs a.json b.json [retirada.json]');
   for(const k of ['mapa','hz','ancho','alto','instantes','unidas']){
     assert.deepEqual(b[k],a[k],k);

@@ -1,5 +1,5 @@
 // Se inyecta en una página desechable que solo dibuja los datos ficticios de la 895.
-export async function observa({mapa,hilo,hz,cuadros,modo,posiciones}){
+export async function observa({mapa,hilo,hz,cuadros,modo,posiciones,cola,retraso}){
   const C=window.cuentas;
   const u=URL.createObjectURL(new Blob([hilo],{type:'text/javascript'}));
   const an=posiciones?960:1910,al=posiciones?475:946,formadas=new WeakSet(),usados=new WeakSet(),datos=new WeakSet();
@@ -113,6 +113,7 @@ export async function observa({mapa,hilo,hz,cuadros,modo,posiciones}){
     total.vertices+=actual.vertices;
     total.dibujos+=actual.dibujos;
     total.triangulos+=tri;
+    pintados.push([actual.dibujos,tri]);
     total.maximo=Math.max(total.maximo,actual.dibujos);
     total.picoTri=Math.max(total.picoTri,tri);
     actual.triangulos=tri;
@@ -123,13 +124,43 @@ export async function observa({mapa,hilo,hz,cuadros,modo,posiciones}){
     conteo++;
     actual=resumen();
   };
-  const inicio=performance.now(),uno=async()=>{await __pasa(1000/hz);await C.ayudante()};
+  // Las cuentas suministran una respuesta por paso. Con la opción de cola se
+  // espera el mensaje real sin adelantar el reloj ni suponer cuándo acabará.
+  const entregas=[],pintados=[];
+  let pedidos=0,llegaron=0,pendiente,error,aplazada=false;
+  class Ayudante extends Worker {
+    constructor(){
+      super(u,{type:'module'});
+      const avisa=()=>{pendiente?.();pendiente=null;};
+      this.addEventListener('message',()=>{llegaron++;avisa();});
+      for(const k of ['error','messageerror'])this.addEventListener(k,()=>{
+        error=Error('Falló la simplificación');avisa();
+      });
+    }
+    postMessage(...p){pedidos++;super.postMessage(...p);}
+    set onmessage(f){
+      if(!f){super.onmessage=f;return;}
+      super.onmessage=e=>{entregas.push([conteo,e.data[0]]);f.call(this,e);};
+    }
+    get onmessage(){return super.onmessage;}
+  }
+  const inicio=performance.now(),uno=async()=>{
+    await __pasa(1000/hz);
+    const antes=entregas.length;
+    if(cola&&pedidos>antes){
+      if(!error&&llegaron===antes)await new Promise(f=>{pendiente=f;});
+      if(error)throw error;
+      if(retraso&&conteo===retraso&&!aplazada){aplazada=true;return;}
+    }
+    await C.ayudante();
+    if(cola&&entregas.length!==antes+Number(pedidos>antes))throw Error('Se alteró el orden de los detalles');
+  };
   const canvas=document.querySelector('canvas');
   conteo=0;
   try{
     diagnostico939.montar(canvas,{
       fijo:true,nivel:0,altitud:.6,hora:'dia',doce:()=>posiciones?39600:39640+(performance.now()-inicio)/1000,
-      caja:()=>[an,al],hilo:()=>new Worker(u,{type:'module'}),prepara:modo,
+      caja:()=>[an,al],hilo:()=>new Ayudante(),prepara:modo,
       dia:{hoy:'2027-06-10',turno:'',tiempo:{lluvia:0},pueblo:{n:16,parte:null,nuevo:'',recien:'',obras:6,lleva:0,arbol:12}},
       alArmar,alPintar
     }).then(q=>v=q,err=>fallo=err);
@@ -148,6 +179,7 @@ export async function observa({mapa,hilo,hz,cuadros,modo,posiciones}){
       detras:iniciales.filter(k=>k.uso>1&&k.uso<=alAbrir).length,
       despues:iniciales.filter(k=>k.uso>alAbrir).length,
       sinEstreno:iniciales.filter(k=>!k.uso).length};
-    return {mapa,hz,modo,total,uso,ancho:canvas.width,alto:canvas.height,alAbrir,conteo,programas:detalles.reduce((n,q)=>n+q.programas,0),enDibujo:detalles.reduce((n,q)=>n+q.P,0),detalles};
+    if(retraso&&!aplazada)throw Error('No se llegó a la entrega que se iba a aplazar');
+    return {mapa,hz,modo,total,uso,cola,retraso,entregas,pintados,ancho:canvas.width,alto:canvas.height,alAbrir,conteo,programas:detalles.reduce((n,q)=>n+q.programas,0),enDibujo:detalles.reduce((n,q)=>n+q.P,0),detalles};
   }finally{v?.destruye();URL.revokeObjectURL(u)}
 }

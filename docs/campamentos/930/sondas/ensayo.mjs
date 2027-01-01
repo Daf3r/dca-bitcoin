@@ -1,3 +1,4 @@
+import {origen as abreOrigen,compruebaHilo} from '../../932/sondas/origen.mjs';
 // La misma fábrica y los mismos datos ficticios que 895. La variante A se reconstruye al final.
 // node docs/campamentos/930/sondas/ensayo.mjs valle
 import {createRequire} from 'node:module';
@@ -43,18 +44,19 @@ try {
     for(const letra of (entrada==='seco'?'A':env.CASOS||'ABCADA')) {
       assert('ABCD'.includes(letra));
       const p=await b.newPage({viewport:{width:960,height:475},deviceScaleFactor:1});
+      await abreOrigen(p);
       const fallos=[];
       try {
         p.on('pageerror',e=>{console.error(e.message);fallos.push(e.name);});
         p.on('request',q=>{if(q.url().startsWith('http'))fallos.push('Red');});
         p.on('console',q=>{if(q.type()==='error') {console.error(q.text().slice(0,250));fallos.push('Error');}});
-        await p.context().setOffline(true);
         await p.setContent('<canvas></canvas>');
+        const verAyudante=await compruebaHilo(p);
         await p.evaluate(relojDeCine,11);
         await p.addScriptTag({content:f.text});
         await p.evaluate(()=>{window.__aciegas=true;__congela();});
         const q=await p.evaluate(mide,{entrada,letra,plan,hilo,mapa});
-        escribe({entrada,letra,...q});
+        escribe({entrada,ayudante:await verAyudante(),letra,...q});
         assert.deepEqual(fallos,[]);
         assert(q.total>0 && q.error===0 && q.perdido===false);
         if(entrada!=='seco') {

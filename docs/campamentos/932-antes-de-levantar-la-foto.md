@@ -63,3 +63,11 @@ La comprobación de B3 y B4 usó una copia limpia de cada referencia, no un inte
 | `3465d8c8` | 390 × 844 | 4 | 32 | 10 533 120 | 0 |
 
 Cada referencia reúne 64 pares y 25 125 120 píxeles. La coincidencia de las imágenes no compensó las regresiones de tiempo documentadas en [935](935-la-calle-detras-de-la-foto.md). Estas dos revisiones tenían cuatro mapas. El [ensayo del tren](939-las-ruedas-que-ya-estaban-listas.md) se repite aparte después de la integración de las Islas, con cinco mapas.
+
+## Qué proceso hizo el detalle
+
+Al repetir el ensayo tras el #305 en Chromium 161 se detectó una diferencia entre abrir una página por HTTP y abrir una página en blanco sin origen. Un `Worker` de tipo módulo creado desde un `blob:` con origen opaco llegó a fallar. En ese caso `detalle.js` puede terminar el trabajo en el hilo que dibuja. La escena sigue funcionando y una imagen idéntica no permite saber qué hilo se utilizó.
+
+La [prueba del origen](932/sondas/origen.mjs) fija una página de `127.0.0.1` respondida directamente por Playwright con la red desactivada. Cuenta las solicitudes, exige números de respuesta consecutivos, rechaza errores y comprueba el cierre. Para una prueba con muy pocos pasos puede haber pedidos que se cancelen antes de terminar. Un trabajo que exija ver respuestas no admite cero. Cuando el orden de llegada influye en las cuentas se repite con una respuesta por paso y sin mover el reloj durante la espera. Esa modalidad sirve para comparar cantidades, nunca para cronometrar.
+
+Las primeras series que no observaron el ayudante conservan el valor de los controles que sí hicieron. No certifican la ruta de ejecución del detalle. Tampoco se sabe si las primeras mediciones en otro navegador pasaron por esa ruta. En la [895 autónoma revisada](https://github.com/Daf3r/dca-bitcoin/blob/b7e632c5f70d83c7e6f74be7698a044c155c87c1/docs/campamentos/895-cuadro-a-cuadro.md#control-completo-desde-disco-en-los-cinco-mapas) hay un control anterior al cronómetro y otro dentro de cada montaje. Solo en ese archivo local se usa el cuerpo del ayudante en un ámbito estricto clásico para poder abrirlo desde disco. La aplicación sigue usando el módulo.
