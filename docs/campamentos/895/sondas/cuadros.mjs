@@ -1,5 +1,5 @@
 // Se llama una vez por mapa dentro de la página local, sin instrumentar el libro.
-export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision,ventana=0}) {
+export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision,ventana=0,tren=false}) {
   const max=65536, fechas=()=>new Float64Array(max), codigos=()=>new Uint8Array(max);
   const d={mapa:m.id,tanda,revision,n:0,t:fechas(),js:fechas(),gpu:fechas(),fase:new Int8Array(max),sombra:codigos(),espejo:codigos(),
     fuera:codigos(),huesos:new Uint16Array(max),inicial:new Uint16Array(max),
@@ -171,6 +171,15 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
   const perdido=()=>{problema='Se perdió el contexto.';};
   canvas.addEventListener('webglcontextlost',perdido);
   cambia(window,'__paso895',empieza);
+  if(tren){
+    // La preparación de las piezas y las uniones sucede en mueve, antes de __abre895.
+    // Los patios se montan aparte. Su reloj se informa sin asignarlos a un dibujo.
+    d.trabajos=[];
+    cambia(window,'__tarea895',(tipo,parte)=>{
+      const i=d.n,a=t();
+      return reutilizada=>{if(!detenido)d.trabajos.push({tipo:reutilizada?'reusa':tipo,parte,i,a,b:t()});};
+    });
+  }
   try {
     pedido=requestAnimationFrame(previo);
     const montar=m.cargar(biblioteca,modo);

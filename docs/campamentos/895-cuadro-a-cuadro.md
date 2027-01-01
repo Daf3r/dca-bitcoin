@@ -102,3 +102,49 @@ ORIGEN_895=../referencia VILLA_895=../candidato MARCA_895=3465d8c8 \
 La primera referencia de los ensayos de arranque fue `b74d8ba6`. La nueva comparación parte de `3465d8c8`, con el mismo código de la sonda en `43aed452`. El identificador que lleva el texto se pasa en `MARCA_895`. Para comparar, comprobar además los dos árboles de entrada. No se deben juntar en una misma serie bases diferentes o la ventana de ocho segundos con la de noventa.
 
 El HTML de ida y vuelta con la referencia nueva se comprobó sin conexión, con reloj y consulta de GPU simulados. Hubo 24 altas y 24 cierres, 696 consultas cerradas, ninguna anidada y ningún lienzo al terminar. Se descargó el texto y se revisó que contiene las mismas 24 aperturas que el resumen. Se comprobó el selector a 390 px. Las duraciones de esta verificación no sirven para decidir sobre el rendimiento.
+
+### Separar la primera apertura y medir el tren
+
+En las 24 aperturas de la serie con la calle, la primera de cada mapa fue la que más tardó en devolver el control, independientemente de qué opción salió primero. No se puede atribuir la diferencia completa a la compilación del navegador. La siguiente comparación deja esa apertura en el informe como «Entrada A», fuera de los dos pares.
+
+Es otra opción de la misma 895. La intervención B6 reutiliza la forma opaca de lejos si al preparar el detalle vuelve a reunir las mismas piezas de ese tren. Las luces se siguen reuniendo como antes. Las dos copias de la app deben salir de la misma revisión. En la candidata se aplica únicamente el parche `docs/campamentos/939/sondas/ejes.patch` de la rama `codex/valle-preparado`. El generador comprueba la dirección de la comparación, el catálogo, la versión de Three, la identidad del ayudante y las marcas en cada motor.
+
+```bash
+TREN_895=1 MARCA_895=019ad21a ORIGEN_895=../referencia-939 VILLA_895=../candidato-939 \
+  node docs/campamentos/895/sondas/generar.mjs > ../Mapas-895-tren.html
+node docs/campamentos/895/sondas/verifica.mjs
+```
+
+El botón de comparación alterna por mapa dos órdenes, entrada + ABBA y entrada + BAAB. Con el catálogo de `019ad21a` son 25 aperturas. Cinco sirven de entrada y las otras veinte forman diez pares. Se incluyen Valle, Reino, Remiendo, Tortuga e Islas. A es la referencia y B6 ensaya la reutilización. Cada apertura conserva los ocho segundos visibles. Se puede elegir el recorrido completo de 90 segundos por mapa para cada una de las dos alternativas.
+
+[Las marcas del tren](895/sondas/tren.mjs) se aplican a los dos motores en memoria. No se inyectan en la app que se usa a diario. La fila `Tren 0` es la máquina. Las filas 1 a 3 son los vagones. La preparación tiene lugar antes de dibujar. Las uniones que provocaba podían ocupar ese cuadro y el siguiente. Por eso, tanto «Copiar resultado» como «Guardar texto» conservan esos dos intervalos con su JS y GPU aunque no haya tirones. Las marcas de unión acotan `funde` e incluyen la comprobación previa en B6. Las dos últimas columnas separan cuántos grupos se reutilizaron en esos dos cuadros y cuánto tardó la comprobación cuando permitió aprovecharlos. La suma de la columna de grupos nuevos y la de reutilizados permite verificar el trabajo total. Quedan fuera la búsqueda de grupos, la liberación y las órdenes a la tarjeta. Los talleres se miden aparte porque pueden montarse entre dos entregas. El reloj de la GPU cubre los dibujos. No hay que sumar las columnas de tiempo.
+
+El ensayo se invalida si faltan piezas o si su montaje no queda dentro de la ventana de JS del cuadro indicado. Para aceptar un cambio hay que contrastar las dos direcciones y las cinco aperturas de entrada por separado. Revisar tanto esos ocho cuadros por apertura como el intervalo máximo del primer segundo, la espera bajo la foto y el exceso acumulado en la ventana completa. Reducir bytes sin una mejora repetida en la computadora de destino no basta para activar la intervención.
+
+
+### Control del archivo con los cinco mapas
+
+Se generó la comparación a partir de dos copias de `019ad21a14c427f992eae69061692918d4c7f101`. Se validaron las 25 aperturas y sus cierres con la red desconectada y consultas de GPU simuladas. No quedó ningún lienzo al terminar. Hubo ocho grupos construidos por apertura en A y en la entrada. En cada una de las diez aperturas B6 se construyeron cuatro grupos y se reutilizaron los otros cuatro. Tanto el resumen como el archivo guardado permiten recuperar las cien filas del tren y los diez pares, con los mismos resultados. Se revisó a 390 px que quepan los controles.
+
+El SHA-256 del HTML entregado para esta serie es `6470f3fac7b94c78cecea1f784f9027653ae29558ab31bfcebe9e1669298b17d`. La firma identifica ese archivo exacto. Las comprobaciones locales no demuestran ninguna mejora de tiempos en el equipo del dueño.
+
+### Cómo leer el resultado sin atribuir al tren toda la apertura
+
+[El lector](895/sondas/compara-tren.mjs) admite el texto guardado y el copiado. Requiere la serie de ocho segundos, cinco aperturas por mapa, la misma revisión, el mismo tamaño, el mismo nivel y las cuatro piezas en cuadros distintos. Descarta informes incompletos, con pares cambiados de orden o con piezas que todavía se preparaban detrás de la foto. Un tiempo de GPU ausente queda a `null`.
+
+```bash
+node docs/campamentos/895/sondas/compara-tren.mjs /tmp/lectura.txt > /tmp/pares-privados.json
+```
+
+En `aperturas` se conservan la entrada y los cuatro recorridos siguientes. `pares` contiene únicamente la diferencia de cada A menos su B6. Un valor positivo significa que el tiempo o la cuenta bajó. `valida` comprueba en cada caso si se activó la intervención tal como se diseñó. Si no coincide, el lector conserva el resultado para explicar qué sucedió. Ese par no sirve como prueba a favor.
+
+| Campo | Alcance en cada apertura |
+| --- | --- |
+| `armar`, `unir` | Milisegundos de la preparación de los cuatro coches y de la reunión o validación de sus grupos, respectivamente. |
+| `ventana`, `maximo`, `js`, `gpu` | Suma de los ocho intervalos, peor de esos ocho, tiempo de JS hasta la entrega y tiempo de GPU de los mismos cuadros. |
+| `tr10`, `tr16` | Milisegundos por encima de cada umbral en esos ocho intervalos. Incluyen cualquier otra cosa que haya pasado en esos cuadros. |
+| `foto`, `pico` | Tiempo hasta devolver el control y peor intervalo que empezó en el primer segundo visible. |
+| `tirones`, `ex10`, `ex16` | Cuenta por encima de 16 ms y excesos de toda la ventana visible sobre 10 y 16 ms. |
+| `otros16` | Lo que queda de `ex16` al descontar `tr16`. Diferencia aproximada porque se usan ocho duraciones redondeadas a centésimas. |
+
+Un tirón no se suma dos veces si también cae en el primer segundo. No se resta JS de GPU ni se suma un tiempo de unión al intervalo que lo contiene. Estas dos repeticiones por mapa permiten detectar un signo que cambia con el orden. No dan una estimación precisa de los cuadros por segundo que mantendrá la app durante horas.

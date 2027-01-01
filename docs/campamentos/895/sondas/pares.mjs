@@ -84,6 +84,30 @@ export function informe895(datos) {
   }
   filas.push('GC '+(soportaGC?'observable':'no observable')+' · tareas largas '+(alarma?'observables':'no observables')+
     ' · solicitudes antes del primer cuadro P/T/G/M '+antes.join('/'));
+  if(datos.trabajos){
+    const parte=datos.trabajos.filter(t=>t.tipo==='pieza');
+    const grupos=datos.trabajos.filter(t=>t.tipo==='une');
+    const usos=datos.trabajos.filter(t=>t.tipo==='reusa');
+    const patios=datos.trabajos.filter(t=>t.tipo==='patios');
+    const estado=q=>q.i>=0&&q.i+2<n&&t[q.i]<=q.a&&q.b<=t[q.i]+js[q.i]+.01;
+    const valido=parte.map(q=>q.parte).join(',')==='0,1,2,3'&&parte.every(estado);
+    const visible=q=>q.i>=datos.detras;
+    filas.push('Apertura del tren · '+(valido?'4 piezas medidas':'INCOMPLETA · faltan piezas o su intervalo')+
+      ' · visibles '+parte.filter(visible).length+' · grupos de lejos en toda la prueba '+grupos.length+' · reutilizados '+usos.length);
+    for(const q of patios)filas.push('Talleres · comienzo '+dos(q.a)+' ms · construcción '+dos(q.b-q.a)+' ms · termina a '+
+      dos(q.b-datos.montado)+' ms respecto a quitar la foto');
+    filas.push('Pieza | cuadro | ms desde la entrega | armado ms | grupos en dos cuadros | unión ms | intervalo | JS | GPU | intervalo siguiente | JS | GPU | G/M | G/M siguiente | reutilizados | comprobación ms');
+    for(const q of parte){
+      if(!estado(q))continue;
+      const i=q.i,par=grupos.filter(g=>g.i===i||g.i===i+1);
+      const guardadas=usos.filter(g=>g.i===i||g.i===i+1);
+      const gm=k=>geo[k]+'/'+mat[k];
+      filas.push(['Tren '+q.parte,i+1,dos(t[i]-datos.montado),dos(q.b-q.a),par.length,
+        dos(par.reduce((s,g)=>s+g.b-g.a,0)),dos(intervalo(i)),dos(js[i]),dos(tiempo(i)),
+        dos(intervalo(i+1)),dos(js[i+1]),dos(tiempo(i+1)),gm(i),gm(i+1),guardadas.length,
+        dos(guardadas.reduce((s,g)=>s+g.b-g.a,0))].join(' | '));
+    }
+  }
   const tirones=todos.filter(i=>intervalo(i)>16);
   const tramo=i=>ms?(i<datos.detras?'detrás':'visible'):fase[i]<0?'inicio seco':nombre(fase[i]);
   const simplifica=(k,idx)=>{

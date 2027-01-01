@@ -76,3 +76,64 @@ assert.equal(c.largo.split('\n').filter(x=>x.includes(' | visible | ')).length,
 assert(informe895({...muestra,n:fin-2}).corto.includes('INCOMPLETA'));
 assert(informe895({...muestra,ventana:0}).corto.includes('INCOMPLETA'));
 console.log('895 · cotejo de aperturas, orden equilibrado y cortes de la ventana verificados.');
+
+// La primera apertura queda fuera de ambos pares. En la segunda mitad se invierte la dirección.
+for(const n of [1,2,4,5,9]){
+  const mapas=Array.from({length:n},(_,i)=>i);
+  const pruebas=cotejo895(mapas,true);
+  assert.equal(pruebas.length,n*5);
+  for(const m of mapas){
+    const fila=pruebas.filter(q=>q.m===m).map(q=>q.modo);
+    const par=m%2?['ruedas','base']:['base','ruedas'];
+    assert.deepEqual(fila,['entrada',...par,...par.slice().reverse()]);
+  }
+}
+const trabajos=[{tipo:'patios',a:1.23,b:5.67,i:0}];
+for(const parte of [0,1,2,3]){
+  const i=40+15*parte;
+  const tarea=(tipo,j)=>({tipo,parte,i:j,a:d.t[j],b:d.t[j]+.3});
+  trabajos.push(tarea('pieza',i),tarea('une',i),tarea('une',i+1));
+}
+const propuesta={...muestra,trabajos};
+for(const s of Object.values(informe895(propuesta))){
+  assert(s.includes('4 piezas medidas · visibles 4 · grupos de lejos en toda la prueba 8'));
+  assert(s.includes('Talleres · comienzo 1.23 ms · construcción 4.44 ms'));
+  assert.equal((s.match(/^Tren \d+ \|/gm)||[]).length,4);
+  assert.equal((s.match(/ \| 0\.30 \| 2 \| 0\.60 \|/g)||[]).length,4);
+  assert(!s.includes('INCOMPLETA'));
+}
+assert(informe895({...propuesta,trabajos:trabajos.slice(0,-3)}).corto.includes('INCOMPLETA'));
+assert(informe895({...propuesta,trabajos:trabajos.map(q=>({...q,b:q.b+500}))}).largo.includes('INCOMPLETA'));
+const sin=trabajos.filter(q=>q.tipo!=='une');
+assert(informe895({...propuesta,trabajos:sin}).corto.includes('grupos de lejos en toda la prueba 0'));
+const ahorro=trabajos.map(q=>q.tipo==='une'&&q.i===40+q.parte*15?{...q,tipo:'reusa'}:q);
+for(const salida of Object.values(informe895({...propuesta,trabajos:ahorro}))){
+  assert(salida.includes('grupos de lejos en toda la prueba 4 · reutilizados 4'));
+  const filas=salida.split('\n').filter(f=>f.startsWith('Tren ')).map(f=>f.split(' | '));
+  assert.equal(filas.length,4);
+  assert(filas.every(f=>f.length===16&&f[4]==='1'&&f[5]==='0.30'&&f[14]==='1'&&f[15]==='0.30'));
+}
+assert(!informe895(muestra).largo.includes('Apertura del tren'));
+console.log('895 · apertura inicial separada, pares invertidos y dos cuadros por pieza verificados.');
+
+// La lectura del informe no debe confundir la primera apertura con el control de cada par.
+const {comparaTren}=await import('./compara-tren.mjs');
+const muestraTren=({m,modo})=>informe895({...propuesta,mapa:m,revision:'abcdef12',
+  tanda:({entrada:'Entrada A',base:'A',ruedas:'B6'})[modo],trabajos:modo==='ruedas'?ahorro:trabajos});
+const serie=cotejo895(['mar','sol','campo','lago','cima'],true).map(muestraTren);
+for(const tipo of ['corto','largo']){
+  const txt=serie.map(a=>a[tipo]).join('\n\n');
+  const {aperturas,pares}=comparaTren('\uFEFF'+txt.replaceAll('\n','\r\n'));
+  assert.equal(aperturas.length,25);
+  assert.equal(pares.length,10);
+  assert.deepEqual(pares.map(a=>a.orden).slice(0,4),['AB','BA','BA','AB']);
+  assert(aperturas.every(a=>a.valida&&a.gpu===null&&a.vagones.length===4));
+  assert(pares.every(a=>a.valida&&a.ganancia.gpu===null&&a.ganancia.tr16===0&&a.ganancia.unir===0));
+  const invalido=txt.replace(' | 0.30 | 2 | 0.60 |',' | 0.30 | 1 | 0.60 |');
+  assert.equal(comparaTren(invalido).aperturas[0].valida,false);
+  for(const mal of [txt.replace('640×360','640×359'),txt.replace('Tren 0','Tren 2'),txt.replace('Entrada A','A'),
+    txt.replace('abcdef12','abcdef11'),txt.slice(0,txt.lastIndexOf('\n895 ·'))]){
+    assert.throws(()=>comparaTren(mal));
+  }
+}
+console.log('895 · lectura de los dos informes, control de las entradas, GPU ausente y pares validados.');
