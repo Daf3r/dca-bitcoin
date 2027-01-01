@@ -5,6 +5,8 @@ import { pasoLibre } from './paso-libre.js';
 import { paso } from './util.js';
 
 const { abs, atan2, cos, max, min, sign, sin } = Math;
+/** El camino de un sitio a otro; `por`, pasando antes por esos puntos. */
+const lleva = (/** @type {any} */ M, /** @type {number[]} */ de, /** @type {number[]} */ a, /** @type {number[][]} */ por = []) => [...por, a].reduce((l, q) => [...l.slice(0, -1), ...ruta(M, l[l.length - 1], q)], [de]);
 /** A cuánto caminan un grande y un osezno; lo que tarda en salir, en darse la vuelta y en acomodarse; cuánto espera, como mucho, a que le abran paso para volver; y lo que se queda si nadie le dice que siga ahí. */
 const VEL = 2, VEL_NINO = 2.5, SALE = 0.5, VOLTEA = 1.1, ACOMODA = 1.3, PACIENCIA = 25, ESPERA = 20;
 
@@ -20,15 +22,15 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     /**
      * Lo manda a `a`, a quedarse de cara a `hacia` y a hacer lo que diga `gesto` hasta que se le suelte. Devuelve los segundos que tarda en llegar, o `null` si ahora no hay por dónde.
      * @param {any} s @param {number[]} a @param {number[]} hacia @param {(u: number) => any} gesto @param {number} [luego] cuánto espera para salir
-     * @param {{ queda?: number, siguen?: { a: number[], hacia: number[], gesto: (u: number) => any, queda?: number }[], cuadro?: (u: number | null) => void }} [mas] (819) `queda`, lo que se está en cada sitio antes de ir al que sigue; `cuadro`, en cada cuadro mientras anda fuera, y `null` al acabar
+     * @param {{ queda?: number, por?: number[][], siguen?: { a: number[], hacia: number[], gesto: (u: number) => any, queda?: number, por?: number[][] }[], cuadro?: (u: number | null) => void }} [mas] (819) `queda`, lo que se está en cada sitio antes de ir al que sigue; `por`, los puntos por donde pasa antes de llegar; `cuadro`, en cada cuadro mientras anda fuera, y `null` al acabar
      */
-    manda(s, a, hacia, gesto, luego = 0, { queda = 0, siguen = [], cuadro } = {}) {
+    manda(s, a, hacia, gesto, luego = 0, { queda = 0, por, siguen = [], cuadro } = {}) {
       const p = pasoLibre(s, { osos, otros, ahora }), vel = s.alto < 3 ? VEL_NINO : VEL, zancada = s.alto < 3 ? 1.5 : 2;
       /** De un sitio al otro: cuándo sale, por dónde va, cuándo llega y cómo se queda. @type {any[]} */
       const tramos = [];
-      for (const q of [{ a, hacia, gesto, queda }, ...siguen]) {
+      for (const q of [{ a, hacia, gesto, queda, por }, ...siguen]) {
         if (metido(q.a[0], q.a[1], estorbos())) return null; // en la fuente o en una banca no se para nadie (816)
-        const antes = tramos[tramos.length - 1], T0 = antes ? antes.llega + antes.queda : ahora() + luego, de = antes ? antes.a : luego ? p.loSuyo(T0 + SALE) : p.sitio(), ida = paseo(ruta(conGente(mapa(estorbos()), [...p.estaran(T0 + 3), ...p.pegados(T0 + SALE, de)]), de, q.a), vel);
+        const antes = tramos[tramos.length - 1], T0 = antes ? antes.llega + antes.queda : ahora() + luego, de = antes ? antes.a : luego ? p.loSuyo(T0 + SALE) : p.sitio(), ida = paseo(lleva(conGente(mapa(estorbos()), [...p.estaran(T0 + 3), ...p.pegados(T0 + SALE, de)]), de, q.a, q.por), vel);
         if (!p.libre(ida, T0 + SALE)) return null;
         tramos.push({ queda: 0, ...q, T0, ida, llega: T0 + SALE + ida.dura, mira: atan2(q.hacia[0] - q.a[0], q.hacia[1] - q.a[1]), alLlegar: ida.en(ida.dura)[2] });
       }
@@ -57,7 +59,7 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
         const p0 = s.obj.position.clone();
         // Ya volvió; o su guion lo escondió un rato, o el valle estuvo en pausa: sigue donde lo tenga.
         if (u >= v.fin || (!pregunta && abs(u - v.u) > 2)) { if (!pregunta) acaba(v); return h0; }
-        if (!pregunta) { v.u = u; cuadro?.(u); }
+        if (!pregunta) v.u = u;
         if (!pregunta && u >= max(v.suelta, v.llega + 1) && !v.vuelta) regresa(u);
         let h, va = 1;
         const i = cual(u), { a, ida, llega, mira, alLlegar, T0, gesto } = tramos[i], i0 = T0 + SALE;
@@ -75,6 +77,7 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
           if (u > v.fin - ACOMODA) va = 1 - paso(v.fin - ACOMODA, v.fin, u);
         }
         if (va < 1) { const p1 = s.obj.position.clone(), r = s.obj.rotation.y; s.obj.position.lerpVectors(p0, p1, va); s.obj.rotation.y = voltea(u < llega ? `c${i}` : 'd', r0, r, va); h = entre(h0, h, va); }
+        if (!pregunta) cuadro?.(u); // ya puesto donde va: lo que lleva en la mano sale de ahí
         return h;
       }
       s.suple = (/** @type {number} */ u) => esta(u, false);
@@ -88,12 +91,12 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     quedense() { for (const v of van) v.suelta = max(ahora() + 1.2, v.vuelta ? 0 : min(v.suelta, v.llega + 1.2)); },
     /** (819) Lo que está haciendo ahora mismo, según su guion. @param {any} s */
     haciendo: (s) => pasoLibre(s, { osos, otros, ahora }).asoma([s], () => s.hace(ahora(), s)),
-    /** Cuánto tardaría de un sitio a otro y cuánto de eso iría de espaldas a quien mira el valle, sin mandarlo. @param {any} s @param {number[] | null} de @param {number[]} a */
-    mide(s, de, a) {
-      const p = pasoLibre(s, { osos, otros, ahora }), q = paseo(ruta(conGente(mapa(estorbos()), p.estaran(ahora() + 8)), de ?? p.sitio(), a), s.alto < 3 ? VEL_NINO : VEL);
-      let atras = 0;
-      for (let u = 0.25; u < q.dura; u += 0.5) if (cos(q.en(u)[2]) < -0.35) atras += 0.5;
-      return { dura: q.dura, atras };
+    /** Cuánto tardaría de un sitio a otro, cuánto de eso iría de espaldas a quien mira el valle y por dónde pasaría en cada cuarto de segundo, sin mandarlo. @param {any} s @param {number[] | null} de @param {number[]} a @param {number[][]} [por] */
+    mide(s, de, a, por) {
+      const p = pasoLibre(s, { osos, otros, ahora }), q = paseo(lleva(conGente(mapa(estorbos()), p.estaran(ahora() + 8)), de ?? p.sitio(), a, por), s.alto < 3 ? VEL_NINO : VEL);
+      const pasa = [];
+      for (let u = 0.25; u < q.dura; u += 0.25) pasa.push(q.en(u));
+      return { dura: q.dura, atras: pasa.filter((l) => cos(l[2]) < -0.35).length * 0.25, pasa };
     },
     /** Si ahí se puede parar alguien: que no sea dentro de la fuente, de una banca o de un puesto. */
     cabe: (/** @type {number} */ x, /** @type {number} */ z) => !metido(x, z, estorbos()),
