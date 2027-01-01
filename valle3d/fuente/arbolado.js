@@ -5,6 +5,8 @@ import { fbm, mezcla, paso, semilla } from './util.js';
 
 /** La ladera: ni el pueblo ni donde caminan los hermanos. */
 const enLadera = (x, z, y) => z < 83 && z > -8 && x > -46 && x < 92 && y < 28;
+/** (817) Cuatro pinos chicos que caían dentro de la copa de un árbol redondo, uno a trece centímetros del tronco: [dónde caía, adónde va], en metros. Se mudan y no se quitan: si falta uno, giran todos los demás. */
+const MUDA = [[56.636, -1.994, 57.48, -0.92], [-16.28, 44.858, -15.2, 45.29], [78.022, 39.451, 77.74, 40.3], [66.326, 24.566, 66.72, 25.4]];
 /** `pinos`: [x, y, z, tamaño, color, alto]. `libre` y `tapa`: las mismas reglas de vegetacion.js. */
 export function agrupa(pinos, { libre, tapa }) {
   const az = semilla(8733), grupo = (x, z) => fbm(x * 0.082 + 11, z * 0.094 + 4, 2), quedan = [], sobran = [], padres = [];
@@ -33,4 +35,5 @@ export function agrupa(pinos, { libre, tapa }) {
     }
     if (!puesto) p[3] *= 0.5;
   }
+  for (const [a, b, x, z] of MUDA) { const p = pinos.find((q) => Math.hypot(q[0] - a, q[2] - b) < 0.02); if (p) p.splice(0, 3, x, altura(x, z) - 0.1, z); }
 }

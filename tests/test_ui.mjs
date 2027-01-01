@@ -103,7 +103,10 @@ const abrirPuerta = (p, id) => p.evaluate((d) => {
   if (puerta.getAttribute('aria-expanded') !== 'true') { puerta.click(); scrollTo({ top: y, behavior: 'instant' }); }
 }, id);
 const cerrarCuadro = async (p) => { const b = p.locator('#dh-vistas [aria-pressed="true"]'); if (await b.count()) await b.click(); }; // (504) la sala sin ningún cuadro abierto
-const abrirBosque = async (p) => { if (!await p.locator('#dh-bosque').evaluate((d) => d.open)) await p.click('#dh-bosque > summary'); }; // (504) la postal y los pinos van plegados bajo la cordillera
+const abrirBosque = async (p) => {
+  if (await p.locator('#dh-bosque').evaluate((d) => d.hidden)) await p.click('#dh-previo'); // en enero, hasta la primera compra, el año en curso no tiene bosque: se mira el anterior
+  if (!await p.locator('#dh-bosque').evaluate((d) => d.open)) await p.click('#dh-bosque > summary');
+}; // (504) la postal y los pinos van plegados bajo la cordillera
 const verVista = async (p, v) => { await p.click(`#vistas button[data-vista="${v}"]`); await p.waitForTimeout(400); };
 // La respuesta y el cierre de la hoja son dos señales distintas. Este paso
 // exige un solo clic, incluso si la red tarda. No acepta confirmar por su cuenta.
@@ -361,7 +364,7 @@ let recorridos = 0, corridos = 0;
 // `waitForFunction` no espera a una promesa: con `fetch` dentro seguía de largo sin mirar la respuesta. Aquí se pregunta hasta que esté.
 const cambiosVistos = (p) => p.evaluate(async () => {
   for (let i = 0; i < 60; i++) {
-    if (/^2026-/.test((await (await fetch('/api/yo')).json()).cambios ?? '')) return;
+    if (/^20\d\d-/.test((await (await fetch('/api/yo')).json()).cambios ?? '')) return;
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error('«Qué hay de nuevo» no quedó marcado como visto');
@@ -5441,8 +5444,10 @@ try {
       const esperado = L.objetoDeHoy(compras.map((c) => ({ ...c, sats: Number(c.sats) })), hoySV());
       ok(hoy.visible && hoy.svg === 1 && hoy.vh === esperado.vh && hoy.nombre === esperado.nombre && hoy.desc.length > 30 && hoy.y < hoy.ySel, `20·historia: arriba, el dibujo de hoy (${hoy.nombre}), el mismo que dice la cuenta del día`);
       const secs = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details.dh-sec')].filter((d) => !d.hidden).map((d) => ({ s: d.dataset.sec, open: d.open, n: d.querySelector('.dh-n').textContent })));
-      ok(secs.length === 4 && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
-      const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
+      // El bosque es el del año en curso: en enero, hasta la primera compra, todavía no sale.
+      const conBosque = compras.some((c) => c.fecha.slice(0, 4) === hoySV().slice(0, 4));
+      ok(secs.length === (conBosque ? 4 : 3) && secs.every((s) => !s.open && /^\d+ \w+|aún ninguna/.test(s.n)), `20·historia: las secciones van plegadas con su cuenta (${secs.map((s) => `${s.s}: ${s.n}`).join(' · ')})`);
+      const alto = await a.p.evaluate(() => [...document.querySelectorAll('#dh-v-linea details:not([hidden]) > summary, #dh-hoy-ver')].every((e) => e.getBoundingClientRect().height >= 47.5));
       ok(alto, '20·historia: los títulos plegables y «Verlo de cerca» miden 48 px');
       await a.p.click('#dh-sec-linea > summary'); await a.p.waitForTimeout(200);
       ok(await ver(a.p, '#dh-linea .h-ev'), '20·historia: tocar una sección la abre');
@@ -10236,9 +10241,11 @@ try {
       await a.p.click('#pestanas [data-pestana="historia"]'); await a.p.waitForTimeout(700);
       const c = await a.p.evaluate(() => [...document.querySelectorAll('#dh-cifras > div')].map((d) => [d.querySelector('dt').innerText.toLowerCase(), d.querySelector('b').textContent, d.querySelector('small').textContent]));
       ok(c.length === 3 && /^[a-z]{3} 20\d\d$/.test(c[0][1]) && /^hace \d+ años?( y \d+ mes(es)?)?$/.test(c[0][2]) && /^1,000 en total$/m.test(c[1][2]) && Number(c[2][2].match(/^(\d+) en total$/m)?.[1]) > 250 && Number(c[2][1]) <= 53, `68·historia: el libro en cifras (${JSON.stringify(c)})`);
+      const conCompras = new Set((await datos(a.p, '/api/compras')).filter((x) => x.tipo !== 'venta').map((x) => x.fecha.slice(0, 4))); // en enero, el año en curso puede no tener ninguna todavía
+      const primero = Math.min(...[...conCompras].map(Number)), aniosCo = Array.from({ length: Number(hoySV().slice(0, 4)) - primero + 1 }, (_, i) => String(primero + i));
       const co = await a.p.evaluate(() => { const h = document.getElementById('dh-cordillera'), ps = [...h.querySelectorAll('.dh-pico')]; return { n: ps.length, hoy: ps.filter((x) => x.classList.contains('hoy')).length, ultimoHoy: ps.at(-1)?.classList.contains('hoy'), altos: ps.map((x) => Math.round(x.querySelector('i').getBoundingClientRect().height)), cifras: ps.map((x) => x.querySelector('b').textContent), anios: ps.map((x) => x.querySelector('small').textContent), dicho: ps.map((x) => x.textContent), aria: h.getAttribute('aria-label'), rol: h.getAttribute('role'), dentro: ps.every((x) => { const r = x.querySelector('b').getBoundingClientRect(), c = h.getBoundingClientRect(); return r.top >= c.top - 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }) }; });
-      ok(co.n === 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'group' && co.aria === 'Sats sumados cada año' && co.dicho.every((x, i) => new RegExp(`^[\\d.]+M sats en ${2021 + i}$`).test(x)) && co.anios.join() === '2021,2022,2023,2024,2025,2026' && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; cada uno se toca y dice su año y lo que sumó (${co.dicho.join(' · ')})`);
-      ok(Math.max(...co.altos) > 60 && co.altos[co.cifras.map((x) => parseFloat(x)).indexOf(Math.max(...co.cifras.map((x) => parseFloat(x))))] === Math.max(...co.altos), `68·historia: el pico más alto es el del año que más sumó (${JSON.stringify(co.altos)} · ${JSON.stringify(co.cifras)})`);
+      ok(co.n === aniosCo.length && co.n >= 6 && co.hoy === 1 && co.ultimoHoy && co.rol === 'group' && co.aria === 'Sats sumados cada año' && co.dicho.every((x, i) => new RegExp(conCompras.has(aniosCo[i]) ? `^[\\d.]+M sats en ${aniosCo[i]}$` : `^— sin compras en ${aniosCo[i]}$`).test(x)) && co.anios.join() === aniosCo.join() && co.dentro, `68·historia: la cordillera de los años, un pico por año y el de este año en naranja; cada uno se toca y dice su año y lo que sumó (${co.dicho.join(' · ')})`);
+      ok(Math.max(...co.altos) > 60 && co.altos[co.cifras.map((x) => parseFloat(x) || 0).indexOf(Math.max(...co.cifras.map((x) => parseFloat(x) || 0)))] === Math.max(...co.altos), `68·historia: el pico más alto es el del año que más sumó (${JSON.stringify(co.altos)} · ${JSON.stringify(co.cifras)})`);
       const sel = async () => a.p.evaluate(() => { const v = document.getElementById('dh-vistas'), b = (v.querySelector('[aria-pressed="true"]') ?? v.firstElementChild).getBoundingClientRect(), r = v.getBoundingClientRect(); return { desliza: v.scrollWidth > v.clientWidth + 20, alto: Math.round(r.height), dentro: b.left >= r.left - 1 && b.right <= r.right + 1, toque: Math.min(...[...v.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
       let v = await sel();
       ok(v.desliza && v.alto < 90 && v.toque >= 48 && v.sw <= v.cw, `68·historia: en el teléfono el selector es una fila que se desliza, sin desbordar la página (${JSON.stringify(v)})`);
@@ -12370,7 +12377,9 @@ try {
       await p.keyboard.press('Escape');
       eq(await p.locator('#dh-medallas .bloq button').count(), 0, '84 · las siguientes medallas no abren un día que aún no existe');
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
-      const variantes = [['2024-03-12', 1111], ['2024-03-12', 2222], ['2024-06-03', 6666], ['2024-12-21', 8888], ['2026-01-02', 12345]];
+      // Hace dos años, el pasado sin ninguna y el de hoy: con los años escritos a mano, la prueba caducaba cada enero.
+      const [A2, A1, A0] = [2, 1, 0].map((k) => String(Number(hoySV().slice(0, 4)) - k));
+      const variantes = [[`${A2}-03-12`, 1111], [`${A2}-03-12`, 2222], [`${A2}-06-03`, 6666], [`${A2}-12-21`, 8888], [`${A0}-01-01`, 12345]];
       // Solo en la memoria de esta pestaña, incluidos un día con dos compras
       // y un año sin ellas. Reutiliza el cálculo real del libro y su película.
       const datos = async (compras) => p.evaluate(async (lista) => {
@@ -12388,13 +12397,14 @@ try {
       eq(await p.evaluate(async () => (await import(document.querySelector('link[rel=modulepreload][href^="/estado.js"]').href)).S.compras.length), variantes.length, '124 · la actualización conserva las compras del álbum de prueba');
       await p.evaluate(() => window.libroEfectos.fijar('todos'));
       const previo = p.locator('#dh-previo');
+      await previo.press('End'); // en enero `abrir` ya pasó al año anterior
       await previo.click();
-      eq([await p.textContent('#dh-anio'), await p.locator('#dh-recuerdos').isVisible()], ['2025', false], '84 · se puede leer una página sin compras');
+      eq([await p.textContent('#dh-anio'), await p.locator('#dh-recuerdos').isVisible()], [A1, false], '84 · se puede leer una página sin compras');
       await previo.press('Home');
-      eq(await p.textContent('#dh-anio'), '2024', '84 · Inicio lleva al primer año');
+      eq(await p.textContent('#dh-anio'), A2, '84 · Inicio lleva al primer año');
       eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');
       ok((await p.textContent('#dh-balance')).includes('18,887 sats en 4 compras'), '84 · total anual de compras');
-      eq(await p.locator('.dh-pico[aria-pressed="true"] small').textContent(), '2024', '84 · la cordillera indica la página sin alterar la altura');
+      eq(await p.locator('.dh-pico[aria-pressed="true"] small').textContent(), A2, '84 · la cordillera indica la página sin alterar la altura');
       await p.click('#dh-bosque > summary');
       await p.waitForSelector('#dh-pinos button', { state: 'detached' });
       eq(await p.locator('#dh-pinos button').count(), 0, '84 · el bosque cerrado no consume nodos');
@@ -12402,11 +12412,11 @@ try {
       await p.waitForSelector('#dh-pinos button');
       eq([await p.locator('#dh-pinos button').count(), await p.locator('#dh-pinos button:enabled').count()], [12, 3], '84 · doce meses, tres con compras');
       await p.locator('#dh-pinos button').nth(2).click();
-      eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], ['2024-03-12', 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
+      eq([await p.inputValue('#dh-fecha'), await p.textContent('#dh-mes')], [`${A2}-03-12`, 'Marzo · 3,333 sats en 2 compras'], '84 · al elegir un pino se abre el recuerdo y se lee la cifra exacta');
       await p.evaluate(() => window.libroCielo.fijarHora(23));
       ok(await p.locator('#dh-postal .cr-tira').isVisible(), '84 · el cronista sigue en su mesa de noche');
       await p.locator('#dh-postal').scrollIntoViewIfNeeded();
-      await p.selectOption('#dh-fecha', '2024-06-03');
+      await p.selectOption('#dh-fecha', `${A2}-06-03`);
       eq(await p.locator('.po-lamina').getAttribute('data-epoca'), 'lluvia', '84 · postal de junio');
       // El observador de visibilidad se entrega en el siguiente cuadro.
       await p.waitForSelector('#dh-postal[data-visible] .po-escribe');
@@ -12416,18 +12426,18 @@ try {
       eq(await p.inputValue('#pe-rango'), '83', '84 · la película abre el día seleccionado');
       await p.click('#pe-cerrar');
       await p.waitForFunction(() => document.activeElement?.id === 'dh-revivir');
-      const editado = variantes.map(([fecha, sats]) => [sats === 6666 ? '2024-10-03' : fecha, sats]);
+      const editado = variantes.map(([fecha, sats]) => [sats === 6666 ? `${A2}-10-03` : fecha, sats]);
       await datos(editado);
-      eq(await p.locator('#dh-fecha option').evaluateAll((op) => op.map((o) => o.value)), ['2024-03-12', '2024-10-03', '2024-12-21'], '84 · editar la fecha manteniendo el saldo recalcula los recuerdos');
-      await p.selectOption('#dh-fecha', '2024-10-03');
+      eq(await p.locator('#dh-fecha option').evaluateAll((op) => op.map((o) => o.value)), [`${A2}-03-12`, `${A2}-10-03`, `${A2}-12-21`], '84 · editar la fecha manteniendo el saldo recalcula los recuerdos');
+      await p.selectOption('#dh-fecha', `${A2}-10-03`);
       await datos(editado.slice(1));
-      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · conserva la fecha al quitar otra compra');
+      eq(await p.inputValue('#dh-fecha'), `${A2}-10-03`, '84 · conserva la fecha al quitar otra compra');
       await previo.press('ArrowRight');
-      eq(await p.textContent('#dh-anio'), '2025', '84 · avanza por teclado');
+      eq(await p.textContent('#dh-anio'), A1, '84 · avanza por teclado');
       await previo.press('ArrowLeft');
-      eq(await p.inputValue('#dh-fecha'), '2024-10-03', '84 · volver al año recuerda la página elegida');
+      eq(await p.inputValue('#dh-fecha'), `${A2}-10-03`, '84 · volver al año recuerda la página elegida');
       await previo.press('End');
-      eq(await p.textContent('#dh-anio'), '2026', '84 · Fin vuelve al presente');
+      eq(await p.textContent('#dh-anio'), A0, '84 · Fin vuelve al presente');
       await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await p.waitForSelector('#dh-postal:not([data-visible])', { state: 'attached' });
       eq(await p.evaluate(() => document.getElementById('dh-postal').getAnimations({ subtree: true }).length), 0, '84 · fuera de vista descansa toda la postal');
