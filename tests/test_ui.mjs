@@ -12400,6 +12400,11 @@ try {
       await previo.press('End'); // en enero `abrir` ya pasó al año anterior
       await previo.click();
       eq([await p.textContent('#dh-anio'), await p.locator('#dh-recuerdos').isVisible()], [A1, false], '84 · se puede leer una página sin compras');
+      eq(await p.textContent('#dh-balance'), `${A1}. Un año sin compras.`, '84 · un año que ya pasó, sin ninguna');
+      await datos(variantes.slice(0, 4));
+      await previo.press('End');
+      eq([await p.textContent('#dh-anio'), await p.textContent('#dh-balance')], [A0, `${A0}. Este año, aún sin compras.`], '84 · el año que apenas empieza no se da por cerrado');
+      await datos(variantes);
       await previo.press('Home');
       eq(await p.textContent('#dh-anio'), A2, '84 · Inicio lleva al primer año');
       eq(await p.locator('#dh-fecha option').count(), 3, '84 · dos compras el mismo día comparten recuerdo');

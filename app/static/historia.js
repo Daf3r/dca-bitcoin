@@ -1269,7 +1269,7 @@ function hojear(indice) {
   $('dh-anio').textContent = String(a.anio);
   const balance = $('dh-balance');
   balance.replaceChildren(nodo('span', 'sr', `${a.anio}. `));
-  if (!a.nCompras) balance.append('Un año sin compras.');
+  if (!a.nCompras) balance.append(String(a.anio) === hoyISO().slice(0, 4) ? 'Este año, aún sin compras.' : 'Un año sin compras.');
   else balance.append(nodo('strong', null, `${entero(a.comprados)} sats`), nodo('span', null, ` en ${entero(a.nCompras)} ${a.nCompras === 1 ? 'compra' : 'compras'}.`));
   if (a.nVentas) balance.append(` Salieron ${entero(a.vendidos)} sats.`);
   const sierra = $('dh-cordillera');

@@ -46,13 +46,11 @@ export function enUna(e, raices, { alCambiar, bichos = () => [], compila, deUna 
   /** El mismo material para una forma con huesos. Es otro objeto porque la gráfica guarda un programa para cada caso; las luces y la hora las comparten. */
   const piel = ({ material: m, isSkinnedMesh: ya }) => {
     let p = pieles.get(m);
-    const linea = m.side === T.BackSide; // el contorno (osos.js): su grueso va con el tamaño de cada quien, y en la junta lo dice el largo de la normal
-    if (!p && ya && !linea) pieles.set(m, p = { mat: m, lista: true });
+    if (!p && ya) pieles.set(m, p = { mat: m, lista: true });
     else if (!p) {
       const mat = m.clone();
       mat.onBeforeCompile = m.onBeforeCompile;
       mat.customProgramCacheKey = m.customProgramCacheKey;
-      if (linea) mat.defines = { ...m.defines, JUNTA: '' };
       pieles.set(m, p = { mat, lista: deUna || !compila });
     }
     return p;
