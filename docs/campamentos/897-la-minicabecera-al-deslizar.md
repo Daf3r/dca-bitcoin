@@ -107,3 +107,34 @@ El escritorio con menú inferior fija el espacio superior y las posiciones en `a
 En Chromium 161.0.8219.4 se compararon 13 tamaños de 320 a 1920 px, incluidos 1099, 1100 y 1101 de ancho y 559 y 560 de alto. Se cruzaron tres tamaños de letra con la presencia del menú, la tele y la cabecera. Las 312 combinaciones conservaron las medidas de los elementos, los márgenes de desplazamiento, el destino de foco y la posición al volver al CSS original. La variable cambió en los 15 casos previstos. En las cinco ventanas de escritorio se comprobó también el salto con Tab antes, durante y después, con la letra más grande.
 
 El control negativo extendió por error deliberado el ajuste a la tele. La prueba detectó los 15 cambios de valores efectivos de la regla. Esto verifica que las comparaciones distinguen un ajuste con demasiado alcance. El HTML mínimo no reproduce el control remoto, el zoom real del navegador, el teclado de iOS ni un viaje de cámara. Esos comportamientos se deben comprobar en la app antes de integrar una propuesta.
+
+## Control en los cinco mapas después del 305
+
+**La caída a 104 en Brave sigue abierta.** Usé los estáticos y el servidor de prueba de `019ad21a14c427f992eae69061692918d4c7f101`. En el escritorio de este ensayo, la propiedad `--pe-top` se mantiene en 8 px al cruzar la minicabecera. El selector de `app/static/styles.css:3038–3041` conserva los casos especiales de la tele, el menú de arriba y las ventanas anchas de poca altura. La intervención de la tabla siguiente vuelve a introducir la herencia anterior en la hoja que tiene abierta el navegador. La última columna de cuentas corresponde a recuperar el selector del 305 dentro de la misma página. No se escribió CSS en la aplicación.
+
+El servidor se inició con datos del escenario ficticio `anio`. En el laboratorio compartido se amplió únicamente la espera inicial de disponibilidad del servidor antes de abrir la página. El recorrido medido conservó los mismos 24 pasos. Se mantuvieron las dos transiciones de minicabecera, el nivel 3, el lienzo de 1 056 × 594 en una ventana de 1 920 × 1 080 y los 26 dibujos lógicos. Los tres valores efectivos que usan la propiedad conservaron 72, 982 y 0 px tanto con la minicabecera como sin ella. Las 15 trazas tuvieron 17 capas que dibujaban, sin redimensionar ni detener el lienzo.
+
+| Mapa | Nodos con la regla actual | Con herencia anterior | Al volver a la actual | Reducción frente a la anterior |
+|---|---:|---:|---:|---:|
+| Valle | 1 860 | 5 697 | 1 835 | 67,6 % |
+| Reino | 1 863 | 5 740 | 1 855 | 67,6 % |
+| Remiendo | 1 844 | 5 733 | 1 851 | 67,8 % |
+| Tortuga | 1 843 | 5 711 | 1 815 | 68,0 % |
+| Islas | 1 851 | 5 715 | 1 825 | 67,8 % |
+
+La reducción es uno menos el promedio de los extremos dividido por la cuenta central. Las capas siguieron siendo 17 incluso en el paso con más recálculos. El marcador del navegador contó entre 49 y 52 eventos `Commit`, sin una separación constante a favor de los extremos. Hubo una consulta de pausa en la vuelta del Reino y ninguna detención. El control verifica qué regla causa esos recálculos. Para conocer el efecto sobre los cuadros visibles, hay que repetir en Brave con la GPU, el gesto físico y el compositor de ese equipo. El tiempo de este Chromium sin rasterizar el 3D no da esa respuesta.
+
+### Repetición de la intervención inversa
+
+```bash
+export VILLA_897=../referencia-305
+sitio=$(mktemp -d)
+for m in valle reino remiendo tortuga islas; do
+  ZONA=arriba PASOS=24 NIVEL=3 CONTINUO=1 CALIENTA=1 DIBUJO=logico \
+    CASOS=normal,hereda,normal TRAZAS="$sitio/$m" \
+    node docs/campamentos/897/sondas/deslizar.mjs "$m" > "$sitio/$m.jsonl" || exit 1
+  node docs/campamentos/897/sondas/comparar.mjs "$sitio/$m.jsonl" "$sitio/$m" || exit 1
+done
+```
+
+La carpeta de referencia debe contener la aplicación, el servidor de pruebas y sus dependencias. Para comparar la base antigua, quitar `VILLA_897` y usar `normal,local,normal` como arriba. El verificador comprueba la dirección de la herencia en las dos variantes y vuelve a contar los eventos del archivo de cada traza.

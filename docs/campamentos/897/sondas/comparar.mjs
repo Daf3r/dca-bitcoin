@@ -9,7 +9,8 @@ const [inicio,...filas]=readFileSync(ruta,'utf8').trim().split('\n').map(l=>JSON
 assert.equal(inicio.zona,'arriba');
 assert(inicio.continuo && inicio.mapa===inicio.mundo);
 assert.equal(filas.length,3);
-assert.deepEqual(filas.map(q=>q.variante),['normal','local','normal']);
+const inversa=filas[1].variante==='hereda';
+assert.deepEqual(filas.map(q=>q.variante),['normal',inversa?'hereda':'local','normal']);
 const grupos=['principal','pasos','desde','hasta','real','an','al','nivel','mini','pideIO','entregaIO','pideRO','entregaRO'];
 for(const [i,q] of filas.entries()){
   const {nombre}=q;
@@ -37,12 +38,14 @@ for(const [i,q] of filas.entries()){
   if(i===1){
     const {antes,despues}=q.posiciones;
     assert.deepEqual(antes.map(v=>v.slice(1)),despues.map(v=>v.slice(1)),nombre);
-    assert(antes[0][0]!==antes[1][0] && despues[0][0]===despues[1][0]);
+    assert.equal(antes[0][0]===antes[1][0],inversa);
+    assert.equal(despues[0][0]!==despues[1][0],inversa);
   }
 }
 const [a,b,c]=filas.map(q=>q.recalculos);
 const secuencia=k=>filas.map(q=>q.contadores[k]||0);
 console.log(JSON.stringify({mundo:inicio.mundo,modo:inicio.modo,estilo:[a,b,c],
- reduccionPorCiento:Math.round(1000*(1-2*b/(a+c)))/10,disposicion:secuencia('Layout'),
+ ...(inversa?{prueba:'normal,hereda,normal'}:{}),
+ reduccionPorCiento:Math.round(1000*(1-(inversa?(a+c)/(2*b):2*b/(a+c))))/10,disposicion:secuencia('Layout'),
  pintura:secuencia('Paint'),raster:secuencia('RasterTask'),entrega:secuencia('Commit'),
  capas:filas.map(q=>q.capas),consultaPausa:filas.map(q=>q.pausas)}));

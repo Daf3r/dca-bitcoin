@@ -2,15 +2,18 @@
 // Instrumenta sólo una página local del servidor ficticio. No parchea ni sirve versiones distintas de la app.
 import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {servidor,pagina} from '../../../../tests/segunda_base.mjs';
-import {appSinTarjeta,sinTarjeta} from '../../../../tests/sin_tarjeta.mjs';
-import {LISTOS} from '../../../../app/static/mapa.js';
 import {toma} from './trazas.mjs';
-const raiz=fileURLToPath(new URL('../../../../',import.meta.url));
-const {chromium}=createRequire(raiz+'tests/package.json')('playwright');
+// La rama que se mide puede tener un catálogo y un servidor de prueba más recientes.
+const origen=fileURLToPath(new URL('../../../../',import.meta.url));
+const raiz=process.env.VILLA_897?resolve(process.env.VILLA_897):origen;
+const modulo=ruta=>import(pathToFileURL(join(raiz,ruta)).href);
+const {servidor,pagina}=await modulo('tests/segunda_base.mjs');
+const {appSinTarjeta,sinTarjeta}=await modulo('tests/sin_tarjeta.mjs');
+const {LISTOS}=await modulo('app/static/mapa.js');
+const {chromium}=createRequire(join(raiz,'tests/package.json'))('playwright');
 const mundo=process.argv[2] || 'valle', numero=Number(process.env.PASOS || 64);
 const modo=process.env.DIBUJO || 'logico', dir=process.env.TRAZAS && resolve(process.env.TRAZAS);
 const variantes=(process.env.CASOS || 'reposo,normal,observadores,normal,oyentes,normal,estatico,normal,oculto,normal').split(',');
@@ -18,7 +21,7 @@ assert(LISTOS.some(m=>m.id===mundo));
 assert(Number.isInteger(numero) && numero>=8 && numero<=200);
 assert(!process.env.MUNDO && ['logico','superficie','completo'].includes(modo));
 if (dir) {
-  assert(!dir.startsWith(raiz),'Guarda las trazas fuera del repositorio');
+  assert(!dir.startsWith(raiz)&&!dir.startsWith(origen),'Guarda las trazas fuera del repositorio');
   await mkdir(dir,{recursive:true});
 }
 const width=Number(process.env.ANCHO||1920),height=Number(process.env.ALTO||1080);
@@ -148,7 +151,7 @@ function medir() {
   raiz.style.scrollBehavior='auto';
   // Control en el escritorio. Se comprueban los valores de los tres usos de --pe-top con
   // y sin minicabecera antes de medir. Los cambios de CSS sólo viven en esta página.
-  const localiza=()=>{
+  const localiza=(inversa)=>{
     if(!matchMedia('(min-width:1100px) and (min-height:560px)').matches)throw Error('La variante local requiere escritorio');
     const k='data-minicab',anterior=raiz.getAttribute(k);
     const posiciones=()=>{
@@ -162,20 +165,26 @@ function medir() {
     };
     const de=posiciones();
     const reglas=[];
+    const amplia='html[data-minicab]',acotada=amplia+':is([data-tv],:not([data-pestanas]))';
     for(const hoja of document.styleSheets){
       if(hoja.href && new URL(hoja.href).origin!==location.origin)continue;
-      for(const medio of hoja.cssRules)if(medio.media && matchMedia(medio.conditionText).matches){
+      if(inversa){
+        // En 019ad21a se vuelve a heredar la variable solo durante el contraste.
+        for(const h of hoja.cssRules)if(h.selectorText?.replace(/\s/g,'')===acotada&&h.style.getPropertyValue('--pe-top')&&h.style.length===1)reglas.push(h);
+      }else for(const medio of hoja.cssRules)if(medio.media && matchMedia(medio.conditionText).matches){
         for (const h of medio.cssRules)if(h.selectorText==='html[data-minicab]' && h.style.getPropertyValue('--pe-top'))reglas.push(h);
       }
     }
-    if(!reglas.length || !raiz.matches('[data-pestanas]:not([data-tv])'))throw Error('Revisar la regla de --pe-top');
+    if(reglas.length!==1 || !raiz.matches('[data-pestanas]:not([data-tv])'))throw Error('Revisar la regla de --pe-top');
     // En el escritorio con el menú de abajo las tres posiciones ya tienen reglas propias.
     // La cabecera sigue entrando y saliendo. Sólo se impide heredar una variable sin uso.
-    for(const regla of reglas)regla.selectorText='html[data-minicab]:is([data-tv],:not([data-pestanas]))';
-    const restituye=()=>{for(const regla of reglas)regla.selectorText='html[data-minicab]';};
+    const [regla]=reglas,original=regla.selectorText;
+    regla.selectorText=inversa?amplia:acotada;
+    const restituye=()=>{regla.selectorText=original;};
     const ahora=posiciones();
     const usos=l=>JSON.stringify(l.map(q=>q.slice(1)));
-    if(usos(de)!==usos(ahora) || de[0].length<4 || de[0][0]===de[1][0] || ahora[0][0]!==ahora[1][0]){
+    const cambia=l=>l[0][0]!==l[1][0];
+    if(usos(de)!==usos(ahora) || de[0].length<4 || cambia(de)===inversa || cambia(ahora)!==inversa){
       restituye();throw Error('No coincide el espacio de la cabecera '+JSON.stringify([de,ahora]));
     }
     return {restituye,de:{antes:de,despues:ahora}};
@@ -206,8 +215,8 @@ function medir() {
         if(previo==null)delete escena.dataset.desliza;else escena.dataset.desliza=previo;
       };
     }
-    if (variante==='local'){
-      const {de,restituye}=localiza();
+    if (variante==='local'||variante==='hereda'){
+      const {de,restituye}=localiza(variante==='hereda');
       q.restituye=restituye;q.posiciones=de;
     }else q.posiciones=null;
     if (variante==='estatico') {q.estatico=true;pausa.call(v,true);}
@@ -274,7 +283,7 @@ try {
     await p.evaluate(async({n,z})=>{await microscopio.prepara('normal');await microscopio.corre(n,z);},{n:numero,z:zona});
   }
   for(const [i,variante] of variantes.entries()) {
-    assert(['reposo','normal','observadores','IO','RO','oyentes','estatico','oculto','velo','cabecera','rotulos','bajo','barra','pausa','continua','sinfranja','sinviaje','sinestilo','sinmini','local'].includes(variante));
+    assert(['reposo','normal','observadores','IO','RO','oyentes','estatico','oculto','velo','cabecera','rotulos','bajo','barra','pausa','continua','sinfranja','sinviaje','sinestilo','sinmini','local','hereda'].includes(variante));
     const nombre=[mundo,modo,zona,numero,i,variante].join('-');
     assert(/^[a-z0-9-]+$/i.test(nombre));
     const previo=await p.evaluate(k=>microscopio.prepara(k),variante);
@@ -286,7 +295,7 @@ try {
       superficie:antes.reduce((s,l)=>s+l.width*l.height,0),...traza,errores:errores.length}));
     if(continuo && traza.scroll && variante==='normal' && zona==='arriba')assert(traza.retenidas>0,'No se identificó el temporizador del gesto');
     if(variante==='sinmini')assert(Object.keys(traza.porOrigen).some(k=>k.includes('minicab.js')) && !traza.mini,'No se aisló la minicabecera');
-    if(variante==='local')assert(traza.mini>0 && traza.posiciones,'La minicabecera no cambió');
+    if(variante==='local'||variante==='hereda')assert(traza.mini>0 && traza.posiciones,'La minicabecera no cambió');
     if(variante==='sinfranja')assert(traza.omitidas>0,'No se identificó el cambio de lugar');
   }
   assert.deepEqual(errores,[]);
