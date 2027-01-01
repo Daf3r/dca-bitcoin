@@ -23,7 +23,7 @@ export function tela(m, n, k, f, color, de, grueso = 0.03) {
 
 // ── La fuente ──
 /** `r`: a cuánto del medio van los barquitos en cada grado (se arriman al centro para no topar con el de siempre); `agua`, su altura; `gorro`, a qué altura le queda en la cabeza a un oso; lo que miden; los grados que ocupa cada uno en la fila, y a dónde llegan: todos al frente, a la vista. */
-export const BARCO = { gorro: 48, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -6, guia: 34, chiquitin: 321, peque: 286, camisita: 250 }, parte: { chiquitin: 298, peque: 260, camisita: 223 } }, TONOS = ['#3f7fd0', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a']; // el rojo es el de siempre, que ya está en el agua
+export const BARCO = { gorro: 43.5, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -6, guia: 34, chiquitin: 321, peque: 286, camisita: 250 }, parte: { chiquitin: 298, peque: 260, camisita: 223 } }, TONOS = ['#3f7fd0', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a']; // el rojo es el de siempre, que ya está en el agua
 /** El casco se pinta de un color cada uno; la vela, del papel. */
 export const casco = (m) => dobla(m, '#ffffff', 'casco'), vela = (m) => dobla(m, '#ffffff', 'vela');
 export const gota = (m) => m.esfera(1, '#b4e4f8', { n: 8 });
@@ -93,7 +93,7 @@ export function espumita(m) { const az = semilla(12); m.chica = 0; m.en({ y: 93,
 /** La toalla: abraza por detrás y por los lados, y cae en pliegues. El origen, en los hombros. */
 export const toalla = (m, c = ['#fff3dc', '#ff8f7a', '#2fa39c']) => tela(m, PANO.N, PANO.M, (u, v) => [u, -v, 0, 0, 1], (_x, y) => (y < -0.7 && y > -0.84 ? c[1] : y < -0.6 && y > -0.67 ? c[2] : c[0]), 'algodon', 0);
 /** La toalla es tela de verdad: por dónde va cada punto lo dice `por(u, v)` en cada cuadro, de una orilla a la otra y de arriba abajo. `grueso`, en metros. */
-export const PANO = { N: 34, M: 12 };
+export const PANO = { N: 60, M: 12 };
 const PUNTOS = Array.from({ length: (PANO.N + 1) * (PANO.M + 1) }, () => new T.Vector3());
 export function tiende(malla, por, grueso = 0.05) {
   const { N, M } = PANO, p = malla.geometry.attributes.position, n = malla.geometry.attributes.normal, F = PUNTOS.length, en = (i, j) => PUNTOS[i * (M + 1) + j];
@@ -176,13 +176,14 @@ export function enlaza(malla, por, lado, alza, l, puntas) {
 }
 
 // ── La serenata ──
-export const tambor = deTela, MARACAS = ['#ffb3a2', '#9fe0c4'];
+export const tambor = deTela, MARACAS = ['#d9553f', '#2f9d8c'];
 export const baqueta = (m) => { m.chica = 0; m.cil(0.85, 1.15, 25, '#e0b57c', { z: 7, rx: PI / 2, n: 7, de: 'madera' }).esfera(2.7, '#e8574a', { z: 20, n: 10 }); };
 /** La maraca de morro: pintada, con su palito. */
 export function maraca(m) {
   m.chica = 0;
-  m.cil(1.5, 1.2, 15, '#b57a43', { y: -1, n: 8, de: 'madera' }).torno([[0, 6], [3, 6.6], [6.6, 11], [7.6, 16], [6.4, 21], [3, 24.2], [0, 24.8]], (_x, y) => (y > 13.6 && y < 17.6 ? '#fff4dc' : '#ffffff'), { n: 18, de: 'madera' });
-  for (let i = 0; i < 7; i++) { const a = (i / 7) * 2 * PI; m.esfera(1.25, '#8a4a2a', { x: sin(a) * 7.5, y: 15.6, z: cos(a) * 7.5, n: 7 }); }
+  // El mango asoma por debajo del puño, con su botón; la bolita, chica.
+  m.cil(1.5, 1.7, 26, '#b57a43', { y: -2, n: 8, de: 'madera' }).esfera(2.5, '#8a4a2a', { y: -15.4, n: 9, de: 'madera' }).torno([[0, 9], [2.4, 9.4], [5, 12.6], [5.9, 16.4], [5, 20.2], [2.4, 22.8], [0, 23.2]], (_x, y) => (y > 14.6 && y < 18 ? '#fff4dc' : '#ffffff'), { n: 18, de: 'madera' });
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * PI; m.esfera(0.95, '#8a4a2a', { x: sin(a) * 5.8, y: 16.3, z: cos(a) * 5.8, n: 7 }); }
 }
 /** El pandero: el aro, su cuero y las sonajas de latón. El origen, en el borde de abajo. */
 export function pandero(m) {

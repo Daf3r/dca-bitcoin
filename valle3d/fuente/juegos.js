@@ -149,7 +149,7 @@ export function sumaRondas(rondas) {
 }
 /** (941) Las actividades de la plaza, de su archivo aparte. Si no llega, los cinco se quedan de pie en su sitio, tranquilos. @param {Record<string, any>} [actos] */
 export function sumaPlaza(actos) {
-  for (const [r, { en }] of Object.entries(ACTOS)) JUEGOS[r] = actos?.[r] ?? { T: 20, va: Object.fromEntries(CINCO.map((q) => [q, pasos(() => en[q], 20, L[q])])), hace: (q, u) => respira(q, -3 - u, 20, 0) };
+  for (const [r, { en }] of Object.entries(ACTOS)) { const a = actos?.[r], { T } = a ?? { T: 20 }; JUEGOS[r] = { T, hace: (q, u) => respira(q, -3 - u, T, 0), ...a, va: Object.fromEntries(CINCO.map((q) => [q, pasos((u) => a?.sitio(q, u) ?? en[q], T, L[q])])) }; }
 }
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;

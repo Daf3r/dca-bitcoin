@@ -117,7 +117,7 @@ export const baqueta = (m) => { m.chica = 0; m.tubo([[0, 0, -6], [0.5, 0.3, 6], 
 /** La maraca de coco, con su cinto de caracolitos. */
 export function maraca(m) {
   m.chica = 0;
-  m.tubo([[0, -9, 0], [0.4, 0, 0], [0, 8, 0]], 1.35, '#c9a878', { n: 8, tramos: 5, de: 'palo' }).esfera(8, '#a9744c', { y: 14.6, sy: 1.08, n: 18, de: 'corteza' });
+  m.tubo([[0, -15, 0], [0.4, 0, 0], [0, 8, 0]], 1.35, '#c9a878', { n: 8, tramos: 5, de: 'palo' }).esfera(8, '#a9744c', { y: 14.6, sy: 1.08, n: 18, de: 'corteza' });
   for (let i = 0; i < 9; i++) { const a = (i / 9) * ARO; m.esfera(1.7, '#ffffff', { x: sin(a) * 7.9, y: 14.6 + 0.8 * (i % 2 ? 1 : -1), z: cos(a) * 7.9, sy: 1.25, n: 8, de: 'concha' }); }
   m.pon(new T.TorusGeometry(2.2, 0.8, 6, 12).rotateX(PI / 2), '#ffffff', { y: 6.4 });
 }
