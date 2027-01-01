@@ -50,7 +50,7 @@ const DEL_REMENDADO = {
   tronoR() {
     const m = new Modelo(), { metal } = Modelo, FE = metal('#1d2227', '#343b42', '#4d5660', '#8b97a1'), FO = metal('#14181c', '#262c32', '#3a424a', '#6b7680'), P = ['#2f353c', '#4a525b'], luces = [], LU = (g, d) => luces.push([g, d]), ranura = (w, h) => { const f = new T.Shape(); f.moveTo(0, -h / 2); f.lineTo(w / 2, -h / 2 + w); f.lineTo(w / 2, h / 2 - w); f.lineTo(0, h / 2); f.lineTo(-w / 2, h / 2 - w); f.lineTo(-w / 2, -h / 2 + w); f.closePath(); return new T.ShapeGeometry(f); };
     // Dos gradas de piedra y el asiento, de hierro.
-    m.bloque(132, 4.4, 104, P, { y: -22.8, z: 0, r: 1.2 }).bloque(118, 4, 90, ['#3a4149', '#59626c'], { y: -19.4, z: -1, r: 1.2 }).bloque(78, 17, 46, FO, { y: -9.4, z: -4, r: 1.6 }).bloque(82, 3, 50, FE, { y: -1.6, z: -4, r: 0.8 });
+    m.bloque(152, 4.4, 104, P, { y: -22.8, z: 0, r: 1.2 }).bloque(138, 4, 90, ['#3a4149', '#59626c'], { y: -19.4, z: -1, r: 1.2 }).bloque(78, 17, 46, FO, { y: -9.4, z: -4, r: 1.6 }).bloque(82, 3, 50, FE, { y: -1.6, z: -4, r: 0.8 });
     for (const x of [-24, 24]) m.torno([[0, 1.2], [2.2, 0.8], [2.6, 0]].reverse(), FE, { x, y: -9, z: 19.2, rx: Math.PI / 2, n: 8 });
     LU(ranura(2.6, 34), { y: -9, z: 19.4, rz: Math.PI / 2 });
     // El cojín: gordo, de retazos, con sus puntadas y una borla en cada esquina. Asoma por los dos lados.

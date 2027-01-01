@@ -1,6 +1,6 @@
 // (669) Cuánto sitio deja quien camina: la distancia más corta, en planta, entre los de un mundo que van andando y los demás osos o los muebles de la plaza. Sin navegador.
 // Cuenta el cuerpo, la cabeza, las manos con lo que llevan y la capa. Al llegar a su puesto y al salir de él manda lo cerca que ya estén ahí.
-// Uso: MUNDO=remiendo node holgura.mjs [--menos 0.5] [--solo hechicero] [i/n] [velitas trono …]   [nidos>marea hamaca>cepillada|dic …]   (sin nombres, todos los ratos y todas las fechas en que sale alguien de fuera)
+// Uso: MUNDO=remiendo node holgura.mjs [--menos 0.5] [--desde 100] [--solo hechicero] [i/n] [velitas trono …]   [nidos>marea hamaca>cepillada|dic …]   (sin nombres, todos los ratos y todas las fechas en que sale alguien de fuera; con otro `--desde`, el segundo en que empieza, salen en otro orden)
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -10,7 +10,7 @@ import { CARTELES } from '../app/static/programa-plaza.js';
 globalThis.DE_CORRIDO = true;
 
 const aqui = dirname(fileURLToPath(import.meta.url)), arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; };
-const MENOS = Number(lee('--menos', 0.5)), SOLO = lee('--solo', ''), parte = arg.findIndex((a) => /^\d+\/\d+$/.test(a)), [PI_, PN] = parte < 0 ? [1, 1] : arg.splice(parte, 1)[0].split('/').map(Number);
+const MENOS = Number(lee('--menos', 0.5)), DESDE = Number(lee('--desde', 100)), SOLO = lee('--solo', ''), parte = arg.findIndex((a) => /^\d+\/\d+$/.test(a)), [PI_, PN] = parte < 0 ? [1, 1] : arg.splice(parte, 1)[0].split('/').map(Number);
 const nada = new Proxy(() => nada, { get: (_o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' ? 10 : k === 'data' ? new Uint8ClampedArray(4) : nada), set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada, style: {} }), hidden: false, fonts: { status: 'loaded' } };
 const { outputFiles } = await build({
@@ -42,7 +42,7 @@ function mide(como) {
   const [paso, dic] = como.split('|'), [k, de = null] = paso.split('>').reverse(), hoy = (dic && de !== null ? '2026-12-09' : null) ?? FECHA[k] ?? '2027-02-03', g = vida(), navidad = hoy.slice(5) >= '12-01' || hoy.slice(5) <= '01-06', hora = k === 'finde' ? -400 : 36000, m = momentos(g, false, (t) => hora + t, () => ({ hoy, hora: 10 })), sale = new Map();
   g.crecen?.(hoy); m.suma(diez);
   if (CARTELES[k]) m.suma(hay('plaza-viva'));
-  const cuadros = [], t0 = 100, IDA = 42, cambia = de === null ? [[t0, k], [t0 + IDA, '']] : [[t0, k]]; let i = 0;
+  const cuadros = [], t0 = DESDE, IDA = 42, cambia = de === null ? [[t0, k], [t0 + IDA, '']] : [[t0, k]]; let i = 0;
   m.pon(de ?? '', true, '', navidad); m.mueve(t0 - PASO); g.anima(t0 - PASO, [0, 0], false, null);
   for (let n = 0; n * PASO < (de === null ? IDA + 30 : IDA); n++) {
     const t = t0 + n * PASO;

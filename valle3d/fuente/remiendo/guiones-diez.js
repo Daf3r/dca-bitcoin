@@ -256,7 +256,7 @@ export function guiones({ pieza, lleva, enCabeza, cinne, invita, cosas, de, GUIO
     }),
     // De 16:00 a 17:00: el rey toma café con pajilla y nadie se le acerca. Hasta que llega el osezno con una flor.
     trono: () => {
-      const C = reloj.trono = cuenta(), N = 2.3, K = {}, W = enMundo([-31, 21, 38], TRONO), R1 = 0.92, c1 = cos(R1), s1 = sin(R1), FL = [6, 0, 31], SITIO = [W[0] - (FL[0] * c1 + FL[2] * s1) * (N / 100), W[2] - (FL[2] * c1 - FL[0] * s1) * (N / 100)], BANCO = [-35.75, 103.62], BANCA = [-32.1, 103.46], ELLA = [-31.25, 104.9], SENTADO = 0.42, LLEGA = [-42.2, 106.6], ESPERA = [-38.3, 105.7], VIENE = [-26.4, 106], T0 = 5.05;
+      const C = reloj.trono = cuenta(), N = 2.3, K = {}, W = enMundo([-31, 21, 38], TRONO), R1 = 0.92, c1 = cos(R1), s1 = sin(R1), FL = [6, 0, 31], SITIO = [W[0] - (FL[0] * c1 + FL[2] * s1) * (N / 100), W[2] - (FL[2] * c1 - FL[0] * s1) * (N / 100)], BANCO = [-36.06, 103.55], BANCA = [-31.79, 103.39], ELLA = [-31.25, 104.9], SENTADO = 0.42, LLEGA = [-42.2, 106.6], ESPERA = [-38.3, 105.7], VIENE = [-26.4, 106], T0 = 5.05;
       const DA = { en: [6, (W[1] - GRADA) / (N / 100) - 5, 31], dedos: [-0.35, 0.1, 0.93], palma: [-0.93, 0.05, -0.35], polo: [38, 44, 4] }, va = [paseo([LLEGA, ESPERA], 2.3), paseo([ESPERA, SITIO], 2), paseo([VIENE, ELLA], 2.3)];
       /** En qué va el clip: empieza cuando el rey ya se acomodó. */
       const clip = (u) => { const w = C.w(u); return w < 0 ? -9 : w - SIENTA - 1.4; };
