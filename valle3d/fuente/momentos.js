@@ -49,6 +49,8 @@ const curva = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, P
 const ciclo = (t, c) => { const k = Math.floor(t / c); return [t - k * c, k]; };
 /** Los de la cumbre y «Tú» no bajan a la plaza. */
 const ARRIBA = new Set(['guia', 'camisita', 'chiquitin', 'tu']);
+/** (817) Cambios de escena que son iguales en todos los mapas y en los que dos se rozaban al cruzarse: quién sale unos segundos después. Un mapa puede poner los suyos (`turnos`). */
+const DE_TODOS = { 'chubasco>lluvia': { salen: { maestra: 1 } }, 'dulces>fogata': { salen: { cartero: 1 } }, 'elotes>pinata': { salen: { osezno: 1 } }, 'patria>visten': { salen: { cartero: 1 } }, 'pizza>lluvia': { salen: { maestra: 1 } }, 'posada>fogata': { salen: { osezno: 2.5 } }, 'siesta>guarda': { salen: { globero: 1 } } };
 /** Lo que vuela o rueda lo lleva su dueño: sale cuando ya llegaron todos. Lo demás crece en su sitio en cuanto queda libre. */
 const SUELTAS = /^(pasa |sábana|carta suelta|pelota|piscucha|hilo|agua|papelillos|voladores|ondas|flotador|petalos|luciernagas|trompos|fuente|luces )/;
 /** Lo que se rodea al caminar. Los pedestales van al pie del arco, y el arco ya cuenta. */
@@ -354,7 +356,7 @@ export function momentos(gente, foto = false, reloj = (t) => t, hoy = () => ({ h
     // Al terminar el trueno el osezno sale por la rampa del quiosco.
     // La maestra le conserva su turno y cruza en línea recta al encender los faroles.
     const faroles = vieja.k === 'trueno' && k === 'faroles', fraccion = 0.618, intervalo = 2.4;
-    const turnos = turnosDelMapa?.(vieja.k, k, enNavidad) ?? (regata ? { salen: { cartero: 1 } } : faroles ? { salen: { maestra: fraccion * intervalo } } : {}), suyo = nueva.guion.estan;
+    const turnos = turnosDelMapa?.(vieja.k, k, enNavidad) ?? DE_TODOS[`${vieja.k}>${k}`] ?? (regata ? { salen: { cartero: 1 } } : faroles ? { salen: { maestra: fraccion * intervalo } } : {}), suyo = nueva.guion.estan;
     for (const [q, w] of Object.entries(turnos.ancho ?? {})) if (suyo[q]) { suyo[q] = [...suyo[q]]; suyo[q][4] = { ...suyo[q][4], ancho: w }; }
     // (778) Primero se reúnen. Mientras se trazan las llegadas, el destino es
     // la postura de partida y no un punto a mitad del salto o la carrera.

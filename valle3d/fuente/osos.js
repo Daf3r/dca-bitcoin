@@ -164,7 +164,7 @@ function mano(m, l, F, Y, Z, cierra, gr, abanico = 0.05, palmas = cierra < 0.6) 
   // (817) Con el puño cerrado, las almohadillas se guardan: así esa patita puede abrirse después.
   const w = Math.max(0.02, 1 - paso(0.6, 0.85, cierra)), q = gr * w;
   if (palmas && !m.guante) m.sin(() => {
-    m.esfera(1, ALMOHADA, { y: 2.2 * gr, z: 4.35 * q, sx: 4 * q, sy: 3 * q, sz: 1.3 * q, n: 14 });
+    m.esfera(1, ALMOHADA, { y: 1.9 * gr, z: 4.95 * q, sx: 4 * q, sy: 3 * q, sz: 1.5 * q, n: 14 }); // (817) a 4.35 quedaba por debajo de la piel y solo asomaban pedacitos
     for (const [c, a] of yemas) m.esfera(1, ALMOHADA, { x: c[0] * gr, y: (c[1] - 0.2 - Math.sin(a) * 2.1 * w) * gr, z: (c[2] + Math.cos(a) * 2.1 * w) * gr, sx: 1.7 * q, sy: 1.8 * q, sz: 0.95 * q, rx: a, n: 10 });
   });
   m.m = antes;
@@ -1018,21 +1018,35 @@ export const pielTocada = (toca, pega) => materialOso({ uniforms: { uToca: toca,
       outgoingLight *= mix(vec3(1.), mix(vec3(.76,.71,.68), vec3(1.), smoothstep(-.05, .32, roza))*mix(vec3(.84,.81,.79), vec3(1.), smoothstep(0., 1.3, roza)), uPega);
     }`);
 export const grosor = { value: 0.0009 };
-const materialContorno = () => {
+const materialContorno = (uniforms = {}, cabeza = '', brillo = '') => {
   const m = new T.MeshBasicMaterial({ color: '#5b382e', side: T.BackSide, fog: false });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { ...U, uGrosor: grosor });
+    Object.assign(s.uniforms, { ...U, uGrosor: grosor, ...uniforms });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#ifdef JUNTA\n#define HASTA 2.6*length(objectNormal)\n#else\n#define HASTA 2.6\n#endif\nuniform float uGrosor;\nvarying float vDeFrente;\nvarying vec3 vMundo;')
       .replace('#include <project_vertex>', '#ifndef USE_SKINNING\nvec3 objectNormal = normal;\n#endif\nfloat lejos = length((modelViewMatrix*vec4(transformed, 1.)).xyz); transformed += normalize(objectNormal)*min(lejos*uGrosor/length(modelMatrix[0].xyz), HASTA);\n#include <project_vertex>\nvDeFrente = dot(normalize(normalMatrix*objectNormal), normalize(-mvPosition.xyz));\nvMundo = (modelMatrix*vec4(transformed, 1.)).xyz;');
     // En el pliegue de un codo la piel se da la vuelta y su revés parecería contorno: una línea nunca mira de frente.
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vDeFrente;\nvarying vec3 vMundo;\n${NIEBLA}`).replace('#include <opaque_fragment>', 'if (vDeFrente > .2) discard;\noutgoingLight *= mix(1., .42, uNoche);\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vDeFrente;\nvarying vec3 vMundo;\n${NIEBLA}\n${cabeza}`).replace('#include <opaque_fragment>', `if (vDeFrente > .2) discard;\noutgoingLight *= mix(1., .42, uNoche);\n${brillo}\n#include <opaque_fragment>\ngl_FragColor.rgb = conNiebla(gl_FragColor.rgb, vMundo);`);
   };
+  if (brillo) m.customProgramCacheKey = () => brillo;
   return m;
 };
 let PIEL, LINEA, TIBIA;
 /** La piel y el contorno, los mismos para todo lo que vive en el valle. */
 /** (876) La piel de quien va dentro del tren: de noche la entibia la lámpara de su ventana. */
 export const pielEntibiada = () => (TIBIA ??= materialOso({}, '', 'outgoingLight = mix(outgoingLight, outgoingLight*vec3(1.62,1.16,.70) + vec3(.045,.022,.0), uNoche*.85);'));
+/**
+ * (817) La piel y el contorno de quien entra por una puerta: lo que va llegando al umbral toma el color de la luz de adentro. Sin esto la hoja de luz, que es plana, lo cortaba, y al final quedaban dos bolitas.
+ * `en.value`, [x, z, seno y coseno de hacia dónde mira la puerta]; `luz.value`, los colores de esa hoja, abajo y arriba, con la altura del piso y cuánto está abierta; `dia`, por cuánto se multiplican apagada, y `azar`, a qué hora prende cada lado (camino.js: `brillo`).
+ * `cuarto`: adentro no hay una hoja de luz sino el cuarto, con sus cosas. Ahí se va haciendo sombra y se pierde en ella.
+ */
+export const pielDePuerta = ({ en, luz, dia, azar, cuarto = false }) => {
+  const u = { uPuerta: en, uLuzP: luz, uDiaP: { value: dia }, uAzarP: { value: azar }, uLuzV: U.uLuz, uFarolV: U.uFarol }, dice = 'uniform vec4 uPuerta, uLuzP[2]; uniform vec3 uDiaP, uLuzV; uniform vec2 uAzarP; uniform float uFarolV[6];', funde = `
+    { vec2 rP = vMundo.xz - uPuerta.xy; float aP = dot(rP, uPuerta.zw), uP = rP.x*uPuerta.w - rP.y*uPuerta.z, kP = uLuzP[1].w*(1. - smoothstep(.22, .8, aP))*(1. - smoothstep(.7, .95, abs(uP)));
+      ${cuarto ? `if (kP > 0. && fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(.16, .5, aP) + 1. - uLuzP[1].w) discard;
+      outgoingLight *= mix(vec3(1.), vec3(.74, .47, .32), kP);` : `vec3 cP = mix(uLuzP[0].rgb, uLuzP[1].rgb, clamp((vMundo.y - uLuzP[0].w)/1.83, 0., 1.)); float zP = mix(uAzarP.x, uAzarP.y, clamp(uP/.93 + .5, 0., 1.)), eP = smoothstep(zP*.5, zP*.5 + .35, uFaroles)*uFarolV[1];
+      cP *= mix(uDiaP*mix(vec3(1.), uLuzV, .35)*mix(vec3(1.), vec3(.24, .28, .42), uNoche), vec3(1.485, 1.122, .682), eP); outgoingLight = mix(outgoingLight, cP, kP);`} }`;
+  return [materialOso({ uniforms: u }, dice, funde), materialContorno(u, dice, funde)];
+};
 export const pielYLinea = () => [PIEL ??= materialOso(), LINEA ??= materialContorno()];
 /** (511) El bolsillo de la mochila donde va el gato, abierto por arriba y con su hebilla. */
 export function bolsillo(m) {

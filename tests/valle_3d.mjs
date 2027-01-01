@@ -493,6 +493,9 @@ async function laApp(b) {
   await q.waitForFunction(() => window.contextos.length === 1 && window.contextos[0].state === 'closed');
   assert.equal(await altavoz(), 'false', 'al salir se calla');
   // (575) Se toca la puerta de la cabaña y se entra: por la ventana está el valle vivo, que al salir vuelve a la portada.
+  // Buscándola se roza la cascada, que abre la cueva y se lleva el valle a otra ventana: si esa vuelta no dio con la puerta, ya no hay dónde seguir. Mientras se busca, lo demás no se abre.
+  await q.evaluate(() => { for (const k of ['teleferico', 'globo', 'mirador', 'cueva', 'cumbre', 'rockola']) document.addEventListener(`libro:${k}`, (e) => { if (window.soloLaCasa) e.stopImmediatePropagation(); }, true); });
+  const soloLaCasa = (si) => q.evaluate((si) => { window.soloLaCasa = si; }, si);
   const tocaLaCasa = (donde) => q.waitForFunction((donde) => {
     const c = document.querySelector(`${donde} > .valle-3d`), dice = document.querySelector('.v3-dice');
     if (!c || document.getElementById('d-sala')?.open) return !!document.querySelector('#d-sala[open]');
@@ -503,7 +506,9 @@ async function laApp(b) {
     }
     return false;
   }, donde, { polling: 700 });
+  await soloLaCasa(true);
   await tocaLaCasa('.escena');
+  await soloLaCasa(false);
   await q.waitForSelector('#d-sala[data-lista] .sa-ventana:not([data-foto]) > .valle-3d', { state: 'attached' });
   await q.keyboard.press('Escape');
   await q.waitForFunction(() => document.querySelector('.escena > .valle-3d') && !document.querySelector('dialog[open]'));

@@ -52,7 +52,7 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 **Las fotos de la app se rehicieron todas** con el mapa pulido y unido a `main`: las del 903 todavía enseñaban el río viejo. Cambian 544. «La casa de la plaza» tiene ahora su toma (`tomas-islas.json`): con la del valle, la rockola la tapaba entera.
 
 ## Lo que se miró y no se cambió
-- **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salen igual en el valle. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
+- **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salían igual en el valle. Ya están corregidos para todos los mapas (817): medido otra vez con días enteros, en las islas queda uno, de una décima. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
 - **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.
 
 ## Al repetir una prueba con este mapa
