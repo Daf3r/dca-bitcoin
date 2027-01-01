@@ -30,7 +30,7 @@ En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de manta, la
 | Lo que hacen los vecinos mientras tanto | `plaza-vecinos.js` |
 | En qué segundo de la vuelta van | `plaza-reloj.js` |
 
-Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (unos 40 KB), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
+Va todo en un archivo aparte, `valle-3d-en-la-plaza.js` (44 KB; el de la tortuga, 48), que se pide solo el día en que salen. Si no llega, los cinco esperan de pie en su sitio; si llega tarde, entran en la actividad que sigue (`montar.js: faltaPlaza`).
 
 Cada rato tiene su cartel en la plaza (`dia-3d.js: MOMENTOS`) y en la cumbre (`arriba-3d.js: ANDAN`). Mientras duran, la rockola calla, como con el cartero, el almuerzo y la siesta: sus bailes usan el mismo suelo. En la «foto del día» no salen (`viaje.js: SIN_FOTO`), porque esa hoja no pide el archivo y se verían de pie.
 
@@ -49,18 +49,20 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 - **Al arranque se llega por un cruce nuevo** (`ronda` y `salida`), suelto de los demás: del prado a la plaza ya no dan la vuelta por detrás de las casas, y los caminos de los otros mapas no cambian.
 - **Quién sale primero.** Se prueban los seis órdenes y se queda el que deja más aire (`tres-plan.js: enSuOrden`). Los tres no saben dónde están Puppy y el más chico: si les quedan en el camino, esos dos se quitan antes (`antes`), o uno de los tres espera (`tarda`).
 - **Quien ya está en la plaza no pasa por los cruces**: al levantarse de la siesta (`desde`) y al ir con el cartero (`hacia`), cada quien va derecho.
-- **La bufanda no es una pieza fija.** Es una tira que se dobla cuadro a cuadro entre las dos patitas (`plaza-cosas.js: enlaza`); con una malla rígida flotaba como un aro.
+- **La bufanda no es una pieza fija.** Es una tira que se dobla cuadro a cuadro entre las dos patitas (`plaza-cosas.js: enlaza`); con una malla rígida flotaba como un aro. En Navidad el chiquitín ya trae una puesta, y se le veían dos: ahora presta esa, la verde, y la de la ropa se guarda mientras tanto (`arrullo`: `suya`, `deja`). Lo cuida `los_cinco_juntos`.
 - **En brazos no hay sombra propia**: `enBrazos` se la quita a Puppy (`compania.js`).
 - **Del 1 de diciembre al 6 de enero el portal ocupa la derecha de la plaza**: los oseznos miran desde el otro lado, delante de la fuente (`CON_EL_PORTAL`).
 - **El pueblo cambiaba de sitio justo cuando ellos se iban**, y se cruzaban todos en medio: hasta 1.6 m metidos uno en otro. Ahora no se mueve hasta que empieza lo que sigue (`hermanos-3d.js: hastaQueSalen`). Con el cartero, ellos llegan primero al buzón y él va detrás, dándoles la vuelta (`tres-plaza.js: reparten`, `rodean`).
 - **Los que miran también estorban al llegar y al irse.** Al levantarse de la siesta pasaban por encima de la abuela, y el más chico, por encima del perro de la banca. Se movieron tres vecinos y once caminos. Ojo con la siesta: dormido, el chiquitín se recuesta 1.4 m detrás de su sitio (−37.95, 102.1), y eso solo se ve en `los_tres_hermanos`, no en el cálculo.
 - **El archivo aparte llevaba su propia copia de los juegos**, sin estas actividades, y fallaba en la app compilada; en las herramientas, que van en una sola pieza, no se veía. Lo que hace falta de ahí lo presta `los-juegos.js` (`JUNTOS.enJuego`). Lo cuida `plaza_de_los_cinco`, que abre la app de verdad.
 - **Nadie le tapa la cara a otro, tampoco los que miran**: el cartero se paraba delante del músico. Los dos se corren (`A_LA_IZQUIERDA`, `JUNTO_A_LA_FUENTE`).
+- **Las tiras de una sola cámara no enseñan las caras tapadas.** `caras-tres.mjs`, que mira a los cinco y a los vecinos desde la portada y la plaza, en el monitor y en el teléfono, encontró ocho. En la fuente, el de la camisita tapaba al más chico casi todo el rato: cambiaron de sitio, porque detrás del más chico solo cabe uno más alto. La panadera y la abuela se corren uno o dos pasos y miran; en la serenata, el músico también. Queda uno a medias: en los barquitos del valle, desde la portada, el agua de la fuente le cruza la cara al de la camisita un tercio del rato. En la rayuela, quien salta pasa un momento por delante, y es el juego. En el arrullo casi todos cambiaron de sitio, y el chiquitín va y vuelve con la bufanda en vez de quedarse delante; desde la portada del teléfono, el más chico se duerme detrás de Puppy. En el baño la medida también cuenta las pompas del más chico, que son transparentes: la cara se le ve.
+- **El músico que se corre y el chiquitín que todavía duerme**: su sitio de la serenata quedaba 33 cm dentro de la banca de la siesta. Otra vez, eso solo lo ve `los_tres_hermanos`.
 - **Mover los dedos salía carísimo.** Lejos, la forma ligera no tiene dedos que mover y se volvía a probar en cada cuadro; cerca, cada uno de los 24 cierres armaba su mano. `cuentas_del_valle` lo cazó: 23 millones de puntos armados en un minuto, con un tope de 8. Ahora se arma una mano por cada sexto de cierre, entre dos se mezcla, y lo armado se recuerda por forma: 7.9 millones.
 - **Una meta cruzada con ellos en la plaza**: la rueda de la fiesta les pasaba por encima. Ahora cada vecino la celebra en su sitio, como en el almuerzo (`tres-plaza.js: meta`; en la tortuga, `fiestas-arrecife.js`).
 
 ## Qué se revisó
-- `los_cinco_juntos` en los cuatro mapas: 75 días de 2027. Ahora también cuenta y revisa lo de la plaza: que nadie se tope con nadie, que lleguen los cinco y que no estén parados más de 25 minutos. Se miden también los viajes cortos, que duran de 8 a 20 segundos y se le escapaban. Los abrazos (`ABRAZOS`) son los únicos que se tocan.
+- `los_cinco_juntos` en los cinco mapas: 75 días de 2027. Ahora también cuenta y revisa lo de la plaza: que nadie se tope con nadie, que lleguen los cinco y que no estén parados más de 25 minutos. Se miden también los viajes cortos, que duran de 8 a 20 segundos y se le escapaban. Los abrazos (`ABRAZOS`) son los únicos que se tocan.
 - Los vecinos, contra cada llegada y cada salida: `los_cinco_juntos` lo calcula para todo el año con cada quien en su puesto, y `los_tres_hermanos` lo mira en el valle de verdad desde los cinco minutos de antes, que es cuando el pueblo se corre.
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
@@ -72,5 +74,10 @@ Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
 - `la_rockola` y la toma «La canción de la plaza» (`tomas_tele`) se prueban ahora a las 8:30: a las 10 la plaza ya es de ellos.
 - `plaza_viva`, `calle_panaderia`, `dia_de_los_cinco`, `otras_rondas` y las demás que tocan la plaza.
 
+- Las caras, con `MUNDO=… node valle3d/caras-tres.mjs --dia 2027-01-25 --hora 9:33 --hasta 9:35:30 --cada 4 --tope 0.33`, y así las otras cinco (las horas, en «Cuándo»).
+
+## El peso de los juegos
+Con el prestamista de las actividades, `valle-3d-los-juegos-tortuga.js` pasaba de su tope de 54 KB. Bajó a 53.9 sin quitar nada: las cuentas (`sin`, `max`…) se toman una sola vez, de `juegos-base.js`, y no en cada módulo, y `brinquitos`, que hacía lo mismo que `bota`, se fue.
+
 ## Lo que falta
-El resto de las actividades (frescos, amasar, el globo, el trompo, el mandado), el reino, el remendado y las fiestas en que ayudan. También las mañanas de visita, como el 21 de enero: con la plaza ocupada pasan dos horas y media sentados arriba, igual que antes de esto.
+El resto de las actividades (frescos, amasar, el globo, el trompo, el mandado), el reino, el remendado, las islas y las fiestas en que ayudan. También las mañanas de visita, como el 21 de enero: con la plaza ocupada pasan dos horas y media sentados arriba, igual que antes de esto.

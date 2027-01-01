@@ -14,7 +14,7 @@ export * from '../plaza-cosas.js';
 const { PI, abs, cos, floor, max, min, sin } = Math, ARO = 2 * PI, C0 = new T.Color(), C1 = new T.Color(), tono = (a, b, t) => `#${C0.set(a).lerp(C1.set(b), min(1, max(0, t))).getHexString()}`;
 
 // ── La fuente ── Por fuera de las tortuguitas de piedra, entre los chorros y la orilla.
-export const BARCO = { gorro: 48, r: () => 1.94, agua: 0.8, mide: 0.92, lugar: 29, alla: { peluche: 8, guia: 39, chiquitin: 301, camisita: 274, peque: 247 }, parte: { chiquitin: 284, camisita: 252, peque: 222 } }, TONOS = ['#7fd6ca', '#ffc95c', '#c7a5f5', '#fff1dc', '#ff8fb0'];
+export const BARCO = { gorro: 48, r: () => 1.94, agua: 0.8, mide: 0.92, lugar: 29, alla: { peluche: 8, guia: 39, chiquitin: 301, peque: 274, camisita: 246 }, parte: { chiquitin: 284, peque: 252, camisita: 221 } }, TONOS = ['#7fd6ca', '#ffc95c', '#c7a5f5', '#fff1dc', '#ff8fb0'];
 /** Una canoa de concha: larga y baja, con los rayos de proa a popa, el nácar por dentro y el filo claro. */
 export function casco(m) {
   const N = 26, K = 20, borda = (d) => 0.15 + 0.1 * d ** 2.4, quilla = (d) => 0.015 + 0.13 * d ** 3.2, manga = (d) => 0.165 * (1 - d * d) ** 0.55;
@@ -152,7 +152,7 @@ export function platillo(m) {
 // ── Con Puppy ──
 /** La bufanda del mar: de espuma, coral y poza, con conchitas en lugar de fleco. */
 const DEL_MAR = [MAR.poza, '#fff6e2', MAR.coral, '#fff6e2'];
-export const bufanda = (m) => tejida(m, DEL_MAR), nudo = (m) => nudoTejido(m, DEL_MAR);
+export const bufanda = (m, t = DEL_MAR) => tejida(m, t), nudo = (m, t = DEL_MAR) => nudoTejido(m, t);
 export function fleco(m) {
   m.chica = 0;
   m.bloque(9, 1.6, 3, DEL_MAR[0], { r: 0.7, de: 'algodon' });

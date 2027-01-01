@@ -20,13 +20,13 @@ const toca = (t) => ({ toca: 1, mece: 0.7 * sin(t * 1.6) });
 /** Qué hace cada quien en cada actividad; dónde, en plaza-lugares.js (`VECINOS`). */
 const HACEN = {
   flota: { osezna: curiosea('flota', 0), osezno: curiosea('flota', 3.1), cartero: aplaude('flota', 2, -0.3) },
-  rayuela: { osezna: curiosea('rayuela', 0), osezno: curiosea('rayuela', 3.1), cartero: aplaude('rayuela', 2, -0.3), musico: toca },
-  tina: { abuela: aplaude('tina', 0), osezna: curiosea('tina', 0), osezno: curiosea('tina', 3.1), cartero: aplaude('tina', 2, -0.4), musico: toca },
-  patita: { osezna: curiosea('patita', 0), osezno: curiosea('patita', 3.1), cartero: aplaude('patita', 2, -0.3), musico: toca },
-  arrullo: { osezna: callados(0), osezno: callados(2.6), cartero: callados(5), musico: (t) => ({ toca: 1, mece: 0.4 * sin(t * 0.9) }) },
+  rayuela: { panadera: aplaude('rayuela', 1.3), abuela: aplaude('rayuela', 0.7), osezna: curiosea('rayuela', 0), osezno: curiosea('rayuela', 3.1), cartero: aplaude('rayuela', 2, -0.3), musico: toca },
+  tina: { panadera: aplaude('tina', 1.3), abuela: aplaude('tina', 0), osezna: curiosea('tina', 0), osezno: curiosea('tina', 3.1), cartero: aplaude('tina', 2, -0.4), musico: toca },
+  patita: { panadera: aplaude('patita', 1.3, -0.1), osezna: curiosea('patita', 0), osezno: curiosea('patita', 3.1), cartero: aplaude('patita', 2, -0.3), musico: toca },
+  arrullo: { abuela: callados(7), osezna: callados(0), osezno: callados(2.6), cartero: callados(5), musico: (t) => ({ toca: 1, mece: 0.4 * sin(t * 0.9) }) },
   serenata: {
     musico: (t) => { const u = vuelta('serenata', t), k = u < 0 ? 1 : 1 - entre(u, TOCA.fin, TOCA.fin + 0.3, 45, 46); return { toca: k > 0.5 ? 1 : 0, mece: (0.3 + 0.6 * k) * sin(t * 2.8), cielo: 0.1 * k }; },
-    abuela: baila(0), cartero: baila(1.6, 0.4), osezna: baila(0.8), osezno: baila(2.4),
+    panadera: baila(3.2, 0.6), abuela: baila(0), cartero: baila(1.6, 0.4), osezna: baila(0.8), osezno: baila(2.4),
   },
 };
 

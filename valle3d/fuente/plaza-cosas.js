@@ -23,7 +23,7 @@ export function tela(m, n, k, f, color, de, grueso = 0.03) {
 
 // ── La fuente ──
 /** `r`: a cuánto del medio van los barquitos en cada grado (se arriman al centro para no topar con el de siempre); `agua`, su altura; `gorro`, a qué altura le queda en la cabeza a un oso; lo que miden; los grados que ocupa cada uno en la fila, y a dónde llegan: todos al frente, a la vista. */
-export const BARCO = { gorro: 48, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -6, guia: 34, chiquitin: 320, camisita: 285, peque: 251 } }, TONOS = ['#3f7fd0', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a']; // el rojo es el de siempre, que ya está en el agua
+export const BARCO = { gorro: 48, r: (g) => 1.6 - 0.62 * max(0, cos((min(90, abs(((g + 540) % 360) - 180 - 56)) * PI) / 180)), agua: 0.8, mide: 1, lugar: 35, alla: { peluche: -6, guia: 34, chiquitin: 321, peque: 286, camisita: 250 }, parte: { chiquitin: 298, peque: 260, camisita: 223 } }, TONOS = ['#3f7fd0', '#f2a51f', '#3f9f52', '#ffd23c', '#e5659a']; // el rojo es el de siempre, que ya está en el agua
 /** El casco se pinta de un color cada uno; la vela, del papel. */
 export const casco = (m) => dobla(m, '#ffffff', 'casco'), vela = (m) => dobla(m, '#ffffff', 'vela');
 export const gota = (m) => m.esfera(1, '#b4e4f8', { n: 8 });

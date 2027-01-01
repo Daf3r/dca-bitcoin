@@ -179,6 +179,24 @@ for (const mapa of MAPAS) {
     assert.ok(noche > 2000, `${n}: el ${f} no hubo Gemínidas`);
   }
   ok(`${n}: la noche de las Gemínidas, los dos se quedan despiertos en su tablado mirando el cielo`);
+  // ── La bufanda que presta ── en Navidad el chiquitín ya trae una puesta: presta esa y no se ve con dos; al acabar la tiene otra vez. Los demás días es la suya. (941)
+  if (EN_PLAZA.includes('arrullo')) {
+    for (const [f, navidad] of /** @type {[string, boolean][]} */ ([['2026-12-15', true], ['2027-01-20', false]])) {
+      const her = P.tres({ viejos: () => [], vecino: () => null }), ratos = ratosDe(C, f, {}, mapa), plan = P.planDelDia(ratos, 160), { c0, dura } = plan.ratos.arrullo;
+      her.suma(P.compania(), 'compania'); her.suma(P.juegos(her.visitas), 'juegos');
+      her.pon({ f, ratos, circo: semanaDelCirco(f), portal: navidad });
+      her.abriga(navidad);
+      const lleva = (/** @type {number} */ x) => {
+        her.mueve(x, { s: x, tu: 160, cede: false, estrellas: false, deUna: false, mira: [0, 0], quieto: false, ojo: new P.Vector3(0, 40, 90) });
+        let puestas = 0, presta = 0;
+        her.grupo.traverseVisible((/** @type {any} */ o) => { if (o.userData.prenda === 'bufanda' && o.children.some((/** @type {any} */ h) => h.layers.mask)) puestas++; if (o.isMesh && !o.isSkinnedMesh && o.geometry.attributes.position.count === 990) presta++; });
+        return `${puestas} ${presta}`;
+      };
+      // Puestas con la ropa (la del de la camisita, siempre) y prestada.
+      assert.equal([c0 - 4, c0 + 20, c0 + 60, c0 + dura - 20, c0 + dura + 3].map(lleva).join(), navidad ? '2 0,1 1,1 1,1 1,2 0' : '0 0,0 1,0 1,0 1,0 0', `${n}: el ${f}, las bufandas que se ven antes, durante y después de prestarla`);
+    }
+    ok(`${n}: en Navidad el chiquitín presta la bufanda que trae puesta, y nunca lleva dos`);
+  }
   // ── Un camino sin salida ── no tumba el valle: ellos dos se quedan arriba y los tres siguen.
   const avisa = console.warn, plan = P.planDelDia(ratosDe(C, '2027-01-19', {}, mapa), 160);
   let dijo = '';
@@ -190,7 +208,7 @@ for (const mapa of MAPAS) {
   ok(`${n}: si les falta un camino, se quedan los dos en su tablado y los tres siguen en lo suyo`);
   // ── Va aparte ── lo de los juegos no llega con la portada.
   const lee = (/** @type {string} */ x) => readFileSync(new URL(`../app/static/${x}${mapa && `-${mapa}`}.js`, import.meta.url), 'utf8'), suyo = lee('valle-3d-los-juegos');
-  assert.ok(suyo.length < (mapa === 'tortuga' ? 55_000 : 52_000) /* (833) trae dos ratos más de Puppy: la poza y las tortuguitas; (941) y en todos, el enganche de la plaza */ && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
+  assert.ok(suyo.length < (mapa === 'tortuga' ? 54_000 : 52_000) /* (833) trae dos ratos más de Puppy: la poza y las tortuguitas */ && suyo.includes('#fff1dc') && !lee('valle-3d-peluche').includes("name='juegos'"), `${n}: los juegos pesan ${suyo.length} bytes`);
   ok(`${n}: los juegos van aparte y pesan ${(suyo.length / 1000).toFixed(0)} KB`);
 }
 console.log('OK los cinco juntos');

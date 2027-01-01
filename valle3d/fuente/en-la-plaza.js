@@ -13,9 +13,11 @@ import { mezcla, paso, tope } from './util.js';
 const { PI, abs, atan2, cos, floor, max, min, sin } = Math, G = 'guia', K = 'camisita', Q = 'chiquitin', P = 'peluche', B = 'peque', RAD = PI / 180;
 const corto = (a) => a - 2 * PI * Math.round(a / (2 * PI));
 
+/** Lo mismo para los cinco, con lo suyo de cada quien. */
+const deCada = (f) => Object.fromEntries(CINCO.map((q) => [q, f(q)]));
 /** Una actividad: lo que dura una vuelta, por dónde va cada quien (`sitio(q, u)`: [x, z, hacia dónde mira]) y lo que hace (`hace(q, u)`). Entre una vuelta y otra (`u` menor que 0 o mayor que `T`) siguen con lo que dice `queda`. */
 const acto = (T, { sitio, hace, queda, cambia }) => ({
-  T, va: Object.fromEntries(CINCO.map((q) => [q, pasos((u) => sitio(q, u), T, L[q])])), cambia,
+  T, va: deCada((q) => pasos((u) => sitio(q, u), T, L[q])), cambia,
   hace: (q, u, resto) => { const H = u < 0 || u >= T ? queda(q, u < 0 ? -u : u - T, resto) : hace(q, u); H.manos = H.manos.map((m) => { const c = m && (m.capas ? m : capas([m, 1])); return c && HOCICO[q] ? { capas: c.capas.map(([p, k]) => [alLado(q, Array.isArray(p) ? posa(p[0], p[1], p[2]) : p), k]) } : c; }); return H; }, // los-juegos.js las quiere todas por capas
 });
 /** El hocico de Puppy y el del más chico salen mucho: la patita que les quedaría adentro se corre a la orilla. El centro y lo que mide a cada lado, con la manopla puesta. */
@@ -56,8 +58,8 @@ const aplaude = (q, u, n = 1) => { const [a, b, k] = APLAUDE(u), m = (p) => ({ .
 /** El borde de la fuente: a cuánto del medio y a qué altura, en metros. Los chicos tienen el hombro más bajo que él: pasan la patita por encima, nunca a través. */
 const BORDE = { r: 2.53, alto: 0.98 };
 /** Con la patita en el agua, y la otra en la orilla. */
-const AL_AGUA = Object.fromEntries(CINCO.map((q) => [q, pose([HOCICO[q] ? 20 : 13, max(37, (100 * (BORDE.alto + 0.13)) / L[q]), 46], [-0.1, -0.35, 0.95], [0, -1, 0.1], [40, 30, 4], 0.15, 1.45)]));
-const ORILLA = Object.fromEntries(CINCO.map((q) => [q, pose([HOCICO[q] ? 25 : 20, (100 * BORDE.alto) / L[q] + 6, (100 * (A_LA_ORILLA[q] - BORDE.r)) / L[q] - 4.6], [-0.15, -0.1, 1], [0, -1, 0.1], [42, 30, 2], 0.15, 1.45)]));
+const AL_AGUA = deCada((q) => pose([q === B ? 30 : HOCICO[q] ? 20 : 13, max(37, (100 * (BORDE.alto + 0.13)) / L[q]), 46], [-0.1, -0.35, 0.95], [0, -1, 0.1], [40, 30, 4], 0.15, 1.45));
+const ORILLA = deCada((q) => pose([q === B ? 34 : HOCICO[q] ? 25 : 20, (100 * BORDE.alto) / L[q] + (q === B ? 4.5 : 6), (100 * (A_LA_ORILLA[q] - BORDE.r)) / L[q] - 4.6], [-0.15, -0.1, 1], [0, -1, 0.1], [42, 30, 2], 0.15, 1.45));
 const FLOTA = 42;
 /** Lo que mide el barquito de cada quien: según su dueño, que le tiene que quedar de sombrero. */
 const MIDE = (q) => C.BARCO.mide * (0.55 + 0.16 * L[q]);
@@ -69,7 +71,7 @@ const enLaCabeza = (u) => 1 - paso(1, 1.8, u) * (1 - tope((u - SE_LO_PONE) / 0.9
 /** Las dos patitas arriba, por detrás de las orejas: a los de lado, el brazo les tapaba la cara. */
 const ARRIBA = (q) => ({ ...V.sube, en: [HOCICO[q] ? 40 : V.sube.en[0], HOCICO[q] ? 74 : V.sube.en[1], -13], cierra: 0.1 });
 /** Cuándo sopla cada quien. Los de la izquierda mandan los suyos al frente; de este lado, el de Puppy no se mueve y el del guía se queda atorado detrás, hasta que sopla con todas sus fuerzas y salen los dos. */
-const SOPLAN = { chiquitin: 6.2, camisita: 7.6, peque: 9, guia: 10.4, peluche: 12 }, MOJA = 17.4, VUELVEN = 25.4, DE_ESTE_LADO = [P, G];
+const SOPLAN = { chiquitin: 6.2, peque: 7.6, camisita: 9, guia: 10.4, peluche: 12 }, MOJA = 17.4, VUELVEN = 25.4, DE_ESTE_LADO = [P, G];
 /** En qué grado de la fuente va el barquito de `q`. */
 function barco(q, u) {
   const de = C.BARCO.parte?.[q] ?? EN_LA_FUENTE[q], a = C.BARCO.alla[q], i = DE_ESTE_LADO.indexOf(q), sale = i < 0 ? SOPLAN[q] + 0.7 : MOJA + 0.1 + i * 0.12, espera = i > 0 ? EN_LA_FUENTE[P] + i * C.BARCO.lugar : de; // `parte`: donde lo ponen los de la izquierda, si el de siempre les deja poco lugar
@@ -327,7 +329,7 @@ const arrullo = acto(DUERME, {
   sitio(q, u) {
     const [x, z, ry] = en('arrullo', q), [xg, zg] = en('arrullo', G);
     // El chiquitín se arrima a ponérsela, y luego les deja lugar; el más chico se va a recostar.
-    if (q === Q) { const k = paso(2, 4, u) * (1 - paso(9.7, 11.6, u)) + paso(88.2, 90.2, u) * (1 - paso(96, 98, u)); return [mezcla(x, -34.5, k), mezcla(z, 105.55, k), mezcla(ry, -1.45, k)]; }
+    if (q === Q) { const k = paso(1.2, 4, u) * (1 - paso(9.7, 12.6, u)) + paso(87.4, 90.2, u) * (1 - paso(96, 98.9, u)); return [mezcla(x, -34.5, k), mezcla(z, 105.55, k), mezcla(ry, -1.45, k)]; }
     if (q === P) return [x, z, mezcla(ry, 1.35, paso(2.2, 3.8, u) * (1 - paso(9.8, 11.4, u)) + paso(88.6, 90, u) * (1 - paso(96, 97.4, u)))];
     if (q === B) { const k = paso(16, 18.8, u) * (1 - paso(85.6, 88, u)); return [mezcla(x, xg + 1.64, k), mezcla(z, zg + 0.24, k), mezcla(ry, -0.22, k)]; }
     return [x, z, ry];
@@ -397,6 +399,7 @@ const enMano = (s, i, toma) => { const g = mano(s, i, toma), l = i ? 1 : -1, { d
 /** Y a lo largo de lo que agarra: el eje `de` de la pieza va hacia `a`, dicho para la derecha. */
 const aLoLargo = (s, i, toma, de, [x, y, z]) => { const g = mano(s, i, toma); g.quaternion.setFromUnitVectors(E.set(...de), A.set(i ? x : -x, y, z).normalize()); return g; };
 const donde = (o) => { o.updateWorldMatrix(true, false); return o.matrixWorld; };
+const ahi = (v, o) => v.setFromMatrixPosition(donde(o));
 
 /** Lo de cada actividad, como lo pide los-juegos.js (`COSAS`). */
 export const objetos = (pieza) => ({
@@ -414,20 +417,25 @@ export const objetos = (pieza) => ({
     } };
   },
   arrullo() {
-    const o = pieza(C.bufanda), puntas = copias(pieza(C.fleco), 2), nudo = pieza(C.nudo), V3 = () => new T.Vector3(), [hi, hd, medio, lado, alza, atras, baja, M0, W] = Array.from({ length: 9 }, V3), G4 = new T.Quaternion();
-    let malla, manos = null;
-    o.traverse((x) => { if (x.isMesh) malla = x; }); malla.frustumCulled = nudo.frustumCulled = false;
+    // En Navidad ya trae puesta una: la que presta es esa, del mismo color, y la de la ropa se guarda mientras tanto (si no, llevaba dos).
+    const hace = (t) => [pieza((m) => C.bufanda(m, t)), copias(pieza(C.fleco), 2), pieza((m) => C.nudo(m, t))], dos = [hace(), hace(['#2f8f5b', '#fff1dc', '#2f8f5b', '#fff1dc'])], que = dos.flat(), V3 = () => new T.Vector3(), [hi, hd, medio, lado, alza, atras, baja, M0, W] = Array.from({ length: 9 }, V3), G4 = new T.Quaternion();
+    let suya, manos = null;
+    que.forEach((o) => o.traverse((x) => { x.frustumCulled = false; }));
     /** Anudada al cuello de `s`: `e`, para qué lado empieza a dar la vuelta. */
     const anudada = (s, e, t, v) => {
       if (t < 0.17 || t > 0.83) { const n = t < 0.5 ? 0 : 1, c = 1 - (n ? 1 - t : t) / 0.17; v.set(e * (n ? 5.4 : -3.6) * (0.5 + 0.7 * c), 28 - (n ? 25 : 20) * c, 21.5 + 2.4 * sin(PI * min(1, c * 0.8)) - 1.2 * c); }
       else { const a = ((t - 0.17) / 0.66) * 2 * PI; v.set(sin(a) * 18.8 * e, 31 - 1.8 * cos(a) + 1, 1 + cos(a) * 18.4 + 2 * max(0, cos(a)) ** 8); }
       return s.huesos[1].localToWorld(v);
     };
-    return { que: [o, puntas, nudo], mueve(u, { quien, hay }) {
+    return { que, deja() { suya?.traverse((x) => x.layers.set(1)); }, mueve(u, { quien, hay }) {
       const b = u < 0 || u > DUERME ? 0 : prestada(u), de = quien(Q), a = quien(P), l = mezcla(L[Q], L[P], paso(0.3, 0.7, b)) / 100, suelta = paso(0, 0.13, b), ata = paso(0.87, 1, b), en1 = b < 0.5 ? de : a;
+      let malla;
+      suya = de.obj.children.find((x) => x.visible && x.userData.prenda === 'bufanda');
+      if (suya) { hay = 1; suya.traverse((x) => x.layers.disableAll()); }
+      const [o, puntas, nudo] = dos[suya ? 1 : 0]; for (const x of que) x.visible = false; o.visible = puntas.visible = true; o.traverse((x) => { if (x.isMesh) malla = x; });
       de.obj.updateMatrixWorld(true); a.obj.updateMatrixWorld(true);
       manos ??= [0, 1].map((i) => mano(de, i, PONE_BUFANDA(0.5)));
-      hi.setFromMatrixPosition(donde(manos[0])); hd.setFromMatrixPosition(donde(manos[1]));
+      ahi(hi, manos[0]); ahi(hd, manos[1]);
       de.huesos[1].getWorldQuaternion(G4); lado.set(1, 0, 0).applyQuaternion(G4); if (medio.subVectors(hd, hi).dot(lado) < 0) { medio.copy(hi); hi.copy(hd); hd.copy(medio); }
       // La mitad de la tira: de su nuca, por encima de su cabeza, al frente; y de ahí, por encima de la de Puppy, a su nuca. Por fuera de las cabezas, no por adentro.
       const cabeza = (s, v, alto, fondo) => s.huesos[2].localToWorld(v.set(0, alto, fondo)), nuca = (s, v) => s.huesos[1].localToWorld(v.set(0, 33, -17));
@@ -459,7 +467,7 @@ export const objetos = (pieza) => ({
       puesto ??= CINCO.map((q) => [0, 1].map((i) => mano(quien(q), i, AGARRA(q))));
       CINCO.forEach((q, i) => {
         const w = tope(u, 0, FLOTA), { g, choca } = barco(q, w), l = DE_ESTE_LADO.includes(q) ? -1 : 1, [x, z] = enElAgua(g), [a, b] = enElAgua(g + l), s = max(0.0001, MIDE(q) * hay), ola = u + i * 1.3, n = flota1(w), c = enLaCabeza(w), h = quien(q).huesos[2];
-        A.setFromMatrixPosition(donde(puesto[i][0])).add(E.setFromMatrixPosition(donde(puesto[i][1]))).multiplyScalar(0.5); A.y -= 0.12 * MIDE(q);
+        ahi(A, puesto[i][0]).add(ahi(E, puesto[i][1])).multiplyScalar(0.5); A.y -= 0.12 * MIDE(q);
         A.lerp(E.set(x, PISO + C.BARCO.agua + 0.018 * sin(ola * 2.3), z), n); A.y += 0.5 * sin(PI * n);
         O.setFromEuler(R.set(0.05 * n * sin(ola * 1.9), atan2(z - b, a - x) + 0.12 * n * sin(ola * 0.7), n * (0.06 * sin(ola * 2.1) + 0.3 * choca * sin(u * 14)), 'YXZ'));
         // De sombrero, entre las orejas. Al quitárselo cae hacia el frente, por fuera de la cara; al ponérselo sube más alto que él y le cae encima.
@@ -494,7 +502,7 @@ export const objetos = (pieza) => ({
       for (const o of [cepillo, aro]) o.scale.setScalar(max(0.001, hay));
       // La cubeta, entre las dos patitas de quien la lleva; se vuelca hacia la tina, y el agua sale por su orilla.
       const s = quien(K), v = vuelca(u), l = s.alto / 100;
-      A.setFromMatrixPosition(donde(puesto[K][0])).add(E.setFromMatrixPosition(donde(puesto[K][1]))).multiplyScalar(0.5);
+      ahi(A, puesto[K][0]).add(ahi(E, puesto[K][1])).multiplyScalar(0.5);
       cubeta.position.copy(A); cubeta.rotation.set(VUELCA * v, s.obj.rotation.y, 0, 'YXZ'); cubeta.scale.setScalar(max(0.001, l * hay)); cubeta.updateMatrixWorld(true);
       cubeta.localToWorld(A.set(0, 12, 13));
       gotas(agua, 0, 36, u, 9, [A.x, A.y, A.z], { abre: 0.15, sube: 0.03, r: 0.1, dura: 0.42, seguido: 2, cae: 0.85, largo: 2.6 });
@@ -505,7 +513,7 @@ export const objetos = (pieza) => ({
       // La toalla, colgada de los dos puños del chiquitín: el medio pasa por encima de la cabeza de Puppy y le cae por la espalda, y las puntas se quedan en sus manos.
       toalla.visible = hay > 0.01;
       const c = quien(Q), p = quien(P), ec = c.alto / 100, pc = c.obj.position, pp = p.obj.position, frente = atan2(pc.x - pp.x, pc.z - pp.z) - p.obj.rotation.y, va = envuelto(u), tira = 0.035 * sin(u * 7) * entre(SECA + 1.4, SECA + 2, 39.4, 40.2, u);
-      p.obj.updateMatrixWorld(true); HI.setFromMatrixPosition(donde(puesto[Q][0])); HD.setFromMatrixPosition(donde(puesto[Q][1])); ANTE.set(sin(c.obj.rotation.y), 0, cos(c.obj.rotation.y));
+      p.obj.updateMatrixWorld(true); ahi(HI, puesto[Q][0]); ahi(HD, puesto[Q][1]); ANTE.set(sin(c.obj.rotation.y), 0, cos(c.obj.rotation.y));
       // Primero sube recogida, luego pasa por encima y al final cae alrededor: el hocico y las orejas de Puppy nunca la cruzan.
       const alza = paso(0, 0.36, va) * (1 - paso(0.56, 1, va)), pasa = paso(0.28, 0.66, va), vuela = paso(0.2, 0.5, va) * (1 - paso(0.56, 0.9, va)), arriba = pp.y + p.alto * 1.16;
       C.tiende(tela, (x, y, q) => {

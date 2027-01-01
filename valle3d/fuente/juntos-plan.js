@@ -1,5 +1,6 @@
 // (766) Puppy y el más chico, detrás de los tres hermanos: por dónde van de un rato a otro, cuándo salen y cuándo llegan. Los tres no cambian por ellos: se lee su plan (tres-plan.js) y se acomodan, sin pisarle los talones a nadie. El guía va
 // adelante; Puppy va y viene entre ellos; el más chico se queda atrás y da carreritas para alcanzarlos. Aquí no se dibuja nada.
+import { abs, ceil, floor, hypot, max, min, round } from './juegos-base.js';
 import { paseo } from './camina.js';
 import { enJuego, L, pasos, va as enSuJuego } from './juegos.js';
 import { caminoSuyo, R, SITIO } from './juntos-lugares.js';
@@ -7,7 +8,8 @@ import { ATAJO, dentroDe, DETRAS, enPuerta, entre, llegada, pisoAbajo, POR, porD
 import { donde } from './tres-plan.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, ceil, floor, hypot, max, min, round } = Math, H = 3600, TRES = ['guia', 'camisita', 'chiquitin'];
+export const TRES = ['guia', 'camisita', 'chiquitin'];
+const H = 3600;
 /** Cada cuánto se mira si se topa con alguien, y cada cuánto se apunta por dónde va. */
 const CADA = 0.3, PASITO = 0.1;
 /** Lo más que corren, y cuánto después que los tres quieren llegar. */
@@ -42,7 +44,7 @@ function esquiva(P, sitios) {
     const a = min(a0, hypot(fin[0] - x, fin[1] - z) - 0.02), i = l.reduce((m, p, j) => (hypot(p[0] - x, p[1] - z) < hypot(l[m][0] - x, l[m][1] - z) ? j : m), 0);
     if (hypot(l[i][0] - x, l[i][1] - z) >= a) continue;
     const p = l[max(0, i - 1)], q = l[min(l.length - 1, i + 1)], d = hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / d, nz = (q[0] - p[0]) / d, lado = (l[i][0] - x) * nx + (l[i][1] - z) * nz < 0 ? -1 : 1;
-    for (let j = 1; j < l.length - 1; j++) { const [u, v] = [l[j][0] - x, l[j][1] - z], n = u * nx + v * nz, w = u * nz - v * nx; if (w * w + n * n < a * a || (Math.abs(w) < a && n * lado < 0 && Math.abs(n) < a)) { const m = lado * Math.sqrt(max(0, a * a - w * w)) - n; l[j] = [l[j][0] + nx * m, l[j][1] + nz * m]; } }
+    for (let j = 1; j < l.length - 1; j++) { const [u, v] = [l[j][0] - x, l[j][1] - z], n = u * nx + v * nz, w = u * nz - v * nx; if (w * w + n * n < a * a || (abs(w) < a && n * lado < 0 && abs(n) < a)) { const m = lado * Math.sqrt(max(0, a * a - w * w)) - n; l[j] = [l[j][0] + nx * m, l[j][1] + nz * m]; } }
   }
   return l;
 }
