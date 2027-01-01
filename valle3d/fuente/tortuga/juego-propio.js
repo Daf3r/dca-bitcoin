@@ -1,13 +1,13 @@
 // (833) El juego propio de este mapa: practicar surf en la arena. Cuatro tablas acostadas; Puppy avisa que viene la ola, se suben de un brinco y la van pasando con las rodillas dobladas y los brazos abiertos.
 // A la tercera, el más chico le presta la suya a Puppy, y el que avisa es él.
 import * as T from 'three';
-import { actua, APLAUDE, CINCO, juego } from './juegos-base.js';
+import { abs, actua, APLAUDE, CINCO, juego, max, PI, sin } from './juegos-base.js';
 import { pieza } from './juegos-cosas.js';
 import { TOMA as V } from './gestos.js';
 import { pisoAbajo } from './tres-lugares.js';
 import { paso, tope } from './util.js';
 
-const { PI, abs, max, sin } = Math, DURA = 57;
+const DURA = 57;
 /** Las tablas: dónde, cuánto miden y sus dos colores. Los altos, atrás. De quién es cada una; la del más chico, después es la de Puppy. */
 const TABLAS = [[-0.6, 104.2, 2.75, '#ff8a6b', '#3fc4b4'], [1.95, 107, 2.1, '#3fc4b4', '#ffd76a'], [4.4, 104.35, 3.3, '#2f7fc0', '#ffd76a'], [7.0, 106.8, 2.4, '#ffc24a', '#e0524a']], ALTO = 0.19;
 const DE = { camisita: 0, peque: 1, guia: 2, chiquitin: 3, peluche: 1 };

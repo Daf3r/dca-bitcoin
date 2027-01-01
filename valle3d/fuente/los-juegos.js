@@ -1,23 +1,24 @@
 // (766) El día de Puppy y del más chico con los tres hermanos: van con ellos a sus ratos y juegan en el prado. Es un archivo aparte: se pide de día, con el del cachorrito (peluche.js), y si no llega los tres siguen en lo suyo y ellos dos como antes.
 // Quién va a qué hora, en juntos-plan.js; los juegos, en juegos.js; dónde se ponen, en juntos-lugares.js. Aquí está lo que hacen parados junto a ellos, y la pelota.
+import { abs, atan2, cos, max, min, PI, sin } from './juegos-base.js';
 import * as T from 'three';
 import { hay } from './aparte.js';
 import { JUNTOS, prestados } from './con-ellos.js';
 import { cosasDelBarrilete } from './barrilete.js';
 import { TOMA as V } from './gestos.js';
 import { SUYAS } from './juego-propio.js';
-import { enJuego, hace, L, pelota, RADIO, sumaRondas, va, visitasPrado } from './juegos.js';
+import { enJuego, hace, L, pelota, RADIO, sumaPlaza, sumaRondas, va, visitasPrado } from './juegos.js';
 import { bola, charola, pieza } from './juegos-cosas.js';
 import { bandeja, COMO, hombros } from './juegos-mas.js';
 import { R, SITIO } from './juntos-lugares.js';
 import { acompana, salud, SUYO } from './juntos-papeles.js';
-import { diaDe, tramoDe } from './juntos-plan.js';
+import { diaDe, tramoDe, TRES } from './juntos-plan.js';
 import { donde as deLosTres } from './tres-plan.js';
 import { capas, entre, pisoAbajo, RATOS } from './tres-lugares.js';
 import { paso } from './util.js';
 import { sombras } from './vida.js';
 
-const { max, min, sin } = Math, esJuego = (r) => Boolean(RATOS[r].prado), TRES = ['guia', 'camisita', 'chiquitin'];
+const esJuego = (r) => RATOS[r].prado || RATOS[r].plaza, TODO = ({ que, suelto = [] }, se) => { for (const o of [...que, ...suelto]) o.visible = se; };
 /** Cuánto después que sus hermanos hace las cosas el más chico. */
 const COMPAS = 1.3, NUMEROS = ['gira', 'baja', 'cielo', 'ladea', 'mece', 'saluda', 'brinca', 'prepara'], DE_PUPPY = [...NUMEROS, 'sienta', 'duerme'];
 
@@ -38,8 +39,8 @@ function enSusBrazos(p, k, ola) {
   G.obj.updateMatrixWorld(true);
   const cuerpo = G.huesos[1], [rx, ry, rz] = rumbo.setFromQuaternion(cuerpo.getWorldQuaternion(giro)).toArray(), t = 1.25 * paso(0.15, 1, k) + 0.5 * rx * k, kk = paso(0, 1, k);
   cuerpo.localToWorld(pecho.set(0, 24 + ola, 62)); // su panza, entre las dos manos
-  pecho.y -= 50 * l * Math.cos(t); pecho.x -= 50 * l * sin(t) * sin(ry); pecho.z -= 50 * l * sin(t) * Math.cos(ry);
-  p[0] += (pecho.x - p[0]) * kk; p[1] += (pecho.y - y) * kk; p[2] += (pecho.z - p[2]) * kk; p[3] += Math.atan2(sin(ry - p[3]), Math.cos(ry - p[3])) * kk;
+  pecho.y -= 50 * l * cos(t); pecho.x -= 50 * l * sin(t) * sin(ry); pecho.z -= 50 * l * sin(t) * cos(ry);
+  p[0] += (pecho.x - p[0]) * kk; p[1] += (pecho.y - y) * kk; p[2] += (pecho.z - p[2]) * kk; p[3] += atan2(sin(ry - p[3]), cos(ry - p[3])) * kk;
   return { rx: t, rz: rz * kk };
 }
 
@@ -58,13 +59,13 @@ function donde(d, s) {
     const e = va(r, q, c, dura, JUNTOS.hoy.llegan[r]), y = pisoAbajo(e.x, e.z), h = JUNTOS.hace(r, q, c, dura), aun = paso(0, 0.6, g.t1 - s), H = { ...h, anda: e.anda, zanco: e.zanco, manos: (h.manos ?? []).map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * aun]) }) }, p = [e.x, e.y ?? y, e.z, e.ry];
     for (const n of NUMEROS) if (H[n]) H[n] *= aun;
     if (e.vuela) H.vuela = e.vuela;
-    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)) };
+    return { p, L: L[q], piso: y, g, H, ...(e.vuela && enSusBrazos(p, e.vuela, e.ola)), ...e.carga?.(p, JUNTOS.tres?.[0]) };
   }
   const papel = q === 'peluche' && SUYO[r], hace1 = (s) => papel(s - c0, dura, s - g.t0, g.t1 - s), h = papel ? hace1(s) : q === 'peque' ? copia(r, c, dura) : acompana(u), e = h.en ?? { x, z, ry }, y = pisoAbajo(e.x, e.z), H = { cola: h.cola };
   for (const n of papel ? DE_PUPPY : NUMEROS) if (h[n]) H[n] = h[n] * (n === 'brinca' && k < 1 ? 0 : k);
   H.manos = h.manos.map((m) => m && { capas: m.capas.map(([p, n]) => [p, n * k]) });
   // Para voltearse da pasitos, como los tres (tres.js); y sentado queda en el pasto.
-  if (h.rumbo) { H.anda = 0.42 * min(1, Math.abs(hace1(s + 0.12).rumbo - hace1(s - 0.12).rumbo) / 0.264); H.zanco = (1.525 * h.rumbo) / L[q]; } else if (h.en) { H.anda = e.anda; H.zanco = e.zanco; }
+  if (h.rumbo) { H.anda = 0.42 * min(1, abs(hace1(s + 0.12).rumbo - hace1(s - 0.12).rumbo) / 0.264); H.zanco = (1.525 * h.rumbo) / L[q]; } else if (h.en) { H.anda = e.anda; H.zanco = e.zanco; }
   return { p: [e.x, y - 0.115 * L[q] * (H.sienta ?? 0), e.z, e.ry + (h.rumbo ?? 0) * k], L: L[q], piso: y, g, H };
 }
 
@@ -140,12 +141,12 @@ const COSAS = {
         const s = quien(o.q), l = L[o.q], e = l / 100, d = donde1(o.q), { en, ladea } = bandeja.lleva(o.q, u), k = paso(0, 1, en), alto = paso(0, 1, en - 1), [x, z] = PASTO[o.q];
         s.obj.updateMatrixWorld(true);
         palma(o.q, 0, COMO).getWorldPosition(A).add(palma(o.q, 1, COMO).getWorldPosition(B)).multiplyScalar(0.5);
-        A.x += 0.05 * l * sin(d.ry); A.z += 0.05 * l * Math.cos(d.ry); A.y += 0.025 * l;
+        A.x += 0.05 * l * sin(d.ry); A.z += 0.05 * l * cos(d.ry); A.y += 0.025 * l;
         s.huesos[2].localToWorld(B.set(0, 46, -1));
         C.set(x, pisoAbajo(x, z) + 0.03, z).lerp(A, k).lerp(B, alto);
-        o.position.copy(C); o.position.y += 0.25 * l * sin(Math.PI * alto);
+        o.position.copy(C); o.position.y += 0.25 * l * sin(PI * alto);
         s.huesos[2].getWorldQuaternion(giro);
-        o.quaternion.setFromEuler(E.set(0, d.ry * Math.min(1, k), 0)).multiply(Q.setFromEuler(E.set(0, 0, -0.6 * ladea * k))).slerp(giro, 0.6 * alto);
+        o.quaternion.setFromEuler(E.set(0, d.ry * min(1, k), 0)).multiply(Q.setFromEuler(E.set(0, 0, -0.6 * ladea * k))).slerp(giro, 0.6 * alto);
         o.scale.setScalar(e * 0.95 * hay);
         pisa(i, C.x, C.z, 0.5 * l * (1 - k), 0);
       });
@@ -159,8 +160,13 @@ export function juegos(visitas = {}) {
   const extra = hay('otras-rondas');
   sumaRondas(extra?.RONDAS);
   if (extra) Object.assign(COSAS, extra.objetos(pieza));
+  // (941) Lo de la plaza se baja solo el día que toca. Si llega después (la página amaneció abierta), el plan se hace otra vez: cada actividad dura lo suyo.
+  let elDia = dia;
+  const conPlaza = (plaza) => { sumaPlaza(plaza?.ACTOS); Object.assign(COSAS, plaza?.objetos(pieza)); };
+  conPlaza(hay('en-la-plaza'));
   const presta = prestados();
-  presta(JUNTOS, 'dia', () => dia);
+  presta(JUNTOS, 'dia', () => elDia);
+  presta(JUNTOS, 'enJuego', () => enJuego);
   presta(JUNTOS, 'va', () => (r, q, c, dura) => { const e = JUNTOS.hoy?.llegan && va(r, q, c, dura, JUNTOS.hoy.llegan[r] ?? 1e9); return e && { x: e.x, y: e.y, z: e.z, ry: e.ry, anda: e.anda, dist: e.zanco * 0.577 * L[q] }; });
   let invitados, omite, ultimo;
   // Al reducir el reloj al día (tres.js) puede perder unos picosegundos.
@@ -187,6 +193,7 @@ export function juegos(visitas = {}) {
     invita(x) { if (x !== invitados) { invitados = x; omite = durante(ultimo); } },
     /** (814) Las visitas de hoy, con su turno, y en qué segundo del día empiezan y acaban: la tele las va a ver. */
     get retos() { return invitados ? JUNTOS.hoy?.retos ?? [] : []; },
+    plaza(x) { conPlaza(x); elDia = dia.bind(); },
     abre: (_plan, s, cual) => (JUNTOS.hoy?.portones ?? []).reduce((k, [q, a, b]) => (q === cual ? max(k, entre(a, a + 0.7, b, b + 0.7, s)) : k), 0),
     mueve(_t, { plan, seg, salta, tres }) {
       JUNTOS.tres = ellos = tres;
@@ -199,7 +206,7 @@ export function juegos(visitas = {}) {
       }
       const r = JUNTOS.hoy?.llegan && plan && Object.keys(COSAS).find((n) => { const x = plan.ratos[n]; return x && seg > x.c0 && seg < x.c0 + x.dura; });
       G.visible = Boolean(r);
-      if (suyas && suyas !== hechas[r]) for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = false;
+      if (suyas && suyas !== hechas[r]) { TODO(suyas, false); suyas.deja?.(); }
       suyas = r ? (hechas[r] ??= (() => { const x = COSAS[r](); G.add(...x.que, ...(x.suelto ?? [])); return x; })()) : null;
       if (!r) {
         const p = plan?.ratos.hombros, desde = JUNTOS.hoy?.llegan?.hombros;
@@ -207,7 +214,7 @@ export function juegos(visitas = {}) {
         return;
       }
       const { c0, dura } = plan.ratos[r], c = seg - c0, desde = JUNTOS.hoy.llegan[r] ?? 1e9;
-      for (const o of [...suyas.que, ...(suyas.suelto ?? [])]) o.visible = true;
+      TODO(suyas, true);
       for (let i = 0; i < 2; i++) S.setMatrixAt(i, NADA);
       suyas.mueve(enJuego(r, c, dura, desde).u, { salta, quien, pisa, c, hay: max(1e-3, paso(0, 0.9, c) * (1 - paso(dura - 1, dura - 0.1, c))), va: (q) => va(r, q, c, dura, desde), palma: (q, i, toma) => { const k = `${q} ${i}`; if (!palmas.has(k)) palmas.set(k, quien(q).da(i, new T.Object3D(), toma)); return palmas.get(k); } });
       S.instanceMatrix.needsUpdate = true;

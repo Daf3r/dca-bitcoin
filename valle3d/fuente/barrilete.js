@@ -2,13 +2,13 @@
 // El viento sopla siempre hacia la derecha: el barrilete vuela a ese lado de quien lleva el hilo.
 import * as T from 'three';
 import { hilo, piscucha } from './enseres-ano.js';
-import { ALCANZA, agacha, APLAUDE, juego, L, posa } from './juegos-base.js';
+import { agacha, ALCANZA, APLAUDE, atan2, cos, hypot, juego, L, PI, posa, round, sin } from './juegos-base.js';
 import { carrete } from './juegos-cosas.js';
 import { TOMA as V } from './gestos.js';
 import { entre, pisoAbajo } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { PI, atan2, cos, hypot, sin } = Math, D = PI / 2, LARGO = 66;
+const D = PI / 2, LARGO = 66;
 /** El barrilete por encima de la cabeza; el hilo en alto, y al tirar de él; y el que se lo da a otro. */
 const ALZA = { en: [23, 89, -2], dedos: [-0.35, 0.9, 0.1], palma: [-0.7, 0.2, 0.3], polo: [48, 56, 0] }, TIRA = { en: [22, 46, 34], dedos: [-0.3, 0.4, 0.85], palma: [-0.85, 0, 0.35], polo: [43, 32, 4] };
 const LE_DA = { en: [13, 31, 40], dedos: [-0.1, 0.1, 1], palma: [-0.9, 0.2, 0], polo: [38, 24, 4] }, LO_TOMA = { en: [13, 50, 38], dedos: [-0.1, 0.2, 1], palma: [-0.9, 0.2, 0], polo: [38, 32, 4] };
@@ -40,7 +40,7 @@ export function cometa(u) {
 export const barrilete = { ...J, hace(q, u, resto) {
   const H = J.hace(q, u, resto), k = u < 0 || u > LARGO ? 0 : entre(SUELTA, SUELTA + 0.8, BAJA[1], BAJA[1] + 1, u);
   if (!k) return H;
-  const d = J.va[q].en(u), { p } = cometa(u), x = p[0] - d.x, z = p[2] - d.z, n = Math.round((atan2(x, z) - d.ry) / (2 * PI));
+  const d = J.va[q].en(u), { p } = cometa(u), x = p[0] - d.x, z = p[2] - d.z, n = round((atan2(x, z) - d.ry) / (2 * PI));
   H.gira = (H.gira ?? 0) + 0.8 * k * tope(atan2(x, z) - d.ry - n * 2 * PI, -0.9, 0.9) * (1 - 0.5 * d.anda);
   H.cielo = (H.cielo ?? 0) + k * 0.6 * tope(atan2(p[1] - pisoAbajo(d.x, d.z) - 0.8 * L[q], hypot(x, z)) / 1.1) * (1 - 0.4 * d.anda);
   return H;

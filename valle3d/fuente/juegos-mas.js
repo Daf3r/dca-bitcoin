@@ -1,11 +1,11 @@
 // (767) Más juegos del prado: la carrera, las escondidas, el avioncito y las bandejas. Todos empiezan y acaban en la misma ronda (juegos-base.js: `FILA`), así que uno puede seguir a otro sin que nadie se vaya. Cada uno es un libreto: por dónde va
 // cada quien, y una lista de lo que hacen su cuerpo y sus manos. No se dibuja nada.
-import { actua, ALCANZA, APLAUDE, CINCO, corto, enVuelta, FILA, juego, L, METRO, pasos, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
+import { actua, ALCANZA, APLAUDE, atan2, CINCO, corto, cos, enVuelta, FILA, juego, L, max, METRO, min, pasos, PI, respira, sin, TAPA, tramo, VUELTA } from './juegos-base.js';
 import { TOMA as V } from './gestos.js';
 import { entre } from './tres-lugares.js';
 import { mezcla, paso } from './util.js';
 
-const { cos, PI, sin } = Math, D = PI / 2;
+const D = PI / 2;
 
 // ── La carrera ── De una punta del prado a la otra. El más chico y Puppy salen adelante, y los grandes les van pisando los talones: siempre gana él.
 const YA = 10, LLEGA = 19.6;
@@ -62,8 +62,8 @@ export const hombros = {
     // Al arrancar y al parar siguen mirando en la dirección de la marcha hasta soltar las manos.
     const k = (q === 'peque' || q === 'camisita') && entre(40.3, 41.3, 67.2, 68.55, u);
     if (k) {
-      const t = Math.min(AV.mano[1], Math.max(AV.mano[0], u)), a = hombros.va.peque.en(t), b = hombros.va.camisita.en(t);
-      return { ry: d.ry + k * corto(Math.atan2(a.z - b.z, b.x - a.x) - d.ry) };
+      const t = min(AV.mano[1], max(AV.mano[0], u)), a = hombros.va.peque.en(t), b = hombros.va.camisita.en(t);
+      return { ry: d.ry + k * corto(atan2(a.z - b.z, b.x - a.x) - d.ry) };
     }
     const vuela = q === 'peque' ? sostiene(u) : 0, G = vuela && hombros.va.guia.en(u);
     return vuela ? { ...d, x: mezcla(SUBE.de[0], G.x + DELANTE * sin(G.ry), vuela), z: mezcla(SUBE.de[1], G.z + DELANTE * cos(G.ry), vuela), ry: G.ry, anda: 0, vuela, ola: OLA(u) } : null;
@@ -95,7 +95,7 @@ export const bandeja = {
   },
   hace(q, u, resto) {
     if (u < 0 || u >= BA.T) return respira(q, u, BA.T, resto);
-    const [a, b] = BA.va, [c, d] = BA.alto, chico = q === 'peque', suya = chico || q === 'peluche', { en, ladea } = bandeja.lleva(q, u), k = Math.min(1, en) * (1 - Math.max(0, en - 1)), i = chico ? 0.8 : 0;
+    const [a, b] = BA.va, [c, d] = BA.alto, chico = q === 'peque', suya = chico || q === 'peluche', { en, ladea } = bandeja.lleva(q, u), k = min(1, en) * (1 - max(0, en - 1)), i = chico ? 0.8 : 0;
     const H = actua(u, suya ? [['prepara', 1 + i, 2.6 + i, 0.9], ['baja', 1 + i, 2.6 + i, 0.6], ['prepara', 68.6 + i, 70.4 + i, 0.8], ['baja', 68.6 + i, 70.4 + i, 0.6], [V.sube, 37 + i, 38.8 + i], [V.sube, d + 0.8, d + 2.2], [V.alas, c - 1, d + 1], ['mece', c, d, (chico ? 0.5 : 0.2) * sin(u * 2.3)], ...(chico ? [...TUMBO.flatMap((t) => [['prepara', t, t + 2.4, 0.5], ['mece', t, t + 2.6, 0.9 * sin((u - t) * 5)]]), ['brinca', b + 0.9, 2], ['cielo', b + 0.6, b + 2.6, 0.2]] : [...TUMBO.map((t) => ['gira', t + 0.2, t + 3, 0.9]), ['gira', 27, 30, 0.8], ['brinca', d + 3.4, 2]])]
       : [[COMO, a - 1, b], [V.alas, c - 1, d + 1], ['mece', c, d, 0.4 * sin(u * 2.3 + METRO[q])], ['cielo', a, b, 0.06], [APLAUDE, b + 0.6, b + 3.6], ['baila', b + 0.6, b + 3.6], [APLAUDE, d + 2, d + 5]]);
     if (suya && k > 0.01) H.manos = [0, 1].map((m) => ({ capas: [...(H.manos[m]?.capas ?? []).map(([p, w]) => [p, w * (1 - k)]), [{ ...COMO, en: [COMO.en[0], COMO.en[1] + (m ? -9 : 9) * ladea, COMO.en[2]] }, k]] }));

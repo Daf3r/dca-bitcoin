@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2027-01-b-puppy-en-la-plaza',
+    items: [
+      'Los hermanos y Puppy ahora pasan el día en la plaza, entre los vecinos.',
+      'Echan barquitos a la fuente, saltan la rayuela y bailan una serenata.',
+      'Bañan a Puppy, y por la tarde le enseñan a dar la pata.',
+      'Salen en el valle, en la montaña tortuga y en las islas del cielo.',
+    ],
+  },
+  {
     id: '2027-01-a-noches-de-la-tele',
     items: [
       'La tele sube en la cabina del teleférico y ve pasar los pinos con quien viaja.',

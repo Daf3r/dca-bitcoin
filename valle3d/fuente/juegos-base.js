@@ -3,7 +3,8 @@ import { TOMA as V } from './gestos.js';
 import { capas, entre, TALLA } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { PI, abs, atan2, cos, floor, hypot, max, min, round, sin } = Math;
+/** Las cuentas de Math, sacadas una sola vez: los archivos de los juegos van juntos y cada copia pesa. */
+export const { PI, abs, atan2, ceil, cos, floor, hypot, max, min, round, sin } = Math;
 export const L = { ...TALLA.abajo, peluche: 2.05, peque: 2.05 }, CINCO = ['guia', 'peque', 'camisita', 'peluche', 'chiquitin'];
 export const corto = (a) => a - 2 * PI * round(a / (2 * PI));
 /** Lo que avanza en una vuelta de paso, en partes de lo que mide: al correr, la zancada se alarga. */
@@ -12,7 +13,7 @@ const zancada = (v, l) => 0.577 + 0.42 * paso(1.3, 2.6, (v * 2.4) / l);
 /** Los pasos de quien va por `sitio(u)`: [x, z, hacia dónde mira si está quieto], de 0 a `T`. Se apuntan una vez: por dónde va, hacia dónde queda (voltea sin prisa, y al andar mira por donde va) y cuántos pasos lleva. */
 const CADA = 0.05;
 export function pasos(sitio, T, l, cierra = true) {
-  const n = Math.ceil(T / CADA), P = Array.from({ length: n + 1 }, (_, i) => sitio(min(T, i * CADA))), va = (i) => { const a = P[max(0, i - 1)], b = P[min(n, i + 1)]; return hypot(b[0] - a[0], b[1] - a[1]) / (CADA * (min(n, i + 1) - max(0, i - 1))); }, R = [], S = [], G = [];
+  const n = ceil(T / CADA), P = Array.from({ length: n + 1 }, (_, i) => sitio(min(T, i * CADA))), va = (i) => { const a = P[max(0, i - 1)], b = P[min(n, i + 1)]; return hypot(b[0] - a[0], b[1] - a[1]) / (CADA * (min(n, i + 1) - max(0, i - 1))); }, R = [], S = [], G = [];
   let r = P[0][2];
   for (let i = 0; i <= n; i++) { const a = P[max(0, i - 3)], b = P[min(n, i + 3)], k = paso(0.12, 0.6, va(i)), hacia = k ? atan2(b[0] - a[0], b[1] - a[1]) : 0, q = k ? P[i][2] + corto(hacia - P[i][2]) * k : P[i][2]; r += corto(q - r); R.push(r); }
   // Voltea parejo: cada rumbo es el de su medio segundo.
@@ -73,6 +74,11 @@ export function respira(q, u, T, resto) {
 /** Un juego: lo que dura, por dónde van y qué hacen. `anda` y `mira`, como los pide `libreto`; `hace`, como la pide `actua`: una lista, o una función del segundo que la da. */
 export const juego = (T, R) => ({ T, va: Object.fromEntries(CINCO.map((q) => [q, libreto(q, T, R[q].anda, R[q].mira)])), hace: (q, u, resto) => (u < 0 || u >= T ? respira(q, u, T, resto) : actua(u, typeof R[q].hace === 'function' ? R[q].hace(u) : R[q].hace)) });
 /** Una postura a medio camino entre dos. */
-export const posa = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, A[n].map((v, i) => mezcla(v, B[n][i], k))]));
+export const posa = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, typeof A[n] === 'number' ? mezcla(A[n], B[n] ?? A[n], k) : A[n]?.map((v, i) => mezcla(v, B[n][i], k))]));
 /** Se agacha a tomar algo del pasto, o a dejarlo, a los `a` segundos. */
 export const agacha = (a) => [['prepara', a - 0.8, a + 0.8, 0.9], ['baja', a - 0.8, a + 0.8, 0.6]];
+/** El radio de la pelota. */
+export const RADIO = 0.36;
+/** Lo que sostiene una pelota: a qué altura de su cuerpo y qué tan adelante le queda, y las dos patitas que la aprietan. `y`, en medidas de oso. */
+export const LEJOS = (l) => 21 + (RADIO * 90) / l;
+export const ABRAZA = (l, y = 37) => ({ en: [min(17.5, (RADIO * 94) / l + 1.4), y, LEJOS(l) - 1], dedos: [-0.08, 0.15, 1], palma: [-1, 0, 0], polo: [40, y - 14, 0] });

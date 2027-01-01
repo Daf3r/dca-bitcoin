@@ -23,11 +23,13 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
     const l = document.createElement('canvas'), v = await V.montar(l, { gl: w.sinTarjeta(l), caja: () => [960, 540], hora: 'dia', vista: 'portada', t: 0, fijo: true, altitud, doce: () => seg, dia: otroDia(f, seg / 3600), alArmar: (/** @type {any} */ x) => { a = x; } });
     const r = { f: cual, dos: { cuadros: 0, roces: /** @type {Record<string, any>} */ ({}), rapido: /** @type {Record<string, any>} */ ({}), magia: /** @type {any[]} */ ([]) }, viajes: /** @type {any[]} */ (v.hermanos?.viajes ?? []), dosTallas: 0, deMas: 0, cuadros: 0, magia: /** @type {any[]} */ ([]), roces: /** @type {Record<string, any>} */ ({}), rapido: /** @type {Record<string, any>} */ ({}), llegan: /** @type {any[]} */ ([]) };
     if (!v.hermanos) { v.destruye(); sale.push(r); continue; }
-    for (const [de, a1, rato] of r.viajes) {
-      seg = de - 34;
+    for (const [i, [de, a1, rato]] of r.viajes.entries()) {
+      // (941) Si van a lo suyo en la plaza o vienen de ahí, el pueblo se corre a sus sitios en los cinco minutos de antes: se mira desde ahí, y no con todos llegando a la vez.
+      const antesDe = r.viajes[i - 1]?.[2], enPlaza = [rato, antesDe].some((x) => /^(flota|rayuela|tina|serenata|patita|arrullo)$/.test(x)), cuadros = enPlaza ? 440 : 300;
+      seg = enPlaza ? Math.floor((de - 34) / 300) * 300 - 45 : de - 34;
       v.ponDia({ ...otroDia(f, seg / 3600), deUna: true });
       // El reloj acaba de brincar varias horas: se les da medio minuto para que cada vecino llegue a su sitio.
-      for (let i = 0; i < 300; i++, seg += 0.1, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false, altitud });
+      for (let n = 0; n < cuadros; n++, seg += 0.1, t += 0.1) v.cuadro({ t, dt: 0.1, ver: false, altitud });
       let antes = /** @type {any} */ (null), dosAntes = /** @type {any} */ (null);
       for (; seg < a1 + 9; seg += 0.1, t += 0.1) {
         if (Math.floor(seg / 300) !== Math.floor((seg - 0.1) / 300)) v.ponDia(otroDia(f, seg / 3600));
@@ -38,7 +40,7 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
         if (new Set(van.map(([, x]) => /** @type {any} */ (x).alto > 4)).size > 1) r.dosTallas++;
         if (otros.some((/** @type {any} */ o) => TRES.includes(o.quien))) r.deMas++;
         for (const [q, x] of /** @type {[string, any][]} */ (van)) {
-          if (antes?.[q] && antes[q].alto === x.alto) { const d = Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[q].p[i])) / 0.1, k = ['brinca', 'trepa'].includes(x.rato) ? x.rato : x.montado ? 'monta' : 'anda'; if (!(r.rapido[k]?.[0] > d)) r.rapido[k] = [d, seg, q]; }
+          if (antes?.[q] && antes[q].alto === x.alto) { const d = Math.hypot(...x.p.map((/** @type {number} */ y, /** @type {number} */ i) => y - antes[q].p[i])) / 0.1, k = ['brinca', 'trepa'].includes(x.rato) ? x.rato : x.montado ? 'monta' : x.rato === 'rayuela' ? 'salta' : 'anda'; if (!(r.rapido[k]?.[0] > d)) r.rapido[k] = [d, seg, q]; }
           const cerca = (/** @type {string} */ n, /** @type {number[]} */ c, /** @type {number} */ alto) => { if (Math.abs(c[1] - x.p[1]) > 3) return; const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) - 0.3 * (alto + x.alto), k = `${q} con ${n}`; if (h < 0 && !(r.roces[k]?.[0] < h)) r.roces[k] = [h, seg, x.rato]; }, enLaManta = (/** @type {any} */ y) => /^(descansan|cenan|cuento|duermen|despiertan)$/.test(y.rato); // ahí se sientan hombro con hombro
           for (const o of otros) cerca(o.quien, o.obj.position.toArray(), o.quien === 'tu' ? 7.6 : o.alto);
           for (const [n, o] of /** @type {[string, any][]} */ (van)) if (n > q && !x.dentro && !o.dentro && !x.montado && !o.montado && !enLaManta(x) && !enLaManta(o)) cerca(n, o.p, o.alto);
@@ -50,9 +52,9 @@ const anda = (/** @type {import('playwright').Page} */ p, /** @type {string[]} *
         const con = /** @type {Record<string, any>} */ (v.hermanos.con ?? {}), gente = [...van.filter(([, x]) => !(/** @type {any} */ (x).dentro)).map(([q, x]) => [q, /** @type {any} */ (x).p, /** @type {any} */ (x).alto]), ...otros.map((/** @type {any} */ o) => [o.quien, o.obj.position.toArray(), o.quien === 'tu' ? 7.6 : o.alto]), ...Object.entries(con).map(([q, x]) => [q, x.p, x.alto])];
         for (const [q, x] of Object.entries(con)) {
           r.dos.cuadros++;
-          for (const [n, c, alto] of gente) if (n !== q && Math.abs(c[1] - x.p[1]) < 2) { const h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) / (0.3 * (alto + x.alto)), k = `${q} con ${n}`; if (h < (x.p[2] > 60 ? 1 : 0.5) && !(r.dos.roces[k]?.[0] < h)) r.dos.roces[k] = [h, seg]; }
+          for (const [n, c, alto] of gente) if (n !== q && Math.abs(c[1] - x.p[1]) < 2) { const enBrazos = antesDe === 'arrullo' && n === 'guia', h = Math.hypot(c[0] - x.p[0], c[2] - x.p[2]) / (0.3 * (alto + x.alto)), k = `${q} con ${n}`; if (h < (enBrazos ? 0.9 : x.p[2] > 60 ? 1 : 0.5) && !(r.dos.roces[k]?.[0] < h)) r.dos.roces[k] = [h, seg]; }
           const y = dosAntes?.[q], d = y && Math.hypot(...x.p.map((/** @type {number} */ n, /** @type {number} */ i) => n - y.p[i])) / 0.1;
-          if (d) { const k = x.p[1] > ARRIBA ? 'brinca' : 'anda'; if (!(r.dos.rapido[k]?.[0] > d)) r.dos.rapido[k] = [d, seg, q]; }
+          if (d) { const k = x.p[1] > ARRIBA ? 'brinca' : enPlaza && (seg < de - 9 || seg > a1) ? 'juega' : 'anda'; if (!(r.dos.rapido[k]?.[0] > d)) r.dos.rapido[k] = [d, seg, q]; }
         }
         // Se va o llega adentro: en lo oscuro de una puerta, detrás de las casas o, arriba, por la trampilla.
         for (const q of dosAntes ? ['peluche', 'peque'] : []) if (Boolean(con[q]) !== Boolean(dosAntes[q])) { const [x, , z] = (con[q] ?? dosAntes[q]).p; if (z > 72 && Math.hypot(x + 33.6, z - 87) > 0.8) r.dos.magia.push([q, seg, x, z]); }
@@ -127,11 +129,11 @@ try {
     cumple(!r.magia.length, `${r.f}: nadie aparece ni desaparece a la vista${r.magia.map(([q, x, que]) => `\n   ${q}, a las ${hora(x)} (${que})`).join('')}`);
     const roces = Object.entries(r.roces);
     cumple(!roces.length, `${r.f}: nadie se mete en nadie${roces.map(([k, [h, x, que]]) => `\n   ${k}: ${(-h * 100).toFixed(0)} cm, a las ${hora(x)} (${que})`).join('')}`);
-    cumple(r.rapido.anda[0] < 4 && r.rapido.brinca[0] < 20 && (r.rapido.trepa?.[0] ?? 0) < 14 && (r.rapido.monta?.[0] ?? 0) < 9, `${r.f}: sin saltos: andando, ${r.rapido.anda[0].toFixed(1)} m/s lo más (${r.rapido.anda[2]}, ${hora(r.rapido.anda[1])}); al hoyo, ${r.rapido.brinca[0].toFixed(1)}; a hombros, ${(r.rapido.monta?.[0] ?? 0).toFixed(1)}`);
+    cumple(r.rapido.anda[0] < 4 && r.rapido.brinca[0] < 20 && (r.rapido.trepa?.[0] ?? 0) < 14 && (r.rapido.monta?.[0] ?? 0) < 9 && (r.rapido.salta?.[0] ?? 0) < 7, `${r.f}: sin saltos: andando, ${r.rapido.anda[0].toFixed(1)} m/s lo más (${r.rapido.anda[2]}, ${hora(r.rapido.anda[1])}); al hoyo, ${r.rapido.brinca[0].toFixed(1)}; a hombros, ${(r.rapido.monta?.[0] ?? 0).toFixed(1)}`);
     const D = r.dos;
     cumple(D.cuadros > 1000, `${r.f}: Puppy y el más chico van con ellos (${D.cuadros} veces vistos)`);
     cumple(!Object.keys(D.roces).length, `${r.f}: y no se meten en nadie${Object.entries(D.roces).map(([k, [h, x]]) => `\n   ${k}: ${h.toFixed(2)}, a las ${hora(x)}`).join('')}`);
-    cumple(D.rapido.anda?.[0] < 5 && (D.rapido.brinca?.[0] ?? 0) < 20, `${r.f}: ni dan saltos: andando, ${D.rapido.anda?.[0].toFixed(1)} m/s lo más (${D.rapido.anda?.[2]}, ${hora(D.rapido.anda?.[1] ?? 0)}); por la trampilla y las gradas, ${(D.rapido.brinca?.[0] ?? 0).toFixed(1)}`);
+    cumple(D.rapido.anda?.[0] < 5 && (D.rapido.brinca?.[0] ?? 0) < 20 && (D.rapido.juega?.[0] ?? 0) < 8, `${r.f}: ni dan saltos: andando, ${D.rapido.anda?.[0].toFixed(1)} m/s lo más (${D.rapido.anda?.[2]}, ${hora(D.rapido.anda?.[1] ?? 0)}); por la trampilla y las gradas, ${(D.rapido.brinca?.[0] ?? 0).toFixed(1)}`);
     cumple(!D.magia.length, `${r.f}: ni aparecen de golpe${D.magia.map(([q, x, a, z]) => `\n   ${q}, a las ${hora(x)} (${a.toFixed(1)}, ${z.toFixed(1)})`).join('')}`);
     cumple(r.llegan.every(([, , n]) => n === 3), `${r.f}: llegan los tres a la hora: ${r.llegan.map(([q, x, n]) => `${q} ${hora(x).slice(0, 8)}${n < 3 ? ` (solo ${n})` : ''}`).join(', ')}`);
   }

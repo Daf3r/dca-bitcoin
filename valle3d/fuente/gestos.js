@@ -107,6 +107,13 @@ export function empuna(p, eje, dedos, palma, polo) {
   return { en: p.map((v, k) => v - AGARRE[1] * y.getComponent(k) - AGARRE[2] * z.getComponent(k)), dedos: y.toArray(), palma: z.toArray(), polo };
 }
 
+/** (941) Cuánto cierra cada patita lo que hace: una postura puede llevar su `cierra`, de 0 (la palma abierta) a 1 (el puño), y se reparte como las demás. Lo que no lo dice va como siempre. Para `osos.js: dedos`. @param {any[] | undefined} manos */
+export const cierre = (manos) => manos?.map((m) => {
+  let pide = false, k = 0, n = 0;
+  for (const [p, w] of m?.capas ?? []) { pide ||= p.cierra !== undefined; k += w * (p.cierra ?? 0.42); n += w; }
+  return pide ? (n > 1 ? k / n : k + (1 - n) * 0.42) : undefined;
+});
+
 /** @param {string} quien @param {T.Bone[]} b @param {number[][]} puntos @param {any} art lo que dejó dicho el molde: brazos, orejas, sentado */
 export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
   const base = b.map((h) => h.position.clone()), [, cu, ca, , , pi, pd, oj, su, , , , , fi, fd, oi, od] = b, sentado = art.sentado, ocupado = ['panadera', 'maestra', 'musico'].includes(quien), bajo = new T.Vector3(0, dy, 0);
@@ -203,10 +210,10 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     m.x += (22 * k * x) / l;
     m.z += (20 * k * (z + 0.35)) / l;
   }
-  /** Lleva la patita a `meta`, dobla el codo hacia `polo` y la gira hasta `pone`. Si no alcanza, el brazo se estira un poco. */
+  /** Lleva la patita a `meta`, dobla el codo hacia `polo` y la gira hasta `pone`. Si no alcanza, el brazo se estira un poco; más, solo en la postura que lo dice (`estira`), que es la de quien pasa el brazo por detrás de algo. */
   function llega(a) {
     D.copy(a.meta).sub(a.h);
-    const pide = max(0.5, D.length()), k = tope(pide / ((a.L1 + a.L2) * 0.985), 1, 1.3), L1 = a.L1 * k, L2 = a.L2 * k, d = tope(pide, abs(L1 - L2) + 0.4, (L1 + L2) * 0.997);
+    const pide = max(0.5, D.length()), k = tope(pide / ((a.L1 + a.L2) * 0.985), 1, a.estira ?? 1.3), L1 = a.L1 * k, L2 = a.L2 * k, d = tope(pide, abs(L1 - L2) + 0.4, (L1 + L2) * 0.997);
     D.divideScalar(pide);
     const m = (L1 * L1 - L2 * L2 + d * d) / (2 * d), alto = Math.sqrt(max(0, L1 * L1 - m * m));
     P.copy(a.polo).sub(a.h);
@@ -451,10 +458,12 @@ export function gestos(quien, b, puntos, art, { fase, giro, dy }) {
     // Si la recoge de golpe, las muñecas siguen de largo y se apartan de la cesta.
     const ofrece = quien === 'panadera' ? 1 - vuela : 1 - tope(sal * 3);
     const k = manos ? 0 : quieto * (1 - tope(saluda * 1.6)) * ofrece, [cx, cy, cz] = OFICIO(t + fase * 3.1, k);
+    for (const a of brazos) a.estira = 1.3;
     if (manos) brazos.forEach((a, i) => {
       const m = manos[i];
       if (!m) return;
       for (const [n, peso] of m.capas ?? [[m, 1]]) {
+        if (n.estira) a.estira = max(a.estira, mezcla(1.3, n.estira, peso));
         const [p, o, cuanto] = Array.isArray(n) ? n : [n, n, 0];
         for (const [q, k] of [[p, peso], [o, cuanto * peso]]) if (k) lleva(a, k, q.en[0] * a.l, q.en[1], q.en[2], giroDe(i, q), { arco: 5, porDentro: q.porDentro, porAbajo: q.porAbajo, polo: [q.polo[0] * a.l, q.polo[1], q.polo[2]] });
       }

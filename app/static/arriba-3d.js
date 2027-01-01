@@ -1,7 +1,7 @@
 // (553) Sentarse en la cumbre con los tres a mirar el valle: lo que dice el cartel, según la hora. Vale para el recorrido y para el Modo ambiental, así
 // que no habla del saldo ni de quién mira.
 
-import { AL_MAS_CHICO, EL_MAS_CHICO, ElMasChico, RONDAS_DEL_PRADO } from './hermanos-3d.js';
+import { AL_MAS_CHICO, EL_MAS_CHICO, ElMasChico, EN_LA_PLAZA_LOS_CINCO, RONDAS_DEL_PRADO } from './hermanos-3d.js';
 
 /** (681) Los tres hermanos cuando salen de su nieve: [qué andan haciendo, dicho desde la cumbre; el título de su cartel; lo que pasa; desde dónde se oye].
  * @type {Record<string, [string, string, string, string]>} */
@@ -30,6 +30,12 @@ const ANDAN = {
   libreria: ['andan entregando la última carta', 'La última carta', 'Era para la maestra, que se la lee a los cinco delante de su librería.', 'plaza'],
   comen: ['están almorzando en la plaza', 'El almuerzo en la plaza', 'Puppy les sirve pupusas y se sienta con ellos.', 'plaza'],
   siesta: ['están en la plaza con la abuela', 'Una siesta con la abuela', 'El chiquitín se le durmió encima, y Puppy a su lado. El de la camisita no tiene sueño.', 'plaza'],
+  flota: ['andan jugando en la plaza', 'Los barquitos', 'Cada quien llega con su barquito de sombrero y lo pone a navegar en la fuente. Puppy sopla demasiado fuerte y los moja a todos.', 'plaza'],
+  rayuela: ['andan jugando en la plaza', 'La rayuela', `Puppy la salta con las orejas al aire. ${ElMasChico} cae fuera de la casilla, y se ríe más que nadie.`, 'plaza'],
+  tina: ['andan jugando en la plaza', 'El baño de Puppy', `Uno lo cepilla, otro le echa agua y ${EL_MAS_CHICO} hace pompas. Puppy se sacude, y terminan mojados los cinco.`, 'plaza'],
+  serenata: ['andan jugando en la plaza', 'La serenata', 'El músico les enseña una canción, y cada quien toca lo suyo. Puppy entra tarde, cuando ya se acabó.', 'plaza'],
+  patita: ['andan jugando en la plaza', 'Da la patita', `El de la camisita le enseña a Puppy. Cuando por fin le sale, ${EL_MAS_CHICO} lo abraza y ya no lo suelta.`, 'plaza'],
+  arrullo: ['andan jugando en la plaza', 'El arrullo', 'A Puppy le ganó el sueño. El chiquitín le presta su bufanda y el guía lo carga: todos hablan bajito.', 'plaza'],
   gato: ['andan buscando al gato', '¿Y el gato?', 'Lo buscan por todos lados menos arriba. El chiquitín ya lo vio, y nadie le hace caso.', 'escuela'],
   atardecer: ['se fueron a ver el atardecer', 'El atardecer', 'Se sentaron a ver cómo se va el sol, con el chiquitín en hombros del guía.', 'playa'],
   ronda: ['andan de ronda con el guardia', 'La ronda del castillo', 'Van detrás del guardia. El chiquitín lleva una escoba por lanza y marcha con más ganas que nadie.', 'cumbre'],
@@ -41,9 +47,9 @@ const ANDAN = {
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'surf', 'senales', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
-/** Los títulos de los juegos del prado. */
-export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
+export const VAN_LOS_CINCO = [...EN_LA_PLAZA_LOS_CINCO, ...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'surf', 'senales', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
+/** Los títulos de los juegos, los del prado y los de la plaza (941). */
+export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan.startsWith('andan jugando en ')).map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */
 /** (731) El cartel de la cumbre mientras cenan. @type {[string, string]} */
 export const CENA = ['La cena en la cumbre', 'Puppy les subió la cena: un tazón para cada uno, y él se queda a comer con ellos.'];

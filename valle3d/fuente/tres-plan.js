@@ -86,7 +86,7 @@ const huellas = (l) => { const n = Math.ceil(l.at(-1).t1 / CADA), H = []; for (l
  */
 function enFila(orden, talla, hace) {
   const listos = [], espera = {};
-  let fin = 0;
+  let fin = 0, peor = 0;
   for (const q of orden) {
     const l = hace(q), H = huellas(l), L = l.at(-1).t1;
     let mejor = null;
@@ -104,9 +104,20 @@ function enFila(orden, talla, hace) {
     }
     listos.push({ q, l, H, d: mejor.d });
     espera[q] = mejor.d * CADA;
+    peor = max(peor, mejor.falta);
     fin = max(fin, espera[q] + L);
   }
-  return { espera, fin, l: Object.fromEntries(listos.map((o) => [o.q, o.l])) };
+  return { espera, fin, falta: peor, l: Object.fromEntries(listos.map((o) => [o.q, o.l])) };
+}
+/** (941) En la plaza salen de lugares distintos: si en ese orden alguno le pasa muy cerca a otro, se prueban los demás, y se queda el que deje más aire. */
+function enSuOrden(orden, talla, hace) {
+  let mejor = enFila(orden, talla, hace);
+  for (const [i, j, k] of [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+    if (mejor.falta <= 0.05) break;
+    const f = enFila([orden[i], orden[j], orden[k]], talla, hace);
+    if (f.falta < mejor.falta - 0.02) mejor = f;
+  }
+  return mejor;
 }
 const corre = (l, d) => l.map((g) => ({ ...g, t0: g.t0 + d, t1: g.t1 + d }));
 
@@ -174,7 +185,7 @@ function arma(clave, de, a, tu, lejos, esquiva) {
     // De un lado de la montaña al otro, por dentro: entran por una puerta y salen por la otra. A la playa, por la bodega y la puerta del mar.
     etapa(enFila(A.suben ?? suben, 'abajo', (q) => [pa ? entraPor(q) : entran(q)]), v.dura, 'abajo', 'entra');
     etapa(enFila(B.filaPuerta ?? B.fila, 'abajo', (q) => [pb ? salePor(q) : deDetras(q)]), v.dura + max(pa?.adentro ?? 0, pb?.adentro ?? 0), 'abajo', 'sale');
-  } else if (A.talla === B.talla) etapa(enFila(B.fila, A.talla, (q) => [pie(desde[q], caminoDe(de, a, q), B.estan[q])]), v.dura, A.talla, 'pie');
+  } else if (A.talla === B.talla) etapa((A.plaza || B.plaza ? enSuOrden : enFila)(B.fila, A.talla, (q) => corre([pie(desde[q], caminoDe(de, a, q), B.estan[q])], B.tarda?.[q] ?? 0)), v.dura, A.talla, 'pie');
   else if (A.talla === 'arriba') {
     // Al hoyo, uno por uno; abajo salen de la bodega, se sacuden la nieve y siguen a pie.
     const f1 = enFila(hoyo, 'arriba', (q) => { const w = anda(0, 'arriba', desde[q], RODEOS[q] ?? [], frente, { piso: () => NIDO }); return [w, tira(q, w.t1)]; });

@@ -92,6 +92,7 @@ Al 31 de diciembre de 2026, con el pulido y la tele ya en `main`. La tortuga ent
 | Montaña, campamentos y pueblo | Sí | Sí [651 a 653] | Sí [661, 662, 667] | Sí [830] | Sí [900] |
 | Diez vecinos propios | Los de siempre | Sí [720] | Sí [665, 666] | Sí [831] | Los de siempre en el puerto, con ropa de mar, y diez marineros en la isla de arriba, con cuatro que llegan de visita [900] |
 | Los hermanos y Puppy | Sí | Sí [680] | Sí [686] | Sí [832, 833] | Sí, con su rato de las señales [900, 901] |
+| Los cinco en la plaza [941] | Sí | Falta | Falta | Sí | Sí |
 | Fiestas | Sí | Sí [654] | Sí [669] | Sí, con sus diez vecinos [847 a 849] | Sí: el barco cambia de velas [900] |
 | Textura media | Sí [869] | Sí [869] | Sí [869] | Sí [835, 844] | Sí [900, 902] |
 | Osos con luz y ropa de tela | Sí [870] | Sí [870] | Sí [870] | Sí, con telas propias [844, 870] | Sí, con telas propias [900] |

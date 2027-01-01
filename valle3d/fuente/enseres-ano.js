@@ -231,13 +231,13 @@ export const EN_MANO_ANO = {
   },
 };
 /** El tambor que se cuelga por delante; va en el cuerpo del osito. */
-export function tambor() {
+export function tambor(y = 27, z = 37) {
   const m = new Modelo();
-  m.en({ y: 27, z: 37, rx: 0.16 }, () => {
+  m.en({ y, z, rx: 0.16 }, () => {
     m.cil(16, 16, 17, '#2f6fc0', { n: 26 }).cil(17, 17, 2.4, '#ffffff', { y: 8, n: 26 }).cil(17, 17, 2.4, '#ffffff', { y: -8, n: 26 }).cil(15.4, 15.4, 1.4, '#fff6e2', { y: 9.4, n: 26 });
     for (let i = 0; i < 9; i++) { const a = i * 0.698; for (const k of [-1, 1]) m.tubo([[cos(a) * 16.6, 7, sin(a) * 16.6], [cos(a + 0.349 * k) * 16.6, -7, sin(a + 0.349 * k) * 16.6]], 0.6, ORO, { n: 5, tramos: 2 }); }
   });
-  for (const k of [-1, 1]) m.tubo([[15 * k, 33, 33], [19 * k, 42, 19], [14 * k, 50, 8]], 1.4, '#ffffff', { n: 6, tramos: 10 });
+  for (const k of [-1, 1]) m.tubo([[15 * k, y + 6, z - 4], [19 * k, 42, 19], [14 * k, 50, 8]], 1.4, '#ffffff', { n: 6, tramos: 10 });
   return enCapa(arma(m));
 }
 

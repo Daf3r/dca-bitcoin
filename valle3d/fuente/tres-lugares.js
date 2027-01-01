@@ -11,6 +11,7 @@ import { arena } from './playa.js';
 import { enLargo } from './terreno.js';
 import { alCamino, ENCIMA, enCamino } from './tres-camino.js';
 import { escalera, GRADAS_BODEGA } from './tres-cosas.js';
+import { ACTOS } from './plaza-lugares.js';
 import { deNoche } from './tres-noche.js';
 import { PISO } from './pueblo.js';
 import { sitios as faroles } from './postes.js';
@@ -78,7 +79,7 @@ export const RODEOS = { camisita: [[19.6, 16], [21.6, 16.15], [23.4, 15.95]], gu
 /** Los cruces y las puertas de cada sitio, y los caminos entre unos y otros, medidos para rodear lo que hay. Al revés, los mismos. */
 /** (679) Detrás de las casas del fondo, donde nadie los ve: si «Tú» está junto a la bodega no usan su puerta, que ahí les saldría encima. */
 export const DETRAS = [-33.6, 87];
-const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], portal: [-30.7, 101.9], arranque: [-18.4, 103.2], puestoFruta: [-27.1, 99.45] };
+const CRUCES = { bodega: [-13.4, 60.4], detras: DETRAS, prado: [6, 104.7], norte: [-1.2, 99.6], cancha: [0.4, 106.6], milpa: [20, 105.4], carpa: [31, 110], loma: [7.6, 94], pesca: [50.6, 101.6], escuela: [14.9, 81.8], mural: [22.4, 75], cuesta: [21, 79.8], esquina: [19.2, 73], patio: [-8.5, 77.5], cartero: [-41.4, 73.8], calle: [-35.5, 74.2], callejon: [-39.5, 87.5], comen: [-36.6, 98.4], siesta: [-33.4, 103.2], paquete: [-27.2, 106.3], correo: [-32.4, 104.7], portal: [-30.7, 101.9], arranque: [-18.4, 103.2], salida: [-18.8, 103.6], ronda: [0.4, 106.6], puestoFruta: [-27.1, 99.45] };
 // (783) Ambas entradas toman la misma curva entre la ceiba y la
 // panadería. Por fuera del farol también cabe la cabeza del guía.
 const PANADERIA = [
@@ -88,6 +89,8 @@ const PANADERIA = [
 const CAMINOS = [
   ['bodega', 'prado', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.5, 97], [2.6, 103.4]],
   ['bodega', 'norte', [-9.6, 64.6], [-4.5, 72.5], [-5.5, 84.5], [-5.16, 87.17], [-3.35, 89.22], [-2.9, 91.5], [-2.4, 96.2]], ['norte', 'loma', [2.8, 97.6]], ['cancha', 'arranque', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.5], [-16.2, 104.5]],
+  // (941) Del prado a las actividades de la plaza, y al revés. Va suelto de los demás, para que nadie más tome por ahí.
+  ['prado', 'ronda'], ['ronda', 'salida', [-3.6, 107.5], [-9, 106.8], [-13.4, 105.4]],
   ['prado', 'milpa', [10, 104.9]], ['prado', 'loma', [5.4, 99]], ['milpa', 'loma'],
   ['milpa', 'pesca', [32, 104], [41, 103], [43.4, 101.7], [45.5, 101.7], [48.7, 101.7]],
   ['loma', 'escuela', [11.4, 90], [14.2, 86]],
@@ -150,7 +153,7 @@ function porCruces(de, a) {
   }
 }
 /** Lo que cambia al llegar a `a` viniendo de `de`: lo que diga su `desde` (`prado`, de cualquier juego). */
-const viene = (R, de, a) => R[a]?.desde?.[R[de]?.prado ? 'prado' : de];
+const viene = (R, de, a) => R[de]?.hacia?.[a] ?? R[a]?.desde?.[de] ?? R[a]?.desde?.[R[de]?.prado ? 'prado' : R[de]?.plaza ? 'plaza' : de];
 /** Cómo se llega a un rato viniendo de otro: lo de siempre o, si de ahí se llega por otro lado, eso. */
 export const llegada = (de, a, R = RATOS) => ({ ...R[a], ...viene(R, de, a) });
 /** Por dónde va `q` de un sitio a otro. `sale`: sus primeros pasos. `llega` y `entra`: en qué cruce deja el camino quien llega y sus últimos pasos, los de todos o los de cada uno. */
@@ -158,7 +161,11 @@ export const caminoDe = (de, a, q) => caminoEntre(RATOS, de, a, q);
 /** Lo mismo, con los ratos de otro mapa. */
 export function caminoEntre(R, de, a, q) {
   const { llega = a, entra = [], directo } = { ...R[a], ...viene(R, de, a) }, cruce = R[de]?.salePor?.[a] ?? R[de]?.cruce;
-  return [...((directo !== 'sin salida' && R[de]?.sale?.[q]) || []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...(Array.isArray(entra) ? entra : entra[q])];
+  const sale = R[de]?.lados, mete = R[a]?.lados, ultimos = Array.isArray(entra) ? entra : entra[q];
+  if (directo || !(sale || mete)) return [...((directo !== 'sin salida' && R[de]?.sale?.[q]) || []), ...(directo ? [] : porCruces(cruce?.[q] ?? cruce ?? de, llega[q] ?? llega)), ...ultimos];
+  // (941) A una actividad de la plaza se entra, y se sale, por el lado que quede más cerca.
+  const [, P, x, y] = Object.keys(sale ?? { [cruce?.[q] ?? cruce ?? de]: 0 }).flatMap((x) => Object.keys(mete ?? { [llega[q] ?? llega]: 0 }).map((y) => { const P = porCruces(x, y); return [mide(P), P, x, y]; })).sort((m, n) => m[0] - n[0])[0];
+  return [...(sale ? [...sale[x][q]].reverse() : R[de]?.sale?.[q] ?? []), ...P, ...(mete ? mete[y][q] : ultimos)];
 }
 
 /** ¿Está «Tú», en el metro `tu`, a menos de quince de la puerta de la bodega? Entonces entran y salen por detrás de las casas. */
@@ -298,8 +305,16 @@ const EN_RONDA = { guia: [1.29, 102.74, -0.26], camisita: [-3.49, 103.82, -0.21]
 const DE_LA_LOMA = { llega: { guia: 'loma', camisita: 'norte', chiquitin: 'loma' }, entra: { guia: [[2.6, 97.8]], camisita: [], chiquitin: [[6.2, 97.6]] } };
 function enElPrado(...juegos) {
   const espera = (c, i) => { const [w] = vuelta(c + i * 3, 9, 1e9), k = entre(0.6, 1.1, 3.4, 4.2, w); return { brinca: w > 1.2 && w < 3.06 ? ((w - 1.2) % 0.62) / 0.62 : 0, prepara: seno(0.75, 1.25, w), gira: 0.3 * sin(c * 0.6 + i), mece: 0.3 * sin(c * 0.9 + i), manos: [capas([V.sube, k]), capas([V.sube, k])] }; };
-  return Object.fromEntries(juegos.map((r) => [r, { prado: true, talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: 'norte', cruce: { guia: 'loma', camisita: 'norte', chiquitin: 'loma' }, sale: { guia: [[2.6, 97.8]], chiquitin: [[6.2, 97.6]] }, entra: { guia: [], camisita: [], chiquitin: [[3, 99.4]] }, desde: { siesta: { llega: 'cancha', entra: [] }, pesca: { llega: 'prado', entra: { guia: [[3.2, 105]], camisita: [], chiquitin: [] } }, telar: { directo: 'sin salida', entra: { guia: [[12.4, 103.8], [6, 105.2]], camisita: [[3.4, 102]], chiquitin: [] } }, gato: DE_LA_LOMA, cartero: DE_LA_LOMA }, estan: EN_RONDA, va: (q, c, dura) => JUNTOS.va?.(r, q, c, dura), hace: Object.fromEntries(Object.keys(EN_RONDA).map((q, k) => [q, (c, dura) => JUNTOS.hace?.(r, q, c, dura) ?? espera(c, k)])) }]));
+  return Object.fromEntries(juegos.map((r) => [r, { prado: true, talla: 'abajo', fila: ['guia', 'camisita', 'chiquitin'], llega: 'norte', cruce: { guia: 'loma', camisita: 'norte', chiquitin: 'loma' }, sale: { guia: [[2.6, 97.8]], chiquitin: [[6.2, 97.6]] }, entra: { guia: [], camisita: [], chiquitin: [[3, 99.4]] }, desde: { siesta: { llega: 'cancha', entra: [] }, plaza: { llega: 'ronda', entra: [] }, pesca: { llega: 'prado', entra: { guia: [[3.2, 105]], camisita: [], chiquitin: [] } }, telar: { directo: 'sin salida', entra: { guia: [[12.4, 103.8], [6, 105.2]], camisita: [[3.4, 102]], chiquitin: [] } }, gato: DE_LA_LOMA, cartero: DE_LA_LOMA }, estan: EN_RONDA, va: (q, c, dura) => JUNTOS.va?.(r, q, c, dura), hace: Object.fromEntries(Object.keys(EN_RONDA).map((q, k) => [q, (c, dura) => JUNTOS.hace?.(r, q, c, dura) ?? espera(c, k)])) }]));
 }
+
+/** (941) Las actividades de la plaza: cada una en su sitio (plaza-lugares.js). Si su archivo no llega, esperan ahí, de pie. */
+const enLaPlaza = () => Object.fromEntries(Object.entries(ACTOS).map(([r, { en, fila, lados, desde, hacia }]) => {
+  const tres = (f) => Object.fromEntries(['guia', 'camisita', 'chiquitin'].map((q, k) => [q, f(q, k)]));
+  return [r, { plaza: true, talla: 'abajo', fila, lados, desde, hacia, estan: tres((q) => en[q]), va: (q, c, dura) => JUNTOS.va?.(r, q, c, dura),
+    hace: tres((q, k) => (c, dura) => JUNTOS.hace?.(r, q, c, dura) ?? { gira: 0.3 * sin(c * 0.6 + k), mece: 0.3 * sin(c * 0.9 + k), manos: [null, null] }) }];
+}));
+
 
 /** Los del prado, en un mapa donde de ahí se sale solo por atrás. */
 export const porAtras = (R, desde) => Object.fromEntries(Object.entries(R).filter(([, r]) => r.prado).map(([n, r]) => [n, { ...r, desde: { ...r.desde, ...desde }, cruce: 'norte', sale: { chiquitin: [[3, 99.4]] } }]));
@@ -337,6 +352,7 @@ export const RATOS = {
     },
   },
   // (766) Los juegos del prado, con Puppy y el más chico (juegos.js). El guía va adelante. Mientras el archivo de los juegos no llega, esperan en su sitio y brincan.
+  ...enLaPlaza(),
   ...enElPrado(...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'carrera', 'escondidas', 'hombros', 'barrilete', 'cuerda', 'espadas', 'retazos', 'surf', 'senales'),
   // 8:30, el muelle. El de la camisita cuenta de qué tamaño era, y el pescado se les va de la cubeta. Caben entre la cubeta y la escalera: de ahí a la derecha, a 1920 × 1080 la pantalla los corta.
   pesca: {

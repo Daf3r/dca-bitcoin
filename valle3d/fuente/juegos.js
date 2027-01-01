@@ -1,16 +1,16 @@
 // (766) A qué juegan los cinco en el prado: la lleva y la pelota que Puppy trae de vuelta. Aquí está la cuenta: para un segundo del juego, dónde va cada uno, a qué paso y qué hacen sus manos. No se dibuja nada; quién va a qué hora lo dice
 // app/static/hermanos-3d.js. Cada juego es una vuelta que empieza y acaba con todos en el mismo sitio (tres-lugares.js: `RATOS`), así que se repite las veces que quepan y entre una y otra toman aire.
 import { RONDAS_DEL_PRADO } from '../../app/static/hermanos-3d.js';
-import { ALCANZA, bota, CINCO, corto, enVuelta, FILA, L, pasos, porVia, TAPA, respira, tramo, VUELTA } from './juegos-base.js';
+import { ABRAZA, abs, ALCANZA, atan2, bota, ceil, CINCO, corto, cos, enVuelta, FILA, floor, hypot, L, LEJOS, max, min, pasos, porVia, RADIO, respira, sin, TAPA, tramo, VUELTA } from './juegos-base.js';
 import { barrilete } from './barrilete.js';
+import { ACTOS } from './plaza-lugares.js';
 import { PROPIO } from './juego-propio.js';
 import { bandeja, carrera, escondidas, hombros } from './juegos-mas.js';
 import { TOMA as V } from './gestos.js';
 import { capas, entre } from './tres-lugares.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, atan2, cos, floor, hypot, max, min, sin } = Math;
-export { CINCO, L, pasos };
+export { ABRAZA, CINCO, L, pasos, RADIO };
 
 // ── La lleva ── Dan vueltas por el prado, todos para el mismo lado. Quien la lleva cuenta con los ojos tapados, corre y alcanza al de adelante; ahora la lleva él. En cada vuelta le toca una vez a cada uno.
 /** A cuánto quedan cuando uno alcanza al otro. */
@@ -29,7 +29,7 @@ const HITOS = (() => {
     n[k] = n[t] - hueco[0];
     S.push(n.map((v, i) => { let w = v; while (w - p[i] < -1e-6) w += VUELTA; while (w - p[i] > VUELTA) w -= VUELTA; return w; }));
   }
-  const n = Math.ceil(max(...S[5].map((v, i) => (v - s0[i]) / VUELTA)) - 0.001);
+  const n = ceil(max(...S[5].map((v, i) => (v - s0[i]) / VUELTA)) - 0.001);
   return [...S, s0.map((v) => v + n * VUELTA)].map((l) => l.map((v) => v + DESDE));
 })();
 const LEG = CORRE + RIE, T1 = 5 * LEG + JUNTA;
@@ -57,7 +57,6 @@ function haceLleva(q, u, resto) {
 // ── La pelota ── Se la pasan de esquina en esquina; al último se le va, y Puppy corre por ella y la trae. Mientras, los cuatro cambian de lugar.
 /** Las esquinas: la izquierda, la de atrás, la derecha y la de enfrente; dónde espera Puppy, en medio, y a dónde va a dar la pelota, a la derecha y a la izquierda. */
 const ESQUINAS = [[-3.6, 104.3], [6.7, 102.5], [11.6, 104.5], [1.5, 108.1]], MEDIO = [4.1, 105.2], SE_VA = [[18.4, 105.7], [-9.2, 106.3]];
-export const RADIO = 0.36;
 /** Quién empieza en cada esquina. */
 const PRIMERO = { camisita: 0, guia: 1, chiquitin: 2, peque: 3 };
 /** Cuándo sale la pelota de cada mano, lo que tarda en llegar, cuándo se para allá lejos, cuándo la levanta Puppy y cuándo la entrega. */
@@ -66,9 +65,6 @@ const SALE = [1.1, 3.4, 5.7], VUELA = 1.15, CAE = 7.35, PARA = 10.4, COGE = 11.9
 const pasa = (r) => (r % 2 ? [3, 2, 1, 0] : [3, 0, 1, 2]);
 const quienEn = (e, r) => Object.keys(PRIMERO).find((q) => (PRIMERO[q] + r) % 4 === e % 4);
 const alCentro = ([x, z]) => atan2(MEDIO[0] - x, MEDIO[1] - 0.6 - z);
-/** Lo que sostiene una pelota: a qué altura de su cuerpo y qué tan adelante le queda, y las dos patitas que la aprietan. `y`, en medidas de oso. */
-const LEJOS = (l) => 21 + (RADIO * 90) / l;
-export const ABRAZA = (l, y = 37) => ({ en: [min(17.5, (RADIO * 94) / l + 1.4), y, LEJOS(l) - 1], dedos: [-0.08, 0.15, 1], palma: [-1, 0, 0], polo: [40, y - 14, 0] });
 const enSusManos = (q, [x, z], ry, y) => { const l = L[q], d = (LEJOS(l) * l) / 100; return [x + sin(ry) * d, (y * l) / 100, z + cos(ry) * d]; };
 /** El camino de Puppy: de en medio a la pelota, de ahí a la esquina de enfrente y otra vez a en medio. Por fuera de los demás. */
 const FRENTE = [3.8, 107.2];
@@ -150,6 +146,10 @@ const JUEGOS = { lleva: { T: T1, hace: haceLleva, va: Object.fromEntries(CINCO.m
  * segunda caja no llegó, pueden jugar a la lleva sin mover las paradas. */
 export function sumaRondas(rondas) {
   for (const r of RONDAS_DEL_PRADO) JUEGOS[r] = rondas?.[r] ?? JUEGOS.lleva;
+}
+/** (941) Las actividades de la plaza, de su archivo aparte. Si no llega, los cinco se quedan de pie en su sitio, tranquilos. @param {Record<string, any>} [actos] */
+export function sumaPlaza(actos) {
+  for (const [r, { en }] of Object.entries(ACTOS)) { const a = actos?.[r], { T } = a ?? { T: 20 }; JUEGOS[r] = { T, hace: (q, u) => respira(q, -3 - u, T, 0), ...a, va: Object.fromEntries(CINCO.map((q) => [q, pasos((u) => a?.sitio(q, u) ?? en[q], T, L[q])])) }; }
 }
 /** Los segundos antes de la primera vuelta, y lo menos que descansan entre una y otra. Al final descansan un rato antes de irse: si ya van para su casa, Puppy y el más chico se adelantan (juntos-plan.js). */
 const ANTES = 4, AIRE = 7, DESCANSA = 46;

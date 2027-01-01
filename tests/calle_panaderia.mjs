@@ -44,9 +44,12 @@ for (const mapa of ['valle', 'remiendo']) {
   assert.ok(solidos.length > 1000);
   const porAqui = new T.Box3(), punto = vec(), mira = [0, 0], cuenta = new Map();
   // Ensayamos la fila al salir del correo y dos vueltas del guía, en
-  // sentido contrario. En cada una toma la curva en otro paso.
+  // sentido contrario. En cada una toma la curva en otro paso. (941)
+  // En el valle, entre semana, ya están en la plaza antes de las cartas:
+  // la segunda es la del domingo, que sí vienen del prado.
+  const vienen = mapa === 'valle' ? '2027-01-10' : '2027-01-08';
   for (const [f, desde, hasta] of [
-    ['2027-01-19', 42824, 42879], ['2027-01-08', 41379, 41402], ['2027-01-02', 44377, 44399],
+    ['2027-01-19', 42824, 42879], [vienen, 41379, 41402], ['2027-01-02', 44377, 44399],
   ]) {
     h.pon({ f, ratos: ratosDe(C, f, {}, mapa === 'valle' ? '' : mapa), circo: semanaDelCirco(f), portal: C.navidad(f) });
     const salida = f === '2027-01-19';

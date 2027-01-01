@@ -6,6 +6,7 @@ import { TOMA as V } from './gestos.js';
 import { EN_MANO } from './enseres.js';
 import * as F from './cosas-fechas.js';
 import { MAR } from './piezas-mar.js';
+import { vecinosEn } from '../plaza-lugares.js';
 import { paso } from './util.js';
 
 const { floor, max, sin } = Math;
@@ -203,6 +204,7 @@ export function fiestas({ G, GUION, invita, vecino, TALLA, lleva, cinne, cosas, 
   // Con los hermanos en la plaza no hay rueda: nadie se mueve y cada quien celebra en su sitio, con lo suyo, sin pasarles por encima. Los que ya tenían su gesto (tres-plaza.js) lo conservan.
   const enRueda = R.meta, PLANTADOS = ['redera', 'coquera', 'nidera'], DONDE = { reparten: 'correo', comen: 'almuerzoplaya', siestaTres: 'siestaplaya' };
   R.meta = (dato, cocina) => {
+    if (!cocina && vecinosEn(hoy().turno)) return GUION.meta(dato); // (941) los cinco en lo suyo, en medio de la plaza: la de tres-plaza.js
     const r = !cocina && (festejan || !cosas.get('papelillos')?.visible) && G[DONDE[hoy().turno]]?.();
     if (!r) return enRueda(dato, cocina);
     festejan = true;

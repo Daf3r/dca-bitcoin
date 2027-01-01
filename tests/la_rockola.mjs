@@ -8,7 +8,7 @@ import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 assert.equal(rockolaCalla({ momento: 'clases', h: 9 }), '');
-for (const [d, dice] of /** @type {[any, RegExp][]} */ ([[{ h: 9, santo: true }, /silencio/], [{ h: 23 }, /duerme/], [{ h: 4 }, /duerme/], [{ h: 15, lluvia: 0.4 }, /lluvia/], [{ h: 19, momento: 'misa' }, /otra cosa/], [{ h: 19, momento: 'boda' }, /otra cosa/]])) assert.match(rockolaCalla(d), dice);
+for (const [d, dice] of /** @type {[any, RegExp][]} */ ([[{ h: 9, santo: true }, /silencio/], [{ h: 23 }, /duerme/], [{ h: 4 }, /duerme/], [{ h: 15, lluvia: 0.4 }, /lluvia/], [{ h: 19, momento: 'misa' }, /otra cosa/], [{ h: 19, momento: 'boda' }, /otra cosa/], [{ h: 10.2, momento: 'serenata' }, /otra cosa/]])) assert.match(rockolaCalla(d), dice);
 for (const id of Object.keys(CANCIONES)) {
   const L = partitura(id), { por, compases } = CANCIONES[id];
   assert.ok(duraCancion(id) > 50 && duraCancion(id) < 65, `${id} dura un minuto`);
@@ -18,7 +18,7 @@ for (const id of Object.keys(CANCIONES)) {
 
 const srv = await servidor('hoy'), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
-  const { p, abrir, foto, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, dia: '2026-10-14', hora: '10.25', config: { tresd: '3d' } });
+  const { p, abrir, foto, cerrar } = await pagina(b, srv.url, { width: 1100, height: 700, dia: '2026-10-14', hora: '8.5', config: { tresd: '3d' } });
   await p.addInitScript(sinTarjeta);
   await p.addInitScript(appSinTarjeta);
   await abrir();

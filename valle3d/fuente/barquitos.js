@@ -35,11 +35,11 @@ const bajado = (a) => { const w = a - SUELTA; if (w < 1) return (VEL * max(0, w)
 const devuelto = (a) => { const k = tope((a - EMPUJA) / REGRESA), f = 0.2; return VUELVE.largo * (k < f ? (k * k) / f : f + (1 - f) * (1 - ((1 - k) / (1 - f)) ** 2)); };
 
 // ── Lo que se ve ──
-/** Un barquito de papel: el casco doblado, su vela del mismo papel y una franja de color. Mide lo que mide su proa, 1. */
-function barquito(color) {
-  const m = new Modelo(), P = '#fffaf0', S = '#e9e0cf', B = [-0.5, 0.3, 0], E = [0.5, 0.3, 0], K1 = [-0.27, 0, 0], K2 = [0.27, 0, 0];
+/** Un barquito de papel: el casco doblado, su vela del mismo papel y una franja de color. Mide lo que mide su proa, 1. (941) `dobla` lo escribe en un modelo, para la fuente: entero, solo el `casco` o solo la `vela`. */
+export function dobla(m, color, solo = '') {
+  const P = '#fffaf0', S = '#e9e0cf', B = [-0.5, 0.3, 0], E = [0.5, 0.3, 0], K1 = [-0.27, 0, 0], K2 = [0.27, 0, 0];
   const cara = (tris, c) => { const g = new T.BufferGeometry(), p = new Float32Array(tris.flat(2)); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setIndex(Array.from({ length: p.length / 3 }, (_, i) => i)); g.computeVertexNormals(); m.pon(g, c); };
-  for (const s of [-1, 1]) {
+  if (solo !== 'vela') for (const s of [-1, 1]) {
     const R = [0, 0.2, 0.2 * s], ar = (l) => (s > 0 ? l : l.map(([a, b, c]) => [a, c, b])), j = (p, q, k) => p.map((v, i) => mezcla(v, q[i], k)), C = [0, 0.1, 0.02 * s];
     // Por fuera, la mitad de arriba lleva la franja; por dentro, el papel en sombra.
     const b = j(B, K1, 0.42), e = j(E, K2, 0.42), r1 = j(R, K1, 0.42), r2 = j(R, K2, 0.42);
@@ -48,9 +48,14 @@ function barquito(color) {
     cara(ar([[B, R, C], [R, E, C]]), S);
     m.tubo([B, [-0.25, 0.25, 0.1 * s], R, [0.25, 0.25, 0.1 * s], E], 0.012, P, { n: 6, tramos: 14 });
   }
+  if (solo === 'casco') return;
   // La vela: el pico del papel, con sus dos caras y su doblez.
   const vela = new T.Shape([new T.Vector2(-0.27, 0.12), new T.Vector2(0.27, 0.12), new T.Vector2(0, 0.6)]);
   m.placa(vela, 0.03, P, { z: -0.015, bisel: 0.006 }).tubo([[0, 0.13, 0.024], [0, 0.56, 0.02]], 0.006, S, { n: 5, tramos: 1 });
+}
+function barquito(color) {
+  const m = new Modelo();
+  dobla(m, color);
   const g = new T.Group(), o = enCapa(arma(m));
   o.scale.setScalar(0.92);
   g.add(o);

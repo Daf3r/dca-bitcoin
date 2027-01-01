@@ -69,16 +69,16 @@ try {
       R[entero ? 'entero' : 'ligero'] = { ...lejos, sombras: v.ahorro };
       v.destruye(); lienzo.remove();
     }
-    let cambian = 0, pintado = 0;
-    for (let i = 0; i < fotos[0].length; i += 4) { if (Math.abs(fotos[0][i] - fotos[1][i]) + Math.abs(fotos[0][i + 1] - fotos[1][i + 1]) + Math.abs(fotos[0][i + 2] - fotos[1][i + 2]) > 6) cambian++; if (fotos[0][i + 3]) pintado++; }
-    return { ...R, cambian, pintado };
+    let cambian = 0, pintado = 0, donde = '';
+    for (let i = 0; i < fotos[0].length; i += 4) { if (Math.abs(fotos[0][i] - fotos[1][i]) + Math.abs(fotos[0][i + 1] - fotos[1][i + 1]) + Math.abs(fotos[0][i + 2] - fotos[1][i + 2]) > 6 && !cambian++) donde = `en ${(i / 4) % 360},${Math.floor(i / 1440)}: ${fotos[0].slice(i, i + 3)} y ${fotos[1].slice(i, i + 3)}`; if (fotos[0][i + 3]) pintado++; }
+    return { ...R, cambian, pintado, donde };
   });
   assert.equal(r.ligero.mallas, r.entero.mallas, 'no falta nada');
   assert.ok(r.ligero.ahorro.piezas > 60 && r.ligero.ahorro.faltan === 0, JSON.stringify(r.ligero.ahorro));
   assert.ok(r.ligero.sin < r.entero.sin * 0.7, `desde la portada: ${r.ligero.sin} de ${r.entero.sin} triángulos`);
   assert.ok(r.ligero.todo < r.entero.todo * 0.55, `con las sombras: ${r.ligero.todo} de ${r.entero.todo}`);
   assert.ok(r.ligero.sombras.quietas > 20 && r.ligero.sombras.rehechas > 0 && r.ligero.sombras.rehechas < 8, JSON.stringify(r.ligero.sombras));
-  assert.ok(r.pintado > 80_000 && r.cambian === 0, `de cerca cambian ${r.cambian} puntos de ${r.pintado}`);
+  assert.ok(r.pintado > 80_000 && r.cambian === 0, `de cerca cambian ${r.cambian} puntos de ${r.pintado}; el primero, ${r.donde}`);
   await cerrar();
   console.log(`Valle ligero: desde la portada, ${Math.round(r.ligero.todo / 1000)} mil triángulos donde había ${Math.round(r.entero.todo / 1000)} mil; de cerca, la misma imagen.`);
 } finally { await b.close(); srv.parar(); }

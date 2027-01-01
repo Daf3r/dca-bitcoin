@@ -28,7 +28,7 @@ const b = await chromium.launch(), mundo = process.env.MUNDO || 'valle', s = awa
  * rápida y una lenta lo agarraban en momentos distintos, y lo que se cruzaba en uno no se cruzaba en el otro. (940) Y el gato: arrancando en el segundo 15.5, en el reino la cámara pasaba a 70 cm de la ventana de piedra. @type {[string, string, number, number | undefined, number, number?][]} */
 const TOMAS = [
   ['amanece', '2026-12-14', 5.0834, undefined, 12], ['neblina', '2026-12-11', 6.6, undefined, 20], ['gato', '2026-12-14', 10.2, undefined, 18, 15.5], ['gato', '2026-12-30', 9.2, undefined, 6], ['gato', '2026-12-15', 17.1, undefined, 40], ['fogata', '2026-11-20', 20.6, undefined, 20],
-  ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 10.1, undefined, 24],
+  ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 8.6, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15, 75],
   // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van. (817) También desde un segundo fijo: según la máquina, la cámara tomaba otro camino y una vez pasó a 63 cm de algo.

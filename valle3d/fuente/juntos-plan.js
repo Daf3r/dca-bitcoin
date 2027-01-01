@@ -1,13 +1,15 @@
 // (766) Puppy y el más chico, detrás de los tres hermanos: por dónde van de un rato a otro, cuándo salen y cuándo llegan. Los tres no cambian por ellos: se lee su plan (tres-plan.js) y se acomodan, sin pisarle los talones a nadie. El guía va
 // adelante; Puppy va y viene entre ellos; el más chico se queda atrás y da carreritas para alcanzarlos. Aquí no se dibuja nada.
+import { abs, ceil, floor, hypot, max, min, round } from './juegos-base.js';
 import { paseo } from './camina.js';
 import { enJuego, L, pasos, va as enSuJuego } from './juegos.js';
 import { caminoSuyo, R, SITIO } from './juntos-lugares.js';
-import { ATAJO, dentroDe, DETRAS, enPuerta, entre, pisoAbajo, POR, porDetras, RATOS, rodea } from './tres-lugares.js';
+import { ATAJO, dentroDe, DETRAS, enPuerta, entre, llegada, pisoAbajo, POR, porDetras, RATOS, rodea } from './tres-lugares.js';
 import { donde } from './tres-plan.js';
 import { mezcla, paso, tope } from './util.js';
 
-const { abs, ceil, floor, hypot, max, min, round } = Math, H = 3600, TRES = ['guia', 'camisita', 'chiquitin'];
+export const TRES = ['guia', 'camisita', 'chiquitin'];
+const H = 3600;
 /** Cada cuánto se mira si se topa con alguien, y cada cuánto se apunta por dónde va. */
 const CADA = 0.3, PASITO = 0.1;
 /** Lo más que corren, y cuánto después que los tres quieren llegar. */
@@ -42,16 +44,16 @@ function esquiva(P, sitios) {
     const a = min(a0, hypot(fin[0] - x, fin[1] - z) - 0.02), i = l.reduce((m, p, j) => (hypot(p[0] - x, p[1] - z) < hypot(l[m][0] - x, l[m][1] - z) ? j : m), 0);
     if (hypot(l[i][0] - x, l[i][1] - z) >= a) continue;
     const p = l[max(0, i - 1)], q = l[min(l.length - 1, i + 1)], d = hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / d, nz = (q[0] - p[0]) / d, lado = (l[i][0] - x) * nx + (l[i][1] - z) * nz < 0 ? -1 : 1;
-    for (let j = 1; j < l.length - 1; j++) { const [u, v] = [l[j][0] - x, l[j][1] - z], n = u * nx + v * nz, w = u * nz - v * nx; if (w * w + n * n < a * a || (Math.abs(w) < a && n * lado < 0 && Math.abs(n) < a)) { const m = lado * Math.sqrt(max(0, a * a - w * w)) - n; l[j] = [l[j][0] + nx * m, l[j][1] + nz * m]; } }
+    for (let j = 1; j < l.length - 1; j++) { const [u, v] = [l[j][0] - x, l[j][1] - z], n = u * nx + v * nz, w = u * nz - v * nx; if (w * w + n * n < a * a || (abs(w) < a && n * lado < 0 && abs(n) < a)) { const m = lado * Math.sqrt(max(0, a * a - w * w)) - n; l[j] = [l[j][0] + nx * m, l[j][1] + nz * m]; } }
   }
   return l;
 }
 /** De un sitio a otro. `puntos`: el camino; `r0` y `r1`: hacia dónde mira al salir y al llegar; `sale`: lo más pronto; `llega`: cuándo querría llegar; `otros`: con quién no se puede topar; `espera`: cuánto puede tardarse en salir. */
-function camina(q, puntos, { r0, r1, sale, llega, otros, tu, estan = [], espera = 45 }) {
+function camina(q, puntos, { r0, r1, sale, llega, otros, tu, estan = [], espera = 45, ya }) {
   const P = paseo(esquiva(rodea(puntos, tu), estan), 1), D = P.largo, dentro = ([x, z]) => dentroDe(x, z);
   let mejor = null;
-  // Si falta mucho, no se van solos adelante: esperan a que pasen los tres.
-  const t1 = max(sale, llega - D / 1.15);
+  // Si falta mucho, no se van solos adelante: esperan a que pasen los tres. (`ya`: el que les queda en el camino se quita antes.)
+  const t1 = ya !== undefined ? sale : max(sale, llega - D / 1.15);
   for (let t0 = t1; t0 < t1 + espera; t0 += 0.4) {
     const T = tope(llega - t0, D / CORRE, D / 0.85) || 1, l = ritmo(q, D, T);
     let falta = 0;
@@ -137,7 +139,7 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
     if (ocupado(sale)) break; // ya está con la cena
     if (va !== en) {
       if (aqui && SITIO[va] && R[aqui].estan[q] === R[va].estan[q]) { t = pronto; l.at(-1).t1 = t; queda(va); continue; } // de un juego a otro, sin moverse de la ronda
-      if (aqui && SITIO[va] && por(aqui) === por(va)) { const antes = chico ? 0 : SITIO[aqui].antes ?? 0; anda(v, [R[aqui].estan[q], ...caminoSuyo(aqui, va, q), R[va].estan[q]], { r0: mira(aqui), r1: mira(va), sale: pronto - antes, llega: llega + LUEGO[q] - 1.5 * antes, estan: parados(va) }); queda(va); continue; }
+      if (aqui && SITIO[va] && por(aqui) === por(va)) { const ya = (llegada(aqui, va, R).antes ?? SITIO[aqui].seVa)?.[q], antes = ya ?? (chico ? 0 : SITIO[aqui].antes ?? 0); anda(v, [R[aqui].estan[q], ...caminoSuyo(aqui, va, q), R[va].estan[q]], { r0: mira(aqui), r1: mira(va), sale: pronto - antes, llega: llega + LUEGO[q] - (ya === undefined ? 1.5 : 3) * antes, estan: ya === undefined ? parados(va) : [], ya }); queda(va); continue; }
       const ya = va === 'cocina' ? SITIO[aqui]?.adelanta ?? 0 : 0;
       if (aqui) anda(v, va === 'cocina' && !por(aqui) ? [R[aqui].estan[q], ...caminoSuyo(aqui, 'detras', q)] : salida(aqui, tu, q), { r0: mira(aqui), sale: max(pronto - ya, l.at(-1).t0), llega: hora(v, ['entra']) - ya + (r === 'arriba' ? ADELANTE[q] + 2 : 1.5), estan: r === 'arriba' || ya ? parados(aqui) : [] });
       else if (en === 'casa') porTrampilla('baja', max(t, r === 'comen' ? mesa[0] - (chico ? 3 : 5) - baja : chico ? max(hora(v, ['hoyo']) + 1.6, (suyo('baja', sale)?.t1 ?? 0) + 1.2 - baja) : hora(v, ['hoyo']) - 1.5)); // cuando ya brincó el último de los tres; el más chico, después de Puppy
@@ -151,14 +153,14 @@ export function diaDe(q, plan, desde, otro, { baja, sube, mesa }) {
     const baja1 = (s) => { porTrampilla('baja', max(t + 5, s)); }, sube1 = (s) => { porTrampilla('sube', max(t, s)); queda('casa'); };
     /** A media tarde, con el juego empezado: se va en un descanso, cuando ya no cabe otra vuelta antes de encender el fogón, y los demás siguen. (832) Si no es un juego, ellos ni se mueven: se va a su hora. */
     const seVa = () => {
-      const r = en, J = RATOS[r], { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u;
+      const r = en, J = RATOS[r], juega = J.prado || J.plaza, { c0, dura } = plan.ratos[r], desde1 = t + 0.6 - c0, u = (s) => enJuego(r, s - c0, dura, desde1).u;
       const P = [R[r].estan[q], ...(por(r) ? puerta(r, tu)[1].toReversed() : caminoSuyo(r, 'detras', q))], largo = P.reduce((n, p, i) => n + (i ? hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
-      let s = fuego - (J.prado ? 45 : max(45, largo / CORRE + 20));
-      if (J.prado) {
+      let s = fuego - (juega ? 45 : max(45, largo / CORRE + 20));
+      if (juega) {
         while (s > t && u(s) >= u(s - 0.5)) s -= 0.5; // aquí empieza la última vuelta: se va en el descanso de antes, que todos están en su sitio
         s = max(t + 1, s - 5.5);
       }
-      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: J.prado ? (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } : () => { const [a, b] = (q === 'peque' ? R[r] : J).estan[q], [x = a, , z = b] = J.asiento?.[q] ?? []; return [x, z]; } })) }, P, { r0: mira(r), sale: s, llega: s + (J.prado ? 30 : largo / CORRE + 2), espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
+      anda({ 0: s, tres: [...TRES, 'peque'].map((q) => ({ q, en: juega ? (x) => { const e = enSuJuego(r, q, x - c0, dura, desde1); return [e.x, e.z]; } : () => { const [a, b] = (q === 'peque' ? R[r] : J).estan[q], [x = a, , z = b] = J.asiento?.[q] ?? []; return [x, z]; } })) }, P, { r0: mira(r), sale: s, llega: s + (juega ? 30 : largo / CORRE + 2), espera: 2, estan: [...parados(r), [...R[r].estan.peque.slice(0, 2), 2]] });
     };
     // Lo que sigue ya no depende de los tres: cocina en la plaza, si se le va a ver; vuelve con su amigo; baja por la charola, y al final sube a dormir.
     if (fuego && t < apaga) {
