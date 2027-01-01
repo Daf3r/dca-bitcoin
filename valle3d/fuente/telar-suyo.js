@@ -6,7 +6,7 @@ export const SUYO = {
   telas: ['#f0e2c4', '#9fc3e0', '#5f93c6', '#2f639f', '#173a70'],
   /** El filo de cada franja y el hilo que la cruza, la urdimbre y de qué material es la manta. */
   filo: '#e9d9b8', urdimbre: '#f3e6cb', de: 'punto', flecos: ['#f3e6cb', '#2f639f'],
-  naveta: ['#c98d4b', '#8a5a34'], peine: ['#a8713f', '#d9b57c'],
+  naveta: ['#e6b46a', '#8a5a34'], peine: ['#a8713f', '#d9b57c'],
   /** @param {import('./util.js').Modelo} m @param {{ W: number, alto: number, viga: number, pecho: number[], pie: number }} q las medidas: medio ancho, lo que suben los postes, dónde va la viga y el rodillo del pecho [y, z] */
   marco(m, { W, alto, viga, pecho, pie }) {
     for (const l of [-1, 1]) {

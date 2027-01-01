@@ -427,7 +427,7 @@ export function actos(v) {
     empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { tVuelo = tarda; arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
     acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
     /** La cámara, en cada cuadro. (815) `cerca`, desde dónde se pinta: a cuatro metros, a quien pasa pegado se le corta la cara y se le ve por dentro; en lo que se mira de cerca empieza antes. */
-    get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4) }; },
+    get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: min(q.cerca ?? 4, tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4)) }; },
     /** Se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */
     get suPose() {
       const { p, o, fov, lado } = este.plano, t = v.reloj, dt = tope(t - este.t, 0, 0.25), d = lado ?? camara(p, o, fov).d;

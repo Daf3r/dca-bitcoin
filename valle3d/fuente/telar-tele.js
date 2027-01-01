@@ -11,8 +11,8 @@ const { abs, cos, max, min, PI, sin } = Math;
 /** De las medidas del oso a metros, para alguien de 3.2. */
 const K = 0.032;
 /** Dónde va el telar delante de quien teje; medio ancho de la manta y de los postes; a qué altura se teje y va la viga; el rodillo del pecho [y, z]; lo que mide cada franja; y cuántas caben a la vista. */
-const Z = 1.36, ANCHO = 1.06, W = 1.27, TEJE = 1.1, VIGA = 1.56, PECHO = [0.34, 0.2], FRANJA = 0.062;
-export const CABEN = 52;
+const Z = 1.36, ANCHO = 1.06, W = 1.27, TEJE = 0.98, VIGA = 1.58, PECHO = [0.34, 0.2], FRANJA = 0.062;
+export const CABEN = 40;
 /** Lo que ocupa por delante de quien teje con `n` franjas: el largo tendido, en metros. */
 export const largo = (/** @type {number} */ n) => max(0, min(n, CABEN) * FRANJA - 1.0) + Z + 0.4;
 /** Una vuelta entera: la naveta va y vuelve. */
@@ -49,7 +49,7 @@ function manta(m, tonos) {
   for (let i = 0; i < n; i++) {
     const t = van[n - 1 - i], base = P.length / 3;
     for (let f = 0; f <= FILAS; f++) {
-      const u = f / FILAS, [y, z, g] = cae((i + u) * FRANJA), sale = 0.014 * sin(PI * u);
+      const u = f / FILAS, [y, z, g] = cae((i + u) * FRANJA), sale = 0.008 * sin(PI * u);
       for (let k = 0; k <= NX; k++) {
         const x = (k / NX) * 2 - 1, orilla = 0.012 * sin((i + u) * 2.1 + (x > 0 ? 1 : 0));
         P.push(x * (ANCHO + orilla), y + sale * sin(g), z + sale * cos(g));
@@ -85,12 +85,12 @@ function compas(/** @type {number} */ w) {
 const DEDOS = [-0.12, 0.28, 0.95], ABAJO = [0, -1, 0.25];
 /** Qué hace con las dos patitas y con la cara, a los `t` segundos de tejer. */
 export function teje(/** @type {number} */ t) {
-  const i = Math.floor(t / MEDIA), w = t - i * MEDIA, q = compas(w), lado = i % 2 ? -1 : 1, x = q.c * 21, y = TEJE / K + 3.4, z = Z / K - 3.6;
+  const i = Math.floor(t / MEDIA), w = t - i * MEDIA, q = compas(w), lado = i % 2 ? -1 : 1, x = q.c * 21, y = TEJE / K + 3.4, z = Z / K - 7.6, zp = Z / K - 3.2; // la naveta, por detrás del peine: la patita que la lleva no lo atraviesa
   // La que trae la naveta la lleva al centro, la suelta y va al peine; la otra llega por ella y se la lleva a su orilla.
-  const trae = [mezcla(max(x, 0) + 5, 17, q.agarra), mezcla(y, alto(q.sube) + 1.2, q.agarra), z - 0.6 * q.agarra], lleva1 = [mezcla(17, 5 - min(x, 0), q.busca), mezcla(alto(1) + 1.2, y, q.busca), z - 0.6 * (1 - q.busca)];
+  const trae = [mezcla(max(x, 0) + 6, 17, q.agarra), mezcla(y, alto(q.sube) + 1.2, q.agarra), mezcla(z, zp, q.agarra)], lleva1 = [mezcla(17, 6 - min(x, 0), q.busca), mezcla(alto(1) + 1.2, y, q.busca), mezcla(zp, z, q.busca)];
   const ida = toma(trae, DEDOS, ABAJO), viene = toma(lleva1, DEDOS, ABAJO);
   return {
-    manos: lado > 0 ? [viene, ida] : [ida, viene], baja: 0.5 + 0.05 * sin(t * 0.7) + 0.06 * q.golpe - 0.5 * asoma(t), gira: -lado * 0.16 * q.c * (1 - asoma(t)), cielo: 0.1 * asoma(t), mece: 0.3 * sin((t * 2 * PI) / MEDIA) + 0.3 * q.golpe, ladea: 0.04 * sin(t * 0.5),
+    manos: lado > 0 ? [viene, ida] : [ida, viene], baja: 0.74 + 0.05 * sin(t * 0.7) + 0.06 * q.golpe - 0.74 * asoma(t), gira: -lado * 0.16 * q.c * (1 - asoma(t)), cielo: 0.1 * asoma(t), mece: 0.3 * sin((t * 2 * PI) / MEDIA) + 0.3 * q.golpe, ladea: 0.04 * sin(t * 0.5),
   };
 }
 /** De vez en cuando levanta la cara, contenta con lo que lleva. */
@@ -111,7 +111,7 @@ export function telar(tonos) {
     // La urdimbre: los hilos de la viga a lo tejido, y los que aún no se tejen si la manta es corta.
     const N = 26, abajo = max(PECHO[0], TEJE - ya.length * FRANJA);
     for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N) * 2 * ANCHO - ANCHO; m.pegado(() => m.cil(0.0065, 0.0065, VIGA - TEJE, SUYO.urdimbre, { x, y: (VIGA + TEJE) / 2, z: 0.01, n: 4 })); if (abajo > PECHO[0] + 0.02) m.pegado(() => m.cil(0.0065, 0.0065, abajo - PECHO[0], SUYO.urdimbre, { x, y: (abajo + PECHO[0]) / 2, z: 0.1, n: 4 })); }
-    m.cil(0.1, 0.1, 2 * ANCHO + 0.06, SUYO.urdimbre, { y: VIGA, rz: PI / 2, n: 18, de: SUYO.de });
+    m.cil(0.088, 0.088, 2 * ANCHO + 0.06, SUYO.urdimbre, { y: VIGA, rz: PI / 2, n: 18, de: SUYO.de });
     manta(m, ya);
     m.en({ x: W + 0.62, z: 0.1 }, () => SUYO.alLado(m, ovillo));
   });
@@ -130,7 +130,7 @@ export function telar(tonos) {
   // La naveta, con su canilla del color que se teje.
   const v = new Modelo();
   v.fino = true;
-  v.pon(new T.SphereGeometry(1, 14, 8), SUYO.naveta[0], { sx: 0.26, sy: 0.038, sz: 0.05 }).pon(new T.SphereGeometry(1, 12, 6), SUYO.naveta[1], { y: 0.012, sx: 0.15, sy: 0.034, sz: 0.032 }).cil(0.026, 0.026, 0.19, SUYO.telas[hoy], { y: 0.03, rz: PI / 2, n: 10, de: SUYO.de });
+  v.pon(new T.SphereGeometry(1, 14, 8), SUYO.naveta[0], { sx: 0.33, sy: 0.05, sz: 0.06 }).pon(new T.SphereGeometry(1, 12, 6), SUYO.naveta[1], { y: 0.016, sx: 0.19, sy: 0.044, sz: 0.046 }).cil(0.044, 0.044, 0.4, SUYO.telas[hoy], { y: 0.03, rz: PI / 2, n: 10, de: SUYO.de });
   const naveta = new T.Mesh(v.geometria(0), piel), hebra = new T.Mesh(new Modelo().cil(0.008, 0.008, 1, SUYO.telas[hoy], { rz: PI / 2, n: 5, de: SUYO.de }).geometria(), piel);
   for (const o of [fijo, franja, peine, naveta]) o.castShadow = o.receiveShadow = true;
   suelto.add(franja, peine, naveta, hebra);
@@ -145,11 +145,11 @@ export function telar(tonos) {
       franja.scale.y = sube;
       franja.position.set(0, TEJE, 0.004);
       const Y = TEJE + sube * FRANJA;
-      peine.position.set(0, alto(q.sube) * K + sube * FRANJA * 0.5, -3.6 * K);
-      naveta.position.set(lado * q.c * 21 * K, (TEJE / K + 3.4) * K, -3.6 * K);
+      peine.position.set(0, alto(q.sube) * K + sube * FRANJA * 0.5, -2.6 * K);
+      naveta.position.set(lado * q.c * 21 * K, (TEJE / K + 3.4) * K, -7.6 * K);
       naveta.rotation.set(0.1 * sin(w0 * 2), 0, 0);
       // La hebra, de la orilla de donde salió a la naveta; el peine la baja hasta lo tejido.
-      const pega = paso(2.6, 2.84, w), x0 = lado * (ANCHO - 0.02), x1 = naveta.position.x + lado * 0.2, y0 = Y + 0.01, y1 = mezcla(naveta.position.y + 0.01, Y + 0.015, pega), dx = x1 - x0, dy = y1 - y0, z1 = mezcla(-0.07, -0.005, pega);
+      const pega = paso(2.6, 2.84, w), x0 = lado * (ANCHO - 0.02), x1 = naveta.position.x + lado * 0.2, y0 = Y + 0.01, y1 = mezcla(naveta.position.y + 0.01, Y + 0.015, pega), dx = x1 - x0, dy = y1 - y0, z1 = mezcla(-0.12, -0.005, pega);
       hebra.visible = abs(dx) > 0.03;
       hebra.position.set((x0 + x1) / 2, (y0 + y1) / 2, z1);
       hebra.rotation.z = Math.atan2(dy, dx);

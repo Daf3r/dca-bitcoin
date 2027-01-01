@@ -33,6 +33,8 @@ const SIN_CARA = 1.2, SIN_HACER = 9, CON_EL = 7, POCO = 4, PASA = 3.2;
 const LEJOS = 4, ENCIMA = 0.4, TECHO = 4.5;
 /** (940) Con cuántos segundos de aviso mira si se va a meter en un techo, cada cuántos metros de camino (819: cada 0.4 segundos no bastaba, y de prisa se saltaba la espadaña de la escuela), y hasta cuánto sube para librarlo: lo más alto se rodea. */
 const AVISA = 3.2, CADA_METRO = 1, SALTA = 6;
+/** (819) Con cuánto aire de sobra: lo delgado no sale en el mapa de lo que hay (tapado.js lo ve desde arriba), y a la estrella del árbol de la plaza la cámara le pasaba a menos de un metro. */
+const SOBRA = 2.5;
 /** (819) Al alejarse, cuántas veces más le cuesta dar la vuelta: a treinta metros, media vuelta era pasar volando por encima de medio pueblo. Si se le pierde la cara, ahí se acaba. */
 const CALMA = 3;
 /** El suelo de alrededor de la cámara: al borde de un barranco, el de al lado queda más alto. */
@@ -244,7 +246,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
       const [abre, sube2] = como(w), { p } = toma(new T.Vector3(c.x + cv.x * w, c.y, c.z + cv.z * w), giro + giroV * w, alza + trepa + (alzaV + trepaV) * w + sube2, abre * (junta + juntaV * w));
       p.y = Y(p);
       const y = p.y;
-      for (let k = 0; k <= SALTA; k += 0.5, p.y += 0.5) if (tapa.libre(p, 1.9)) { n = max(n, k * (1 - paso(1.6, 3.4, w))); break; }
+      for (let k = 0; k <= SALTA; k += 0.5, p.y += 0.5) if (tapa.libre(p, SOBRA)) { n = max(n, k * (1 - paso(1.6, 3.4, w))); break; }
       p.y = y;
       w += antes ? min(0.4, max(0.08, (0.1 * CADA_METRO) / max(0.1, antes.distanceTo(p)))) : 0.1;
       antes = p;
@@ -280,7 +282,7 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
     /** Mientras pasa de uno a otro, de quién viene. */
     get de() { return antesDe; },
     /** Para las pruebas: por dónde va, a dónde quiere ir y lo malo que es seguir ahí. */
-    get va() { return { giro, alza, junta, trepa, quiere, quiereA, suyoMal, grua, c: c.toArray(), alto, sinCara, sinHacer, otro: otro?.mal, mejor: mejor?.mal, seLePierde, ruta }; },
+    get va() { return { giro, alza, junta, trepa, quiere, quiereA, suyoMal, grua, c: c.toArray(), alto, sinCara, sube: sube1, sinHacer, otro: otro?.mal, mejor: mejor?.mal, seLePierde, ruta }; },
     /** Sale ya: si mientras se esperaba el momento se movió, se empieza donde está. */
     arranca() { c.copy(aqui()); },
     /** Lo que tarda el vuelo hasta aquí: mientras, no se nota que cambie de lado. */
@@ -413,7 +415,8 @@ export function acompana(v, m1, s, { luego = null, quieto = false, vuela = false
         for (let i = 0; i < n && dt; i++) { subeV += (3.4 * 3.4 * (falta - sube1) - 2 * 3.4 * subeV) * h; sube1 += subeV * h; }
         p.y += sube1;
       }
-      return { p, o, fov: lente, aire: 0.16 };
+      // (819) Y mientras pasa por encima de algo, lo que se le acerca se dibuja hasta a un metro: a cuatro, a la estrella del árbol se le veía por dentro.
+      return { p, o, fov: lente, aire: 0.16, cerca: mezcla(4, 1, paso(0.05, 1.2, sube1)) };
     },
   };
 }

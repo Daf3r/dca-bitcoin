@@ -12,8 +12,8 @@ export const HILERA = [-64, 5.4, 75];
 export const CANCION = 'cuerdas';
 /** «La luna en el lago»: por encima del agua, delante de la vía y desde un lado, que así ninguna isla del cielo le tapa la luna y su camino se ve entero; después se corre por la orilla, hasta que cabe el tren. En cada momento: el segundo, dónde está la cámara, cuánto mira a un lado de la luna, cuánto por debajo del horizonte y su lente. */
 export const LUNA = [[0, -105, 13, 12, 0, 0.115, 32], [7, -104, 12.6, 12.5, -0.01, 0.095, 32], [14, -99, 13.6, 15, -0.03, 0.06, 34], [19, -84, 15, 22, -0.05, 0.04, 38], [24, -64, 15.2, 37, -0.08, 0.04, 42], [29, -50, 12.5, 43, -0.08, 0.035, 42], [36, -50, 12.5, 43, -0.08, 0.025, 42]];
-/** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
-export const SUBIO = 0.055;
+/** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla: aquí, los volcanes del fondo, hasta las ocho y cincuenta y dos. */
+export const SUBIO = 0.084;
 /** ¿Pasa el tren por delante? Si es así, se le espera. */
 export const PASA_EL_TREN = true;
 /** «Detrás de las ventanas»: la de quien lee, las dos por donde pasa quien viene del horno y la de quien apaga. */
