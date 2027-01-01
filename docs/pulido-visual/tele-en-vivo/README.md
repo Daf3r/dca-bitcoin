@@ -16,6 +16,10 @@ Este documento manda sobre los demás de la carpeta. [El encargo de Codex](encar
 |---|---|---|---|
 | ![](grupo-2-valle.webp) | ![](grupo-2-reino.webp) | ![](grupo-2-remiendo.webp) | ![](grupo-2-tortuga.webp) |
 
+Las patitas de los grupos 2 y 3, de cerca:
+
+![El pescador, la cabina, la hornada y el cartero](manos.webp)
+
 ## Lo que ya está decidido
 - El cielo limpio, solo con el saldo, y el letrero del prado con el vuelo de la compra ([680](../../campamentos/680-la-tele-despejada.md), [681](../../campamentos/681-el-vuelo-de-la-compra.md)). No se vuelve a preguntar.
 - Los planos abiertos ([710](../../campamentos/710-la-tele-de-mas-lejos.md)): la tele no debe sentirse con un acercamiento.

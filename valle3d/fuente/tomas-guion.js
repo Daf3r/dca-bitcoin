@@ -8,6 +8,7 @@ import { llegaDesde } from './cede.js';
 import { TOMA } from './gestos.js';
 import { ASOMA, CABINA, CANCION, CASAS, GLOBO, HILERA, LIBRERIA, LLEGAN, LUNA, PASA_EL_TREN, SUBIO, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
 import { delante, reparte } from './reparto-tele.js';
+import { manta } from './manta-tele.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
@@ -325,6 +326,8 @@ export const GUION = {
       pasos,
     };
   },
+  /** (819) La manta en el telar: una franja por cada semana, en la plaza. */
+  telar: manta,
   /** (819) Un paseo en globo: la cámara vuela a su lado y se les ve la cara a los dos, con el pueblo cada vez más abajo; se aleja para que quepa entero y se acerca cuando saludan. La vuelta dura seis minutos: se cuenta el tramo que esté por empezar (el que despega, el de la plaza, el del lago, el de la montaña o el que baja). */
   globo({ v }) {
     const g = v.globo && v.elGlobo;

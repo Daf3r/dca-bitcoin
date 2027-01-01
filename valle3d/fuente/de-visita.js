@@ -22,9 +22,9 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     /**
      * Lo manda a `a`, a quedarse de cara a `hacia` y a hacer lo que diga `gesto` hasta que se le suelte. Devuelve los segundos que tarda en llegar, o `null` si ahora no hay por dónde.
      * @param {any} s @param {number[]} a @param {number[]} hacia @param {(u: number) => any} gesto @param {number} [luego] cuánto espera para salir
-     * @param {{ queda?: number, por?: number[][], siguen?: { a: number[], hacia: number[], gesto: (u: number) => any, queda?: number, por?: number[][] }[], cuadro?: (u: number | null) => void }} [mas] (819) `queda`, lo que se está en cada sitio antes de ir al que sigue; `por`, los puntos por donde pasa antes de llegar; `cuadro`, en cada cuadro mientras anda fuera, y `null` al acabar
+     * @param {{ queda?: number, por?: number[][], siguen?: { a: number[], hacia: number[], gesto: (u: number) => any, queda?: number, por?: number[][] }[], cuadro?: (u: number | null) => void, estorba?: number[][] }} [mas] (819) `queda`, lo que se está en cada sitio antes de ir al que sigue; `estorba`, lo que le ponen delante y tiene que rodear al volver; `por`, los puntos por donde pasa antes de llegar; `cuadro`, en cada cuadro mientras anda fuera, y `null` al acabar
      */
-    manda(s, a, hacia, gesto, luego = 0, { queda = 0, por, siguen = [], cuadro } = {}) {
+    manda(s, a, hacia, gesto, luego = 0, { queda = 0, por, siguen = [], cuadro, estorba = [] } = {}) {
       const p = pasoLibre(s, { osos, otros, ahora }), vel = s.alto < 3 ? VEL_NINO : VEL, zancada = s.alto < 3 ? 1.5 : 2;
       /** De un sitio al otro: cuándo sale, por dónde va, cuándo llega y cómo se queda. @type {any[]} */
       const tramos = [];
@@ -49,7 +49,7 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
         const ya = u > v.suelta + PACIENCIA;
         if (!quietos() && !ya) return; // el pueblo va de una escena a otra: primero que se acomoden
         let dura = 4, camino = ultimo.ida;
-        for (let k = 0; k < 2; k++) { camino = paseo(ruta(conGente(mapa(estorbos()), p.estaran(u + VOLTEA + dura * 0.6)), ultimo.a, p.loSuyo(u + VOLTEA + dura + ACOMODA)), vel); if (!k) dura = camino.dura; }
+        for (let k = 0; k < 2; k++) { camino = paseo(ruta(conGente(mapa([...estorbos(), ...estorba]), p.estaran(u + VOLTEA + dura * 0.6)), ultimo.a, p.loSuyo(u + VOLTEA + dura + ACOMODA)), vel); if (!k) dura = camino.dura; }
         const fin = u + VOLTEA + dura + ACOMODA, entra = fin - ACOMODA - camino.dura;
         if (ya || (entra >= u + VOLTEA - 0.05 && p.libre(camino, entra))) Object.assign(v, { vuelta: camino, entra: max(entra, u + VOLTEA), fin: max(entra, u + VOLTEA) + camino.dura + ACOMODA });
       }
@@ -100,6 +100,10 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     },
     /** Si ahí se puede parar alguien: que no sea dentro de la fuente, de una banca o de un puesto. */
     cabe: (/** @type {number} */ x, /** @type {number} */ z) => !metido(x, z, estorbos()),
+    /** (819) ¿Es piso de la plaza, y no zacate? */
+    enPlaza: (/** @type {number} */ x, /** @type {number} */ z) => suelo(x, z) === suelo(-40, 104),
+    /** (819) Por dónde andarán los demás, gente y animales, en esos segundos. @param {any} s @param {number[]} us @returns {number[][]} */
+    pasan: (s, us) => { const p = pasoLibre(s, { osos, otros, ahora }); return us.flatMap((u) => [...p.estaran(u).map(([x, z]) => [x, z]), ...otros(u).map((o) => [o.x, o.z])]); },
     /** Cuándo está en cada uno de sus sitios, ya volteado. @param {any} s @returns {number[]} */
     horas: (s) => [...van].find((v) => v.s === s)?.horas ?? [],
     /** Dónde irá en el segundo `u`, mientras viene. @param {any} s @param {number} u */

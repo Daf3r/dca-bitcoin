@@ -22,3 +22,12 @@ Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la
 - **La pesca** es la misma de la laguna ([606](606-pesca-en-la-laguna.md)), con lo que pica ya contado. Si la tele se va a otra cosa, suelta la caña.
 - **Buenas noches** necesitaba ventanas que apagar: antes se apagaban solas a las 22:48. Ahora tres de cada ocho siguen encendidas hasta las 22:57, en todos los aparatos (`fechas-3d.js: ULTIMAS`), y la tele las apaga delante de uno. La casa es la misma que despierta al alba en «Casa por casa».
 - Si una toma no se puede contar en ese momento (se fue la luz, el pescador anda en la fiesta), en su lugar sale un rato con alguien del pueblo.
+
+## Lo que se corrigió al mirarlas (1 ene 2027)
+- **Nada le tapa la cara más de medio segundo a quien viaja en la cabina.** El camino de la cámara se midió otra vez en los cuatro mapas, de bajada y de subida, contra las torres, los postes y los parales de la propia cabina. Lo revisa `tomas_tele`.
+- **El camino de la luna se ve.** La cámara empieza a ras del agua y de frente a él. El agua no se tocó: en luna llena el lago se llena de escamas de plata ([531](531-luna-llena.md)), y desde arriba se confundían con el camino.
+- **Las casas que se apagan van al centro**, no a un lado con zacate vacío en medio.
+- **El giro de regreso es parejo.** De la cabina a la portada hay media vuelta: ahora se reparte en todo el vuelo y la cámara sube siete metros, así no pasa pegada al techo de la estación.
+- **Las patitas, de cerca**: la caña va dentro del puño y quien saluda lo hace con la palma abierta.
+
+![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)

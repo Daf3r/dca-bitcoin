@@ -8,7 +8,7 @@ import { altitud, escalaMontana } from './lib.js';
 import { globoDelDia } from './globo.js';
 import { hoyDelValle } from './paisaje-3d.js';
 import { parrillaDelDia, turnoA, turnoDeHora } from './tele-parrilla.js';
-import { farolesDe, recuerdosDelLibro } from './tele-recuerdos.js';
+import { farolesDe, recuerdosDelLibro, tonosDe } from './tele-recuerdos.js';
 import { tele } from './tresd.js';
 
 const raiz = document.documentElement, cielo = window.libroCielo;
@@ -190,7 +190,7 @@ const rato = (de) => pasea(() => {
   return valle.tele.rato(de, deHoyN());
 });
 /** (813) Una de las tomas: la canción de la plaza, la fogata, casa por casa… Cuáles, en valle3d/fuente/tomas-guion.js. @param {string} cual @param {number} [n] cuál de las suyas, para las pruebas */
-const toma = (cual, n) => pasea(async () => (await valle.tele.toma(cual, n)) ?? valle.tele.rato('vecino', deHoyN())); // si ahora no se puede contar, un rato con alguien del pueblo: que no se note la espera
+const toma = (cual, n) => pasea(async () => (await valle.tele.toma(cual, n, cual === 'telar' ? tonosDe(R.items ?? [], cielo.dia()) : undefined)) ?? valle.tele.rato('vecino', deHoyN())); // si ahora no se puede contar, un rato con alguien del pueblo: que no se note la espera
 /** Un paseo de los que tocan en la parrilla: el saldo se queda, y una compra lo corta igual. @param {() => Promise<any>} busca */
 function pasea(busca) {
   const t = tanda();

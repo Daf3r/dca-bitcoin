@@ -2221,7 +2221,7 @@ export async function montar(lienzo, op) {
       /** Cuánto tiene de noche la luz de ahora, de 0 a 1. Lo usan las pruebas. */
       get oscuro() { return actual.noche; },
       /** (813) Una de las tomas de tomas-guion.js, o nada si ahora no hay qué contar. */
-      toma: async (cual, n) => { actos(); return mirones?.toma(cual, n) ?? null; },
+      toma: async (...q) => { actos(); return mirones?.toma(...q) ?? null; },
       /** Los metros que hay de la cámara a una vista. */
       lejos: (k) => vista(k).p.distanceTo(cam.position),
       /** Lo que el valle les presta a esas escenas. Lo usan las pruebas. */
