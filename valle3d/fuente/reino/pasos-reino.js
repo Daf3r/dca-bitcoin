@@ -69,7 +69,7 @@ export const TURNOS = {
   'domingoreal>guardia-dic': { salen: { cantero: 1, colmenera: 2, ronda: 1.5 } },
   'domingoreal>vidrio': { salen: { musico: 1.5 }, ancho: { cartero: 0.4 } },
   'domingoreal>vidrio-dic': { salen: { abuela: 1.5, cantero: 1, colmenera: 3, halconera: 3.5 }, ancho: { aguadora: 0.4, heraldo: 0.4 } },
-  'dulces>fogata': { salen: { panadera: 2 } },
+  'dulces>fogata': { salen: { panadera: 2, maestra: 1 } },
   'dulces>velada': { salen: { panadera: 1.5, ronda: 2.5, vidriera: 3.5 } },
   'estrena>guardia-dic': { salen: { ronda: 1.5 } },
   'feria>guardia': { salen: { heraldo: 0.5, osezna: 3.5, reina: 4, ronda: 2 } },
@@ -123,7 +123,7 @@ export const TURNOS = {
   'velada>apagon': { salen: { musico: 3 } },
   'vidrio>anuncio-dic': { salen: { osezna: 3.5 } },
   'villancico>cuentos-dic': { salen: { maestra: 2.5, osezno: 3, reina: 2 } },
-  'villancico>posada-dic': { salen: { colmenera: 2 } },
+  'villancico>posada-dic': { salen: { colmenera: 2, globero: 1 } },
   'villancico>velada-dic': { salen: { heraldo: 2 } },
   'voceador>guardia': { salen: { musico: 4 } },
   'voceador>guardia-dic': { salen: { heraldo: 3.5, musico: 4 }, ancho: { heraldo: 0.6 } },
@@ -145,6 +145,8 @@ export const TURNOS = {
   'inaugura>siestareal': { salen: { panadera: 3.5 } },
   'villancico>fogata-dic': { salen: { cartero: 2.5 } },
   'comal>fogata-dic': { salen: { osezno: 3.5 } },
+  // (817) Medidos con días enteros: `movimiento.mjs --dias`.
+  'aguacero>comal': { salen: { juglar: 2 } }, 'comal>fogata': { salen: { maestra: 1 } },
 };
 const turnos = (de, k, navidad) => (navidad && TURNOS[`${de}>${k}-dic`]) || TURNOS[`${de}>${k}`];
 export const fino = { holgados, alMueble, alPaso, turnos };

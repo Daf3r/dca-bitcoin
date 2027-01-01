@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Siete defectos vistos en `main` y corregidos en los cuatro mapas.
+Diez defectos vistos en `main` y corregidos en los cuatro mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -53,6 +53,23 @@ Al moverse la vuelta aparecieron en el remendado dos apuros que ya estaban y que
 **Dónde se para.** El primer sitio que se escogió le quedaba justo a otros: desde un segundo del reloj, la cámara del gato pasaba a 29 cm de él. Cambiar dónde se para mueve también a su perro y a quienes lo rodean, así que se probaron veinte sitios contra todo a la vez: que no le tape la cara a nadie, que el perro no se meta en el portal, el paseo del gato, la carta de la tele y el medio metro del remendado. Quedó en `para: 0.18` (`vida.js`).
 
 **Al volver de colgar la carta de la tele** se volteaba de golpe si su guion giraba justo entonces (hasta 7.9 radianes por segundo, según el rato). Ahora tarda medio segundo más en acomodarse y lo que le falta por girar se sigue de un cuadro al otro, así que ya no puede dar la vuelta entera por el otro lado (`cartero-tele.js: ACOMODA`). Lo más rápido que gira ahora, en los cuatro mapas, es 4.5.
+
+## 8. Los vecinos ya no se rozan al cambiar de escena
+En la tortuga eran unos veinticinco cambios, de los 260 que traen dos años de calendario, en los que una cabeza o una mano se metía un instante en la de otro: casi siempre en la salida de atrás de las casas, donde uno entra mientras otro sale. Cada uno lleva ahora su turno en `tortuga/pasos-arrecife.js: TURNOS`: quién espera, y cuánto.
+
+Los que se repetían en todos los mapas van en `momentos.js: DE_TODOS`: la mano de la maestra en la cabeza del osezno al empezar la lluvia, la misma maestra y el cartero después de los dulces, los dos oseznos al ir de los elotes a la piñata, y el osezno y el pescador al acabar la posada. Este último era el peor: casi un metro, durante más de un segundo. El reino tenía además cuatro suyos (`reino/pasos-reino.js`), y el remendado, uno (`remiendo/los-diez.js`).
+
+**Cómo se mide desde ahora.** Un cambio suelto parte de una plaza recién puesta, y ahí se escapaban roces de verdad y salían otros que no ocurren. `movimiento.mjs --dias 1/4` camina **días enteros** del calendario, los que juntos traen todos los cambios (unos 85 por mapa), cada quien desde donde lo dejó la escena de antes y con el portal puesto en diciembre. Se repite con otro `--desde`, porque depende del segundo en que se abrió la app.
+
+En el remendado la medida todavía avisa de dos cosas el 31 de diciembre, y ninguna es un roce en la app: al de la armadura, que vuela más rápido de lo que ella espera, y a Puppy con el osezno, que esa mañana está con sus hermanos, en otro lado.
+
+## 9. La barrita de arriba no hace recalcular la página entera
+Al bajar en el escritorio aparece la barrita con el saldo, y una variable de la raíz (`--pe-top`, el hueco que deja arriba) cambiaba con ella. Como es de la raíz, el navegador volvía a calcular el estilo de todo lo que cuelga: unos 5,700 elementos. Pero en una pantalla ancha y alta ese hueco no se usa. Ahora solo cambia donde hace falta (`styles.css`), y son unos 1,800. Igual en los cuatro mapas.
+
+Comprobado con 360 combinaciones de ancho, alto, tema, tele y menú: los valores que se ven son idénticos. Lo encontró la investigación de rendimiento ([897](https://github.com/Daf3r/dca-bitcoin/blob/61cc834725c036dc861ee3ebd8eebc3b0171490b/docs/campamentos/897-la-minicabecera-al-deslizar.md)). Es trabajo que se ahorra, medido; que con esto desaparezca la caída a 104 cuadros por segundo al deslizar **no está demostrado**.
+
+## 10. La almohadilla de la palma
+En la mano abierta, la almohadilla del centro estaba tan hundida que no se veía, o asomaba en triangulitos rosados, como rota. Se notó en un video de cerca. Ahora sale entera, igual que la de los pies, en los cuatro mapas (`osos.js: mano`), y los retratos y stickers que enseñan la palma se volvieron a hacer.
 
 ## Dos pruebas que dependían del minuto
 

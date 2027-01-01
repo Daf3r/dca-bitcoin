@@ -12,6 +12,14 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-wz-yy-cada-quien-su-turno',
+    items: [
+      'Los vecinos ya no se topan al pasar de una escena a la siguiente.',
+      'Al saludar, los osos enseñan la palma entera, con su almohadilla.',
+      'En la computadora, bajar por la página le cuesta menos trabajo.',
+    ],
+  },
+  {
     id: '2026-12-wz-y-llegan-los-reyes',
     items: [
       'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
