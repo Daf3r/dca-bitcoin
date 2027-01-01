@@ -10,11 +10,11 @@ Este documento manda sobre los demás de la carpeta. [El encargo de Codex](encar
 
 ![La tira de fechas en la app](app/concepto.webp)
 
-**El segundo grupo de ideas** (campamento [815](../../campamentos/815-la-noche-y-el-lago.md)), una toma por renglón: la luna en el agua, la cabina del teleférico, las ventanas de noche, la pesca y el pueblo que apaga sus luces; en el remendado, además, la cena de los cinco, que quedó a la vista con el [878](../../campamentos/878-lo-que-seguia-liso.md) y aquí solo se revisó.
+**El segundo grupo de ideas** (campamento [815](../../campamentos/815-la-noche-y-el-lago.md)), una toma por renglón: la luna en el agua, la cabina del teleférico, las ventanas de noche, la pesca y el pueblo que apaga sus luces; en el remendado, además, la cena de los cinco, que quedó a la vista con el [878](../../campamentos/878-lo-que-seguia-liso.md) y ahora se ve de cerca.
 
-| El valle | El reino | El mundo remendado | La montaña tortuga |
-|---|---|---|---|
-| ![](grupo-2-valle.webp) | ![](grupo-2-reino.webp) | ![](grupo-2-remiendo.webp) | ![](grupo-2-tortuga.webp) |
+| El valle | El reino | El mundo remendado | La montaña tortuga | Las islas del cielo |
+|---|---|---|---|---|
+| ![](grupo-2-valle.webp) | ![](grupo-2-reino.webp) | ![](grupo-2-remiendo.webp) | ![](grupo-2-tortuga.webp) | ![](grupo-2-islas.webp) |
 
 Las patitas de los grupos 2 y 3, de cerca:
 
