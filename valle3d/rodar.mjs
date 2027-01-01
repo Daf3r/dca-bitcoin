@@ -7,7 +7,7 @@
 //   … --ancho 960 --alto 540 --por 12.5 --dia AAAA-MM-DD --ruta "/#tv" --mira "expresión"   lo que devuelve en cada cuadro, a la terminal
 //   … --pinta 1        un video entero va tres veces más rápido: se pinta solo el cuadro que se guarda (en una tira, con cuadros sueltos, el agua y las sombras saldrían viejas)
 //   … --antes archivo.js   se corre antes que la página; recorte.js pinta cada cuadro con el recorte de visible.js y sin él, y dice qué cambia
-//   MUNDO=reino|remiendo|tortuga, el mapa. NAVEGADOR=/ruta/a/chrome, si no es el de siempre.
+//   MUNDO=reino|remiendo|tortuga|islas, el mapa. NAVEGADOR=/ruta/a/chrome, si no es el de siempre.
 // En la página: `valle` es el valle montado y `tele`, lo que se prestan la tele y él (tresd.js).
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';

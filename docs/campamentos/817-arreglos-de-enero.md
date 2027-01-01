@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Seis defectos vistos en `main` y corregidos en los cuatro mapas.
+Once defectos vistos en `main` y corregidos en todos los mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -39,6 +39,45 @@ Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y e
 ## 6. El borde del kiosco, con un punteado café
 La cal desconchada busca su dibujo por el lado al que mira la pared. Las caras del kiosco miran a 45 grados exactos, y cada punto elegía un lado distinto. Ahora hay un margen de 2 % para decidirlo (`texturas.js: SALTADO` y `granoDe`). Vale para cualquier pieza de ocho caras.
 
-## Una prueba que dependía del minuto
+## 7. El cartero atravesaba el nacimiento
+En las mañanas y las tardes sin otra cosa en la plaza, de diciembre al 6 de enero, la vuelta del cartero pasaba por la maceta y por en medio del portal, en los cuatro mapas. Ahora da la vuelta antes (`valle3d/fuente/reparto.js`), todo el año: 26 m en lugar de 38, con dos paradas en lugar de tres para que siga andando lo mismo entre una y otra. Con los Reyes en camino nunca queda a menos de 1.8 m. `reyes_en_la_tele` revisa las cuatro vueltas que tardan él y su perro en repetirse; `caras.mjs` no encuentra a nadie tapado en ningún mapa.
+
+Los demás lo rodean según por dónde va, así que al cambiar de escena caminan distinto en los pares en que hace su ronda (seis de los 23 del valle y ocho de los 38 del remendado; `caminan_igual` se volvió a apuntar). Roces en los cambios de escena del calendario, antes y ahora: ninguno y un saltito de un cuadro en el valle, uno y uno en el reino, uno y uno en el remendado, 20 y 22 en la tortuga. Los de la tortuga ya estaban y van aparte (ver pendientes).
+
+Al moverse la vuelta aparecieron en el remendado dos apuros que ya estaban y que `medio_metro` no veía, porque solo prueba desde un segundo del reloj:
+- **El rey deja el trono** con los dos oseznos todavía sentados a sus pies, y su capa les pasaba a 30 o 40 cm. Ahora se sientan 30 cm más afuera y la grada es más ancha, para que quepan enteros. Medido desde doce segundos distintos: nunca menos de medio metro.
+- **El del martillo**, cuando empieza a llover, daba la vuelta por entre dos puestos del mercado, con la capa a 12 cm de uno. Ahora entra cuatro segundos después, cuando los demás ya se guardaron, y pasa por la plaza. Medido desde ocho.
+
+`holgura.mjs` acepta ahora `--desde`, para probar desde otro segundo.
+
+**Dónde se para.** El primer sitio que se escogió le quedaba justo a otros: desde un segundo del reloj, la cámara del gato pasaba a 29 cm de él. Cambiar dónde se para mueve también a su perro y a quienes lo rodean, así que se probaron veinte sitios contra todo a la vez: que no le tape la cara a nadie, que el perro no se meta en el portal, el paseo del gato, la carta de la tele y el medio metro del remendado. Quedó en `para: 0.18` (`vida.js`).
+
+**Al volver de colgar la carta de la tele** se volteaba de golpe si su guion giraba justo entonces (hasta 7.9 radianes por segundo, según el rato). Ahora tarda medio segundo más en acomodarse y lo que le falta por girar se sigue de un cuadro al otro, así que ya no puede dar la vuelta entera por el otro lado (`cartero-tele.js: ACOMODA`). Lo más rápido que gira ahora, en los cuatro mapas, es 4.5.
+
+## 8. Los vecinos ya no se rozan al cambiar de escena
+En la tortuga eran unos veinticinco cambios, de los 260 que traen dos años de calendario, en los que una cabeza o una mano se metía un instante en la de otro: casi siempre en la salida de atrás de las casas, donde uno entra mientras otro sale. Cada uno lleva ahora su turno en `tortuga/pasos-arrecife.js: TURNOS`: quién espera, y cuánto.
+
+Los que se repetían en todos los mapas van en `momentos.js: DE_TODOS`: la mano de la maestra en la cabeza del osezno al empezar la lluvia, la misma maestra y el cartero después de los dulces, los dos oseznos al ir de los elotes a la piñata, y el osezno y el pescador al acabar la posada. Este último era el peor: casi un metro, durante más de un segundo. El reino tenía además cinco suyos (`reino/pasos-reino.js`), la tortuga dos más en diciembre, y el remendado, uno (`remiendo/los-diez.js`).
+
+**Cómo se mide desde ahora.** Un cambio suelto parte de una plaza recién puesta, y ahí se escapaban roces de verdad y salían otros que no ocurren. `movimiento.mjs --dias 1/4` camina **días enteros** del calendario, los que juntos traen todos los cambios (unos 85 por mapa), cada quien desde donde lo dejó la escena de antes y con el portal puesto en diciembre. Se repite con otro `--desde`, porque depende del segundo en que se abrió la app.
+
+En el remendado la medida todavía avisa de dos cosas el 31 de diciembre, y ninguna es un roce en la app: al de la armadura, que vuela más rápido de lo que ella espera, y a Puppy con el osezno, que esa mañana está con sus hermanos, en otro lado.
+
+## 9. La barrita de arriba no hace recalcular la página entera
+Al bajar en el escritorio aparece la barrita con el saldo, y una variable de la raíz (`--pe-top`, el hueco que deja arriba) cambiaba con ella. Como es de la raíz, el navegador volvía a calcular el estilo de todo lo que cuelga: unos 5,700 elementos. Pero en una pantalla ancha y alta ese hueco no se usa. Ahora solo cambia donde hace falta (`styles.css`), y son unos 1,800. Igual en los cuatro mapas.
+
+Comprobado con 360 combinaciones de ancho, alto, tema, tele y menú: los valores que se ven son idénticos. Lo encontró la investigación de rendimiento ([897](https://github.com/Daf3r/dca-bitcoin/blob/61cc834725c036dc861ee3ebd8eebc3b0171490b/docs/campamentos/897-la-minicabecera-al-deslizar.md)). Es trabajo que se ahorra, medido; que con esto desaparezca la caída a 104 cuadros por segundo al deslizar **no está demostrado**.
+
+## 10. La almohadilla de la palma
+En la mano abierta, la almohadilla del centro estaba tan hundida que no se veía, o asomaba en triangulitos rosados, como rota. Se notó en un video de cerca. Ahora sale entera, igual que la de los pies, en los cuatro mapas (`osos.js: mano`), y los retratos y stickers que enseñan la palma se volvieron a hacer.
+
+## 11. La foto de la casa de la plaza
+En el valle, la rockola quedaba delante de la cámara y tapaba la casa entera. Los otros mapas ya la quitaban en su toma; ahora la del valle también (`casas.json: reparto.quita`).
+
+## Tres pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
+
+`tomas_tele` también falló una vez en `main`: la toma de los hermanos justo antes de jugar no fijaba desde qué segundo empieza, y según lo que tardó la máquina la cámara tomó otro camino y pasó a 63 cm de algo. Ahora lo fija, como las demás. Eso arregla la prueba, no la cámara: de 36 segundos probados, 31 salen limpios y en cinco pasa cerca de algo o pierde la cara varios segundos. Queda en [pendientes](../pendientes.md).
+
+`cielo_tele` falló una vez con las islas a 844×390, un teléfono acostado. El que les da la lección a los hermanos llega, se para unos veinte segundos a la derecha de la fila, detrás de donde está el letrero, y se va; la prueba miraba una sola vez y salía bien o mal según el segundo. El letrero ya está en el claro que menos tapa (en el otro les taparía medio cuerpo a los hermanos) y a la vista no se muda. Ahora la prueba vuelve a mirar y solo cuenta a quien sigue ahí; si alguien se queda plantado detrás, sale roja igual. En un monitor no lo tapa.

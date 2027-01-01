@@ -12,8 +12,8 @@ import { Modelo, mezcla, paso } from './util.js';
 const { exp, hypot, max, PI, sin } = Math;
 /** Lo que mide el sobre, lo que sube la cinta de la que cuelga, y por dónde le cuelga la patita: al andar, delante del pecho; al colgarlo, a un lado. */
 const SOBRE = [1.36, 0.94], CINTA = 0.36, LLEVA = { en: [18, 26, 37], dedos: [-0.15, 0.25, 0.95], palma: [0, 1, 0.1], polo: [36, 20, 6] }, CUELGA = { en: [45, 38, 23], dedos: [0.45, 0.2, 0.85], palma: [0, 1, 0.05], polo: [40, 24, 0] };
-/** A cuánto anda; los segundos que tarda en colgarla, en irse y en voltearse antes del primer paso; los que piensa por dónde vuelve; y hacia dónde se queda, de cara a quien mira. */
-const VEL = 2.1, COLGAR = 1.35, SE_QUEDA = 9, VUELVE = 1.05, PIENSA = 1, DE_CARA = 0.34;
+/** A cuánto anda; los segundos que tarda en colgarla, en irse y en voltearse antes del primer paso; los que se acomoda al volver (817: con 0.9 se volteaba de golpe si su guion giraba a la vez); los que piensa por dónde vuelve; y hacia dónde se queda, de cara a quien mira. */
+const VEL = 2.1, COLGAR = 1.35, SE_QUEDA = 9, VUELVE = 1.05, ACOMODA = 1.5, PIENSA = 1, DE_CARA = 0.34;
 /** Por dónde deja la plaza y por dónde pasa por delante de ella; fuera de la pantalla, a la izquierda, da la vuelta y se para un momento a ver a dónde vuelve. */
 const PUERTA = [-16.3, 104.9], PRADO = [[-14.7, 106.5], [-14.2, 110], [-14.1, 114.5], [-13.9, 118.6]], ENTRA = [-64, 107], FRENTE = [[-17.5, 126.2], [-29, 123.4], [-46, 122.4], [-61, 120], [-68, 114], ENTRA];
 /** En manos: los dos huesos de los que cuelga lo que lleve. */
@@ -90,8 +90,8 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
       camino = paseo(ruta(conGente(mapa(estorbos()), estaran(u + PIENSA + dura * 0.6)), ENTRA, loSuyo(u + PIENSA + dura + 2)), VEL);
       if (!k) dura = camino.dura;
     }
-    const fin = u + PIENSA + dura + 2, entra = fin - 0.9 - camino.dura; // llega, y ahí se acomoda
-    if (yaEsMucho || (entra >= u + PIENSA && libre(camino, entra))) Object.assign(v, { vuelta: camino, entra: max(entra, u + 0.1), fin: max(entra, u + 0.1) + camino.dura + 0.9 });
+    const fin = u + PIENSA + dura + 2, entra = fin - ACOMODA - camino.dura; // llega, y ahí se acomoda
+    if (yaEsMucho || (entra >= u + PIENSA && libre(camino, entra))) Object.assign(v, { vuelta: camino, entra: max(entra, u + 0.1), fin: max(entra, u + 0.1) + camino.dura + ACOMODA });
   }
   function visita(u) {
     const h0 = s.hace(u, s), p0 = s.obj.position.clone(), r0 = s.obj.rotation.y, saca = paso(v.T0 + 0.1, v.T0 + 0.9, u), k1 = paso(v.llega + 0.15, v.cuelga - 0.15, u), k2 = paso(v.cuelga + 0.1, v.cuelga + 0.9, u), suyo = 1 - saca + (v.vuelta ? paso(v.fin - 0.8, v.fin, u) : 0); // mientras no sepa cuándo vuelve, `fin` no tiene fin
@@ -121,8 +121,8 @@ export function carteroTele({ osos, letrero, estorbos, otros, quietos }) {
       h.gira = 0.6 * paso(0.2, 1.2, w) * deLado;
       if (hola) h.baja = 0.85 * hola * sin((u - v.adios[0]) * 3.4) ** 2; // contesta con la cabeza: de lado, la patita en alto le quedaría delante de la nariz
     }
-    if (u > v.fin - 1.3) va = 1 - paso(v.fin - 1.3, v.fin, u);
-    if (va < 1) { const p = s.obj.position, r = s.obj.rotation.y; p.lerpVectors(p0, p.clone(), va); const sale = u < v.llega, l = sale ? 'ladoA' : 'ladoB'; v[l] ??= Math.sign(sale ? gira(0, r - r0, 1) : gira(0, r0 - r, 1)) || 1; s.obj.rotation.y = sale ? gira(r0, r, va, v[l]) : gira(r, r0, 1 - va, v[l]); h = entre(h0, h, va); } // siempre por el mismo lado
+    if (u > v.fin - ACOMODA - 0.4) va = 1 - paso(v.fin - ACOMODA - 0.4, v.fin, u);
+    if (va < 1) { const p = s.obj.position, r = s.obj.rotation.y; p.lerpVectors(p0, p.clone(), va); const sale = u < v.llega, l = sale ? 'ladoA' : 'ladoB'; v[l] = (v[l] ?? 0) + gira(0, r0 - r - (v[l] ?? 0), 1); s.obj.rotation.y = r + v[l] * (1 - va); h = entre(h0, h, va); } // (817) lo que le falta por voltear se sigue de un cuadro al otro: si su guion gira mientras tanto, no da la vuelta entera por el otro lado
     if (u >= v.cuelga && !v.colgo) { v.colgo = true; colgo = v.cuelga; v.alColgar?.(); }
     return h;
   }

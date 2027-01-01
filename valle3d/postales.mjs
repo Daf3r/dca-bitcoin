@@ -46,7 +46,7 @@ import { luciernagas } from './visitas.js';
 let v, lienzo, armado, puestos = [], puestosDe = [];
 /** La orilla de las fotos: los lugares con prado en medio, para que no asome nadie del de al lado, y sin letreros. */
 let ancho = -9;
-const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36], ['hamaca'], ['golfina'], ['vela'], ['tortuguitas'], ['rayas'], ['poza'], ['aleta', 36], ['perla', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
+const LUGARES = [['prado'], ['faro'], ['molino'], ['embarcadero'], ['garzas'], ['vado'], ['ninfas'], ['arco', 36], ['escalinata', 36], ['alfiletero'], ['telar'], ['relojes'], ['gata'], ['cierre'], ['jardin'], ['dedal', 36], ['puntada', 36], ['hamaca'], ['golfina'], ['vela'], ['tortuguitas'], ['rayas'], ['poza'], ['aleta', 36], ['perla', 36], ['redmar'], ['veleria'], ['botadura'], ['cofagaviotas'], ['barriles'], ['pozonubes'], ['granproa', 36], ['campanaislas', 36]].filter(([id]) => id === 'prado' || DE_LA_ORILLA[id]).flatMap((l) => [l, ['prado']]).map(([id, w = 18]) => { ancho += w; return { id, region: 'lago', ancho: w, x: ancho - w / 2 }; });
 const hechos = new Map();
 /** Lo que se lleva en la mano: algunas piezas se eligen primero y se arman después. «mano:paraguas»: el mismo que en la plaza (656). */
 const enMano = (que, con, lado) => { if (que.startsWith('mano:')) return EN_MANO_ANO[que.slice(5)](...con)(lado ? 1 : -1); const o = { ...EN_MANO, ...EN_MANO_ANO, ...UTILERIA, ...RED, ...SELLOS, ...GALERIA }[que](...con); return typeof o === 'function' ? o() : o; };
@@ -141,6 +141,12 @@ window.abre = async (an, al, dia, capas, pie = 0, orilla = false) => {
     // Con «vuelta», las banderas repiten justo cada 2.03 s (sus dos ondas llevan ritmos distintos): así una tira de cuadros cierra sin salto (604).
     a.e.traverse((o) => {
       const m = o.material;
+      // (903) Las de las islas llevan 1.7 y 3.1: con 3.4 en vez de 3.1 repiten justo cada 3.7 s.
+      if (m?.isMeshLambertMaterial && m.customProgramCacheKey() === 'islas-velamen') {
+        const arma = m.onBeforeCompile;
+        m.onBeforeCompile = (s) => { arma(s); s.uniforms.uVuelta = vuelta; s.vertexShader = 'uniform float uVuelta;' + s.vertexShader.replace('sin(3.1*tIsla', 'sin(3.1*tIsla + uVuelta/3.'); };
+        return;
+      }
       if (!m?.isMeshLambertMaterial || !m.customProgramCacheKey().includes('uTiempo*2.2')) return;
       const arma = m.onBeforeCompile;
       m.onBeforeCompile = (s) => { arma(s); s.uniforms.uVuelta = vuelta; s.vertexShader = s.vertexShader.replace('uniform float uTiempo', 'uniform float uVuelta, uTiempo').replace('uTiempo*2.2', '(uTiempo*2.2 + uVuelta)'); };

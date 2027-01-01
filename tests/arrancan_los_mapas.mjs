@@ -18,7 +18,7 @@ const servidor = http.createServer((pide, da) => {
 });
 await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
 const casa = `http://127.0.0.1:${servidor.address().port}/`;
-const paquetes = readdirSync(RAIZ).filter((x) => /^valle-3d.*\.js$/.test(x)).sort(), mapas = ['valle-3d.js', 'valle-3d-reino.js', 'valle-3d-remiendo.js', 'valle-3d-tortuga.js'];
+const paquetes = readdirSync(RAIZ).filter((x) => /^valle-3d.*\.js$/.test(x)).sort(), mapas = ['valle-3d.js', 'valle-3d-reino.js', 'valle-3d-remiendo.js', 'valle-3d-tortuga.js', 'valle-3d-islas.js'];
 let fallos = 0;
 const falla = (que) => { fallos++; console.log(`✗ ${que}`); };
 for (const m of mapas) if (!paquetes.includes(m)) falla(`falta ${m}`);

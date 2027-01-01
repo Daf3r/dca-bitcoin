@@ -157,12 +157,14 @@ const SITIOS = [[-42, 101], [16, 76], [44, 100], [20, 6], [-62, 34], [-60, -44],
 const uPared = { value: new T.Color() };
 /** Lo que tiene que caber: la bandeja, el filo del suelo y la bandera de la cumbre. */
 const ORILLAS = [...contorno(5.2, 3).flatMap(([x, z]) => [[x, HONDO - 6.4, z], [x, HONDO + 1.5, z]]), ...contorno(0, 3).map(([x, z]) => [x, 0, z]), [22, 67, 0]].map((q) => new T.Vector3(...q)), FARO = new T.Vector3((BORDE_FARO.x0 + BORDE_FARO.x1) / 2, 18, (BORDE_FARO.z0 + BORDE_FARO.z1) / 2);
+/** (904) Y lo que un mapa le ponga alrededor (el frasco de las islas), si la pantalla es ancha: de pie, la pieza quedaría chiquita. */
+const CABE = (SUYA.cabe ?? []).map((q) => new T.Vector3(...q));
 /** Desde dónde se mira al llegar: por el lado de la portada y un poco de esquina, tan cerca como quepa la pieza entera. `as`: ancho entre alto; `arriba` y
  * `abajo`: lo que dejan libre el cartel y la barra, en partes del alto; `gira`: desde qué lado, si ya se le dio la vuelta. Se mira siempre al eje de la mesa, para que al girar no se vaya de lado. */
 export function mirada(as, [arriba, abajo] = [0.03, 0.03], gira = null) {
   const u = paso(0.5, 1.5, as), fov = mezcla(38, 27, u), k = tan((fov * PI) / 360), g = gira ?? mezcla(0.3, 0.46, u), cae = mezcla(0.8, 0.6, u), o = new T.Vector3(CX, 0, CZ + 6), q = new T.Vector3();
   const de = new T.Vector3(sin(g) * cos(cae), sin(cae), cos(g) * cos(cae)), lado = new T.Vector3(cos(g), 0, -sin(g)), alza = new T.Vector3().crossVectors(de, lado), medio = abajo - arriba, alto = 2 - 2 * (arriba + abajo);
-  const todo = as > 1 ? [...ORILLAS, FARO] : ORILLAS; // de pie, el faro se descubre al girar
+  const todo = as > 1 ? [...ORILLAS, FARO, ...CABE] : ORILLAS; // de pie, el faro se descubre al girar
   let L = 600;
   for (let i = 0; i < 16; i++) {
     let x = 0, y0 = 9, y1 = -9;

@@ -1,6 +1,6 @@
 // (813, 814) Las tomas de la tele, con el valle de verdad y sin pintar un píxel: que cada una se pueda contar en su mapa y a su hora, que la cámara no dé tirones, que ningún cuadro pase de
 // 320 dibujos, que la cámara no se meta en nada ni en nadie (815), que al gato se le vea siempre, y que al acabar, o si entra una compra a la mitad, cada quien vuelva a lo suyo: los que se acercaron a oír, los que madrugaron y el gato.
-//   node tests/tomas_tele.mjs            · MUNDO=reino, remiendo o tortuga; TOMA=cielo para una sola; PARTE=1/2, la mitad
+//   node tests/tomas_tele.mjs            · MUNDO=reino, remiendo, tortuga o islas; TOMA=cielo para una sola; PARTE=1/2, la mitad
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { roces } from './roces.mjs';
@@ -31,8 +31,8 @@ const TOMAS = [
   ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 10.1, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15, 75],
-  // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van.
-  ['rato:hermano', '2026-12-14', 9.9964, undefined, 15],
+  // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van. (817) También desde un segundo fijo: según la máquina, la cámara tomaba otro camino y una vez pasó a 63 cm de algo.
+  ['rato:hermano', '2026-12-14', 9.9964, undefined, 15, 16],
   // (816) Con el cartero, cuando va a colgar la carta de esa hora.
   ['rato:carta', '2026-12-30', 12.8, undefined, 12],
   // (815) Las de la noche y las de la laguna. La cabina, de bajada y de subida: sale una cada cuarenta segundos.

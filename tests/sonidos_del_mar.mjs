@@ -19,6 +19,14 @@ assert.ok(capas({ lugar: 'plaza', momento: 'tendedero', h: 16.5 }).vidrio && !ca
 const ola = Number(readFileSync(new URL('../valle3d/fuente/tortuga/respira.js', import.meta.url), 'utf8').match(/\.24\*sin\(uReloj\*([\d.]+)\)/)[1]);
 assert.ok(Math.abs((2 * Math.PI) / ola - RESPIRO) < 1e-3 && Math.abs(Math.sin(ola * SUELTA) - 1) < 1e-6);
 assert.ok(CARACOLA.plaza === 1 && CARACOLA.playa < 0.2);
+// (902) En las islas: el puerto abajo y las velas arriba. Ahí nadie respira debajo de la plaza ni crían camarón, y el bosque se queda con sus hojas.
+const isla = (d) => { const q = { h: 10, ...d }; return escenaDelMar(escenaSonora(q), q, 'islas').capas; };
+assert.ok(isla({ lugar: 'cumbre' }).palmas > isla({ lugar: 'plaza' }).palmas && isla({ lugar: 'playa' }).olas > 2 * isla({ lugar: 'plaza' }).olas && isla({ lugar: 'cumbre' }).olas < 0.1);
+for (const lugar of ['portada', 'plaza', 'tu', 'cumbre', 'arriba', 'cueva', 'laguna', 'playa', 'milpa', 'tren', 'gira']) for (let h = 0; h < 24; h += 0.5) {
+  const e = isla({ lugar, h, lluviosa: true, milpa: 'doblada', tiempo: { lluvia: h % 3 ? 0 : 1, viento: 1 } }), q = { h, lugar }, antes = escenaSonora(q).capas;
+  assert.ok(!e.resuello && !e.camarones && Object.values(e).every((v) => v >= 0 && v <= 1.6), `islas, ${lugar} a las ${h}`);
+  assert.equal(isla(q).hojas, antes.hojas, `${lugar}: las hojas, como en el valle`);
+}
 for (const lugar of ['portada', 'plaza', 'tu', 'cumbre', 'arriba', 'cueva', 'laguna', 'playa', 'milpa', 'tren', 'gira']) for (let h = 0; h < 24; h += 0.5) {
   for (const [k, v] of Object.entries(capas({ lugar, h, musica: true, lluviosa: true, milpa: 'doblada', momento: 'tendedero', cohetes: 1, tren: 0.5, tiempo: { lluvia: h % 3 ? 0 : 1, viento: 1 } }))) assert.ok(v >= 0 && v <= 1.6, `${k} en ${lugar}: ${v}`);
 }

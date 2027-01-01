@@ -4,10 +4,12 @@ import { MAPA } from './mapa.js';
 
 // La clave es la misma en todos los mapas; en el reino y en el mundo remendado, el tejado de siempre es azul (669). En la tortuga, de palma teñida de barro (830).
 const AZUL = ['reino', 'remiendo'].includes(MAPA.id);
+/** (902) En las islas, el tejado de «Mi casa» es el casco de una barca puesto boca abajo. */
+const TEJADO = MAPA.id === 'islas' ? { barro: 'Coral', cafe: 'Madera', pino: 'Turquesa' } : { barro: AZUL ? 'Azul' : 'Barro', cafe: 'Café', pino: 'Pino' };
 
 export const temas = {
   pared: ['Fachada', { mango: 'Mango', jade: 'Jade', coral: 'Coral', lago: 'Lago' }],
-  teja: ['Tejado', { barro: AZUL ? 'Azul' : 'Barro', cafe: 'Café', pino: 'Pino' }],
+  teja: ['Tejado', TEJADO],
   jardin: ['Patio', { flores: 'Flores', huerto: 'Huerto' }],
   amigo: ['Mascota', { gato: 'Gato', perro: 'Perro' }],
 };

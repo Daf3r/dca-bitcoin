@@ -23,7 +23,8 @@ export const DE_DIARIO = new Set([
   'limpia', 'guarda', 'almuerzo', 'adorna', 'elotes', 'baile', 'patria', 'mangos', 'paletero', 'globos', 'genesis', 'abuelos', 'cafe', 'amistad', 'lectura', 'pizza', 'arbol', 'maestro', 'moneda', 'cartas', 'musicos',
   'primercafe', 'ciencias', 'travesura', 'paso', 'torres', 'poda', 'trono', 'rasgadura', 'faroles', 'martillo', 'trueno', // los del mundo remendado [666]
   'abrepuertas', 'leccion', 'vidrio', 'anuncio', 'feria', 'domingoreal', 'guardia', 'comereal', 'siestareal', 'sobremesa', 'malabares', 'vuelo', 'aguacero', 'libros', 'comal', 'velada', // los del reino [720]
-  'nidos', 'marea', 'vivero', 'equilibrio', 'cocofrio', 'hamaca', 'cepillada', 'tendedero', 'plancha', 'frascos', 'conchatecho', 'lanchas']); // y los de la montaña tortuga [831]
+  'nidos', 'marea', 'vivero', 'equilibrio', 'cocofrio', 'hamaca', 'cepillada', 'tendedero', 'plancha', 'frascos', 'conchatecho', 'lanchas', // los de la montaña tortuga [831]
+  'reglaDelMuelle', 'panDeTurno', 'cuentoDeBruma']); // y las visitas de la tripulación, en las islas [901]
 /** Por qué no puede sonar ahora, o vacío si puede. @param {{ momento?: string, h: number, santo?: boolean, lluvia?: number }} d */
 export function rockolaCalla({ momento = '', h, santo = false, lluvia = 0 }) {
   if (santo) return 'Hoy la rockola guarda silencio. El sábado vuelve a sonar.';

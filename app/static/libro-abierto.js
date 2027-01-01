@@ -43,6 +43,12 @@ const OTROS = {
     tren: 'El tren cruza el puente de madera y el caminante lo saluda.',
     bosque: 'Los oseznos juegan con un rehilete en la duna, junto al camino.',
   },
+  islas: {
+    campamento: 'El caminante y el de la camisita saludan frente a la casa de las amarras.',
+    torre: 'El guía y el chiquitín saludan junto al farol de popa.',
+    cumbre: 'Los tres amigos se sientan en su islote, frente al barco.',
+    sendero: 'El caminante sube por la escalera del ancla y mira el puerto.',
+  },
 }[MAPA.id] ?? {};
 for (const [k, dice] of Object.entries(OTROS)) ESCENAS[k].dice = dice;
 export const escenasDelLibro = Object.keys(ESCENAS);

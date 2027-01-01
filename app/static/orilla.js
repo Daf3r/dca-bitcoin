@@ -30,6 +30,11 @@ const PROPIAS = {
     lugares: [['hamaca', 'La hamaca', 'descanso'], ['golfina', 'La golfina', 'oficio'], ['vela', 'La concha con vela', 'viaje'], ['tortuguitas', 'Las tortuguitas', 'animales'], ['rayas', 'El vado de las rayas', 'cruce'], ['poza', 'La poza que brilla', 'naturaleza']],
     hitos: [['aleta', 'La laguna de la tortuga'], ['perla', 'La última perla']],
   },
+  islas: {
+    region: { id: 'puerto', nombre: 'El puerto' },
+    lugares: [['redmar', 'La red sobre el agua', 'descanso'], ['veleria', 'La velería', 'oficio'], ['botadura', 'La rampa de las lanchas', 'viaje'], ['cofagaviotas', 'La cofa de las gaviotas', 'animales'], ['barriles', 'El puente de barriles', 'cruce'], ['pozonubes', 'El pozo de nubes', 'naturaleza']],
+    hitos: [['granproa', 'La gran proa'], ['campanaislas', 'La campana de las islas']],
+  },
 };
 /** Las etapas que tienen su propio hito. Las demás se turnan los dos del lago. */
 const HITOS = {
