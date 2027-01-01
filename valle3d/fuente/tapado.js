@@ -1,6 +1,7 @@
 // (807) Qué hay en el aire del valle, para que la cámara no mire a través de un árbol ni atraviese un techo. La tarjeta dibuja una vez el valle desde arriba y guarda, en cada cuadrito de unos
 // treinta centímetros, dónde empieza y dónde acaba lo que hay encima del suelo. Se mira lo que hay hoy: la carpa, el nacimiento o lo que se añada mañana entra sin apuntarlo en ningún lado.
 import * as T from 'three';
+import { POSTES } from './luces.js';
 import { altura, enLargo, largos } from './terreno.js';
 import { paso } from './util.js';
 
@@ -111,6 +112,7 @@ function delAire(/** @type {any} */ v) {
     const fuera = [], aire = new Set();
     // El globo, si va en el aire, tampoco: cuando se use el mapa ya estará en otro lado, y a quien viaja en él no se le vería nunca. Lo cuenta quien mira (acompana.js: `estorba`).
     if (v.globo && v.globo.position.y > altura(v.globo.position.x, v.globo.position.z) + 1.5) v.globo.traverse((/** @type {any} */ o) => { aire.add(o); });
+    for (const o of e.children) if (o.userData.deToma) o.traverse((/** @type {any} */ x) => { aire.add(x); }); // (819) lo que una toma pone y quita, como el telar: el mapa dura quince minutos y ahí ya no habría nada
     v.letrero?.grupo.traverse((/** @type {any} */ o) => { aire.add(o); }); // (816) se hunde cuando la cámara sale a pasear
     e.traverseVisible((/** @type {any} */ o) => {
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
@@ -202,6 +204,8 @@ function delAire(/** @type {any} */ v) {
     }
     return true;
   }
+  /** (819) El poste de un farol: desde arriba solo se ve la cabeza, y por debajo la cámara creía que se podía pasar. */
+  const poste = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ aire) => POSTES.some(([a, b]) => hypot(a - x, b - z) < aire + 0.12 && y < altura(a, b) + 5.4);
   /** ¿Se ve ese punto desde `p`? `cerca`: lo que tiene pegado no cuenta, que casi siempre es suyo. */
   function llega(/** @type {any} */ p, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, cerca = 1.1) {
     const dx = p.x - x, dy = p.y - y, dz = p.z - z, l = hypot(dx, dz), n = Math.ceil(l / 0.5);
@@ -211,6 +215,14 @@ function delAire(/** @type {any} */ v) {
   return {
     lista,
     libre, holgada, hay, llega,
+    /** (819) ¿Nada en medio, ni lo más delgado? `llega` mira cada medio metro, y un farol o la cola de una estrella caben en medio. */
+    limpia(/** @type {any} */ p, /** @type {any} */ q, cerca = 1.1) {
+      const l = p.distanceTo(q), n = Math.ceil(l / 0.22);
+      for (let k = Math.ceil((cerca / l) * n); k < n - 2; k++) { const u = k / n, x = q.x + (p.x - q.x) * u, y = q.y + (p.y - q.y) * u, z = q.z + (p.z - q.z) * u; if (hay(x, y, z, 0.1) || poste(x, y, z, 0.15)) return false; }
+      return true;
+    },
+    /** (819) `holgada`, y sin los postes de la plaza a menos de `aire`. */
+    entre: (/** @type {any} */ p, /** @type {number} */ aire) => !poste(p.x, p.y, p.z, aire) && holgada(p, aire),
     /** (815) ¿Queda bajo un techo (el quiosco, un portal)? Desde arriba sus columnas no se ven, y ahí la cámara las tendría pegadas. */
     bajoTecho: (/** @type {any} */ p) => VUELTA.filter(([a, b]) => { const i = Math.floor((p.x + a * 0.9 - X0) / PASO), j = Math.floor((p.z + b * 0.9 - Z0) / PASO); if (!sitio || i < 0 || j < 0 || i >= N || j >= N) return false; const y = sitio[(j * N + i) * 2]; return y > p.y && y < p.y + 7; }).length > 4,
     /** Cuánto se le ve a un oso desde ahí, de 0 a 1: la cara cuenta más que los pies. */

@@ -61,10 +61,13 @@ export function roces() {
       // (818) De nuevo cada vez que la app lo rehace: con la copia de la primera vez, la cámara no sabía de lo que se puso después.
       const e = escena(v), S = new Float32Array(q.N * q.N).fill(-99), l = new Float32Array(q.N * q.N * 2).fill(NaN), todo = () => true;
       for (const o of piezas(e, true)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { S[n] = Math.max(S[n], y); }));
-      for (const o of piezas(e, false)) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { if (y < S[n] + BAJO) return; if (!(l[2 * n] < y)) l[2 * n] = y; if (!(l[2 * n + 1] > y)) l[2 * n + 1] = y; }));
+      const deToma = (/** @type {any} */ o) => { for (let x = o; x; x = x.parent) if (x.userData.deToma) return true; return false; }; // (819) tapado.js tampoco cuenta lo que una toma pone y quita
+      for (const o of piezas(e, false).filter((o1) => !deToma(o1))) trozos(o, todo, (P, a, b, c) => pisa(q, P, a, b, c, (n, y) => { if (y < S[n] + BAJO) return; if (!(l[2 * n] < y)) l[2 * n] = y; if (!(l[2 * n + 1] > y)) l[2 * n + 1] = y; }));
       q.l.set(l);
       hecho.puesto = q.l;
     },
+    /** (819) En cada cuadro: entre que la app lo rehace, vacío, y que aquí se llena, la cámara creería que no hay nada en todo el valle. Eran dos o tres segundos, y justo cuando una toma busca su camino. */
+    alDia(/** @type {any} */ v) { const q = v.tele.mirones?.tapa.mapa; if (q && q.l !== hecho.puesto) this.estorbos(v); },
     /** Si un punto, visto desde la cámara, se vería y queda delante de su plano cercano: ahí la imagen lo corta. @param {number[]} q @param {{ d: number[], cerca: number, t: number, as: number }} c hacia dónde mira, su plano cercano, la tangente de medio ángulo y su forma */
     corta(q, { d, cerca, t, as }) {
       const z = q[0] * d[0] + q[1] * d[1] + q[2] * d[2], l = Math.hypot(d[0], d[2]), x = Math.abs(q[0] * d[2] - q[2] * d[0]) / l, y = Math.abs(q[1] - z * d[1]) / l;

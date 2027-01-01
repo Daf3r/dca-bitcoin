@@ -25,6 +25,8 @@ export function pasoLibre(s, { osos, otros, ahora }) {
     /** Dónde lo tiene su guion en ese segundo. */
     loSuyo: (/** @type {number} */ u) => asoma([s], () => { s.hace(u, s); return sitio(); }),
     estaran: (/** @type {number} */ u) => { const l = ellos(); return asoma(l, () => l.map((/** @type {any} */ q) => { pon(q, u); return [q.obj.position.x, q.obj.position.z, 2.3]; })); },
+    /** (819) Lo mismo, con nombre: quién y dónde. */
+    quienes: (/** @type {number} */ u) => { const l = ellos(); return asoma(l, () => l.map((/** @type {any} */ q) => { pon(q, u); return { s: q, x: q.obj.position.x, z: q.obj.position.z }; })); },
     /** ¿Llega por ese camino, saliendo en el segundo `u0`, sin toparse con nadie? Mira dónde estará cada quien cuando él pase. A quien ya tiene al lado al salir, o al llegar, no lo cuenta por eso. */
     libre(/** @type {any} */ camino, /** @type {number} */ u0) {
       const l = ellos();

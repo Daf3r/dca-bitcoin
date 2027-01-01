@@ -38,7 +38,7 @@ const TOMAS = [
   // (815) Las de la noche y las de la laguna. La cabina, de bajada y de subida: sale una cada cuarenta segundos.
   ['luna', '2026-12-22', mundo === 'remiendo' ? 20.9 : 20.5, undefined, 15], ['cabina', '2026-12-14', 9.1, undefined, 20], ['cabina', '2026-12-14', 9.1111, undefined, 20], ['ventanas', '2026-12-14', 20.5, undefined, 20], ['pesca', '2026-12-14', 7.2, undefined, 25], ['buenasNoches', '2026-12-14', 22.9168, undefined, 20],
   // (819) La primera hornada, el reparto de la mañana (cuando ya todos están en lo suyo) y el globo, en tres de sus tramos: el que despega, el de la montaña y el que baja.
-  ['telar', '2026-12-15', { valle: 9.3, tortuga: 14.5, reino: 12.5, remiendo: 11.5, islas: 12.5 }[mundo] ?? 9.3, undefined, 20, 60],
+  ['telar', '2026-12-15', { valle: 9.3, tortuga: 14.5, reino: 12.5, remiendo: 11.5, islas: 11.5 }[mundo] ?? 9.3, undefined, 20, 60],
   ['hornada', '2026-12-15', 5.9, undefined, 20], ['reparto', '2026-12-15', 9.2, undefined, 20, 110], ['globo', '2026-12-15', 6.9917, undefined, 20, 55], ['globo', '2026-12-15', 7.0333, undefined, 20, 70], ['globo', '2026-12-15', 7.0694, undefined, 20, 45],
   ...(mundo === 'reino' ? /** @type {[string, string, number, number, number, number?][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),
 ];
@@ -62,6 +62,7 @@ async function una(/** @type {(typeof TOMAS)[number]} */ [cual, hoy, hora, n, co
   await p.waitForFunction(() => { const w = /** @type {any} */ (window); return w.__tele.toma && w.__R.items?.length && w.__valle.tele.va === 1; }).catch(async () => { throw new Error(`${nombre}: la tele no abrió (${JSON.stringify(await p.evaluate(() => { const w = /** @type {any} */ (window), v = w.__valle; return [Boolean(w.__tele.toma), w.__R.items?.length, v?.vista, v?.tele.va, performance.now()]; }))}${errores.length ? `; ${errores}` : ''})`); });
   // Hasta que el valle sabe qué estorba y la gente se asentó.
   await Promise.race([pasan(p, 6), falla]);
+  await p.evaluate(() => { const w = /** @type {any} */ (window), m = () => { w.__roces.alDia(w.__valle); requestAnimationFrame(m); }; m(); });
   // La cámara de verdad: la del reflejo del agua mira desde abajo.
   await p.evaluate(() => { const w = /** @type {any} */ (window); w.__roces.escena(w.__valle).onBeforeRender = (/** @type {any} */ _r, /** @type {any} */ _e, /** @type {any} */ c) => { if (c.isPerspectiveCamera && c.position.y > 0) w.__cam = c; }; });
   await Promise.race([pasan(p, segundo ? 1 : 8), falla]);

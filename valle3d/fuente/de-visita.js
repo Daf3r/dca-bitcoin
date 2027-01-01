@@ -104,6 +104,8 @@ export function deVisita({ osos, estorbos, otros, quietos, ahora }) {
     enPlaza: (/** @type {number} */ x, /** @type {number} */ z) => suelo(x, z) === suelo(-40, 104),
     /** (819) Por dónde andarán los demás, gente y animales, en esos segundos. @param {any} s @param {number[]} us @returns {number[][]} */
     pasan: (s, us) => { const p = pasoLibre(s, { osos, otros, ahora }); return us.flatMap((u) => [...p.estaran(u).map(([x, z]) => [x, z]), ...otros(u).map((o) => [o.x, o.z])]); },
+    /** (819) Dónde estará cada vecino en ese segundo, menos él. @param {any} s @param {number} u @returns {{ s: any, x: number, z: number }[]} */
+    estaran: (s, u) => pasoLibre(s, { osos, otros, ahora }).quienes(u),
     /** Cuándo está en cada uno de sus sitios, ya volteado. @param {any} s @returns {number[]} */
     horas: (s) => [...van].find((v) => v.s === s)?.horas ?? [],
     /** Dónde irá en el segundo `u`, mientras viene. @param {any} s @param {number} u */
