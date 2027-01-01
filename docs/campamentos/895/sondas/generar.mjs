@@ -5,7 +5,7 @@ import {dirname,resolve} from 'node:path';
 import {fabrica,avisos} from '../../894/sondas/generar.mjs';
 import {plantilla} from '../../894/sondas/pantalla.mjs';
 import {carrera895,cotejo895} from './carrera.mjs';
-import {cuadros895} from './cuadros.mjs';
+import {cuadros895,clasico895,confirma895} from './cuadros.mjs';
 import {informe895} from './pares.mjs';
 import {mideTren,midePatios} from './tren.mjs';
 
@@ -71,8 +71,8 @@ const instancias=motores.map((m,i)=>{
   }
   return m.replace('cargar(){','cargar(Biblioteca894){');
 });
-const codigo='function nueva895(){'+biblioteca.text+'\nreturn Biblioteca894;}\n'+[informe895,cuadros895,...(control?[cotejo895]:[]),carrera895].map(f=>f.toString()).join('\n')+
-  '\ncarrera895(['+instancias.join(',\n')+'],'+JSON.stringify(hilo)+','+JSON.stringify(marcaDeBase)+','+Boolean(control)+','+Boolean(tren)+');';
+const codigo='function nueva895(){'+biblioteca.text+'\nreturn Biblioteca894;}\n'+[informe895,confirma895,cuadros895,...(control?[cotejo895]:[]),carrera895].map(f=>f.toString()).join('\n')+
+  '\ncarrera895(['+instancias.join(',\n')+'],'+JSON.stringify(clasico895(hilo))+','+JSON.stringify(marcaDeBase)+','+Boolean(control)+','+Boolean(tren)+');';
 const script=codigo.replace(/<\/script/gi,'<\\/script').replaceAll('\r\n','\n');
 const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
 const n=motores.length,seg=n*90;
@@ -80,7 +80,7 @@ const html=plantilla(script,hash)
   .replace('<title>Mapas · Prueba de rendimiento</title>','<title>895 · Los mapas, cuadro a cuadro</title>')
   .replace(/<section id="inicio">[\s\S]*?<\/section>/,`<section id="inicio"><div class="numero">LIBRO DCA &nbsp; / &nbsp; 895</div>
     <h1 tabindex="-1">Los mapas, cuadro a cuadro</h1>
-    <p>${tren?'El tren en la portada. Una primera apertura por mapa mide la entrada. Después compara dos veces el montaje habitual (A) y el que reutiliza las piezas opacas de lejos (B6).':control?'Compara cada mapa con la versión original. Mide la preparación y los primeros ocho segundos tras quitar la foto, dos veces por variante. La prueba completa de 90 segundos sigue disponible para cada opción.':'Primero mide un minuto desde que se abre cada mapa. Después alterna el día despejado y la lluvia en seis tandas de cinco segundos.'}</p>
+    <p>${tren?'El tren en la portada, con el ayudante de detalle verificado en cada vuelta. Una primera apertura por mapa mide la entrada. Después compara dos veces el montaje habitual (A) y el que reutiliza las piezas opacas de lejos (B6).':control?'Compara cada mapa con la versión original. Mide la preparación y los primeros ocho segundos tras quitar la foto, dos veces por variante. La prueba completa de 90 segundos sigue disponible para cada opción.':'Primero mide un minuto desde que se abre cada mapa. Después alterna el día despejado y la lluvia en seis tandas de cinco segundos.'}</p>
     ${tren?'<label>Recorrido<select id="serie"><option value="cotejo">895 · Tren · ida y vuelta</option><option value="base">A · Original · 90 s</option><option value="ruedas">B6 · Ruedas · 90 s</option></select></label>':control?'<label>Recorrido<select id="serie"><option value="cotejo">Arranque · ida y vuelta</option><option value="base">A · Original · 90 s</option><option value="no">B3 · Uniones · 90 s</option><option value="si">B4 · Uniones y calle por pasos · 90 s</option></select></label>':''}
     ${conModos?'<label>Comparación<select id="serie"><option value="no">A · Comportamiento anterior</option><option value="tren">B1 · Tren por pasos</option><option value="si">B2 · Tren y programas de portada</option><option value="todos">Serie de las tres pasadas</option><option value="inversa">Serie en orden inverso</option></select></label>':''}
     <button id="iniciar" class="accion">Medir los ${n} mapas</button>

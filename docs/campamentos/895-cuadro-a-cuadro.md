@@ -1,5 +1,7 @@
 # 895 · Qué tarda cada cuadro
 
+**Para nuevas medidas**, generar de nuevo el HTML y buscar la línea `Detalle local` en cada apertura. La última sección explica la comprobación previa y el límite de los archivos anteriores.
+
 Un clic ejecuta los mapas publicados, en el orden de `LISTOS`. Cada uno dura 90 segundos desde que se pide construir su escena, más la espera de las últimas consultas, de hasta 1,2 segundos. El tiempo de abrir el archivo y leer la biblioteca común queda fuera. En un navegador bloqueado, hasta el aviso de tiempo agotado puede tardar en llegar.
 
 1. Para preparar la página, desde la raíz del proyecto con Node 24 y las dependencias de `valle3d`, ejecutar `node docs/campamentos/895/sondas/generar.mjs > ../Mapas-895.html` con salida UTF-8. Regenerar al publicar un nuevo mapa. Si cambia el contrato de entrada del renderizador se interrumpe la compilación.
@@ -148,3 +150,30 @@ En `aperturas` se conservan la entrada y los cuatro recorridos siguientes. `pare
 | `otros16` | Lo que queda de `ex16` al descontar `tr16`. Diferencia aproximada porque se usan ocho duraciones redondeadas a centésimas. |
 
 Un tirón no se suma dos veces si también cae en el primer segundo. No se resta JS de GPU ni se suma un tiempo de unión al intervalo que lo contiene. Estas dos repeticiones por mapa permiten detectar un signo que cambia con el orden. No dan una estimación precisa de los cuadros por segundo que mantendrá la app durante horas.
+
+### 895 · Verificación del ayudante al abrir desde disco
+
+**Corrección para repetir las medidas.** En Chromium 161.0.8219.4, con el HTML local abierto desde disco y con una página de ejemplo sin origen de servidor, el navegador rechazó `new Worker(url, {type:'module'})` para el blob de `detalle-3d.js`. Ocurrió también con la red disponible. En una dirección local atendida en memoria, el mismo módulo respondió con la red desactivada. El motor tiene un recurso de emergencia en `valle3d/fuente/detalle.js:130–161`. Cuando falla el ayudante, avanza el mismo simplificador en el hilo de la página. Una tanda puede terminar correctamente a la vista y tener una distribución de trabajo distinta.
+
+En las mediciones anteriores faltaba el contador de respuestas. Sus cifras describen la ejecución que se recibió. No pude comprobar si el navegador del dueño tomó ese camino. No las usaría para decidir qué gana en la app servida ni para atribuir los tirones a una pieza concreta. Conservar ambos sentidos de los pares y repetir con la versión que confirma el ayudante.
+
+**Qué se corrigió.** Para el HTML transportable [el empaquetador](895/sondas/cuadros.mjs) quita la única exportación del texto del ayudante, envuelve el código en su propio ámbito estricto y lo inicia como trabajador clásico del navegador. Si el archivo empieza a importar o exportar más cosas, el generador se detiene. Se evita una segunda implementación del simplificador. En la aplicación sigue cargándose el módulo habitual.
+
+Antes de abrir el primer mapa se envía un triángulo de prueba. La comparación se cancela si no vuelve la respuesta esperada. Cada apertura debe recibir respuestas reales del ayudante de la escena, en orden, sin errores. El informe guarda la cantidad de respuestas y pedidos al parar el motor. Es posible que haya trabajo aún pendiente al cerrar. [El lector](895/sondas/compara-tren.mjs) distingue los textos antiguos, rechaza contadores imposibles e impide mezclar los dos formatos.
+
+```sh
+p=docs/campamentos/895/sondas
+node "$p/reloj.mjs"
+node "$p/verifica.mjs"
+VILLA_895=../referencia-305 node "$p/verifica-ayudante.mjs"
+```
+
+El [control del ayudante](895/sondas/verifica-ayudante.mjs) compara todos los índices que devuelve el módulo del servidor de prueba con el formato transportable abierto desde disco. Con cuatro mallas, las longitudes fueron 6, 24, 147 y 561 índices. Todas las posiciones coincidieron. También se comprueba que una respuesta con el identificador equivocado detiene la prueba. El navegador de destino puede admitir ambos formatos.
+
+### Control completo desde disco en los cinco mapas
+
+Con `019ad21a` y la propuesta `ejes.patch` del 939, el HTML autónomo pasó la entrada y los dos pares en órdenes opuestos por mapa. Se completaron 25 de 25 aperturas con navegador sin red, reloj controlado y dibujo simulado. Se usaron el motor y el ayudante reales. En esta ejecución llegaron 573 respuestas de detalle, al menos nueve en cada apertura y cero errores. La comprobación inicial del triángulo se cuenta aparte. La cantidad exacta depende de la planificación de tareas.
+
+El lector recuperó las 100 filas del tren y los diez pares tanto del resumen como de la descarga. Las cuatro piezas dieron ocho uniones en el control y cuatro en la intervención. Al bloquear el ayudante, la página se detuvo antes de abrir la primera escena. Estos controles verifican el recorrido y el texto que produce. Para saber si baja el coste hacen falta los intervalos de una tarjeta real.
+
+La entrega que identifica a esta prueba es `Mapas-895-tren-auxiliar.html`, SHA-256 `3557160ad56264f76ccc422b6b7cc4bdb0438b55aec06bff1b9e17e473b1f0c6`. Para guardar una reconstrucción con ese nombre basta cambiar la ruta de salida del comando anterior. La ruta del servidor y la ruta desde disco se cotejan de nuevo si cambia el código del ayudante.

@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import {cuadros895} from './cuadros.mjs';
 import {informe895} from './pares.mjs';
 const g=globalThis;
+g.Worker=class extends EventTarget {
+  postMessage([id]){this.dispatchEvent(new MessageEvent('message',{data:[id,null]}));}
+};
 g.window=g;g.crossOriginIsolated=false;g.matchMedia=()=>({matches:false});
 g.requestAnimationFrame=()=>1;g.cancelAnimationFrame=id=>assert.equal(id,1);
 let instante=0,serie;
@@ -27,6 +30,7 @@ const r={getContext:()=>gl,info:{render:{calls:0}},setRenderTarget(){},
   renderBufferDirect(){this.info.render.calls++;gl.texSubImage2D(0,0,0,0,0,0,0,0,datos,0);}};
 const clima={hoy:{},userData:{lejos:[]},pon(){preparadas++;}};
 const m={id,cargar:()=>async(canvas,op)=>{
+  op.hilo().postMessage([1]);
   const e={children:[clima]},cam={};
   op.alArmar({r,e,cam});
   // En la app, alArmar se ejecuta antes de crear el lago.
@@ -50,6 +54,7 @@ const canvas=Object.assign(new EventTarget(),{width:640,height:360});
 const previo=r.renderBufferDirect;
 const {corto,largo}=await cuadros895({m,canvas,senal:new AbortController().signal,estado(){},paso:async()=>pintar()});
 assert(!corto.includes('INCOMPLETA'));
+assert.match(corto,/^Detalle local · respuestas 1 de 1 · errores 0$/m);
 assert.equal(registros.length,91);
 assert.equal(cerradas,1);
 assert.equal(preparadas,6);

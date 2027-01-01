@@ -1,5 +1,7 @@
 # 893 · Un minuto para medir el dibujo 3D
 
+**Nota para interpretar los resultados.** Este ensayo histórico podía ejecutar el simplificador en el hilo de la página si el navegador rechazaba el módulo al abrir el archivo desde disco. No guardaba las respuestas del ayudante. Para medir el ritmo de la app con ese dato confirmado, usar [la 895 revisada](895-cuadro-a-cuadro.md). La limitación afecta también a las comparaciones locales con página en blanco.
+
 La [sonda de la tarjeta](893/sondas/tarjeta.js) corre en el navegador de la PC. No instala nada. Solo necesita la portada 3D de la app ya abierta. Probada con el código de `decb32c2` y Three.js r188.
 
 ## Opción sin consola

@@ -124,6 +124,14 @@ const serie=cotejo895(['mar','sol','campo','lago','cima'],true).map(muestraTren)
 for(const tipo of ['corto','largo']){
   const txt=serie.map(a=>a[tipo]).join('\n\n');
   const {aperturas,pares}=comparaTren('\uFEFF'+txt.replaceAll('\n','\r\n'));
+  const parte='Detalle local · respuestas 7 de 8 · errores 0';
+  const con=txt.replaceAll('Primer dibujo desde el inicio',parte+'\nPrimer dibujo desde el inicio');
+  const actual=comparaTren(con);
+  assert.deepEqual(actual.pares,pares);
+  assert(actual.aperturas.every(q=>q.detalle.respuestas===7&&q.detalle.pedidos===8&&!q.detalle.fallos));
+  for(const reemplazo of ['',parte.replace('7 de 8','9 de 8'),parte.replace('7 de 8','0 de 8'),parte.replace('errores 0','errores 1')]){
+    assert.throws(()=>comparaTren(con.replace(parte,reemplazo)));
+  }
   assert.equal(aperturas.length,25);
   assert.equal(pares.length,10);
   assert.deepEqual(pares.map(a=>a.orden).slice(0,4),['AB','BA','BA','AB']);

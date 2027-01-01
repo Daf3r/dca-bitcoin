@@ -68,6 +68,7 @@ export function informe895(datos) {
   };
   filas.push('895 · '+mapa+' · '+an+'×'+al+' px · nivel '+nivel+' · '+(ligero?'móvil, límite intencional':'PC')+
     ' · '+(reloj?disjunta?'GPU discontinua, tiempos retirados':'GPU EXT':'sin reloj GPU')+(datos.tanda?' · '+datos.tanda:'')+(datos.revision?' · '+datos.revision:''));
+  if(datos.detalle)filas.push('Detalle local · respuestas '+datos.detalle.respuestas+' de '+datos.detalle.pedidos+' · errores '+datos.detalle.fallos);
   filas.push('Primer dibujo desde el inicio '+dos(primerEnvio)+' ms · fin '+dos(t[n-1]/1000,3)+' s · temporizador '+resolucion+
     ' · consultas omitidas o nulas '+perdidas+' · pendientes '+pendientes);
   if(Number.isFinite(datos.montado)){

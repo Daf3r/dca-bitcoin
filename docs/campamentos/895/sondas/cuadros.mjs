@@ -1,3 +1,35 @@
+// Los módulos de un blob con origen opaco pueden fallar al abrir el HTML local.
+// La app lo carga por HTTP. Para el archivo local solo se quita la exportación
+// de la función y se conserva el ámbito privado y el modo estricto del módulo.
+export function clasico895(hilo){
+  const marca='export function* simplifica(';
+  if(hilo.split(marca).length!==2||hilo.match(/^\s*(?:import|export)\b/gm)?.length!==1)
+    throw Error('Revisar las dependencias del ayudante del detalle');
+  return "(()=>{\n'use strict';\n"+hilo.replace(marca,'function* simplifica(')+"\n})();";
+}
+
+// Un triángulo ajeno a la escena, antes de abrir el primer cronómetro.
+export async function confirma895(url,senal){
+  if(senal.aborted)return false;
+  let motor,timer,para;
+  try{
+    motor=new Worker(url);
+    return await new Promise(ok=>{
+      para=()=>ok(false);
+      timer=setTimeout(para,8000);
+      senal.addEventListener('abort',para,{once:true});
+      motor.onerror=motor.onmessageerror=para;
+      motor.onmessage=({data})=>ok(Array.isArray(data)&&data.length===2&&data[0]===37);
+      motor.postMessage([37,{pos:new Float32Array([0,0,0,1,0,0,0,1,0])},.05]);
+    });
+  }catch{return false;}
+  finally{
+    clearTimeout(timer);
+    if(para)senal.removeEventListener('abort',para);
+    motor?.terminate();
+  }
+}
+
 // Se llama una vez por mapa dentro de la página local, sin instrumentar el libro.
 export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,modo,tanda,revision,ventana=0,tren=false}) {
   const max=65536, fechas=()=>new Float64Array(max), codigos=()=>new Uint8Array(max);
@@ -6,6 +38,20 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
     prog:new Uint32Array(max),tex:new Uint32Array(max),geo:new Uint32Array(max),mat:new Uint32Array(max),
     antes:[0,0,0,0],pulsoMax:0,pausas:[],largas:[],previos:[],perdidas:0,pendientes:0,disjunta:false,reloj:false,
     resolucion:crossOriginIsolated?'aislado':'normal',entrada:NaN,primerEnvio:NaN};
+  const auxiliar=d.detalle={pedidos:0,respuestas:0,fallos:0};
+  class Detalle extends Worker {
+    constructor(){
+      super(obrero);
+      const fallo=()=>{auxiliar.fallos++;};
+      this.addEventListener('error',fallo);
+      this.addEventListener('messageerror',fallo);
+      this.addEventListener('message',e=>{
+        if(!Array.isArray(e.data)||e.data[0]!==auxiliar.respuestas+1||e.data[0]>auxiliar.pedidos)fallo();
+        else auxiliar.respuestas++;
+      });
+    }
+    postMessage(...args){auxiliar.pedidos++;super.postMessage(...args);}
+  }
   const limpia=[],soloArranque=[],libres=[],cola=[],vigilan=[];
   const cambia=(obj,k,valor,lista=limpia)=>{
     const previo=Object.getOwnPropertyDescriptor(obj,k);
@@ -186,7 +232,7 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
     d.ligero=matchMedia('(pointer: coarse)').matches && Math.min(screen.width,screen.height)<900;
     v=await montar(canvas,{
       fijo:true,prepara:modo,altitud:.6,hora:'dia',doce:()=>39640+t()/1000,
-      caja:()=>[canvas.clientWidth,canvas.clientHeight],hilo:()=>new Worker(obrero,{type:'module'}),
+      caja:()=>[canvas.clientWidth,canvas.clientHeight],hilo:()=>new Detalle(),
       dia:{hoy:'2027-06-10',turno:'',tiempo:{lluvia:0},pueblo:{n:16,parte:null,nuevo:'',recien:'',obras:6,lleva:0,arbol:12}},
       alArmar:armado,alPintar:entrega
     });
@@ -213,6 +259,7 @@ export async function cuadros895({m,biblioteca,canvas,obrero,senal,estado,paso,m
     while(cola.length && !d.disjunta && t()-fin<1200){await paso();comprueba();recoge();}
     recoge();d.pendientes=cola.length;
     desarma(vigilan);
+    if(auxiliar.fallos||!auxiliar.respuestas)throw Error('El ayudante del detalle no respondió correctamente. Prueba incompleta.');
     return informe895(d);
   } finally {
     detenido=true;

@@ -20,6 +20,9 @@ function apertura(s){
   const [mapa,entorno,reloj,modo,revision]=lee(s,
     /^895 · ([\w-]+) · (\d+×\d+ px · nivel \d+ · (?:PC|móvil, límite intencional)) · ([^·\n]+) · (Entrada A|A|B6) · ([\w.-]+)$/m,'la cabecera del tren');
   assert(!s.includes('INCOMPLETA'),'Hay una apertura incompleta');
+  const tiene=/^Detalle local/m.test(s);
+  const [respuestas,pedidos,fallos]=tiene?lee(s,/^Detalle local · respuestas (\d+) de (\d+) · errores (\d+)$/m,'el ayudante').map(numero):[];
+  if(tiene)assert(respuestas>0&&pedidos>=respuestas&&!fallos,'Revisar las respuestas del ayudante');
   const [foto]=lee(s,/^Listo para quitar la foto ([\d.]+) ms/m,'la espera').map(numero);
   const [pico]=lee(s,/máximo en el primer segundo ([\d.—]+) ms/,'el primer segundo').map(dato);
   const [n,tirones]=lee(s,/^Ya visible durante 8 s · (\d+) intervalos · >16 ms (\d+)/m,'la ventana de ocho segundos').map(numero);
@@ -51,7 +54,7 @@ function apertura(s){
   assert(tr16<=ex16+.05&&tr10<=ex10+.05,'Los ocho intervalos exceden el total visible');
   const valida=vagones.every(q=>modo==='B6'?q.usos===1&&q.uniones===1:q.usos===0&&q.uniones===2);
   const total=a=>a.every(Number.isFinite)?suma(a):null;
-  return {mapa,entorno,revision,modo,n,reloj,conGPU,vagones,uniones,usos,valida,
+  return {mapa,entorno,revision,modo,n,reloj,conGPU,...(tiene?{detalle:{respuestas,pedidos,fallos}}:{}),vagones,uniones,usos,valida,
     foto,pico,tirones,ex10,ex16,tr10,tr16,otros16:Math.max(0,suma([ex16,-tr16])),
     ventana:suma(tiempos),maximo:Math.max(...tiempos),armar:suma(armar),unir:suma(unir),
     js:total(js),gpu:reloj==='GPU EXT'?total(gpu):null};
@@ -69,6 +72,7 @@ export function comparaTren(texto){
     assert.equal(a.modo,({entrada:'Entrada A',base:'A',ruedas:'B6'})[plan[i].modo],'Par fuera de orden');
     assert.equal(a.entorno,aperturas[0].entorno,'Cambio de resolución, plataforma o nivel');
     assert.equal(a.revision,aperturas[0].revision,'Cambio de revisión');
+    assert.equal(!!a.detalle,!!aperturas[0].detalle,'Se mezclaron archivos con y sin confirmación del ayudante');
   }
   const campos='unir armar ventana maximo tr10 tr16 js gpu foto pico tirones ex10 ex16 otros16'.split(' ');
   const pares=[];

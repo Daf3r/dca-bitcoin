@@ -69,6 +69,11 @@ export function carrera895(mapas,hilo,revision,dosCopias=false,tren=false) {
     $('copiar').textContent='Copiar resultado';
     pantalla('midiendo');
     try {
+      $('nombre').textContent='Comprobando el ayudante del detalle';
+      if(!await confirma895(obrero,senal)) {
+        enCurso.abort('El navegador no pudo abrir el ayudante del detalle.');
+        return;
+      }
       for(const [i,{m,modo}] of pruebas.entries()) {
         if(senal.aborted)break;
         const canvas=document.createElement('canvas');
@@ -99,7 +104,7 @@ export function carrera895(mapas,hilo,revision,dosCopias=false,tren=false) {
         } catch(e) {
           if(senal.aborted) break;
           const mensaje=String(e?.message||'');
-          textos.push(m.id+(tanda?' · '+tanda:'')+' · INCOMPLETA · '+(/^(Falta |La primera |Cambió el |Se perdió |El motor |No llegaron )/.test(mensaje)?
+          textos.push(m.id+(tanda?' · '+tanda:'')+' · INCOMPLETA · '+(/^(Falta |El ayudante |La primera |Cambió el |Se perdió |El motor |No llegaron )/.test(mensaje)?
             mensaje.slice(0,100):'No se pudo completar el dibujo. Revisa si funciona WebGL 2.'));
         } finally {canvas.remove();}
       }
