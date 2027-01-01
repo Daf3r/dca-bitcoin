@@ -81,6 +81,9 @@ Ahora lo que va llegando al umbral toma el color que tiene esa luz en ese punto,
 
 La piel de esos tres se arma unos veinte segundos antes, con lo demás de ese viaje, y solo la llevan ellos.
 
+## 13. Cinco pinos que crecían dentro de otro árbol
+Al agrupar el bosque de la ladera (873), cuatro pinos chicos quedaron dentro de la copa de un árbol redondo, uno de ellos a trece centímetros del tronco; en la tortuga pasaba con uno. Se corrieron a metro y medio, donde no estorban a nadie (`arbolado.js: MUDA`, y la lista propia de la tortuga). Se mudan y no se quitan: si falta uno, giran todos los demás. Quedan pinos chicos a medio metro de otro pino chico, y así se dejan: es un bosque.
+
 ## Tres pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
