@@ -12,9 +12,9 @@ export const HILERA = [-64, 5.4, 75];
 export const CANCION = 'plaza';
 /** «La luna en el lago»: entre dos islas, encima de la escala encendida y del agua que brilla; empieza abierta, con ella ya en medio y su reflejo debajo; se acerca, y después la cámara se aleja hasta que cabe el barco entero. Ella se corre y sube con las horas: la cámara se pone donde se vea siempre por el mismo hueco, `Q`: bajo el puente, o encima de él cuando ya va alta. */
 export const LUNA = (/** @type {number} */ rumbo, /** @type {number} */ alta) => {
-  const en = (t, z, [x, y], lado, baja, fov) => [t, x - Math.tan(rumbo) * (z - 20), y - Math.tan(alta) * (z - 20), z, lado, baja, fov], alto = alta > 0.11, mira = alto ? -0.065 : -0.02, Q = alto ? [-1.4, 28.4] : [1.15, 21.45], lejos = [alto ? -11 : -6, (alto ? 17 : 20.5) + Math.tan(alta) * 106];
+  const en = (t, z, [x, y], lado, baja, fov) => [t, x - Math.tan(rumbo) * (z - 20), y - Math.tan(alta) * (z - 20), z, lado, baja, fov], alto = alta > 0.11, mira = alto ? -0.065 : -0.02, Q = alto ? [-3.3, 28.9] : [1.75, 21.15], lejos = [alto ? -11 : -6, (alto ? 17 : 20.5) + Math.tan(alta) * 106];
   const cabe = (fov, baja) => Math.min(baja, (0.56 * fov * Math.PI) / 360 - alta); // que no la corte el borde de arriba
-  return [en(0, 84, Q, 0.03, cabe(28, 0.1), 28), en(4, 83, Q, 0.03, cabe(26, 0.08), 26), en(12, 80, Q, 0.02, mira, 20), en(19, 82, Q, 0.02, mira, 21), en(31, 126, lejos, 0.13, -0.07, 42), en(36, 127, lejos, 0.13, -0.07, 42)];
+  return [en(0, 64, Q, 0.03, cabe(32, 0.1), 32), en(4, 61, Q, 0.03, cabe(30, 0.08), 30), en(12, 53, Q, 0.02, mira, 25), en(19, 55, Q, 0.02, mira, 26), en(31, 126, lejos, 0.13, -0.07, 42), en(36, 127, lejos, 0.13, -0.07, 42)];
 };
 /** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
 export const SUBIO = 0.03;
