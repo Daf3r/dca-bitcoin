@@ -4,7 +4,7 @@ import * as T from 'three';
 import { hoja } from './animales.js';
 import { mezcla, mezclaColor, Modelo, paso, semilla, tabla, tope } from './util.js';
 
-const { sin, cos, PI, abs, max } = Math;
+const { sin, cos, PI, abs, max, hypot, sqrt } = Math;
 
 /** El cuerpo: aros de la boca (0) a la cola (1). Cada fila dice [dónde, lomo, panza, grueso]; `c(v, h)` da el color, con `h` de 1 en el lomo a −1. */
 function cuerpo(m, L, filas, c, n = 64, K = 36) {
@@ -214,6 +214,23 @@ export const PECES = {
   bota: () => bota(1),
   otrabota: () => bota(-1),
 };
+/** El contorno del pie donde toca la suela: [a lo largo, a lo ancho], del talón a la punta. */
+const HUELLA = [[0.164, 0], [0.155, 0.052], [0.122, 0.092], [0.06, 0.112], [-0.03, 0.105], [-0.11, 0.108], [-0.19, 0.118], [-0.27, 0.11], [-0.335, 0.083], [-0.373, 0.043], [-0.385, 0]];
+/** Lo que se levanta la punta del pie, a lo largo. */
+const punta = (x) => 0.03 * paso(-0.2, -0.4, x) ** 1.5;
+/** Una bola que por abajo es más llena, casi plana. */
+function panzon(a, b) {
+  const g = new T.SphereGeometry(1, a, b), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y < 0 && y > -0.999 ? (1 - y ** 4) ** 0.25 / sqrt(1 - y * y) : 1; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+  g.computeVertexNormals();
+  return g;
+}
+/** Una plancha con el contorno `c`, `mas` salida, desde la altura `y` y de `alto`; la punta se levanta. */
+function plantilla(c, mas, y, alto) {
+  const todo = [...c, ...c.slice(1, -1).reverse().map(([x, z]) => [x, -z])], f = new T.Shape(todo.map(([x, z]) => { const l = hypot(x + 0.11, z); return new T.Vector2(x + ((x + 0.11) / l) * mas, z + (z / l) * mas); })), g = new T.ExtrudeGeometry(f, { depth: alto, bevelEnabled: false }).rotateX(PI / 2).translate(0, y + alto, 0), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + punta(p.getX(i)));
+  return g;
+}
 /** La bota de cuero, colgada de su lengüeta. La otra es la del otro pie, con una hierba del fondo. */
 function bota(l) {
   const m = new Modelo(), CU = l > 0 ? '#8a5230' : '#7f5434', OS = '#5c3420', SU = '#3a2a22';
@@ -223,13 +240,13 @@ function bota(l) {
     const cana = [[0, -0.56], [0.14, -0.52], [0.13, -0.4], [0.132, -0.24], [0.142, -0.1], [0.158, -0.07], [0.15, -0.02], [0.135, 0.0]];
     m.torno(cana, (_x, y) => (y > -0.095 ? '#b9764a' : mezclaColor(CU, OS, paso(-0.2, -0.56, y) * 0.35)), { x: 0.02, y: -0.08, sz: 0.88, n: 34 });
     m.torno([[0.135, 0.0], [0.122, -0.02], [0.115, -0.3], [0, -0.3]], '#3c241a', { x: 0.02, y: -0.08, sz: 0.88, n: 30 });
-    // El pie, la puntera y la suela con su tacón.
-    m.pon(new T.SphereGeometry(1, 32, 22), (x, y) => mezclaColor(mezclaColor(OS, CU, paso(-1, 0, y)), '#b0713f', paso(-0.38, -0.46, x)), { x: -0.13, y: -0.63, sx: 0.275, sy: 0.125, sz: 0.128 });
-    m.esfera(1, CU, { x: 0.03, y: -0.6, sx: 0.142, sy: 0.15, sz: 0.126, n: 26 });
-    const f = new T.Shape(), c = [[0.18, 0], [0.16, 0.115], [0, 0.112], [-0.2, 0.14], [-0.37, 0.105], [-0.42, 0], [-0.37, -0.105], [-0.2, -0.14], [0, -0.112], [0.16, -0.115]];
-    new T.CatmullRomCurve3(c.map(([x, y]) => new T.Vector3(x, y, 0)), true).getPoints(60).forEach((q, i) => (i ? f.lineTo(q.x, q.y) : f.moveTo(q.x, q.y)));
-    m.en({ y: -0.755, rx: PI / 2 }, () => m.placa(f, 0.034, SU, { bisel: 0.012 }));
-    m.bloque(0.17, 0.07, 0.21, SU, { x: 0.085, y: -0.815, r: 0.02 });
+    // El pie y el talón, panzones por abajo: así asientan en la suela en vez de quedar parados en un punto.
+    const pie = panzon(32, 22), q = pie.attributes.position;
+    for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + punta(q.getX(i) * 0.258 - 0.125) / 0.105);
+    m.pon(pie, (x, y) => mezclaColor(mezclaColor(OS, CU, paso(-1, 0, y)), '#b0713f', paso(-0.38, -0.46, x)), { x: -0.125, y: -0.63, sx: 0.258, sy: 0.105, sz: 0.12 });
+    m.pon(panzon(26, 18), CU, { x: 0.03, y: -0.6, sx: 0.138, sy: 0.136, sz: 0.118 });
+    // La vira, clara, y debajo la suela: las dos con la forma del pie y con la punta apenas levantada. El tacón, del ancho de la caña.
+    m.pon(plantilla(HUELLA, 0.01, -0.724, 0.02), '#c98a4a').pon(plantilla(HUELLA, 0.003, -0.757, 0.033), SU).pon(plantilla(HUELLA.map(([x, z]) => [max(x, 0.012), z]), 0.001, -0.848, 0.095), SU);
     // Los ojetes, los cordones cruzados y uno suelto.
     for (let i = 0; i < 4; i++) for (const k of [-1, 1]) m.esfera(0.013, '#e2b25a', { x: -0.095 - i * 0.012, y: -0.28 - i * 0.075, z: 0.058 * k, n: 9 }).tubo([[-0.1 - i * 0.012, -0.28 - i * 0.075, 0.056 * k], [-0.128 - i * 0.012, -0.315 - i * 0.075, 0], [-0.112 - i * 0.012, -0.35 - i * 0.075, -0.056 * k]], 0.0095, '#f3e3c0', { n: 6, tramos: 8 });
     m.tubo([[-0.105, -0.28, 0.056], [-0.17, -0.3, 0.1], [-0.2, -0.42, 0.13], [-0.18, -0.5, 0.15]], 0.0095, '#f3e3c0', { n: 6, tramos: 16 });

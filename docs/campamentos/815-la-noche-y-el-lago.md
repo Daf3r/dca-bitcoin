@@ -38,5 +38,6 @@ Segundo grupo de las veinte ideas de la tele: la luna en el lago, un viaje en la
 - **En las islas**: quien viaja va en la canasta de un globo amarrado, y la luna se mira por el hueco entre dos islas, encima de la escala encendida; después la cámara se aleja hasta que cabe el barco entero. Como la luna se corre con las horas, la cámara se pone donde se vea siempre por ahí, entera y desde el primer segundo (`islas/tomas-lugares.js: LUNA`). En la tortuga también se ve entera todo el rato.
 - **El farol de las casas con lona**, en las islas, atravesaba el toldo. Ahora cuelga de un brazo al lado de la puerta, debajo de él (`islas/aldea.js: casa`).
 - **La bota sale con menos hilo que el pez** (`pesca.js: ALZA`): así pasa por encima del gato y no le tapa la cara, y al dejarla en el muelle las manos van bajas, que el carrete le quedaba delante de un ojo.
+- **La suela de la bota va con el pie** (`peces.js: plantilla`): antes era una tabla más larga que la bota. Ahora tiene su misma forma, la punta apenas levantada, una vira clara entre las dos y el tacón del ancho de la caña. Gasta 450 triángulos menos.
 
 ![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)

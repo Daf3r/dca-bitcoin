@@ -39,3 +39,7 @@ Un lugar no vuelve antes de unos diez minutos y la misma idea no vuelve antes de
 - En el reino, la cabina para justo debajo de la tarima que flota. Si después tocaba la función del cielo, la cámara subía rozándola, a 1.4 m, y se le veía el casco por dentro. Cuando para pasar por encima de algo haría falta subir muchísimo, ahora **le da la vuelta por un lado**, a tres metros como mínimo (`tapado.js: arco`). Ahí pasa a 5.6 m.
 
 ![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)
+
+## Lo que falta
+
+El globo, la hornada, el reparto y el telar siguen apagados (`hecho: false`). Falta mirar el reparto en el reino y en la tortuga, el globo en las islas y el telar en cada mapa, y repetir `tomas_tele` en los cinco.
