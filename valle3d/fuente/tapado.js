@@ -191,6 +191,17 @@ function delAire(/** @type {any} */ v) {
   const VUELTA = Array.from({ length: 8 }, (_, i) => [sin((i * PI) / 4), Math.cos((i * PI) / 4)]);
   /** ¿Cabe la cámara ahí, con ese aire alrededor? */
   const libre = (/** @type {any} */ p, /** @type {number} */ aire) => !hay(p.x, p.y, p.z, aire) && VUELTA.every(([a, b]) => !hay(p.x + a * aire, p.y, p.z + b * aire, aire * 0.5));
+  /** (819) ¿Tiene todo a más de `aire`? Mira cada pedazo que lo rodea y no ocho puntos: entre uno y otro se colaban la veleta de la escuela y la estrella del árbol. */
+  function holgada(/** @type {any} */ p, /** @type {number} */ aire) {
+    if (!libre(p, min(aire, 1.9))) return false;
+    if (!sitio) return true;
+    const i0 = Math.floor((p.x - X0) / PASO), j0 = Math.floor((p.z - Z0) / PASO), n = Math.ceil(aire / PASO);
+    for (let j = max(0, j0 - n); j <= min(N - 1, j0 + n); j++) for (let i = max(0, i0 - n); i <= min(N - 1, i0 + n); i++) {
+      const k = aire * aire - (X0 + (i + 0.5) * PASO - p.x) ** 2 - (Z0 + (j + 0.5) * PASO - p.z) ** 2, b = (j * N + i) * 2;
+      if (k > 0 && p.y > sitio[b] - Math.sqrt(k) && p.y < sitio[b + 1] + Math.sqrt(k)) return false;
+    }
+    return true;
+  }
   /** ¿Se ve ese punto desde `p`? `cerca`: lo que tiene pegado no cuenta, que casi siempre es suyo. */
   function llega(/** @type {any} */ p, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, cerca = 1.1) {
     const dx = p.x - x, dy = p.y - y, dz = p.z - z, l = hypot(dx, dz), n = Math.ceil(l / 0.5);
@@ -199,7 +210,7 @@ function delAire(/** @type {any} */ v) {
   }
   return {
     lista,
-    libre, hay, llega,
+    libre, holgada, hay, llega,
     /** (815) ¿Queda bajo un techo (el quiosco, un portal)? Desde arriba sus columnas no se ven, y ahí la cámara las tendría pegadas. */
     bajoTecho: (/** @type {any} */ p) => VUELTA.filter(([a, b]) => { const i = Math.floor((p.x + a * 0.9 - X0) / PASO), j = Math.floor((p.z + b * 0.9 - Z0) / PASO); if (!sitio || i < 0 || j < 0 || i >= N || j >= N) return false; const y = sitio[(j * N + i) * 2]; return y > p.y && y < p.y + 7; }).length > 4,
     /** Cuánto se le ve a un oso desde ahí, de 0 a 1: la cara cuenta más que los pies. */

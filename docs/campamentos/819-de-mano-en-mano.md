@@ -1,0 +1,35 @@
+# 819 · De mano en mano
+
+Tercer grupo de las veinte ideas de la tele: un paseo en globo, la primera hornada, el cartero en su reparto y la manta en el telar. Son tomas ([813](813-las-tomas-de-la-tele.md)), en los cuatro mapas, y nada va encima de la pantalla. En tres de ellas **las patitas son la escena**: la canasta, la carta y la naveta.
+
+## Qué se ve
+
+| Toma | A qué hora | Qué pasa |
+|---|---|---|
+| Un paseo en globo | Mientras ande el globo | La cámara vuela a su lado y se les ve la cara a los dos. Se cuenta el tramo que esté por empezar: despega, la plaza, el lago, la montaña o baja |
+| La primera hornada | De 5:12 a 6:45 | El humo, la puerta por la que sale la panadera con la canasta, y los que ya esperan su pan |
+| El cartero en su reparto | De 7:00 a 18:30, si no hay fiesta | Va de un vecino a otro y a cada uno le da su carta, de mano en mano |
+| La manta en el telar | De 8:00 a 18:00, si no hay fiesta y el libro tiene compras | Una franja por cada semana, tendida por la plaza. Arriba se teje la de ahora, y al final se enciende el farol de esa misma semana |
+
+Un lugar no vuelve antes de unos diez minutos y la misma idea no vuelve antes de una hora. Si una toma no se puede contar en ese momento, en su lugar sale un rato con alguien del pueblo.
+
+## Cómo está hecho
+
+- **Quién participa se pide, no se pone** (`de-visita.js`). A quien va a salir en la toma se le pide que camine hasta su sitio, por donde de veras cabe y sin toparse con nadie; al acabar vuelve a lo suyo. Si tiene las patitas ocupadas, no se le pide.
+- **La carta pasa de una mano a la otra** (`reparto-tele.js`). Los dos la estiran hasta la mitad del camino; quien la recibe guarda antes lo que llevaba. En la tortuga no son cartas: son botellas con el papel adentro (`tortuga/carta-tele.js`).
+- **El telar** (`telar-tele.js`) se pone cuando la cámara no mira la plaza y se quita cuando vuelve a dejar de mirarla. Aunque una compra corte la toma, nadie lo ve aparecer ni desaparecer. La naveta pasa de una patita a la otra por detrás de los hilos, y la que queda libre baja el peine dos veces.
+- **Quién teje**: la abuela y, si anda en otra cosa, quien sepa de hilos o de paños; si no, cualquier grande de la plaza con las patitas libres (`manta-tele.js: TEJEN`).
+- **Dónde cabe**: se revisa por dónde van a pasar todos, segundo a segundo, mientras dura la toma. La manta nunca queda en el camino de nadie, y nadie queda pegado a quien teje. Esa búsqueda se reparte en varios cuadros para que la imagen no se trabe.
+- **Cada mapa teje a su manera** (`telar-suyo.js`): en el valle, añil en un telar de madera; en el reino, un tapiz granate con filo de oro; en el remendado, retazos entre dos agujas clavadas; en la tortuga, un petate de palma teñida.
+- La franja sale más oscura cuanto más se guardó esa semana y queda clara si no hubo compra. No dice ninguna cifra.
+
+## La mañana de los hermanos
+
+«Un rato con un hermano» fallaba algunas veces según el segundo en que empezaba: la cámara pasaba rozando algo, o perdía la cara de quien jugaba. Ahora se prueba desde muchos segundos distintos, no desde uno.
+
+- **Mira más lejos antes de moverse** (`acompana.js: porArriba`): revisa metro a metro por dónde va a pasar en los próximos tres segundos, y empieza a subir antes de llegar.
+- **Revisa todo lo que la rodea** (`tapado.js: holgada`). Antes preguntaba por ocho puntos alrededor, y entre uno y otro se colaban la veleta de la escuela y la estrella del árbol de la plaza.
+- **Lo que pasa cerca se dibuja entero.** La cámara no pinta lo que tiene a menos de cuatro metros, y a la estrella se le veía por dentro. Al pasar por encima de algo, esa distancia baja a uno.
+- **Si no cabe a un lado, se acerca o pasa por arriba** (`MANERAS`), y al alejarse da menos vuelta (`CALMA`).
+
+![Las patitas, de cerca: el pescador, la cabina, la hornada y el cartero](../pulido-visual/tele-en-vivo/manos.webp)

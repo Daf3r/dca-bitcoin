@@ -81,12 +81,12 @@ export async function manta(h) {
   v.alCuadro(cuida);
   const ella = { ...q, x, z, g: 0, anda: 0 }, sale = max(v.reloj + VUELO, t0.llega - LISTA), lazo = (/** @type {number} */ zz, /** @type {number} */ yy) => fijo(V(x, y + yy, z + zz)), faroles = v.faroles.todos(), ultimo = faroles[faroles.length - 1], tu = enLargo(v.hoy).p;
   // Se empieza en el camino, en un tramo desde el que el vuelo a la plaza no le pase pegado al globo.
-  const ojo = (/** @type {T.Vector3} */ a, /** @type {number} */ d, /** @type {number} */ g, /** @type {number} */ e) => V(a.x + sin(g) * cos(e) * d, 0, a.z + cos(g) * cos(e) * d), G = v.elGlobo.position, llega = ojo(V(x, y, z + 1.5), 13, 0.24, 0.3);
+  const ojo = (/** @type {T.Vector3} */ a, /** @type {number} */ d, /** @type {number} */ g, /** @type {number} */ e) => V(a.x + sin(g) * cos(e) * d, 0, a.z + cos(g) * cos(e) * d), G = v.globo ? v.elGlobo.grupo.position : V(0, 0, 999), llega = ojo(V(x, y, z + 1.5), 13, 0.24, 0.3);
   const arribas = [0.3, 0.18, 0.45, 0.6, 0.75].map((k) => faroles[Math.round((faroles.length - 1) * k)]).filter(Boolean).map((f) => V(f.x, f.y + 1.5, f.z)), deGlobo = (/** @type {T.Vector3} */ a) => new T.Line3(ojo(a, 7.5 / tan((17 * PI) / 180), 0.1, 0.06), llega).closestPointToPoint(V(G.x, 0, G.z), true, new T.Vector3()).distanceTo(V(G.x, 0, G.z));
   const arriba = arribas.find((a) => deGlobo(a) > 14) ?? arribas.sort((a, b) => deGlobo(b) - deGlobo(a))[0] ?? V(-4, 8, 50), lejos = min(1, L / 5);
   let aviso = false;
   return {
-    dura: DURA, con: [q.quien], en: () => sale - v.reloj, gente: gente.map((/** @type {any} */ w) => (w === q ? ella : w)),
+    dura: DURA, tope: 2.6, con: [q.quien], en: () => sale - v.reloj, gente: gente.map((/** @type {any} */ w) => (w === q ? ella : w)),
     cada(/** @type {number} */ s) {
       manos.visto = v.reloj;
       if (s < DURA - 3.5) visitas.quedense(); else manos.fin = true;

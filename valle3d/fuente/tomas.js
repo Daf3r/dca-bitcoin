@@ -47,9 +47,9 @@ export const derecho = (v, pasos) => pasos.map((q) => talCual(q, max(1.2, v.as))
 
 /**
  * Busca por dónde pasar. Se detiene en cada `yield`, para que se haga por partes (tapado.js: aRatos).
- * @param {any} v @param {{ tapa: any, nota: any, tapan: any, camara: any, deFaroles: any, pasan: any[], gente: any[], viene?: (t: number) => any[] }} m `pasan`: por dónde han andado los que se mueven, que por ahí volverán a pasar; `viene`: dónde estarán en cada segundo los que vienen de camino @param {Mirada[]} pasos @returns {Generator<void, { claves: any[], mal: number } | null>}
+ * @param {any} v @param {{ tapa: any, nota: any, tapan: any, porCara: any, camara: any, deFaroles: any, pasan: any[], gente: any[], viene?: (t: number) => any[] }} m `pasan`: por dónde han andado los que se mueven, que por ahí volverán a pasar; `viene`: dónde estarán en cada segundo los que vienen de camino @param {Mirada[]} pasos @returns {Generator<void, { claves: any[], mal: number } | null>}
  */
-export function* compone(v, { tapa, nota, tapan, camara, deFaroles, pasan, gente, viene }, pasos) {
+export function* compone(v, { tapa, nota, tapan, porCara, camara, deFaroles, pasan, gente, viene }, pasos) {
   const as = max(1.2, v.as), l = [];
   /** Lo que estorba quedarse ahí a esa hora: por donde vienen pasarían pegados a la cámara. */
   const deCamino = (/** @type {T.Vector3} */ p, /** @type {number} */ t) => (viene ? max(...[-0.8, 0, 0.8].map((mas) => encima(p, viene(t + mas), 2.4))) * 2.2 : 0);
@@ -74,7 +74,7 @@ export function* compone(v, { tapa, nota, tapan, camara, deFaroles, pasan, gente
         if (!q.libre && !tapa.llega(p, a.x, a.y, a.z, pega)) mal += 3.5;
         for (const w of ve) mal += (1 - tapa.ve(p, w)) * 4;
         if (mejor && mal > mejor.mal) continue;
-        mal += tapa.cerca(F, as, hasta(q, d)) * 6 + nota(F, as, ve, otros) * (detalle.length ? 0.6 : 1.5) + deFaroles(F, as, d) + (ve.length ? 2.4 * tapan(F, as, ve, aEsa(q.t)) : 0);
+        mal += tapa.cerca(F, as, hasta(q, d)) * 6 + nota(F, as, ve, otros) * (detalle.length ? 0.6 : 1.5) + deFaroles(F, as, d) + (ve.length ? 2.4 * tapan(F, as, ve, aEsa(q.t)) : 0) + 2.4 * porCara(F, as, [...ve, ...detalle]);
         // Ni quien viene de camino le pasa por delante a quien espera, un momento antes.
         if (esperan.length) for (const u of [-2.4, -1.6, -0.8]) mal += 1.6 * tapan(F, as, esperan, aEsa(q.t + u));
         if (mejor && mal > mejor.mal) continue;
@@ -102,7 +102,7 @@ export function* compone(v, { tapa, nota, tapan, camara, deFaroles, pasan, gente
         if (!tapa.libre(p, 1)) n += 9; // por en medio de una casa no se pasa
         n += encima(p, gente, 1.1) * 8 + deCamino(p, mezcla(b.t, c.t, u)); // ni por en medio de alguien
         n += (parte ? 0.2 : 0.55) * nota(camara(p, o, mezcla(b.fov, c.fov, u)), as, [], parte ? gente.filter((w) => !parte.includes(w)) : gente) + (u === 0.42 || u === 0.57 ? tapa.cerca(camara(p, o, mezcla(b.fov, c.fov, u)), as, min(hasta(b.paso, b.d), hasta(c.paso, c.d))) * 3 : 0);
-        if (n < c.total && mismos.length) n += 1.2 * tapan(camara(p, o, mezcla(b.fov, c.fov, u)), as, mismos, aEsa(mezcla(b.t, c.t, u)));
+        if (n < c.total && mismos.length) { const F = camara(p, o, mezcla(b.fov, c.fov, u)); n += 1.2 * (tapan(F, as, mismos, aEsa(mezcla(b.t, c.t, u))) + porCara(F, as, mismos)); }
         // (819) Y a quien va de una mirada a la otra, que tampoco se le pierda detrás de nadie.
         if (n < c.total && deEllos.length) { const t = mezcla(b.t, c.t, u), van = (viene?.(t) ?? []).filter((w) => deEllos.includes(w.s)); if (van.length) n += 1.2 * tapan(camara(p, o, mezcla(b.fov, c.fov, u)), as, van, aEsa(t)); }
         if (n >= c.total) break;

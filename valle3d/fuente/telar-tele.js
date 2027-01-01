@@ -13,6 +13,8 @@ const K = 0.032;
 /** Dónde va el telar delante de quien teje; medio ancho de la manta y de los postes; a qué altura se teje y va la viga; el rodillo del pecho [y, z]; lo que mide cada franja; y cuántas caben a la vista. */
 const Z = 1.36, ANCHO = 1.06, W = 1.27, TEJE = 0.98, VIGA = 1.58, PECHO = [0.34, 0.2], FRANJA = 0.062;
 export const CABEN = 40;
+/** Cuántas vueltas de hilo se ven en el rollo de la viga. */
+const VUELTAS = 34;
 /** Lo que ocupa por delante de quien teje con `n` franjas: el largo tendido, en metros. */
 export const largo = (/** @type {number} */ n) => max(0, min(n, CABEN) * FRANJA - 1.0) + Z + 0.4;
 /** Una vuelta entera: la naveta va y vuelve. */
@@ -42,11 +44,22 @@ const pano = (/** @type {number} */ t, /** @type {number} */ i, /** @type {numbe
 
 /** La manta, de la franja más nueva a la más vieja. @param {any} m @param {number[]} tonos del más viejo al más nuevo */
 function manta(m, tonos) {
-  const van = tonos.slice(-CABEN), n = van.length, NX = 20, FILAS = 3;
+  const van = tonos.slice(-CABEN), n = van.length, trenza = Boolean(/** @type {any} */ (SUYO).trenza), NX = trenza ? 34 : 20, FILAS = trenza ? 2 : 3;
   /** @type {number[]} */
   const P = [], C = [], I = [];
   const c0 = new T.Color(), c1 = new T.Color();
-  for (let i = 0; i < n; i++) {
+  // Lo trenzado (el petate de la playa) se hace tira por tira: cada cuadrito pasa por encima de sus vecinos, y va un poco más claro o más oscuro que el de al lado.
+  if (trenza) for (let i = 0; i < n; i++) for (let f = 0; f < FILAS; f++) for (let k = 0; k < NX; k++) {
+    const b = P.length / 3, borde = f === (i ? FILAS : 1) - 1 && k % 2 ? 0.3 : 0;
+    for (const [a, h] of [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]]) {
+      const [y, z, g] = cae((i + (f + h) / FILAS) * FRANJA), alza = h === 0.5 ? 0.013 : 0;
+      P.push((((k + a) / NX) * 2 - 1) * ANCHO, y + alza * sin(g), z + alza * cos(g));
+      c0.set(SUYO.telas[van[n - 1 - i]]).lerp(c1.set(SUYO.filo), borde).lerp(c1.set((k + f + i) % 2 ? '#ffffff' : '#0c2a33'), h === 0.5 ? 0.1 : 0.24);
+      C.push(c0.r, c0.g, c0.b);
+    }
+    for (const q of [0, 1, 2, 3]) I.push(b + q, b + 4, b + ((q + 1) % 4));
+  }
+  else for (let i = 0; i < n; i++) {
     const t = van[n - 1 - i], base = P.length / 3;
     for (let f = 0; f <= FILAS; f++) {
       const u = f / FILAS, [y, z, g] = cae((i + u) * FRANJA), sale = 0.008 * sin(PI * u);
@@ -111,7 +124,7 @@ export function telar(tonos) {
     // La urdimbre: los hilos de la viga a lo tejido, y los que aún no se tejen si la manta es corta.
     const N = 26, abajo = max(PECHO[0], TEJE - ya.length * FRANJA);
     for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N) * 2 * ANCHO - ANCHO; m.pegado(() => m.cil(0.0065, 0.0065, VIGA - TEJE, SUYO.urdimbre, { x, y: (VIGA + TEJE) / 2, z: 0.01, n: 4 })); if (abajo > PECHO[0] + 0.02) m.pegado(() => m.cil(0.0065, 0.0065, abajo - PECHO[0], SUYO.urdimbre, { x, y: (abajo + PECHO[0]) / 2, z: 0.1, n: 4 })); }
-    m.cil(0.088, 0.088, 2 * ANCHO + 0.06, SUYO.urdimbre, { y: VIGA, rz: PI / 2, n: 18, de: SUYO.de });
+    m.torno([[0, -ANCHO - 0.03], ...Array.from({ length: VUELTAS * 2 + 1 }, (_, i) => [i % 2 ? 0.091 : 0.08, (i / VUELTAS / 2) * 2 * (ANCHO + 0.03) - ANCHO - 0.03]), [0, ANCHO + 0.03]], SUYO.urdimbre, { y: VIGA, rz: PI / 2, n: 14, de: SUYO.de }); // los hilos que faltan, enrollados en la viga
     manta(m, ya);
     m.en({ x: W + 0.62, z: 0.1 }, () => SUYO.alLado(m, ovillo));
   });

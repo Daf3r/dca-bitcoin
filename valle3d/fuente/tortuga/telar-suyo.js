@@ -4,7 +4,7 @@ import * as T from 'three';
 const CANA = '#d9bd7a', NUDO = '#b08f4c', SOGA = '#efe0bb', CORAL = '#f0806a';
 export const SUYO = {
   telas: ['#f1e6c6', '#a6e0d4', '#49bdb6', '#1f8593', '#15506b'],
-  filo: '#f6ecd0', urdimbre: '#efe2bd', de: 'paja', flecos: ['#f1e6c6', '#f0806a'],
+  filo: '#f6ecd0', urdimbre: '#efe2bd', de: 'paja', trenza: true, flecos: ['#f1e6c6', '#f0806a'],
   naveta: ['#fbf4e4', '#f0806a'], peine: ['#d9bd7a', '#fbe7dc'],
   /** @param {import('../util.js').Modelo} m @param {{ W: number, alto: number, viga: number, pecho: number[], pie: number }} q */
   marco(m, { W, alto, viga, pecho, pie }) {
