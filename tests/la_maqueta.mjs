@@ -95,8 +95,9 @@ async function enElAmbiente(b, url) {
   const { p, cerrar } = await pagina(b, url, { width: 520, height: 340, hora: '10', config: { tresd: '3d' } });
   p.setDefaultTimeout(60000);
   await p.goto(`${url}/ambiente?lugar=maqueta`, { waitUntil: 'domcontentloaded' });
-  const enLaMesa = () => p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'));
-  await enLaMesa();
+  const enLaMesa = (/** @type {number | undefined} */ timeout = undefined) => p.waitForFunction(() => document.documentElement.hasAttribute('data-am-maqueta') && document.querySelector('.valle-3d:not([data-funde])'), undefined, { timeout });
+  // La primera vez se arma el valle entero: en el CI, con otra prueba al lado, eso ya pasó una vez de un minuto. Cuánto tarda en abrir lo miden `arranque_3d` y `arrancan_los_mapas`.
+  await enLaMesa(150_000);
   assert.equal(await p.getAttribute('#am-lugar', 'aria-label'), 'Volver al valle');
   await dosFundidos(p);
   const luz = await p.evaluate(() => document.documentElement.dataset.cielo);

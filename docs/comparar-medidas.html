@@ -108,7 +108,11 @@ const nombres=[['Antes','Después'],['Consumo normal','Ahorro de batería'],['SV
 const metricas=[
   ['montana','Montaña','fps'],['recorrido','Recorrido','fps'],['peor','Peor medio segundo','fps'],
   ['saldo','Hasta ver el saldo','ms'],['servidor','Respuesta del servidor','ms'],['reposo','Pantalla en reposo','Hz'],
-  ['tirones','Tirones',''],['pausas','Pausas de más de 50 ms','']
+  ['tirones','Tirones',''],['pausas','Pausas de más de 50 ms',''],
+  // (922) Solo con el valle en 3D: lo que le cuesta cada cuadro a cada quien y, en una pantalla grande, la tele.
+  ['procesador','Procesador, por cuadro','ms'],['tarjeta','Tarjeta gráfica, por cuadro','ms'],
+  ['teleQuieta','La tele, quieta','fps'],['teleViaje','La tele, de viaje','fps'],['telePeor','La tele, el peor cuadro','ms'],
+  ['teleProcesador','La tele: procesador','ms'],['teleTarjeta','La tele: tarjeta gráfica','ms']
 ];
 const instrucciones=el('estado').textContent;
 const fmt=new Intl.NumberFormat('es-SV',{maximumFractionDigits:2});
@@ -127,27 +131,35 @@ function informes(id){
   const lineas=el('in-'+id.toLowerCase()).value.trim().split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const muestras=[];
   const fallo=()=>{throw Error('Grupo '+id+' · Pega el texto completo de «Copiar informe sin cifras del libro».')};
-  if(!lineas.length || lineas.length%7) fallo();
+  const cabezas=lineas.flatMap((l,i)=>l.startsWith('Libro DCA · Rendimiento')?[i]:[]);
+  if(cabezas[0]!==0) fallo();
   function capturar(i,re){
-    const m=re.exec(lineas[i]);
+    const m=re.exec(lineas[i]??'');
     if(!m)fallo();
     return m;
   }
-  for(let i=0;i<lineas.length;i+=7){
+  // Siete renglones y, con el valle en 3D, uno del mapa y otro de la tele.
+  const costo='procesador (\\d{1,4}(?:\\.\\d)?) ms · tarjeta (?:sin muestra|(\\d{1,4}(?:\\.\\d)?) ms \\(cuadro [\\d.]+, agua [\\d.]+, sombras [\\d.]+\\))|sin muestra';
+  const delMapa=new RegExp('^Mapa ([a-z]{1,20}) · (?:'+costo+')$'), deLaTele=new RegExp('^Tele quieta (?:(\\d{1,4}) fps|sin muestra) · de viaje (?:(\\d{1,4}) fps|sin muestra) · peor cuadro (\\d{1,6}) ms · pausas (\\d{1,6}) · (?:'+costo+')$');
+  for(const [n,i] of cabezas.entries()){
+    const largo=(cabezas[n+1]??lineas.length)-i;
+    if(largo<7||largo>9)fallo();
     const [,archivos]=capturar(i,/^Libro DCA · Rendimiento(?: · Archivos ([a-f0-9]{12}))?$/);
     const [,modo,w,h,dpr,tema]=capturar(i+1,/^(Instalada|Pestaña) · (\d{1,5}) × (\d{1,5}) px · ×(\d{1,2}(?:\.\d{1,2})?) · (claro|oscuro)$/);
-    const [,motor,fin,efectos,ligero,parcial,incursion]=capturar(i+2,/^(SVG|WebGL) al empezar(?: · (SVG|WebGL) al terminar)? · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?( · Doomsday)?$/);
+    const [,motor,fin,efectos,ligero,parcial,incursion]=capturar(i+2,/^(SVG|WebGL|Valle en 3D, calidad [1-4] de 4) al empezar(?: · (SVG|WebGL|Valle en 3D, calidad [1-4] de 4) al terminar)? · efectos (todos|esenciales|ninguno)( · ligero)?( · prueba parcial)?( · Doomsday)?$/);
     const [,saldo,servidor]=capturar(i+3,/^Hasta el saldo (\d{1,9}|null) ms(?: · respuesta (\d{1,9}) ms)?$/);
     const [,montana,recorrido,peor]=capturar(i+4,/^Montaña (?:(\d{1,4}) fps|sin muestra) · recorrido (?:(\d{1,4}) fps|sin muestra) · peor medio segundo (?:(\d{1,4}) fps|sin muestra)$/);
     const [,reposo,duda]=capturar(i+5,/^Reposo (?:(\d{1,4}(?:\.\d+)?) Hz|sin muestra)( · estimación incierta)?$/);
     const [,tirones,pausas,valle,resto]=capturar(i+6,/^Tirones (\d{1,6}) · pausas de más de 50 ms (\d{1,6})(?: · valle (\d{1,6}) · resto (\d{1,6}))?$/);
+    const [,mapa,procesador,tarjeta]=largo>7?capturar(i+7,delMapa):[];
+    const [,teleQuieta,teleViaje,telePeor,,teleProcesador,teleTarjeta]=largo>8?capturar(i+8,deLaTele):[];
     if(fin&&motor!==fin)throw Error('Grupo '+id+' · Cambió el motor durante la medida. Repite la prueba.');
     if((fin==null)!==(valle==null) || (valle!=null && Number(valle)+Number(resto)!==Number(pausas)))fallo();
     if(parcial)throw Error('Grupo '+id+' · El informe indica «prueba parcial». Repite la prueba con la escena completa.');
     if(el('tipo').selectedIndex===2 && motor!==(id==='A'?'SVG':'WebGL'))throw Error('Grupo '+id+' · El motor del informe no coincide con la comparación.');
     const m={grupo:id,archivos:archivos??'sin dato',condicion:nombres[el('tipo').selectedIndex][id==='A'?0:1],escena:el('escena').value,
-      modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,motorFinal:fin??'sin dato',ambiente:incursion?'Doomsday':'Valle',efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no'};
-    const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas,valle,resto};
+      modo,ancho:+w,alto:+h,dpr:+dpr,tema,motor,motorFinal:fin??'sin dato',ambiente:incursion?'Doomsday':'Valle',efectos,ligero:ligero?'sí':'no',incierta:duda?'sí':'no',mapa:mapa??'sin dato'};
+    const valores={montana,recorrido,peor,saldo,servidor,reposo,tirones,pausas,valle,resto,procesador,tarjeta,teleQuieta,teleViaje,telePeor,teleProcesador,teleTarjeta};
     for(const [k,v] of Object.entries(valores))m[k]=v==null||v==='null'?null:Number(v);
     muestras.push(m);
   }
@@ -169,7 +181,7 @@ function nodo(tipo,clase,txt){
 function mostrar(){
   limpiar();
   const a=informes('A'),b=informes('B'),todo=[...a,...b];
-  const campos=['modo','ancho','alto','dpr','tema','efectos','ligero','ambiente'];
+  const campos=['modo','ancho','alto','dpr','tema','efectos','ligero','ambiente','mapa'];
   if(el('tipo').selectedIndex!==2)campos.push('motor');
   const distintos=campos.filter(k=>new Set(todo.map(m=>m[k])).size>1);
   if(distintos.length)throw Error('Hay condiciones distintas en los informes ('+distintos.join(', ')+'). Agrupa solo pasadas comparables.');
@@ -188,13 +200,14 @@ function mostrar(){
   if(todo.some(m=>m.motorFinal==='sin dato'))avisos.push('Hay informes antiguos sin motor final ni reparto de pausas.');
   if(Math.min(a.length,b.length)<3)avisos.push('Hay menos de tres pasadas en algún grupo.');
   if(todo.some(m=>m.incierta==='sí'))avisos.push('La frecuencia de pantalla incluye una estimación incierta.');
-  if(todo.some(m=>metricas.some(([k])=>m[k]===null)))avisos.push('Las medianas omiten los valores sin muestra.');
+  const van=metricas.filter(([k],i)=>i<8||todo.some(m=>m[k]!==null)); // lo del 3D, solo si algún informe lo trae
+  if(todo.some(m=>van.some(([k])=>m[k]===null)))avisos.push('Las medianas omiten los valores sin muestra.');
   const m=a[0];
   el('titulo').textContent='Medianas · '+m.escena;
   el('estado').textContent='A · '+a.length+' '+(a.length===1?'prueba':'pruebas')+'   /   B · '+b.length+' '+(b.length===1?'prueba':'pruebas');
-  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor} · ${m.ambiente} · ${versiones}`;
+  el('info').textContent=`${m.modo} · ${m.ancho} × ${m.alto} px · ×${m.dpr} · ${m.tema} · efectos ${m.efectos} · ${el('tipo').selectedIndex===2?'SVG y WebGL':m.motor} · ${m.ambiente}${m.mapa==='sin dato'?'':' · mapa '+m.mapa} · ${versiones}`;
   el('aviso').textContent=avisos.join(' ');
-  for(const [k,nombre,u] of metricas){
+  for(const [k,nombre,u] of van){
     const av=mediana(a,k),bv=mediana(b,k),max=Math.max(1,av??0,bv??0);
     const caja=nodo('article');
     caja.append(nodo('h3','',nombre));
@@ -232,7 +245,7 @@ el('limpiar').onclick=()=>{
 el('exportar').onclick=()=>{
   if(!filas.length)return;
   const cols=Object.keys(filas[0]);
-  const csv=[cols.join(','),...filas.map(f=>cols.map(k=>f[k]??'').join(','))].join('\r\n');
+  const csv=[cols.join(','),...filas.map(f=>cols.map(k=>{const v=String(f[k]??'');return v.includes(',')?`"${v}"`:v}).join(','))].join('\r\n');
   const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');
   a.href=url;

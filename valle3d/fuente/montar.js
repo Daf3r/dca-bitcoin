@@ -4,6 +4,7 @@ import { ALERO, FAROL } from './quiosco.js';
 import * as T from 'three';
 import { optimizarEnvios } from './visible.js';
 import './fuera-de-vista.js'; // (864)
+import './quietas.js'; // (920)
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { aGatas } from './a-gatas.js';
 import { agua, UA } from './agua.js';
@@ -1694,9 +1695,20 @@ export async function montar(lienzo, op) {
     return hAhora;
   }
   const refleja = lago.onBeforeRender;
-  let salto = 0, saltos = 0;
+  /**
+   * (920) El reflejo, antes de empezar el cuadro y no a la mitad: así la tarjeta no deja el dibujo a medias para hacer otro y volver. Solo si el lago se vio en el cuadro anterior; si aparece de
+   * repente, se hace como siempre, al llegar a él. Y si en este cuadro tocan también las sombras, después de ellas: el agua las enseña.
+   */
+  function reflejaAntes() {
+    if (espejo > 0 || lagoVisto !== cuadro - 1 || r.shadowMap.needsUpdate || sombras?.toda) return;
+    cam.updateMatrixWorld();
+    lago.onBeforeRender(r, e, cam, lago.geometry, lago.material, null);
+    reflejado = cuadro;
+  }
+  let salto = 0, saltos = 0, lagoVisto = -9, reflejado = -1;
   lago.onBeforeRender = (...a) => {
-    if (espejo > 0) return;
+    if (a[2] === cam) lagoVisto = cuadro;
+    if (espejo > 0 || reflejado === cuadro) return;
     // Al salir o llegar de la otra orilla hay que hacer todas las sombras: en esos cuadros, dos como mucho, el agua se queda con el reflejo de hace un instante.
     if (salto === mirado) return;
     if (salto !== mirado - 1) saltos = 0;
@@ -1717,11 +1729,14 @@ export async function montar(lienzo, op) {
   };
   /** (815) Si un cuadro falla, el valle no se queda congelado: se avisa, quien iba con alguien vuelve a la portada y se sigue pintando. Si falla uno tras otro, se prueba una vez por segundo. */
   let caidas = 0, alCaer = null;
+  /** (922) Cuántos cuadros van y cuánto trabajo le dieron al procesador, en milisegundos. Lo lee /medir. */
+  const gasto = { cuadros: 0, ms: 0 };
   /** Lo que se hace un ratito en cada cuadro, en el mismo del valle: quien quiera, lo apunta (tapado.js: `aRatos`). @type {(() => void)[]} */
   const porRatos = [];
   function unCuadro(t) {
     for (const f of porRatos.splice(0)) f();
-    try { pinta(t); caidas = 0; } catch (e) {
+    const ini = performance.now(), van = cuadro;
+    try { pinta(t); caidas = 0; if (cuadro !== van) { gasto.cuadros++; gasto.ms += performance.now() - ini; } } catch (e) {
       if (!caidas) setTimeout(() => { throw e; });
       if (!caidas && (cual === 'acto' || saleDe === 'acto' || escena)) {
         escena = null;
@@ -1956,9 +1971,14 @@ export async function montar(lienzo, op) {
     // Las sombras y el espejo se turnan: nunca caen en el mismo cuadro.
     r.shadowMap.needsUpdate = !aplaza && (quieto || cuadro % cada === 0);
     aplaza = false;
-    espejo = quieto || cuadro % (tP < 1 || guia ? Math.max(1, conAhorro ? Math.round(fps / 90) : 1) : cada) === 1 % cada ? 0 : 1;
+    // (921) Mientras la cámara viaja, el agua se rehace hasta noventa veces por segundo y no solo cuarenta y cinco: en uno de cada dos cuadros como mucho, por turnos con las sombras. En el
+    // teléfono, igual que en reposo.
+    const espera = (tP < 1 || guia) && !LIGERO ? Math.min(cada, Math.max(2, conAhorro ? Math.round(fps / 90) : 1)) : cada;
+    espejo = quieto || cuadro % espera === 1 % espera ? 0 : 1;
     r.info.reset();
-    r.render(e, cam);
+    e.updateMatrixWorld();
+    e.matrixWorldAutoUpdate = false; // (920) ya están: ni el reflejo ni el cuadro las vuelven a hacer
+    try { reflejaAntes(); r.render(e, cam); } finally { e.matrixWorldAutoUpdate = true; reflejado = -1; } // y solo vale para este cuadro: una foto que llegue enseguida mira desde otro lado
     fino?.mira(al * r.getPixelRatio());
     alPintar?.();
     if (real < 0.5) {
@@ -2313,7 +2333,7 @@ export async function montar(lienzo, op) {
     get hora() { return hora; }, get vista() { return cual; }, get libre() { return libre; }, get enPortada() { return cual === 'portada' && !libre && tP >= 0.5; },
     /** Si la cámara ya llegó: a medio vuelo, nada está donde va a quedar. */
     get llego() { return tP === 1 && !tira.va; },
-    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, programas: r.info.programs?.length ?? 0 }; },
+    get info() { return { fps, calls: r.info.render.calls, triangles: r.info.render.triangles, ancho: r.domElement.width, alto: r.domElement.height, nivel: ritmo.nivel, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, programas: r.info.programs?.length ?? 0, ...gasto, sombra: sol.shadow.mapSize.x, listo: sirve && !tAdelanta }; }, // `listo`: ya llegó y se preparó todo lo que se hace después de enseñarlo
     /** El ratón, de -1 a 1 en cada eje. */
     raton(x, y) { if (helado) return; raton.set(x, y); if (Math.hypot(x - donde.x, y - donde.y) > 0.012) { donde.set(x, y); quieto1 = 0; } },
     /** Para las pruebas: dónde cae un punto en la pantalla, a qué distancia queda y cuánto mide ahí un radio de `m` metros. */

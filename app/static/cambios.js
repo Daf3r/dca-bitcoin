@@ -12,7 +12,7 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wz-tele-de-noche',
+    id: '2026-12-wz-z-noches-de-la-tele',
     items: [
       'La tele sube en la cabina del teleférico y ve pasar los pinos con quien viaja.',
       'Por la mañana se sienta con quien pesca en el lago. A ver qué saca.',
@@ -21,11 +21,21 @@ export const CAMBIOS = [
     ],
   },
   {
-    id: '2026-12-wz-reyes-y-circo',
+    id: '2026-12-wz-y-llegan-los-reyes',
     items: [
-      'A los tres Reyes ya les quedan bien las coronas, y el perro se sienta detrás de ellos para no taparlos.',
-      'Los peces de la cubeta del muelle tienen su cola en su sitio.',
-      'El letrero del circo sube con la carpa, poco a poco.',
+      'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
+      'En el circo las manos ya agarran bien: la cuerda, el mazo y las pelotas.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
+    ],
+  },
+  {
+    id: '2026-12-wz-un-valle-mas-ligero',
+    items: [
+      'El agua del lago acompaña a la cámara cuando viaja, sin saltar al llegar.',
+      'El valle le pide menos trabajo a tu computadora, y se ve igual.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
     ],
   },
   {

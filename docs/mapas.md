@@ -69,6 +69,11 @@ No suben. Si algo no cabe, se quita, se aligera o se pide después de abrir.
 | Lo que un mapa nuevo baja de más sobre el valle | 120 KB; el reino, 168 (`tests/la_malla.mjs`) |
 | Lo que tarda un cuadro | un 10 % más que antes del cambio |
 | Con el valle abierto todo el día | la memoria no crece de un día al otro |
+| Matrices que se rehacen con todo quieto | menos que las piezas del mapa (`tests/cuentas_del_valle.mjs`) |
+| Programas que se piden a mitad de un dibujo, lo que sube a la tarjeta y lo que se arma de una vez | lo que dice esa prueba para cada mapa |
+| Programas que se piden tarde y materiales que se tiran con la tele dando un día entero | lo que dice `tests/tele_no_crece.mjs` para cada mapa |
+
+Un mapa nuevo añade su fila en esa prueba, con lo que mida el día que entra, y a partir de ahí no sube. Cómo se arma, cómo prepara sus materiales y cómo avisa que algo se movió: [rendimiento.md](rendimiento.md), «Lo que cumple una pieza nueva». Lo que ya hace el motor lo hereda sin trabajo aparte.
 
 ## Cómo se revisa
 Todas las herramientas de `valle3d/` dibujan el mapa que diga `MUNDO`; sin él, el valle.

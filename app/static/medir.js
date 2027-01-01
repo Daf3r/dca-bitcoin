@@ -9,15 +9,28 @@ import { copiarTexto } from './copiar.js';
 import { abrirSistema } from './cuenta.js';
 import { $, api, S } from './estado.js';
 import { ESTADO_FPS, PALABRA_FPS, PRUEBA_MS, PRUEBA_PANTALLAS, REGLA_LENTO, desplazamientoPrueba, referenciaDeRitmo, mapaPausas, intervalosDe, resumenFotogramas, veredictoFps } from './lib.js';
+import { MAPA } from './mapa.js';
 import { nivelEfectos } from './movimiento.js';
 import { verPestanaUnRato } from './pestanas.js';
-import { calidad } from './tresd.js';
+import { calidad, tresD } from './tresd.js';
 
 const raiz = document.documentElement;
 /** ¿La app se abrió para medir (/medir)? Mientras, no salen «Qué hay de nuevo», la oferta de avisos ni el aviso del día. */
 export const enMedir = () => raiz.hasAttribute('data-medir');
 /** ¿Está corriendo la prueba? Mientras, la app no refresca el precio ni las compras (un repintado a mitad sería ruido en la medida). */
 export const midiendo = () => raiz.hasAttribute('data-midiendo');
+
+/** (922) Lo que solo hace falta para medir el valle en 3D se baja al empezar. */
+const delValle = () => { const url = new URL('./medir-valle.js', import.meta.url); url.search = new URL(import.meta.url).search; return tresD() ? import(url.href).catch(() => null) : Promise.resolve(null); };
+const unDecimal = (/** @type {number} */ n) => String(Math.round(n * 10) / 10);
+/** Lo que cuesta cada cuadro, en el informe. */
+const costoCorto = (c) => (!c ? 'sin muestra' : `procesador ${unDecimal(c.procesador)} ms · tarjeta ${c.tarjeta ? `${unDecimal(c.tarjeta.cuadro + c.tarjeta.agua + c.tarjeta.sombras)} ms (cuadro ${unDecimal(c.tarjeta.cuadro)}, agua ${unDecimal(c.tarjeta.agua)}, sombras ${unDecimal(c.tarjeta.sombras)})` : 'sin muestra'}`);
+/** Quién frena, en palabras: solo si uno tarda claramente más que el otro. */
+function quienFrena(c) {
+  if (!c?.tarjeta) return c ? `Cada cuadro del valle le lleva ${unDecimal(c.procesador)} ms al procesador. Este navegador no deja preguntarle a la tarjeta gráfica.` : '';
+  const g = c.tarjeta.cuadro + c.tarjeta.agua + c.tarjeta.sombras, dice = `Cada cuadro del valle le lleva ${unDecimal(c.procesador)} ms al procesador y ${unDecimal(g)} ms a la tarjeta gráfica`;
+  return `${dice}${g > c.procesador * 1.25 ? ': lo que más tarda es la tarjeta' : c.procesador > g * 1.25 ? ': lo que más tarda es el procesador' : ', casi lo mismo'}.`;
+}
 
 const dlg = $('d-medir');
 const CUENTA_MS = 3000, REPOSO_MS = 1500, ESPERA_MAX = 30_000;
@@ -79,6 +92,9 @@ function informeLocal(m, motor, ref) {
     `Montaña ${fps(m.fps_escena)} · recorrido ${fps(m.fps)} · peor medio segundo ${fps(m.fps_peor)}`,
     `Reposo ${ref.hz == null ? 'sin muestra' : ref.hz + ' Hz'}${ref.probable ? '' : ' · estimación incierta'}`,
     `Tirones ${m.tirones} · pausas de más de 50 ms ${ref.pausas} · valle ${ref.pausasValle} · resto ${ref.pausasResto}`,
+    // (922) Con el valle en 3D: el mapa, lo que cuesta cada cuadro y, en una pantalla grande, la tele.
+    ...(ref.enTresD ? [`Mapa ${MAPA.id} · ${costoCorto(ref.costo)}`] : []),
+    ...(ref.tele ? [`Tele quieta ${fps(ref.tele.quieta.fps)} · de viaje ${fps(ref.tele.viaje.fps)} · peor cuadro ${Math.round(ref.tele.peor)} ms · pausas ${ref.tele.pausas} · ${costoCorto(ref.tele.costo)}`] : []),
   ].join('\n');
 }
 $('me-copiar').addEventListener('click', async () => {
@@ -117,14 +133,16 @@ function pintarDialogo(fase, medida = null, guardada = null, motor = '', referen
   $('me-copiado').textContent = '';
   $('me-texto').hidden = true;
   $('me-texto').value = medida ? informeLocal(medida, motor, referencia) : '';
-  pintarRitmo(medida);
+  pintarRitmo(medida, referencia?.tele);
+  $('me-costo').hidden = !referencia?.costo;
+  $('me-costo').textContent = quienFrena(referencia?.tele?.costo ?? referencia?.costo);
   $('me-mapa').hidden = !medida;
   if (medida) {
     for (const [zona,n] of Object.entries(referencia.mapa)) $('me-p-'+zona).textContent = String(n);
   }
   $('me-fps-n').textContent = medida ? detalleFps(medida, v, referencia)
     : fase === 'sin-carga' ? 'Elige «Medir otra vez» para volver a abrir el libro.'
-      : `Tras la cuenta atrás la página bajará y subirá sola durante ${PRUEBA_MS / 1000} segundos. Deja la pantalla sin tocar.`;
+      : `Tras la cuenta atrás la página bajará y subirá sola durante ${PRUEBA_MS / 1000} segundos.${conTele() ? ' Después se abrirá la tele unos quince segundos más.' : ''} Deja la pantalla sin tocar.`;
   $('me-regla').hidden = v?.estado !== 'lento';
   $('me-regla').textContent = REGLA_LENTO;
   const hecha = fase === 'hecha';
@@ -148,13 +166,14 @@ function pintarDialogo(fase, medida = null, guardada = null, motor = '', referen
 }
 // 129 · Las tres cifras usan la misma escala, incluida la pantalla de
 // alta frecuencia. Se crean al terminar, fuera de la prueba de fotogramas.
-function pintarRitmo(m) {
+function pintarRitmo(m, tele) {
   const lista = $('me-ritmo');
   lista.replaceChildren();
   lista.hidden = !m;
   if (!m) return;
-  const techo = Math.max(1, m.hz, Math.round(m.fps), Math.round(m.fps_escena ?? 0), Math.round(m.fps_peor));
-  for (const [titulo, valor] of [['Montaña visible', m.fps_escena], ['Recorrido completo', m.fps], ['Peor medio segundo', m.fps_peor]]) {
+  const van = [['Montaña visible', m.fps_escena], ['Recorrido completo', m.fps], ['Peor medio segundo', m.fps_peor], ...(tele ? [['La tele, quieta', tele.quieta.fps], ['La tele, de viaje', tele.viaje.fps]] : [])];
+  const techo = Math.max(1, m.hz, ...van.map(([, v]) => Math.round(v ?? 0)));
+  for (const [titulo, valor] of van) {
     if (valor == null) continue;
     const fila = document.createElement('div');
     const dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -207,6 +226,8 @@ const alTocar = () => { parar ??= 'toque'; };
 const alOcultar = () => { if (document.visibilityState === 'hidden') parar ??= 'oculta'; };
 const ESCUCHAS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
 
+/** (922) ¿Se va a medir también la tele? Solo con el valle en 3D y en una pantalla grande que no sea un teléfono. */
+const conTele = () => tresD() && innerWidth >= 1000 && !matchMedia('(pointer: coarse)').matches;
 const motorActual = () => raiz.hasAttribute('data-tresd') ? `Valle en 3D, calidad ${4 - calidad.nivel} de 4` : $('montana').dataset.motor === 'pixi' ? 'WebGL' : 'SVG';
 function correr() {
   return new Promise((fin) => {
@@ -263,7 +284,22 @@ async function empezar() {
   await new Promise((r) => requestAnimationFrame(() => r()));
   for (const ev of ESCUCHAS) addEventListener(ev, alTocar, { capture: true, passive: true });
   document.addEventListener('visibilitychange', alOcultar);
-  const r = await correr();
+  let suyo = await delValle();
+  if (suyo) {
+    textoPildora('cuenta', 'El valle termina de llegar', 'No toques la pantalla');
+    if (!await suyo.yaLlego(() => !parar)) suyo = null; // no llegó: se mide el dibujo, que es lo que se ve
+  }
+  const enTresD = Boolean(suyo);
+  const cuenta = suyo?.cuentaCuadros(), r = await correr(), costo = await cuenta?.();
+  let tele = null;
+  if (r && suyo && conTele()) {
+    scrollTo(0, 0);
+    const q = await suyo.enLaTele(() => !parar, (t) => textoPildora('mide', t, 'Toca la pantalla para detenerla', 1));
+    if (q) {
+      const todos = [q.quieta, q.viaje].flatMap((l) => intervalosDe(l)).filter((ms) => ms > 0), de = (l) => ({ fps: l.length > 1 ? (l.length - 1) * 1000 / (l.at(-1) - l[0]) : null });
+      tele = { quieta: de(q.quieta), viaje: de(q.viaje), peor: Math.max(...todos), pausas: todos.filter((ms) => ms > 50).length, costo: q.costo };
+    }
+  }
   for (const ev of ESCUCHAS) removeEventListener(ev, alTocar, { capture: true });
   document.removeEventListener('visibilitychange', alOcultar);
   scrollTo(0, 0);
@@ -271,7 +307,7 @@ async function empezar() {
   raiz.removeAttribute('data-midiendo');
   pildora.hidden = true;
   volver();
-  if (!r) { anunciar(''); pintarDialogo(parar); abrir(); return; }
+  if (!r || parar) { anunciar(''); pintarDialogo(parar); abrir(); return; }
   const recorrido = intervalosDe(tiempos, r.n);
   const referencia = referenciaDeRitmo(intervalosDe(reposo, r.nR), recorrido);
   const hz = referencia.hz ?? 60;
@@ -294,7 +330,7 @@ async function empezar() {
   anunciar('');
   pintarDialogo('hecha', medida, guardada, r.motor, {
     ...referencia, enEscena, motorFinal: r.motorFinal, incursion: r.incursion,
-    mapa, pausasValle, pausasResto: mapa.fuera + mapa.entrada,
+    mapa, pausasValle, pausasResto: mapa.fuera + mapa.entrada, enTresD, costo, tele,
   });
   abrir();
 }

@@ -274,6 +274,7 @@ export function vida() {
         }
         s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
+        s.dedos?.(h.cierra, t); // (817)
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
         const vive = r * (s.crece ?? 1) * (1 - (h.aire ?? 0)); // quien va en hombros no pisa el suelo; (666) la de quien vuela queda abajo: `suelo`, a qué altura
         S.setMatrixAt(i, M.makeScale(vive, 1, vive * 0.92).setPosition(p.x, (h.suelo ?? p.y) + 0.03, p.z + s.alto * 0.04));

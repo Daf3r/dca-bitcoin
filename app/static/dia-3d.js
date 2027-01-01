@@ -22,7 +22,7 @@ export const CAMBIAN = ['data-cielo', 'data-navidad', 'data-festivo', 'data-flor
 export function diaDelValle({ fauna = '', traje, cumple = false, llegadas = () => [], cumbres = () => [], familia = [], sopla } = {}, capsula) {
   const raiz = document.documentElement, C = window.libroCielo, oscuras = () => laLuz(C, C.dia(), C.hora(), cumple || Boolean(capsula?.abre) || Boolean(raiz.dataset.fiestaHito));
   return {
-    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: raiz.hasAttribute('data-navidad'), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, familia, sopla, capsula: capsula && { ...capsula, hora: () => C.hora() },
+    ...arma(C.dia(), C.hora(), { ...raiz.dataset, navidad: C.navidad(C.dia()), cohetes: raiz.hasAttribute('data-cohetes') }, cumple, capsula?.abre), fauna, traje, familia, sopla, capsula: capsula && { ...capsula, hora: () => C.hora() },
     // Cambia con los minutos, no con los turnos: la escena lo vuelve a preguntar.
     invierno: () => ({ ...invierno(C.dia(), C.hora()), geminidas: C.geminidas(C.dia(), C.hora()), frente: frente(raiz.dataset.tiempo, C.hora()), luces: luces(C.dia(), C.hora(), raiz.dataset.turno, oscuras()) }),
     acampa: () => acampada(llegadas(), C.dia(), C.hora()), cumbre: () => cumbres().includes(C.dia()),
