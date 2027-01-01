@@ -81,8 +81,10 @@ assert.ok(invierno('2026-12-20', 5).frio === 1 && invierno('2026-12-20', 13).fri
 const brumas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 6.2).neblina), nevadas = Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 8).nieva);
 for (const [que, l] of [['neblina', brumas], ['nieve', nevadas]]) { const n = l.filter((v) => v > 0.5).length; assert.ok(n > 4 && n < 24, `${que}: ${n} de 31 mañanas`); }
 assert.ok(Array.from({ length: 31 }, (_, i) => invierno(`2027-01-${String(i + 1).padStart(2, '0')}`, 9).neblina).every((v) => v === 0));
-// (468) Las luces: a las 22:50 solo queda la ventana de la maestra; en una noche de fiesta no se apaga nadie; el horno, de madrugada y nunca en lunes.
-assert.deepEqual([luces('2027-03-02', 22.9).ventanas, luces('2027-03-02', 22.9).maestra, luces('2027-03-02', 23.5).maestra, luces('2026-12-24', 23, 'nb-misa').ventanas], [0, 1, 0, 1]);
+// (468, 815) Las luces: a las 22:54 quedan tres de cada ocho ventanas, las que la tele apaga en «Buenas noches», y la de la maestra; pasadas las once, ninguna de las del
+// pueblo. En una noche de fiesta no se apaga nadie; el horno, de madrugada y nunca en lunes.
+assert.deepEqual([22.9, 23.1].map((h) => luces('2027-03-02', h).ventanas), [3 / 8, 0]);
+assert.deepEqual([luces('2027-03-02', 22.9).maestra, luces('2027-03-02', 23.5).maestra, luces('2026-12-24', 23, 'nb-misa').ventanas], [1, 0, 1]);
 assert.ok(luces('2027-03-02', 5).horno === 1 && luces('2027-03-01', 5).horno === 0 && luces('2027-03-02', 17.6).sale && !luces('2027-03-02', 16).sale);
 // Cada momento tiene su ficha (docs/valle-3d-guiones.md): regla del dueño.
 const ficha = await readFile(new URL('../docs/valle-3d-guiones.md', import.meta.url), 'utf8');
