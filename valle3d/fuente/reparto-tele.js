@@ -1,9 +1,8 @@
 // (819) «El cartero en su reparto»: va de un vecino a otro y a cada uno le da su carta, de mano en mano. Aquí, a quiénes, en qué orden y lo que hace cada quien; por dónde camina lo sabe de-visita.js y cómo se
 // mira, tomas-guion.js. Quien la recibe se queda en su sitio: solo deja un momento lo que hacía.
 import * as T from 'three';
-import { sobre } from './cartero-tele.js';
+import { cartas as hacen, EN_PALMA, GIRO } from './carta-tele.js';
 import { TOMA } from './gestos.js';
-import { mate } from './materiales.js';
 import { mezcla, paso } from './util.js';
 
 const { abs, cos, hypot, max, min, sin } = Math;
@@ -21,12 +20,12 @@ const encima = (m, l) => ({ capas: [...(m?.capas ?? (Array.isArray(m) ? [[m[0], 
 /** Con la patita así no tiene nada en ella: la puede estirar. */
 const VACIA = ['panza', 'junta'], vacia = (/** @type {any} */ p) => !p || (p.capas ? p.capas.every((/** @type {any[]} */ [q]) => vacia(q)) : Array.isArray(p) ? vacia(p[0]) && vacia(p[1]) : VACIA.some((n) => /** @type {any} */ (TOMA)[n] === p));
 /** Ni camina, ni toca, ni duerme, ni está en una escena con otro. @param {any} h */
-const deja = (h) => !(h.anda > 0.02 || h.toca || h.afina > 0.02 || h.propio || h.duerme || h.aire || h.brinca);
+const deja = (h) => !(h.anda > 0.02 || h.toca || h.afina > 0.02 || h.propio || h.duerme || h.aire);
 /** De mano en mano: los dos la estiran hasta la mitad del camino, a la altura del pecho; con más, las patitas se cruzaban y la de quien la pide le llegaba a la cara. */
 const DAR = { ...TOMA.recibe, en: [27, 42, 22], dedos: [0.75, 0.05, 0.6] }, PIDE = { ...TOMA.recibe, en: [25, 42, 23], dedos: [0.75, 0.05, 0.6] };
 /** Dónde recibe la carta cada quien: el punto se cuelga una sola vez de su patita. @type {WeakMap<any, T.Object3D>} */
 const PALMA = new WeakMap();
-const palma = (/** @type {any} */ s) => { let o = PALMA.get(s); if (!o) { PALMA.set(s, (o = new T.Object3D())); o.rotation.set(-0.35, 0.25, 0.06); o.position.set(-3, 5.4, 1.5); s.da(0, o, TOMA.vaso); } return o; };
+const palma = (/** @type {any} */ s) => { let o = PALMA.get(s); if (!o) { PALMA.set(s, (o = new T.Object3D())); o.rotation.fromArray(EN_PALMA.giro); o.position.fromArray(EN_PALMA.sitio); s.da(0, o, TOMA.vaso); } return o; };
 
 /**
  * Manda al cartero. Devuelve a quiénes va, dónde se para con cada uno y cuándo sale y llega; o nada, si ahora no hay a quién. Se busca por ratos, para que la portada siga pareja mientras tanto.
@@ -38,13 +37,13 @@ export async function reparte(q, { gente, hermanos, v, tapa, visitas }) {
     const a = (x + w.x) / 2, b = (z + w.z) / 2, c = new T.Vector3(a + 12 * sin(r) * cos(e), w.y + 2 + 12 * sin(e), b + 12 * cos(r) * cos(e));
     return (1 - tapa.ve(c, w)) * 5;
   };
-  const pueden = gente.filter((w) => w !== q && w.quien !== 'tu' && !hermanos.has(w.s) && !w.s.suple && !w.s.cede && !w.s.visita && w.anda < 0.05 && w.y < 2.5 && w.s.hace && w.x < -14 && w.x > -62 && w.z > 94 && cos(w.g) > 0.45).filter((w) => { const h = visitas.haciendo(w.s); return deja(h) && vacia(h.manos?.[0]); }).flatMap((w) => {
+  const pueden = gente.filter((w) => w !== q && w.quien !== 'tu' && !hermanos.has(w.s) && !w.s.suple && !w.s.cede && !w.s.visita && w.anda < 0.05 && w.y < 2.5 && w.s.hace && w.x < -14 && w.x > -62 && w.z > 94 && cos(w.g) > 0.45).filter((w) => { const h = visitas.haciendo(w.s); return deja(h) && !(h.brinca && w.anda) && vacia(h.manos?.[0]); }).flatMap((w) => {
     // Del lado de la patita con que la da, o un poco más adelante o más atrás si ahí hay algo: los dos quedan de cara a quien mira. De los que sirven, el que tenga menos delante.
     /** @type {any[]} */
     const sirven = [];
     for (const al of LADOS) {
       const k = { w, x: w.x - cos(w.g + al) * JUNTO, z: w.z + sin(w.g + al) * JUNTO, g: w.g, al, lado: deLado(w.g, al), tapan: Infinity };
-      if (!visitas.cabe(k.x, k.z) || techado(tapa, (k.x + w.x) / 2, w.y, (k.z + w.z) / 2) || !tapa.libre(new T.Vector3(k.x, w.y + 1.3, k.z), 0.8) || gente.some((o) => o !== q && o !== w && (hypot(o.x - k.x, o.z - k.z) < 2.2 || (o.anda < 0.05 && delante(o, (k.x + w.x) / 2, (k.z + w.z) / 2, deLado(w.g, al)))))) continue;
+      if (!visitas.cabe(k.x, k.z) || techado(tapa, (k.x + w.x) / 2, w.y, (k.z + w.z) / 2) || !tapa.libre(new T.Vector3(k.x, w.y + 1.3, k.z), 0.8) || gente.some((o) => o !== q && o !== w && o.anda < 0.05 && (hypot(o.x - k.x, o.z - k.z) < 2.2 || delante(o, (k.x + w.x) / 2, (k.z + w.z) / 2, deLado(w.g, al))))) continue;
       // De frente o desde un poco más arriba; y solo si así algo lo tapa, desde más a un lado.
       for (const m of [0, 0.25, -0.25, 0.5, -0.5]) {
         const r = deLado(w.g, al) + m, n = min(estorba(k, r, 0.09), estorba(k, r, 0.32) + 0.5) + abs(m);
@@ -122,7 +121,7 @@ export async function reparte(q, { gente, hermanos, v, tapa, visitas }) {
         if (!c.visible) return;
         ponEn(k.w.s, palma(k.w.s), P1, Q1);
         if (va < 1) { ponEn(q.s, q.s.suelto, P0, Q0); Q0.multiply(QM); P1.lerpVectors(P0, P1.clone(), va); Q1.slerpQuaternions(Q0, Q1.clone(), va); }
-        c.position.copy(P1); c.quaternion.copy(Q1); c.scale.setScalar(0.42 * (k.w.alto / 3.55) ** 0.5 * queda);
+        c.position.copy(P1); c.quaternion.copy(Q1); c.scale.setScalar((k.w.alto / 3.55) ** 0.5 * queda);
       });
       q.s.suelta(lleva);
     };
@@ -130,9 +129,9 @@ export async function reparte(q, { gente, hermanos, v, tapa, visitas }) {
     if (visitas.manda(q.s, primero.a, primero.hacia, primero.gesto, luego, { queda: QUEDA, por: primero.por, siguen: sitios.slice(1), cuadro }) === null) continue;
     horas = visitas.horas(q.s);
     est.fin = horas[horas.length - 1] + GUARDA;
-    const papel = mate(), forma = sobre([1.36, 0.94]).geometria();
+    cartas.push(...hacen(l.length));
     l.forEach((k, i) => {
-      const c = new T.Mesh(forma, papel); c.castShadow = true; c.visible = false; v.e.add(c); cartas.push(c);
+      const c = cartas[i]; c.castShadow = true; c.visible = false; v.e.add(c);
       recibe(k.w.s, horas[i], est);
     });
     // `detras`: si al irse se pierde un rato detrás de esa persona, para mirarlo desde más arriba.
@@ -140,7 +139,7 @@ export async function reparte(q, { gente, hermanos, v, tapa, visitas }) {
   }
   return null;
 }
-const P0 = new T.Vector3(), P1 = new T.Vector3(), Q0 = new T.Quaternion(), Q1 = new T.Quaternion(), QM = new T.Quaternion().setFromEuler(new T.Euler(-0.2, -0.2, -0.12));
+const P0 = new T.Vector3(), P1 = new T.Vector3(), Q0 = new T.Quaternion(), Q1 = new T.Quaternion(), QM = new T.Quaternion().setFromEuler(new T.Euler().fromArray(GIRO));
 /** Dónde está eso ahora, en el mundo. */
 function ponEn(/** @type {any} */ s, /** @type {any} */ o, /** @type {T.Vector3} */ p, /** @type {T.Quaternion} */ q) {
   s.obj.updateMatrixWorld(true);
@@ -149,11 +148,14 @@ function ponEn(/** @type {any} */ s, /** @type {any} */ o, /** @type {T.Vector3}
 }
 /** Lo ve venir, estira la patita, la recibe, brinca si es de los chicos, y se queda leyendo de quién es. */
 function recibe(/** @type {any} */ s, /** @type {number} */ T1, /** @type {any} */ est) {
+  // Si en esa patita llevaba lo suyo (la tablita de las mareas), lo guarda antes y lo saca después.
+  const llena = Boolean(s.huesos[0].userData.arte?.brazos?.[0]?.llena);
   s.suple = (/** @type {number} */ u, /** @type {any} */ o) => {
     const h = o.hace(u, o), w = u - T1, fuera = est.fin < Infinity ? paso(est.fin, est.fin + 0.9, u) : 0, k = (1 - fuera) * (1 - (h.anda ?? 0));
-    if (fuera >= 1 || abs(u - (o.vioRep ?? u)) > 3) { s.suple = null; o.vioRep = undefined; return h; }
+    if (fuera >= 1 || abs(u - (o.vioRep ?? u)) > 3) { s.suple = null; o.vioRep = undefined; if (llena) s.suelta(1); return h; }
     o.vioRep = u;
+    if (llena) s.suelta(1 - paso(-2.6, -1.4, w) * k);
     const ve = entre(-1.8, -0.8, 3.9, 4.8, w) * k, pide = entre(DA + 0.1, DA + 0.7, PASA[1] - 0.2, PASA[1] + 0.5, w) * k, tiene = paso(PASA[1] - 0.2, PASA[1] + 0.5, w) * k, gusto = entre(2, 2.4, 3.6, 4.2, w) * k, lee = entre(4.4, 5.2, 11, 12, w) * k;
-    return { ...h, gira: mezcla(h.gira ?? 0, -0.6, ve) + 0.12 * lee * sin(w * 1.4), baja: mezcla(h.baja ?? 0, 0.1, max(ve, tiene)) + 0.55 * lee, cielo: (h.cielo ?? 0) * (1 - tiene) + 0.12 * gusto, mece: (h.mece ?? 0) + 0.5 * gusto * sin(u * 6), saluda: (h.saluda ?? 0) * (1 - max(ve, tiene)), manos: [encima(h.manos?.[0], [[PIDE, pide], [TOMA.vaso, tiene]]), h.manos?.[1] ?? null] };
+    return { ...h, gira: mezcla(h.gira ?? 0, -0.6, ve) + 0.12 * lee * sin(w * 1.4), baja: mezcla(h.baja ?? 0, 0.1, max(ve, tiene)) + 0.55 * lee, cielo: (h.cielo ?? 0) * (1 - tiene) + 0.12 * gusto, mece: (h.mece ?? 0) + 0.5 * gusto * sin(u * 6), saluda: (h.saluda ?? 0) * (1 - max(ve, tiene)), brinca: (h.brinca ?? 0) * (max(ve, tiene) > 0.02 ? 0 : 1), manos: [encima(h.manos?.[0], [[PIDE, pide], [TOMA.vaso, tiene]]), h.manos?.[1] ?? null] };
   };
 }
