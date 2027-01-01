@@ -10,13 +10,13 @@
 .pu-f-casa-pared-jade { left: 27.6%; top: 42.39%; width: 45%; height: 31.34%; }
 .pu-f-casa-pared-coral { left: 27.6%; top: 23.55%; width: 45%; height: 50.18%; }
 .pu-f-casa-pared-lago { left: 27.6%; top: 42.39%; width: 45%; height: 31.34%; }
-.pu-f-casa-teja-cafe { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.58%; }
-.pu-f-casa-teja-pino { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.58%; }
+.pu-f-casa-teja-cafe { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.76%; }
+.pu-f-casa-teja-pino { left: 20.62%; top: 8.7%; width: 56.15%; height: 40.76%; }
 .pu-f-casa-casita-1 { left: 0%; top: 30.25%; width: 28.75%; height: 33.15%; }
 .pu-f-casa-casita-2 { left: 71.98%; top: 26.27%; width: 15%; height: 36.59%; }
-.pu-f-casa-casita-3 { left: 4.58%; top: 21.01%; width: 26.25%; height: 31.7%; }
+.pu-f-casa-casita-3 { left: 4.58%; top: 21.01%; width: 26.25%; height: 31.52%; }
 .pu-f-casa-casita-4 { left: 63.33%; top: 6.88%; width: 17.29%; height: 31.34%; }
-.pu-f-casa-casita-5 { left: 75.83%; top: 9.78%; width: 15.21%; height: 53.08%; }
+.pu-f-casa-casita-5 { left: 75.73%; top: 11.78%; width: 15.31%; height: 51.09%; }
 .pu-f-casa-correo { left: 5.94%; top: 54.89%; width: 34.27%; height: 36.23%; }
 .pu-f-casa-navidad { left: 7.71%; top: 40.4%; width: 92.29%; height: 46.56%; }
 .pu-f-casa-humo { left: 61.25%; top: 0%; width: 4.48%; height: 8.51%; }
@@ -40,6 +40,7 @@
 .lamina-primera-1 { aspect-ratio: 1240/408; }
 .lamina-primera-2 { aspect-ratio: 1240/486; }
 .lamina-primera-3 { aspect-ratio: 311/323; }
+.lamina-racha-1 { aspect-ratio: 1240/377; }
 .lamina-sendero-2 { aspect-ratio: 434/480; }
 .lamina-torre-1 { aspect-ratio: 1232/768; }
 .lamina-tren-2 { aspect-ratio: 472/481; }

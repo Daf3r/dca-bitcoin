@@ -49,7 +49,7 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 | El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.48 M | 3.6 M de triángulos |
 | Lo que más llamadas pide: el mismo cuadro, en el teléfono acostado | 297 | 291 | 320 |
 
-**Las fotos de la app se rehicieron todas** con el mapa pulido y unido a `main`: las del 903 todavía enseñaban el río viejo. «La casa de la plaza» tiene ahora su toma (`tomas-islas.json`): con la del valle, la rockola la tapaba entera.
+**Las fotos de la app se rehicieron todas** con el mapa pulido y unido a `main`: las del 903 todavía enseñaban el río viejo. Cambian 544. «La casa de la plaza» tiene ahora su toma (`tomas-islas.json`): con la del valle, la rockola la tapaba entera.
 
 ## Lo que se miró y no se cambió
 - **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salen igual en el valle. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
