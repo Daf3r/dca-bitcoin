@@ -47,7 +47,7 @@ export function juegosDe(f, mundo = '', mas = 0) {
   return [...Array.from({ length: veces }, (_, i) => va(i)), tarde, ...Array.from({ length: mas }, (_, i) => va(veces + i))].map((r) => (r === 'propio' ? PROPIO[/** @type {''} */ (mundo)] ?? PROPIO[''] : r));
 }
 /** (941) Lo que hacen los cinco en la plaza, entre los vecinos, y lo que hacen dos o tres con Puppy mientras los demás andan en otra cosa ahí mismo (`MIMOS`). Los mapas que todavía no lo tienen siguen con los juegos del prado. @type {Record<string, string[]>} */
-const ACTOS = { '': ['flota', 'rayuela', 'serenata', 'tina'], tortuga: ['flota', 'rayuela', 'serenata', 'tina'] }, MIMOS = { '': ['patita', 'arrullo'], tortuga: ['patita', 'arrullo'] };
+const ACTOS = { '': ['flota', 'rayuela', 'serenata', 'tina'], tortuga: ['flota', 'rayuela', 'serenata', 'tina'], islas: ['flota', 'rayuela', 'serenata', 'tina'] }, MIMOS = { '': ['patita', 'arrullo'], tortuga: ['patita', 'arrullo'], islas: ['patita', 'arrullo'] };
 /** Todas, con su nombre en el valle. */
 export const EN_LA_PLAZA_LOS_CINCO = [...new Set([...Object.values(ACTOS), ...Object.values(MIMOS)].flat())];
 /** De media tarde, dos ratos cortos con Puppy en lugar de un juego largo. A las 16:30 el pueblo tiene sus funciones en la plaza (programa-plaza.js): para entonces ya van para el prado, y el juego que sigue empieza al llegar. */

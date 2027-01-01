@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 
-for (const f of ['valle-3d-en-la-plaza', 'valle-3d-en-la-plaza-tortuga']) {
+for (const f of ['valle-3d-en-la-plaza', 'valle-3d-en-la-plaza-tortuga', 'valle-3d-en-la-plaza-islas']) {
   const js = readFileSync(new URL(`../app/static/${f}.js`, import.meta.url), 'utf8');
   assert.ok(!js.includes('escondidas'), `${f} lleva una copia de juegos.js: lo que necesite de ahí se lo presta los-juegos.js (con-ellos.js)`);
   assert.ok(js.length < 48_000, `${f} pesa ${js.length} bytes`);
@@ -14,7 +14,7 @@ for (const f of ['valle-3d-en-la-plaza', 'valle-3d-en-la-plaza-tortuga']) {
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await servidor('anio');
 try {
   // La serenata y el arrullo, que siguen a los cinco segundo a segundo; el Viernes Santo no salen, y en el reino todavía no están.
-  for (const [mundo, hoy, hora, sale] of /** @type {const} */ ([['valle', '2027-01-20', '11', true], ['tortuga', '2027-01-20', '16.3', true], ['valle', '2027-03-26', '11', false], ['reino', '2027-01-20', '11', false]])) {
+  for (const [mundo, hoy, hora, sale] of /** @type {const} */ ([['valle', '2027-01-20', '11', true], ['tortuga', '2027-01-20', '16.3', true], ['islas', '2027-01-20', '9.7', true], ['valle', '2027-03-26', '11', false], ['reino', '2027-01-20', '11', false]])) {
     const { p, abrir, cerrar } = await pagina(b, s.url, { width: 640, height: 400, hora, hoy, dia: hoy, config: { tresd: '3d' } }), pedidos = /** @type {string[]} */ ([]);
     p.on('request', (r) => { if (r.url().includes('valle-3d-')) pedidos.push(r.url()); });
     await abrir(`/?valle=3d&mundo=${mundo}`);

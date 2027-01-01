@@ -35,9 +35,9 @@ assert.ok(DIAS.filter(semanaDelCirco).length === 7 && DIAS.filter((f) => f.slice
 for (const mapa of MAPAS) {
   const P = await piezas(mapa), n = NOMBRE(mapa);
   P.juegos();
-  // (941) Lo que hacen en la plaza se cuenta y se revisa igual que un juego. En el reino, en el remendado y en las islas todavía no salen: lo dice el calendario, no los sitios.
+  // (941) Lo que hacen en la plaza se cuenta y se revisa igual que un juego. En el reino y en el remendado todavía no salen: lo dice el calendario, no los sitios.
   const SALEN = new Set(DIAS.flatMap((f) => ratosDe(C, f, {}, mapa).map(([r]) => r))), EN_PLAZA = PLAZA.filter((/** @type {string} */ j) => SALEN.has(j));
-  assert.equal(EN_PLAZA.length, ['', 'tortuga'].includes(mapa) ? PLAZA.length : 0, `${n}: en la plaza solo tiene ${EN_PLAZA}`);
+  assert.equal(EN_PLAZA.length, ['', 'tortuga', 'islas'].includes(mapa) ? PLAZA.length : 0, `${n}: en la plaza solo tiene ${EN_PLAZA}`);
   if (EN_PLAZA.length) P.sumaPlaza(P.ACTOS);
   const DEL_PRADO = JUEGOS.filter((/** @type {string} */ j) => P.REVISA.JUEGOS[j]), SUYOS = [...DEL_PRADO, ...EN_PLAZA];
   assert.equal(DEL_PRADO.length, JUEGOS.length - 4, `${n}: solo tiene ${DEL_PRADO}`); // los otros cuatro son los propios de los otros mapas
