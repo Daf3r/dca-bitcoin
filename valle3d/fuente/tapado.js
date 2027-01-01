@@ -238,13 +238,16 @@ function delAire(/** @type {any} */ v) {
       return n / 90;
     },
     encimaDe,
-    /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. */
+    /** Lo que tiene que subir el vuelo de `a` a `b` para no atravesar nada. Si para eso hay que subir muchísimo (la tarima del reino queda justo encima de donde para la cabina), le da la vuelta por un lado. (819) */
     arco(/** @type {any} */ a, /** @type {any} */ b, /** @type {(q: T.Vector3, u: number) => boolean} */ topa = () => false) {
       const n = Math.ceil(min(60, max(12, a.distanceTo(b) / 1.6))), q = new T.Vector3();
-      const pasa = (/** @type {number} */ s, /** @type {(u: number) => boolean} */ no) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).setY(q.y + s * sin(PI * u)); if (u > 0.06 && u < 0.97 && no(u)) return false; } return true; };
+      const pasa = (/** @type {T.Vector3} */ c, /** @type {(u: number) => boolean} */ no) => { for (let k = 1; k < n; k++) { const u = k / n; q.lerpVectors(a, b, u).addScaledVector(c, sin(PI * u)); if (u > 0.06 && u < 0.97 && no(u)) return false; } return true; };
       // Por encima de las cosas y, si se puede, también de la gente: `topa`, si a esa altura del vuelo hay alguien ahí. (816)
-      const altos = [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].filter((s) => pasa(s, () => !libre(q, 1.5)));
-      return altos.find((s) => pasa(s, (u) => topa(q, u))) ?? altos[0] ?? 19;
+      const altos = [0, 1.5, 3, 5, 7, 9.5, 12, 15, 19].map((s) => new T.Vector3(0, s, 0)).filter((c) => pasa(c, () => !libre(q, 1.5)));
+      const alto = altos.find((c) => pasa(c, (u) => topa(q, u))) ?? altos[0];
+      if (alto?.y < 15) return alto;
+      for (const l of [7, 11, 15, 20, 26]) for (let k = 0; k < 12; k++) { const g = (k * PI) / 6, c = new T.Vector3(l * sin(g), 0, l * Math.cos(g)); if (pasa(c, (u) => !libre(q, 3) || topa(q, u))) return c; }
+      return alto ?? new T.Vector3(0, 19, 0);
     },
     /** (809) Lo prepara para mirar a quien va por el camino. Mientras llega, nada estorba. */
     delCamino() {

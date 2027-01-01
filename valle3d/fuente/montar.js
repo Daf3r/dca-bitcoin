@@ -1534,7 +1534,7 @@ export async function montar(lienzo, op) {
       const k = tP < 0.5 ? 4 * tP ** 3 : 1 - (-2 * tP + 2) ** 3 / 2;
       pose = rodea && tP < 1 ? { ...vuelo(deP, aP, paso(0, 1, tP), cual === 'arriba'), cerca: aP.cerca, pisa: aP.pisa } : tP === 1 && cual === 'claro' ? aP : entrePoses(deP, aP, k, mediaVuelta);
       if (!rodea && (cual === 'playa' || saleDe === 'playa')) pose.p.y += 9 * Math.sin(Math.PI * k); // (554) por encima de los techos y del tren
-      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { const alza = mirones.arco * Math.sin(Math.PI * k) + (mediaVuelta && cual !== 'acto' ? 7 * Math.sin(Math.PI * Math.sqrt(k)) : 0); /* (815) dando media vuelta se pasa por encima de lo que se miraba: se sube antes */ pose.p.y += alza; if (mediaVuelta) pose.o.y += alza; mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
+      else if (!rodea && mirones && (cual === 'acto' || saleDe === 'acto')) { const comba = mirones.arco, seno = Math.sin(Math.PI * k), alza = (comba?.y ?? 0) * seno + (mediaVuelta && cual !== 'acto' ? 7 * Math.sin(Math.PI * Math.sqrt(k)) : 0); /* (815) dando media vuelta se pasa por encima de lo que se miraba: se sube antes */ pose.p.y += alza; if (comba) { pose.p.x += comba.x * seno; pose.p.z += comba.z * seno; } if (mediaVuelta) pose.o.y += alza; mirones.alVolar(pose.p, dt, tP); } // (807) lo justo para pasar por encima de lo que haya
       else if (!rodea && (cual === 'tres' || saleDe === 'tres')) pose.p.y += Math.min(14, deP.p.distanceTo(aP.p) * 0.12) * Math.sin(Math.PI * k); // (681) y de la ladera
       if (tP === 1 && porSoltar) { porSoltar = false; suelta(); return; }
     } else if (!libre && tv.giro(cual, reloj)) pose = vista(cual); // (810)

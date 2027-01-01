@@ -93,7 +93,7 @@ export function actos(v) {
   /** @type {any[]} */
   let gente = [];
   const B = new T.Vector3(), tapa = sondea(v);
-  let tMira = -9, arco = 0, turno = 0, abre = NaN, buscando = false;
+  let tMira = -9, arco = /** @type {T.Vector3 | null} */ (null), turno = 0, abre = NaN, buscando = false;
   /** El que se mira. @type {any} */
   let este = null;
   /** Los planos ya buscados, por su grupo. @type {Map<string, { t: number, plano: any, x: number, z: number }>} */
@@ -310,7 +310,7 @@ export function actos(v) {
   const alSuelo = (/** @type {T.Vector3} */ p) => max(p.y, altura(p.x, p.z) + 1.5);
   const aire = aparta(tapa, () => gente, () => este.ras), deVuelo = aparta(tapa, () => gente), Q = new T.Vector3();
   let tAire = 0, ya = 9, tVuelo = 7, salva = 0, salvaV = 0, ojo = /** @type {any} */ (null);
-  /** (816) Lo que sube el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
+  /** (816) Lo que se aparta el vuelo de `de` a `a`: por encima de las cosas y de quienes vayan a estar ahí cuando pase. */
   function elArco(/** @type {T.Vector3} */ de, /** @type {T.Vector3} */ a, /** @type {number} */ tarda) {
     /** @type {Map<number, any[]>} */
     const van = new Map(), cuando = (/** @type {number} */ u) => tarda * (u < 0.5 ? Math.cbrt(u / 4) : 1 - Math.cbrt(2 * (1 - u)) / 2);
@@ -430,10 +430,10 @@ export function actos(v) {
       for (let i = 0; i < 5; i++) { salvaV += (9 * (falta - salva) - 6 * salvaV) * h; salva += salvaV * h; }
       p.y += max(0, salva) * f;
     },
-    /** Lo que sube el vuelo a medio camino para pasar por encima de todo. */
+    /** Lo que se aparta el vuelo a medio camino, hacia arriba o hacia un lado, para no cruzar nada. */
     get arco() { return arco; },
     empieza(/** @type {number} */ _t, /** @type {T.Vector3} */ de, /** @type {number} */ tarda) { tVuelo = tarda; arco = elArco(de, este.plano.p, tarda); este.sigue?.llega?.(tarda); },
-    acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : 0; },
+    acaba(/** @type {T.Vector3} */ a, tarda = 7) { tVuelo = tarda; arco = este ? elArco((este.sigue?.sale ?? este.plano).p, a, tarda) : null; },
     /** La cámara, en cada cuadro. (815) `cerca`, desde dónde se pinta: a cuatro metros, a quien pasa pegado se le corta la cara y se le ve por dentro; en lo que se mira de cerca empieza antes. */
     get pose() { const q = this.suPose, t = v.reloj; aire(q.p, tope(t - tAire, 0, 0.25)); tAire = t; ojo = q; return { ...q, cerca: min(q.cerca ?? 4, tope(q.p.distanceTo(q.o) * 0.1, 0.4, 4)) }; },
     /** Se corre apenas de lado y, si alguien del grupo se va a salir, voltea con él. */
