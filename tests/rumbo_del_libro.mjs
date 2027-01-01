@@ -376,12 +376,13 @@ console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lug
   assert.ok(mia.every(l=>estaHecho(l.id)));
   assert.ok(mia.every(l=>conFoto(l.id)),'(692) Cada una con su foto');
   assert.equal(propios('valle'),undefined);
-  // (834) Las de la tortuga: las seis de su orilla, de una clase cada una, y después las del lago.
-  const suyas=propios('tortuga');
+  // (834, 901) Las de la tortuga y las de las islas: las seis de su orilla, de una clase cada una, y después las del lago.
+  for (const suyas of [propios('tortuga'),propios('islas')]) {
   assert.equal(suyas.length,12);
   assert.equal(new Set(suyas.slice(0,6).map(l=>l.clase)).size,6,'Una de cada clase');
   suyas.forEach((l,i)=>assert.notEqual(l.clase,suyas[(i+1)%12].clase,'Dos seguidas de la misma clase: '+l.nombre));
   assert.ok(suyas.every(l=>estaHecho(l.id)));
+  }
   // Dos paradas de antes, la etapa de 4 millones ya en este mapa y lo que viene. `orden` y `etapas` son los de siguientes().
   const p=(orden,etapas,m,mas={})=>({orden,etapas,m,desde:m-1,permanente:false,...mas});
   const pasadas=[p(80,16,3845000,{fecha:'2026-12-09'}),p(81,16,3940000,{fecha:'2026-12-20'}),p(82,16,4000000,{fecha:'2027-01-02',permanente:true}),p(83,17,4095000,{fecha:'2027-01-05'})];
@@ -396,5 +397,6 @@ console.log('OK · la orilla: 20,000 sats son 3.8 metros, 400,000 pasan tres lug
   assert.equal(lugarDeParada({m:5e6,orden:90,turno:9,suya:7,permanente:true},'remiendo').id,'dedal');
   assert.equal(lugarDeParada({m:6e6,orden:99,turno:18,suya:16,permanente:true},'remiendo').id,'puntada');
   assert.deepEqual([[0,1],[6,7],[7,9,5e6],[12,13],[16,18,6e6]].map(([suya,turno,m])=>lugarDeParada({m:m??1,orden:99,turno,suya,permanente:Boolean(m)},'tortuga').id),['hamaca','faro','aleta','hamaca','perla']);
+  assert.deepEqual([[0,1],[6,7],[7,9,5e6],[12,13],[16,18,6e6]].map(([suya,turno,m])=>lugarDeParada({m:m??1,orden:99,turno,suya,permanente:Boolean(m)},'islas').id),['redmar','faro','granproa','redmar','campanaislas']);
 }
 console.log('OK · un mapa con paradas propias no le cambia el nombre a lo ya caminado');

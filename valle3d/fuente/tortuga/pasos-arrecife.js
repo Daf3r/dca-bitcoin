@@ -107,6 +107,8 @@ export const TURNOS = {
   'misadeplaya>playa': { salen: { abuela: 0.5 } },
   'abuelos>hamaca': { salen: { osezno: 11 } },
   'noche>limpia-dic': { salen: { osezno: 0.5 } },
+  'retrato>cena-dic': { salen: { maestra: 1 } },
+  'posada>aniversario-dic': { salen: { osezno: 1 } },
 };
 const turnos = (de, k, navidad) => (navidad && TURNOS[`${de}>${k}-dic`]) || TURNOS[`${de}>${k}`];
 export const fino = { holgados, alMueble, alPaso: () => {}, turnos };

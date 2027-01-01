@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Diez defectos vistos en `main` y corregidos en los cuatro mapas.
+Once defectos vistos en `main` y corregidos en todos los mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -57,7 +57,7 @@ Al moverse la vuelta aparecieron en el remendado dos apuros que ya estaban y que
 ## 8. Los vecinos ya no se rozan al cambiar de escena
 En la tortuga eran unos veinticinco cambios, de los 260 que traen dos años de calendario, en los que una cabeza o una mano se metía un instante en la de otro: casi siempre en la salida de atrás de las casas, donde uno entra mientras otro sale. Cada uno lleva ahora su turno en `tortuga/pasos-arrecife.js: TURNOS`: quién espera, y cuánto.
 
-Los que se repetían en todos los mapas van en `momentos.js: DE_TODOS`: la mano de la maestra en la cabeza del osezno al empezar la lluvia, la misma maestra y el cartero después de los dulces, los dos oseznos al ir de los elotes a la piñata, y el osezno y el pescador al acabar la posada. Este último era el peor: casi un metro, durante más de un segundo. El reino tenía además cuatro suyos (`reino/pasos-reino.js`), y el remendado, uno (`remiendo/los-diez.js`).
+Los que se repetían en todos los mapas van en `momentos.js: DE_TODOS`: la mano de la maestra en la cabeza del osezno al empezar la lluvia, la misma maestra y el cartero después de los dulces, los dos oseznos al ir de los elotes a la piñata, y el osezno y el pescador al acabar la posada. Este último era el peor: casi un metro, durante más de un segundo. El reino tenía además cinco suyos (`reino/pasos-reino.js`), la tortuga dos más en diciembre, y el remendado, uno (`remiendo/los-diez.js`).
 
 **Cómo se mide desde ahora.** Un cambio suelto parte de una plaza recién puesta, y ahí se escapaban roces de verdad y salían otros que no ocurren. `movimiento.mjs --dias 1/4` camina **días enteros** del calendario, los que juntos traen todos los cambios (unos 85 por mapa), cada quien desde donde lo dejó la escena de antes y con el portal puesto en diciembre. Se repite con otro `--desde`, porque depende del segundo en que se abrió la app.
 
@@ -70,6 +70,9 @@ Comprobado con 360 combinaciones de ancho, alto, tema, tele y menú: los valores
 
 ## 10. La almohadilla de la palma
 En la mano abierta, la almohadilla del centro estaba tan hundida que no se veía, o asomaba en triangulitos rosados, como rota. Se notó en un video de cerca. Ahora sale entera, igual que la de los pies, en los cuatro mapas (`osos.js: mano`), y los retratos y stickers que enseñan la palma se volvieron a hacer.
+
+## 11. La foto de la casa de la plaza
+En el valle, la rockola quedaba delante de la cámara y tapaba la casa entera. Los otros mapas ya la quitaban en su toma; ahora la del valle también (`casas.json: reparto.quita`).
 
 ## Dos pruebas que dependían del minuto
 

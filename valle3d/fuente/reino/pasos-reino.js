@@ -108,6 +108,7 @@ export const TURNOS = {
   'posada>velada-dic': { salen: { cartero: 2, osezna: 1 } },
   'ramos>guardia': { salen: { panadera: 1 } },
   'reparte>villancico-dic': { salen: { cartero: 3, colmenera: 0.5, heraldo: 0.5, musico: 1.5, vidriera: 2.5 } },
+  'siestareal>obra': { salen: { panadera: 1 } },
   'siestareal>malabares': { salen: { ronda: 0.5 } },
   'siestareal>malabares-dic': { salen: { abuela: 2, juglar: 3.5, osezna: 0.5, vidriera: 2 } },
   'siestareal>vuelo': { salen: { cantero: 0.5 } },

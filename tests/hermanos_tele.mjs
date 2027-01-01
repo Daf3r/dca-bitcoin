@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo', 'tortuga'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
+const MUNDOS = process.env.MUNDO === undefined ? ['', 'reino', 'remiendo', 'tortuga', 'islas'] : [process.env.MUNDO], N = Number(process.argv[2] ?? 48), s = await servidor('hoy'), b = await chromium.launch();
 let mal = 0;
 const cumple = (/** @type {boolean} */ si, /** @type {string} */ que) => { console.log(`${si ? '✓' : '✗'} ${que}`); if (!si) mal++; };
 try {
@@ -71,7 +71,8 @@ try {
     const parados = puntos.flatMap((q) => q.van.filter((x) => x.parado).map((x) => ({ ...x, q }))), seVe = parados.filter(({ z: [i, a, d, b] }) => d > -1 && i < 1 && a > -1 && b < 1);
     if (process.env.DICE) for (const q of puntos) console.log(q.en, 'lado', q.lado, 'libre', q.libre.toFixed(2), 'abre', q.fov, 'tú', q.tu.join(), '|', q.van.slice(-3).map((x) => `${x.quien}${x.parado ? '' : ' (camina)'} ${x.z}`).join(' · '));
     const di = (/** @type {typeof seVe} */ l) => (l.length ? `: ${[...new Set(l.map((x) => `${x.quien} en ${x.q.en} (${x.z})`))].join(' · ')}` : '');
-    cumple(seVe.length > N, `${n}: se les ve parados junto a él ${seVe.length} veces en ${puntos.length} puntos del camino`);
+    // En las islas no bajan al camino: lo saludan desde su islote, y en el vuelo salen solo cuando queda de ese lado.
+    cumple(seVe.length > (mundo === 'islas' ? N / 4 : N), `${n}: se les ve parados junto a él ${seVe.length} veces en ${puntos.length} puntos del camino`);
     // Unos 40 px de aire, y nunca menos de 24.
     const partidos = seVe.filter(({ z: [i, a, d, b] }) => i < -0.975 || d > 0.975 || a > 0.955 || b < -0.955);
     cumple(!partidos.length, `${n}: ninguno queda partido por el borde: o cabe entero o no sale${di(partidos)}`);

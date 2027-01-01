@@ -134,7 +134,7 @@
     } catch { /* sin memoria, lo que diga la página */ }
     if (cual === 'valle') return undefined;
     raiz.dataset.mapa = cual; // para los estilos: su montaña no empieza donde la del valle
-    return { valle: `valle-3d-${cual}`, mallas: cual === 'tortuga' ? '' : `/${cual}.bin` }; // (830) la tortuga no trae mallas esculpidas
+    return { valle: `valle-3d-${cual}`, mallas: cual === 'tortuga' || cual === 'islas' ? '' : `/${cual}.bin` }; // (830, 901) ni la tortuga ni las islas traen mallas esculpidas
   })();
   /** (656) El mapa al que se acaba de cambiar en esta pestaña, o nada. La página se pinta ya con las nubes cerradas; las abre nubes.js. */
   const cambio = (() => {

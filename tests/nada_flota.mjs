@@ -191,7 +191,7 @@ window.mide = async (flota) => {
 };`;
 const b = await chromium.launch();
 try {
-  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado'], ['tortuga', 'la montaña tortuga']]) {
+  for (const [mundo, nombre] of [['', 'el valle'], ['reino', 'el reino'], ['remiendo', 'el mundo remendado'], ['tortuga', 'la montaña tortuga'], ['islas', 'las islas del cielo']]) {
     const antes = process.env.MUNDO;
     process.env.MUNDO = mundo;
     const { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'error' });
@@ -218,8 +218,9 @@ try {
     cumple(hundido < 0.1, `en ${nombre}, «Tú» pisa encima del camino y no dentro (hundido en el ${Math.round(hundido * 100)} %)`);
     // La primera es el mundo entero. Los libros de la torre vuelan a propósito, la campana cuelga de su eje y la barca y dos piedras están en el agua; lo de menos de 20 triángulos es el recorte de la orilla.
     const libro = (/** @type {any} */ q) => q.n === 108 && q.de[1] > 43, agua = (/** @type {any} */ q) => q.de[1] < -0.5, campana = (/** @type {any} */ q) => q.de[0] > -58 && q.a[0] < -55 && q.de[1] > 7.5 && q.a[1] < 10;
+    // (901) En las islas, los dos islotes pequeños vuelan a propósito.
     // (663) En el mundo remendado, las peñas de la noche también vuelan, y las que llevan un pino tienen 146 triángulos (868). Y lo que se sale de lo medido queda partido: ese no cuenta.
-    const pena = (/** @type {any} */ q) => mundo === 'remiendo' && [96, 146].includes(q.n) && q.de[1] > 14, partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
+    const pena = (/** @type {any} */ q) => (mundo === 'remiendo' && [96, 146].includes(q.n) && q.de[1] > 14) || (mundo === 'islas' && q.n === 248 && q.de[1] > 14), partido = (/** @type {any} */ q) => q.de[2] < -42 || q.de[0] < -75;
     const balcon = (/** @type {any} */ q) => mundo === 'reino' && q.mirador && q.de[1] > 34; // (878) con el precio arriba flota más abajo, y en una pantalla tan baja como esta, casi nueve metros
     if (mundo === 'reino') cumple(sueltas.slice(1).filter(balcon).length === 1, 'en el reino, el cristal sostiene el mosaico del mirador en vuelo');
     const aire = sueltas.slice(1).filter((/** @type {any} */ q) => q.n >= 20 && !libro(q) && !agua(q) && !campana(q) && !pena(q) && !partido(q) && !balcon(q));

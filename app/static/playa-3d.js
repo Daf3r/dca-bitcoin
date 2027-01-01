@@ -11,6 +11,11 @@ export function cartelDePlaya(momento = '', h = window.libroCielo.hora()) {
     : h < 7 ? 'Amanece y la arena todavía está fría. El primer tren viene vacío.'
     : h >= 17 ? 'Se va el sol y se prende la fogata. La arena mojada se pinta del color del cielo.'
     : 'Arena clara, olas mansas y una tortuga que sube a poner su nido. En Semana Santa y en agosto se llena.'];
+  // (902) La del puerto de las islas: arena dorada, palmeras y una barca varada que hace de mirador.
+  if (document.documentElement.dataset.mundo === 'islas') return ['La playa', h >= 19 || h < 4.5 ? 'De noche solo quedan los faroles de la estación y las olas. La barca duerme en la arena.'
+    : h < 7 ? 'Amanece y la barca sigue en la arena, esperando la marea. El primer tren viene vacío.'
+    : h >= 17 ? 'Se va el sol detrás de las palmeras. La barca hace la sombra más larga de toda la playa.'
+    : 'Arena dorada, palmeras y una barca que espera la marea. En Semana Santa y en agosto se llena.'];
   return ['La playa', h >= 19 || h < 4.5 ? 'De noche solo quedan el farol de la estación y las olas, que no descansan.'
     : h < 7 ? 'Amanece y la arena todavía está fría. El primer tren viene vacío.'
     : h >= 17 ? 'Se va el sol detrás de las palmeras. La arena oscura guarda el calor un rato más.'

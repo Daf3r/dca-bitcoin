@@ -60,7 +60,7 @@ async function corre(mapa) {
       g.anima(t, [0, 0], false, null);
       m.remata(t);
       if (t > 5 && t < 5 + largo) {
-        for (const s of g.todos) if (s.obj.visible && diez?.anchos[s.quien]) llegan.add(s.quien);
+        for (const s of g.todos) if (s.obj.visible && diez?.anchos?.[s.quien]) llegan.add(s.quien);
         campana ||= Boolean(m.campana);
         cohetes ||= m.cohetes > 0;
       }
@@ -100,7 +100,7 @@ async function corre(mapa) {
       con = sirve({ ...caso, prueba: true });
     if (mapa === 'remiendo') {
       assert.ok(con.llegan.has('hechicero') && con.llegan.has('martillo'));
-    } else if (diez && !sin && largo > 6 && mapa !== 'tortuga') {
+    } else if (diez && !sin && largo > 6 && !['tortuga', 'islas'].includes(mapa)) {
       assert.ok(con.llegan.has('reina') && con.llegan.has('heraldo') && con.llegan.has('juglar'), `${clase} sin la comitiva`);
     } else assert.equal(con.llegan.size, 0, 'llegaron invitados sin comitiva');
     if (largo > 6) assert.ok(con.cohetes, `${clase} sin cohetes`);
@@ -129,4 +129,4 @@ async function corre(mapa) {
   }
   console.log('OK cocina, con y sin fiesta en', cuadros, 'cuadros');
 }
-for (const mapa of ['reino', '', 'remiendo', 'tortuga']) await corre(mapa);
+for (const mapa of ['reino', '', 'remiendo', 'tortuga', 'islas']) await corre(mapa);

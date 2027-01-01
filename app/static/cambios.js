@@ -12,6 +12,15 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
+    id: '2026-12-x-islas-del-cielo',
+    items: [
+      'Dos mapas nuevos: las islas del cielo y la montaña tortuga. Están en «Tu cuenta», Apariencia.',
+      'En las islas, la montaña es un barco que flota, con diez marineros a bordo.',
+      'Abajo, el pueblo es un puerto, y el lago tiene ocho paradas nuevas.',
+      'A los Reyes ya les quedan bien las coronas, y en el circo las manos agarran bien.',
+    ],
+  },
+  {
     id: '2026-12-wz-yy-cada-quien-su-turno',
     items: [
       'Los vecinos ya no se topan al pasar de una escena a la siguiente.',

@@ -25,7 +25,7 @@ await rm(casa, { recursive: true });
 v.refugios();
 const CARAS = /** @type {[string, number, number, number, number][]} */ (REINO ? [
   ...v.caras().map((/** @type {number[]} */ c, /** @type {number} */ i) => [`vecino ${i + 1}`, ...c, 1.1]), ...v.ANCLAS.gargolas.slice(-2).map(([c]) => [`la gárgola de ${c.map(Math.round)}`, c[0], c[1] + 0.4, c[2] - 1, 1.1]), // las dos con cabeza de oso; las demás son caños
-] : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya
+] : MAPA === 'islas' ? [] : MAPA === 'tortuga' ? [['Marea', 8, 15.6, 46, 5.2]] : [['la máscara', 27, 46.4, 8.6, 4.4]]); // (663) en el mundo remendado, la del rey; (852) en la tortuga, la suya; (902) la tripulación de las islas va con los osos de la cumbre
 assert.ok(!REINO || CARAS.length === v.caras().length + 2 && v.caras().length > 7, 'las caras de los vecinos y las de piedra');
 delete process.env.MUNDO; // de aquí en adelante, el mapa se pide como lo pide una persona
 
@@ -47,13 +47,13 @@ try {
       const alturas = ALTURAS[saldo === 'anio' && !REINO ? width : 0] ?? [null];
       if (alturas.length > 1 && MAPA === 'remiendo') await p.waitForFunction(() => /** @type {any} */ (globalThis).EL_VALLE.guardia === 3); // los tres guardianes, ya en su puesto
       await p.waitForTimeout(700); // llegan a su sitio en los primeros cuadros
-      const pisan = await p.evaluate(async ({ caras, alturas }) => {
+      const pisan = await p.evaluate(async ({ caras, alturas, roce }) => {
         const valle = /** @type {any} */ (globalThis).EL_VALLE, ojo = valle.ojo(), aqui = /** @type {HTMLElement} */ (document.querySelector('.v3-rotulos')).getBoundingClientRect(), W = ojo.v().constructor, malas = [];
         let letras = [];
         const mide = (/** @type {number | null} */ alto) => {
           const ven = [...caras.map(([n, x, y, z, m]) => { const [a, c, , r] = ojo.en(new W(x, y, z), m); return [n, a - r, c - r, a + r, c + r]; }), ...valle.cajasOsos().map((/** @type {number[]} */ q, /** @type {number} */ i) => [`oso de la cumbre ${i + 1}`, ...q])], hay = [];
           letras = [...document.querySelectorAll('.v3-rotulos > [data-k]')].map((n) => ({ n: `«${n.textContent}»`, r: n.getBoundingClientRect() })).filter((q) => q.r.width);
-          for (const { n, r } of letras) for (const [quien, a, c, d, e] of ven) if (r.left - aqui.left < d && r.right - aqui.left > a && r.top - aqui.top < e && r.bottom - aqui.top > c) hay.push(`${n} encima de ${quien}${alto === null ? '' : `, con «Tú» a ${alto} del camino`}`);
+          for (const { n, r } of letras) for (const [quien, a, c, d, e] of ven) if (r.left - aqui.left < d - roce && r.right - aqui.left > a + roce && r.top - aqui.top < e - roce && r.bottom - aqui.top > c + roce) hay.push(`${n} encima de ${quien}${alto === null ? '' : `, con «Tú» a ${alto} del camino`}`);
           return hay;
         };
         for (const alto of alturas) {
@@ -65,7 +65,7 @@ try {
           malas.push(...hay);
         }
         return { malas, letras: letras.length };
-      }, { caras: CARAS, alturas });
+      }, { caras: CARAS, alturas, roce: MAPA === 'islas' ? 2 : 0 }); // (904) la caja de una cara es la de un guardián; la tripulación es más chica, y dos píxeles de su caja no son su cara
       assert.ok(pisan.letras > 3, `${width}×${height}: se leen las cifras`);
       malos.push(...pisan.malas.map((m) => `${saldo}, ${width}×${height}: ${m}`));
       await cerrar();

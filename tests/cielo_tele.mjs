@@ -1,7 +1,7 @@
 // (816) Nada estorba en la tele. En la portada, lo que se lee arriba tiene detrás solo cielo: ni un castillo, ni una isla, ni un monte, en ventanas de todas las formas; y desde 740 px de ancho, acostada,
 // lo demás lo dice el letrero del prado, que no se sale de lo que ninguna tele recorta ni les tapa las patas a los que andan por ahí. Mientras la cámara pasea no hay ni una letra encima; al volver, el saldo
 // ya está a plena vista antes de que la cámara se pare. Y quien lo oye con lector de pantalla lo tiene siempre. Con el valle de verdad, sin pintar un píxel.
-//   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo o tortuga
+//   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo, tortuga o islas
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';

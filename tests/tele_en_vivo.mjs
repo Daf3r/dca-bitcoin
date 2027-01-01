@@ -1,7 +1,7 @@
 // (802 a 804) La tele en vivo: «La cámara del tiempo», «Cuesta abajo» y «Una luz por cada semana», con el valle de verdad, sin pintar un píxel y con un reloj parejo: cada cuadro son
 // 50 ms, tarde lo que tarde. Que de una escena se vuelva siempre a hoy: al acabar, si entra una compra en cualquier segundo y si se sale de la tele. Y de paso, que la cámara no dé tirones y
 // que ningún cuadro pase de 320 dibujos.
-//   node tests/tele_en_vivo.mjs            · MUNDO=reino, remiendo o tortuga
+//   node tests/tele_en_vivo.mjs            · MUNDO=reino, remiendo, tortuga o islas
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';

@@ -8,7 +8,8 @@ import { mochila, REGION_PROPIA, regionDe } from './orilla.js';
 /** Lo que deja cada lugar que ya tiene su recuerdo propio; los demás, el de su clase. */
 const PROPIO = { faro: 'Un farito', molino: 'Un rehilete', embarcadero: 'Un barquito de vela', garzas: 'Una pluma de garza', vado: 'Tres piedras del río', ninfas: 'Una ninfa del lago',
   alfiletero: 'Un alfiletero', telar: 'Un tapete del telar', relojes: 'Un reloj', gata: 'Un ovillo', cierre: 'Un cierre', jardin: 'Una hoja de dos estaciones',
-  hamaca: 'Medio coco con su pajilla', golfina: 'Un cepillito', vela: 'Un velero de concha', tortuguitas: 'Una tortuguita', rayas: 'Una raya con pintas', poza: 'Un frasquito que brilla' };
+  hamaca: 'Medio coco con su pajilla', golfina: 'Un cepillito', vela: 'Un velero de concha', tortuguitas: 'Una tortuguita', rayas: 'Una raya con pintas', poza: 'Un frasquito que brilla',
+  redmar: 'Un nudo de la red', veleria: 'Un retazo de vela', botadura: 'Una lanchita', cofagaviotas: 'Un periódico del correo', barriles: 'Un aro de barril', pozonubes: 'Un frasquito de nube' };
 const DE_CLASE = { descanso: 'Una taza', oficio: 'Un martillo', viaje: 'Un boleto', animales: 'Una huella', cruce: 'Un puentecito', naturaleza: 'Una hoja' };
 /** El renglón de cada región en la hoja de recuerdos, que es la de este mapa si tiene una suya (834): el penúltimo es el de su región propia; en el último, las cuentas, en el mismo orden y con la de oro al final. */
 const RENGLON = ['lago', 'bosque', 'cafetal', 'talleres', 'canon', 'cerro', REGION_PROPIA, 'oro'];
