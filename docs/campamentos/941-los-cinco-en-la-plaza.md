@@ -12,7 +12,7 @@ El dueño lo pidió: «Deberian estar haciendo actividades en la plaza […] ve 
 | `patita`, da la patita | El de la camisita le enseña a Puppy; el guía y el chiquitín juegan con la pelota al lado | Cuando le sale, el más chico lo abraza y ya no lo suelta |
 | `arrullo` | A Puppy le gana el sueño: el chiquitín le presta su bufanda y el guía lo carga. Al despertar se la devuelve | El de la camisita calla a los oseznos; el más chico se duerme contra la pierna del guía |
 
-En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de palma, la rayuela de conchas, la tina de concha gigante, instrumentos de playa, la bufanda con flecos de conchitas y la pelota de palma tejida.
+En la tortuga es lo mismo con lo suyo: barquitos de concha con vela de manta, la rayuela de conchas, la tina de concha gigante, instrumentos de playa, la bufanda con flecos de conchitas y la pelota de palma tejida.
 
 ## Cuándo
 - Tres ratos que eran del prado pasan a la plaza: 9:27, 10:48 y 14:12. Rotan por la fecha y ninguno se repite en el día (`hermanos-3d.js: actosDe`).
@@ -37,6 +37,13 @@ Cada rato tiene su cartel en la plaza (`dia-3d.js: MOMENTOS`) y en la cumbre (`a
 ## De dos en dos, sin partir el grupo
 Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres con Puppy, los demás en otra cosa a la vista. Partir el grupo de verdad pedía un segundo plan de caminos en `tres-plan.js`, `juntos-plan.js` y todo lo que lee en qué rato están (la tele, los carteles, la cámara, el sonido).
 
+## Las manos
+Se miran de cerca, cuadro por cuadro: desde lejos no se nota lo que está mal.
+- **Cada postura dice cuánto cierra la patita** (`cierra`, de 0, la palma, a 1, el puño): lo que se agarra va con el puño, lo que se ofrece o se recibe, con la palma. Lo reparte `gestos.js: cierre` y lo mueve `osos.js: dedos` (817).
+- **Nadie se tapa la boca para reírse ni para callar**: la patita va bajo la barbilla o de canto, a un lado. El barquito se sujeta de sombrero por detrás de las orejas. La de Puppy sube y baja por fuera (`POR_EL_LADO`), porque su hocico es ancho.
+- **Cargar a Puppy pide brazos más largos** de lo que el motor deja (1.3 veces): esa postura lleva `estira: 1.75`. Lo que se alarga queda detrás de Puppy; asoman las dos manos. Los chicos, en la orilla de la fuente, 1.45, para pasar por encima del borde y no a través. `movimiento.mjs` lo apunta, y es a propósito.
+- **La toalla es tela**: sube recogida, pasa por encima de la cabeza y cae alrededor. Resbala por fuera de la cabeza, el hocico y las orejas (`porFuera`, `CABEZA`), cada uno medido en su hueso, porque las orejas se mecen solas.
+
 ## Lo que mordió
 - **Los caminos de siempre cruzan la plaza por en medio**, justo donde ahora están parados. `los_cinco_juntos` encontró treinta cambios de rato en que alguien le pasaba por encima a otro. Cada actividad trae ahora sus pasos por dos lados, el de la panadería y el del arranque (`plaza-lugares.js: lados`), y toman el más corto. Salieron de buscar el camino libre más corto con todos en su sitio, los vecinos y las cosas de los dos mapas.
 - **Al arranque se llega por un cruce nuevo** (`ronda` y `salida`), suelto de los demás: del prado a la plaza ya no dan la vuelta por detrás de las casas, y los caminos de los otros mapas no cambian.
@@ -49,6 +56,7 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - **Los que miran también estorban al llegar y al irse.** Al levantarse de la siesta pasaban por encima de la abuela, y el más chico, por encima del perro de la banca. Se movieron tres vecinos y once caminos. Ojo con la siesta: dormido, el chiquitín se recuesta 1.4 m detrás de su sitio (−37.95, 102.1), y eso solo se ve en `los_tres_hermanos`, no en el cálculo.
 - **El archivo aparte llevaba su propia copia de los juegos**, sin estas actividades, y fallaba en la app compilada; en las herramientas, que van en una sola pieza, no se veía. Lo que hace falta de ahí lo presta `los-juegos.js` (`JUNTOS.enJuego`). Lo cuida `plaza_de_los_cinco`, que abre la app de verdad.
 - **Nadie le tapa la cara a otro, tampoco los que miran**: el cartero se paraba delante del músico. Los dos se corren (`A_LA_IZQUIERDA`, `JUNTO_A_LA_FUENTE`).
+- **Mover los dedos salía carísimo.** Lejos, la forma ligera no tiene dedos que mover y se volvía a probar en cada cuadro; cerca, cada uno de los 24 cierres armaba su mano. `cuentas_del_valle` lo cazó: 23 millones de puntos armados en un minuto, con un tope de 8. Ahora se arma una mano por cada sexto de cierre, entre dos se mezcla, y lo armado se recuerda por forma: 7.9 millones.
 - **Una meta cruzada con ellos en la plaza**: la rueda de la fiesta les pasaba por encima. Ahora cada vecino la celebra en su sitio, como en el almuerzo (`tres-plaza.js: meta`; en la tortuga, `fiestas-arrecife.js`).
 
 ## Qué se revisó
@@ -56,8 +64,9 @@ Los cinco van siempre al mismo rato, y ahí se separan a unos pasos: dos o tres 
 - Los vecinos, contra cada llegada y cada salida: `los_cinco_juntos` lo calcula para todo el año con cada quien en su puesto, y `los_tres_hermanos` lo mira en el valle de verdad desde los cinco minutos de antes, que es cuando el pueblo se corre.
 - `movimiento.mjs --fino`, los seis ratos en los dos mapas, llegando del prado, de la escuela y de la siesta.
 - Tiras de principio a fin, de las llegadas, de las salidas y del relevo de las 16:30, y fotos de diciembre con el portal: entre 268 y 281 llamadas y 2.9 M de triángulos (los topes son 320 y 3.6 M).
+- Las manos de las seis, de cerca, en los dos mapas: dos o tres momentos de cada una.
 - `plaza_de_los_cinco`, nueva: la app compilada, en los dos mapas; el Viernes Santo y en el reino no se pide.
-- Lo que tarda un cuadro contra main (con el 920 ya dentro), pintando por software: la tortuga, −4 % a las 11:00 y +1 % a las 14:27; el valle, +5 % a las 11:00 y +4 % a las 16:16. El procesador solo, igual: 11.4 ms contra 12.1, con más diferencia entre una vuelta y otra que entre las dos ramas.
+- Lo que tarda un cuadro contra main (con el 920 ya dentro), pintando por software: la tortuga, −4 % a las 11:00 y +1 % a las 14:27; el valle, +5 % a las 11:00 y +4 % a las 16:16. El procesador solo, igual: 11.4 ms contra 12.1, con más diferencia entre una vuelta y otra que entre las dos ramas. Con las manos ya corregidas: el valle, +3 % y +2 % (11:00 y 16:16); la tortuga, +3 % y −2 %.
 - `cuentas_del_valle` (920) mira ahora también la tina y el arrullo: con el motor que no repite cuentas, nada de la plaza se queda congelado.
 - El perro, que sigue al cartero y el 5 y el 6 de enero se sienta en otro lado (817): en cuatro días de enero, los cinco nunca le pasan a menos de 2.6 m.
 - `la_rockola` y la toma «La canción de la plaza» (`tomas_tele`) se prueban ahora a las 8:30: a las 10 la plaza ya es de ellos.
