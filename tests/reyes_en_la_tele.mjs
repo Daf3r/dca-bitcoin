@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
+import { NACE } from '../valle3d/fuente/donde-nace.js';
+import { NACE as EN_LA_PLAYA } from '../valle3d/fuente/tortuga/donde-nace.js';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const UNO = process.env.MUNDO;
@@ -59,7 +61,7 @@ async function mira(/** @type {string} */ mundo) {
   for (const c of tapan) for (const r of reyes) assert.ok(r[2] <= c[0] || r[0] >= c[2] || r[3] <= c[1] || r[1] >= c[3], `${que}: el nombre no tapa nada (${c.map(Math.round)} y ${r.map(Math.round)})`);
   // (817) Y nadie de los que andan sueltos se les pone delante de la cara, desde la portada ni desde la plaza: el perro se sentaba justo ahí el 5 y el 6 de enero. Al final, que tarda, y el nombre
   // de arriba sale una sola vez.
-  const { caras, vistos } = await p.evaluate(async () => {
+  const { caras, vistos, dentro } = await p.evaluate(async ([px, pz]) => {
     const W = /** @type {any} */ (window), pide = (/** @type {string} */ q) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(`/${q}`)) ?? '';
     const { otroDia } = await import(pide('dia-3d.js')), V = await import(W.libroEfectos.moduloDelValle(pide('paisaje-3d.js'))), l = document.createElement('canvas');
     let t = 0;
@@ -96,11 +98,15 @@ async function mira(/** @type {string} */ mundo) {
         }
       }
     }
+    // (817) El cartero y su perro dan la vuelta antes de la maceta y del portal, que en diciembre atravesaban: los dos, cada cuarto de segundo y las cuatro vueltas que tardan en repetirse.
+    const dentro = /** @type {string[]} */ ([]);
+    for (let q = 0; q < osos.cartero.vuelta * 4; q += 0.25) for (const [n, a] of [['el cartero', osos.cartero.cartero(q)], ['el perro', v.animales(q).perro]]) if (a && Math.abs(a.x - px) < 3.3 && Math.abs(a.z - pz) < 1.6) dentro.push(`${n}, al segundo ${q}: ${a.x.toFixed(1)}, ${a.z.toFixed(1)}`);
     v.destruye();
-    return { caras: tapan, vistos };
-  });
+    return { caras: tapan, vistos, dentro };
+  }, mundo === 'tortuga' ? EN_LA_PLAYA : NACE);
   assert.ok(vistos > 180, `${que}: el perro anda por ahí (${vistos} de 208)`);
   assert.deepEqual(caras, [], `${que}: nadie les tapa la cara`);
+  assert.deepEqual(dentro, [], `${que}: nadie atraviesa el portal`);
   await cerrar();
 }
 try {
