@@ -74,6 +74,13 @@ En la mano abierta, la almohadilla del centro estaba tan hundida que no se veía
 ## 11. La foto de la casa de la plaza
 En el valle, la rockola quedaba delante de la cámara y tapaba la casa entera. Los otros mapas ya la quitaban en su toma; ahora la del valle también (`casas.json: reparto.quita`).
 
+## 12. A su casa se entra sin partirse
+A las diez de la noche los tres oseznos bajan de la última cabina y entran a la librería. La luz de adentro es una hoja plana y los cortaba al cruzarla: primero desaparecía la cara, después la barriga, y al final quedaban dos bolitas flotando en lo amarillo. Por la mañana, al salir, pasaba al revés. Se notó al filmarlo de cerca.
+
+Ahora lo que va llegando al umbral toma el color que tiene esa luz en ese punto, así que se van perdiendo en ella; de madrugada, con la casa a oscuras, salen de la sombra (`osos.js: pielDePuerta`). Además, ya en la puerta se hacen un poco más chicos, como quien se aleja hacia adentro, y así no rozan el marco; y el resplandor que sale a la calle baja mientras uno pasa, porque lo tapa. En la tortuga, donde adentro no hay una hoja de luz sino el cuarto con sus libros, se van haciendo sombra y se pierden en él.
+
+La piel de esos tres se arma unos veinte segundos antes, con lo demás de ese viaje, y solo la llevan ellos.
+
 ## Tres pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
