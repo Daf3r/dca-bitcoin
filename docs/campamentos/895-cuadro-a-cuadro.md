@@ -124,11 +124,11 @@ El botón de comparación alterna por mapa dos órdenes, entrada + ABBA y entrad
 El ensayo se invalida si faltan piezas o si su montaje no queda dentro de la ventana de JS del cuadro indicado. Para aceptar un cambio hay que contrastar las dos direcciones y las cinco aperturas de entrada por separado. Revisar tanto esos ocho cuadros por apertura como el intervalo máximo del primer segundo, la espera bajo la foto y el exceso acumulado en la ventana completa. Reducir bytes sin una mejora repetida en la computadora de destino no basta para activar la intervención.
 
 
-### Control del archivo con los cinco mapas
+### Primer control, anterior a la verificación del ayudante
 
 Se generó la comparación a partir de dos copias de `019ad21a14c427f992eae69061692918d4c7f101`. Se validaron las 25 aperturas y sus cierres con la red desconectada y consultas de GPU simuladas. No quedó ningún lienzo al terminar. Hubo ocho grupos construidos por apertura en A y en la entrada. En cada una de las diez aperturas B6 se construyeron cuatro grupos y se reutilizaron los otros cuatro. Tanto el resumen como el archivo guardado permiten recuperar las cien filas del tren y los diez pares, con los mismos resultados. Se revisó a 390 px que quepan los controles.
 
-El SHA-256 del HTML entregado para esta serie es `6470f3fac7b94c78cecea1f784f9027653ae29558ab31bfcebe9e1669298b17d`. La firma identifica ese archivo exacto. Las comprobaciones locales no demuestran ninguna mejora de tiempos en el equipo del dueño.
+El SHA-256 del archivo anterior, sustituido por la [entrega con ayudante verificado](#control-completo-desde-disco-en-los-cinco-mapas), era `6470f3fac7b94c78cecea1f784f9027653ae29558ab31bfcebe9e1669298b17d`. La firma identifica ese archivo exacto. Las comprobaciones locales no demuestran ninguna mejora de tiempos en el equipo del dueño.
 
 ### Cómo leer el resultado sin atribuir al tren toda la apertura
 
