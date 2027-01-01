@@ -328,9 +328,17 @@ const enBrazos = (u) => paso(...CARGA, u) * (1 - paso(...BAJA, u)), prestada = (
 /** Los brazos del guía: lo toma de los costados (`k` = 0) y lo acuna (`k` = 1), con un brazo por debajo de la espalda y el otro por debajo de las piernas; las dos manos asoman por enfrente. */
 const COSTADOS = pose([17, 25, 38], [-0.25, 0.1, 0.95], [-1, 0, -0.2], [42, 20, 2], 0.12, 1.3), DEBAJO = [pose([21, 15, 39], [-0.3, 0.5, 0.8], [-0.1, 0.8, -0.6], [44, 12, 6], 0.35, 1.75), pose([6, 18, 39], [-0.3, 0.5, 0.8], [-0.1, 0.8, -0.6], [46, 22, 14], 0.35, 1.75)];
 const acuna = (i, k) => posa(COSTADOS, DEBAJO[i], k);
-/** Las manos con la bufanda: la agarran del nudo, la pasan por encima de la cabeza, la llevan al frente y se la pasan a Puppy por encima de la suya. */
-const CON_BUFANDA = [[0, 16, 45, 28], [0.12, 17, 46, 29], [0.32, 26, 60, 26], [0.5, 25, 50, 34], [0.68, 30, 57, 38], [0.88, 22, 41, 46], [1, 14, 38, 48]];
-const PONE_BUFANDA = (k) => { const i = max(1, CON_BUFANDA.findIndex(([a]) => k <= a)), a = CON_BUFANDA[i - 1], b = CON_BUFANDA[i], w = paso(a[0], b[0], k), [x, y, z] = [1, 2, 3].map((n) => mezcla(a[n], b[n], w)); return pose([x, y, z], [-0.35, 0.35, 0.85], [-0.9, 0, -0.35], [44, y - 18, 2]); };
+/**
+ * El viaje de la bufanda, cada 0.08, en medidas del chiquitín: la mano (a cada lado, alto y al frente), el medio de la vuelta (alto y al frente), cuánto se abre a cada lado, y qué parte cuelga de cada mano.
+ * La sueltan, la abren casi entera, más ancha que la cabeza con todo y orejas, y la suben por detrás; pasa por arriba, viaja, baja por detrás de la de Puppy y ahí se cierra.
+ */
+const VIAJE_B = [
+  [17, 46, 29, 45, -19, 20, 0.17], [31, 49, 23, 51, -36, 38, 0.1], [40, 57, 8, 78, -46, 44, 0.05], [42, 59, 4, 110, -32, 44, 0.05], [41, 56, 13, 119, 2, 43, 0.06], [34, 51, 26, 114, 38, 42, 0.06],
+  [29, 48, 31, 105, 72, 42, 0.05], [28, 47, 32, 91, 98, 43, 0.03], [26, 45, 33, 65, 106, 43, 0.03], [22, 42, 34, 43, 98, 32, 0.08], [15, 39, 36, 39, 88, 17, 0.17],
+];
+/** Ese renglón en `k`: pasa por todos sin frenar en ninguno. */
+const viajeB = (k) => { const t = tope((k - 0.1) / 0.8) * 10, i = min(9, floor(t)), w = t - i, [a, b, c, d] = [-1, 0, 1, 2].map((n) => VIAJE_B[tope(i + n, 0, 10)]); return b.map((q, n) => q + (w * (c[n] - a[n] + w * (2 * a[n] - 5 * q + 4 * c[n] - d[n] + w * (3 * (q - c[n]) + d[n] - a[n])))) / 2); };
+const PONE_BUFANDA = (k) => { const [x, y, z] = viajeB(k); return pose([x, y, z], [-0.35, 0.35, 0.85], [-0.9, 0, -0.35], [44, y - 18, 2]); };
 const pecho = new T.Vector3(), ejeY = new T.Vector3(), rumbo = new T.Euler(0, 0, 0, 'YXZ'), giroG = new T.Quaternion();
 /** En brazos del guía: acostado de lado a lado, con la cabeza en su brazo y la cara hacia donde el guía mira. Va pegado a su cuerpo, así que se mece con él. */
 function enSuPecho(p, guia, k) {
@@ -349,7 +357,7 @@ const arrullo = acto(DUERME, {
   sitio(q, u) {
     const [x, z, ry] = en('arrullo', q), [xg, zg] = en('arrullo', G);
     // El chiquitín se arrima a ponérsela, y luego les deja lugar; el más chico se va a recostar.
-    if (q === Q) { const k = paso(1.2, 4, u) * (1 - paso(9.7, 12.6, u)) + paso(87.4, 90.2, u) * (1 - paso(96, 98.9, u)); return [mezcla(x, -34.5, k), mezcla(z, 105.55, k), mezcla(ry, -1.45, k)]; }
+    if (q === Q) { const k = paso(1.2, 4, u) * (1 - paso(9.7, 12.6, u)) + paso(87.4, 90.2, u) * (1 - paso(96, 98.9, u)); return [mezcla(x, -34.5, k), mezcla(z, 105.36, k), mezcla(ry, -1.52, k)]; }
     if (q === P) return [x, z, mezcla(ry, 1.35, paso(2.2, 3.8, u) * (1 - paso(9.8, 11.4, u)) + paso(88.6, 90, u) * (1 - paso(96, 97.4, u)))];
     if (q === B) { const k = paso(16, 18.8, u) * (1 - paso(85.6, 88, u)); return [mezcla(x, xg + 1.64, k), mezcla(z, zg + 0.24, k), mezcla(ry, -0.22, k)]; }
     return [x, z, ry];
@@ -439,7 +447,7 @@ export const objetos = (pieza) => ({
   },
   arrullo() {
     // En Navidad ya trae puesta una: la que presta es esa, del mismo color, y la de la ropa se guarda mientras tanto (si no, llevaba dos).
-    const hace = (t) => [pieza((m) => C.bufanda(m, t)), copias(pieza(C.fleco), 2), pieza((m) => C.nudo(m, t))], dos = [hace(), hace(['#2f8f5b', '#fff1dc', '#2f8f5b', '#fff1dc'])], que = dos.flat(), V3 = () => new T.Vector3(), [hi, hd, medio, lado, alza, atras, baja, M0, W] = Array.from({ length: 9 }, V3), G4 = new T.Quaternion();
+    const hace = (t) => [pieza((m) => C.bufanda(m, t)), copias(pieza(C.fleco), 2), pieza((m) => C.nudo(m, t))], dos = [hace(), hace(['#2f8f5b', '#fff1dc', '#2f8f5b', '#fff1dc'])], que = dos.flat(), V3 = () => new T.Vector3(), [hi, hd, medio, lado, alza, atras, baja, M0, W] = Array.from({ length: 9 }, V3), G4 = new T.Quaternion(), PARTES = 40, LARGO = new Float32Array(PARTES + 1);
     let suya, manos = null;
     que.forEach((o) => o.traverse((x) => { x.frustumCulled = false; }));
     /** Anudada al cuello de `s`: `e`, para qué lado empieza a dar la vuelta. */
@@ -458,21 +466,17 @@ export const objetos = (pieza) => ({
       manos ??= [0, 1].map((i) => mano(de, i, PONE_BUFANDA(0.5)));
       ahi(hi, manos[0]); ahi(hd, manos[1]);
       de.huesos[1].getWorldQuaternion(G4); lado.set(1, 0, 0).applyQuaternion(G4); if (medio.subVectors(hd, hi).dot(lado) < 0) { medio.copy(hi); hi.copy(hd); hd.copy(medio); }
-      // La mitad de la tira: de su nuca, por encima de su cabeza, al frente; y de ahí, por encima de la de Puppy, a su nuca. Por fuera de las cabezas, no por adentro.
-      const cabeza = (s, v, alto, fondo) => s.huesos[2].localToWorld(v.set(0, alto, fondo)), nuca = (s, v) => s.huesos[1].localToWorld(v.set(0, 33, -17));
+      // De mano a mano, por detrás y por encima de las cabezas: `cuelga`, lo que sobra en cada mano. Va repartida por lo largo, para que las franjas no se estiren en un solo lugar.
       medio.addVectors(hi, hd).multiplyScalar(0.5);
-      const k1 = paso(0.1, 0.33, b), k2 = paso(0.27, 0.52, b), k3 = paso(0.46, 0.7, b), k4 = paso(0.66, 0.9, b), arco = (k) => 4 * k * (1 - k);
-      nuca(de, M0).lerp(cabeza(de, W, 53, 0), k1); atras.set(0, 0, -0.55).applyQuaternion(de.huesos[1].getWorldQuaternion(G4)); M0.addScaledVector(atras, arco(k1) * (1 - k2));
-      W.copy(medio); W.y -= 0.34; M0.lerp(W, k2); M0.addScaledVector(atras, -0.8 * arco(k2) * (1 - k3));
-      a.huesos[1].getWorldQuaternion(G4); atras.set(0, 0, -0.5).applyQuaternion(G4);
-      M0.lerp(cabeza(a, W, 53, 0), k3); M0.addScaledVector(atras, -0.8 * arco(k3) * (1 - k4)); M0.lerp(nuca(a, W), k4); M0.addScaledVector(atras, arco(k4));
-      // Al pasar por una cabeza se abre a su ancho.
-      const abre = 0.36 * L[Q] * k1 * (1 - k2) + 0.34 * L[P] * k3 * (1 - paso(0.8, 0.95, b));
-      lado.subVectors(hd, hi); const ancho = lado.length() / 2; lado.normalize();
+      const [, , , alto, frente, abre, cuelga] = viajeB(b);
+      de.obj.localToWorld(M0.set(0, alto, frente)).sub(medio);
+      baja.subVectors(hd, hi); const ancho = baja.length() / 2; baja.normalize();
+      const vuelta1 = (w, v) => { const c = cos(PI * w), n = Math.abs(c); return v.copy(medio).addScaledVector(M0, sin(PI * w) ** 0.8).addScaledVector(baja, -Math.sign(c) * (n ** 0.7 * abre * L[Q] / 100 - n ** 20 * (abre * L[Q] / 100 - ancho))); };
+      for (let i = 0; i <= PARTES; i++) { vuelta1(i / PARTES, W); LARGO[i] = i ? LARGO[i - 1] + W.distanceTo(atras) : 0; atras.copy(W); }
       const enManos = (t, v) => {
-        if (t < 0.17 || t > 0.83) { const n = t < 0.5 ? 0 : 1, c = 1 - (n ? 1 - t : t) / 0.17; v.copy(n ? hd : hi); v.y -= (n ? 25 : 20) * l * c; return v; }
-        const w = (t - 0.17) / 0.66, c = cos(PI * w), h = sin(PI * w) ** 0.8;
-        return v.copy(medio).lerp(M0, h).addScaledVector(lado, -c * ancho - Math.sign(c) * Math.abs(c) ** 0.5 * h * max(0, abre - ancho * 0.6));
+        if (t < cuelga || t > 1 - cuelga) { const n = t < 0.5 ? 0 : 1, c = 1 - (n ? 1 - t : t) / cuelga; v.copy(n ? hd : hi); v.y -= (n ? 148 : 118) * cuelga * l * c; return v; }
+        const d = ((t - cuelga) / (1 - 2 * cuelga)) * LARGO[PARTES]; let i = 1; while (i < PARTES && LARGO[i] < d) i++;
+        return vuelta1((i - 1 + tope((d - LARGO[i - 1]) / (LARGO[i] - LARGO[i - 1]))) / PARTES, v);
       };
       const por = (t, v) => { if (suelta < 1) { anudada(de, -1, t, v); return suelta ? v.lerp(enManos(t, W), suelta) : v; } if (ata > 0) { anudada(a, 1, t, v); return ata < 1 ? v.lerp(enManos(t, W), 1 - ata) : v; } return enManos(t, v); };
       en1.huesos[1].getWorldQuaternion(G4); alza.set(0, 1, 0).applyQuaternion(G4); lado.set(b < 0.5 ? 1 : -1, 0, 0).applyQuaternion(G4);
