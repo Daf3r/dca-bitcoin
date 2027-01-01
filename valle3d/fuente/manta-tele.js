@@ -66,36 +66,43 @@ export async function manta(h) {
   // Quien acaba de llegar a su sitio tarda un momento en pararse: se le da.
   const pausa = async (/** @type {number} */ s) => { for (const de = v.reloj; v.reloj - de < s && !v.apagado; ) await new Promise((ya) => { v.alCuadro(ya); }); };
   let { gente } = h;
-  for (let k = 0; k < 5 && !pueden(gente).some((w) => w.anda < 0.2); k++) { await pausa(0.8); gente = h.hay(); }
-  if (v.apagado) return null;
-  const libres = pueden(gente).filter((w) => w.anda < 0.2);
   const semanas = tonos?.length ? tonos : Array.from({ length: 30 }, (_, i) => [2, 0, 3, 1, 4, 0][i % 6]), L = largo(semanas.length);
   /** @type {{ x: number, z: number, lado: number, aparta: number, llega: number } | null} */
   let va = null;
-  let q = libres[0];
+  /** @type {any} */
+  let q = null;
   const t0 = { llega: Infinity }, manos = { puesto: false, fin: false, visto: v.reloj, guarda: 0, corre: false };
   const gesto = (/** @type {number} */ u) => (manos.puesto && u > t0.llega ? conCalma(teje(u - t0.llega), paso(0, 0.9, u - t0.llega) * (1 - paso(0, 1, manos.guarda))) : {});
   // Las que tejen, primero; pero si a una el telar solo le cabe lejos o pegada a alguien, mejor otra.
-  const turno = (/** @type {any} */ w) => { const i = TEJEN.indexOf(w.quien); return i < 0 ? TEJEN.length : i; }, caben = /** @type {any[]} */ ([]);
-  for (const w of [...libres].sort((a, b) => turno(a) - turno(b)).filter((w) => !(v.seVa(w.s) < 75)).slice(0, 4)) {
-    for (const k of (await sitios(w, L, { ...h, gente })).slice(0, 3)) caben.push({ w, ...k, mal: k.mal + turno(w) });
+  const turno = (/** @type {any} */ w) => { const i = TEJEN.indexOf(w.quien); return i < 0 ? TEJEN.length : i; };
+  // Si justo ahora no le cabe a nadie, se le dan unos segundos a la plaza y se vuelve a buscar: siempre hay alguien cruzando.
+  for (let vez = 0; vez < 4 && !va; vez++) {
+    if (vez) await pausa(2.5);
+    gente = h.hay();
+    for (let k = 0; k < 5 && !pueden(gente).some((w) => w.anda < 0.2); k++) { await pausa(0.8); gente = h.hay(); }
     if (v.apagado) return null;
-    if (caben.some((k) => k.mal < 2)) break; // ya no va a haber uno mucho mejor
-  }
-  for (const k of caben.sort((a, b) => a.mal - b.mal).slice(0, 6)) {
-    await new Promise((ya) => { v.alCuadro(ya); });
-    if (v.apagado) return null;
-    if (!visitas.puede(k.w.s)) continue;
-    for (const luego of [0.4, 2, 4]) {
-      // De vuelta, el telar le estorba como cualquier mueble: lo rodea.
-      const tarda = visitas.manda(k.w.s, [k.x, k.z], [k.x, k.z + 6], gesto, luego, { estorba: [[k.x - MEDIO, k.x + MEDIO + 0.6, k.z + 1, k.z + L]] });
-      if (tarda !== null) { q = k.w; va = { ...k, llega: v.reloj + tarda + 1.1 }; break; }
+    const caben = /** @type {any[]} */ ([]);
+    for (const w of pueden(gente).filter((w) => w.anda < 0.2).sort((a, b) => turno(a) - turno(b)).filter((w) => !(v.seVa(w.s) < 75)).slice(0, 4)) {
+      for (const k of (await sitios(w, L, { ...h, gente })).slice(0, 3)) caben.push({ w, ...k, mal: k.mal + turno(w) });
+      if (v.apagado) return null;
+      if (caben.some((k) => k.mal < 2)) break; // ya no va a haber uno mucho mejor
     }
-    if (va) break;
+    for (const k of caben.sort((a, b) => a.mal - b.mal).slice(0, 6)) {
+      await new Promise((ya) => { v.alCuadro(ya); });
+      if (v.apagado) return null;
+      if (!visitas.puede(k.w.s)) continue;
+      for (const luego of [0.4, 2, 4]) {
+        // De vuelta, el telar le estorba como cualquier mueble: lo rodea.
+        const tarda = visitas.manda(k.w.s, [k.x, k.z], [k.x, k.z + 6], gesto, luego, { estorba: [[k.x - MEDIO, k.x + MEDIO + 0.6, k.z + 1, k.z + L]] });
+        if (tarda !== null) { q = k.w; va = { ...k, llega: v.reloj + tarda + 1.1 }; break; }
+      }
+      if (va) break;
+    }
   }
   if (!va) return null;
   const { x, z, lado, aparta } = va, y = q.y, llena = Boolean(q.s.huesos[0].userData.arte?.brazos?.some((/** @type {any} */ b) => b.llena)), t = telar(semanas), caja = new T.Box3(V(x - MEDIO - 0.3, y, z), V(x + MEDIO + 1, y + 2.2, z + L + 0.5)), F = new T.Frustum(), M = new T.Matrix4();
   t0.llega = max(va.llega, v.reloj + VUELO - 1);
+  manos.visto = v.reloj;
   t.grupo.position.set(x, y, z);
   t.grupo.userData.deToma = true; // tapado.js
   t.grupo.scale.setScalar(q.alto / 3.2);
