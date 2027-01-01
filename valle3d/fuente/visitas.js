@@ -121,8 +121,9 @@ export function visitas(osos, lleva) {
       marca.ponLugar(e, [0, 0, 1], ahora);
     },
     /** Quién está de visita en el claro y quién marca la hora en la plaza; `solos`: sin nada en la plaza, y entonces también andan ahí el perro y el gato. */
-    pon({ fauna = '', animal: a = '', solos = true, venada, gato, andan = false }, yaEsta = false, quieta = false) {
+    pon({ fauna = '', animal: a = '', solos = true, venada, gato, andan = false, reyes = null }, yaEsta = false, quieta = false) {
       toca = fauna;
+      deCasa.conReyes(reyes);
       oculto.pon(gato, yaEsta);
       // En una foto o con todo quieto, cada uno está ya a lo suyo (`venada`: los segundos que lleva; `andan`: como en la app).
       const foto = posan = quieta && !andan ? { venada } : null, ya = yaEsta || Boolean(foto); // (692) quien posa no se va andando: el siguiente ocupa su sitio de una vez

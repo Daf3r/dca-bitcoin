@@ -129,7 +129,7 @@ export function vida() {
     };
     return hace;
   };
-  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 3, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.59 }));
+  const reparto = pon('cartero', 0, 0, 0, { alto: A }, paseo(RUTA_CARTERO, { vel: 1.75, paradas: 2, pausa: 4.6, zancada: 2.0, desde: 4, sacude: true, para: 0.18 }));
   pon('osezna', 0, 0, 0, { alto: N }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 8.6, brinca: true, delante: 5.2 }));
   pon('osezno', 0, 0, 0, { alto: N * 1.04 }, paseo(RUTA_FUENTE, { vel: 2.9, paradas: 1.5, pausa: 4.2, zancada: 2.1, trote: true, desde: 7.9 }));
 
@@ -275,6 +275,7 @@ export function vida() {
         }
         s.saluda = h.saluda ?? 0;
         s.anima(t, { ...h, mira });
+        s.dedos?.(h.cierra, t); // (817)
         const p = s.obj.position, r = s.alto * (s.quien === 'tu' ? 0 : 0.78);
         const vive = r * (s.crece ?? 1) * (1 - (h.aire ?? 0)); // quien va en hombros no pisa el suelo; (666) la de quien vuela queda abajo: `suelo`, a qué altura
         S.setMatrixAt(i, M.makeScale(vive, 1, vive * 0.92).setPosition(p.x, (h.suelo ?? p.y) + 0.03, p.z + s.alto * 0.04));

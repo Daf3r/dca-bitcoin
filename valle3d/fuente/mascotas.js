@@ -54,19 +54,20 @@ function ensaya(dura, a, haz, desde = 0) {
   };
 }
 
-const PERRO = { x: -29.6, z: 111.4, ry: -0.3 }, GATO = { x: -42.05, z: 98.42, ry: 0.12 }, BANCA = 0.67;
+/** (817) El 5 y el 6 de enero los Reyes ya van por donde se sienta el perro, y les tapaba la cara: esos días los sigue desde atrás. */
+const PERRO = { x: -29.6, z: 111.4, ry: -0.3 }, CON_REYES = { x: -34.4, z: 111.9, ry: 0.75 }, YA_LLEGAN = 0.85, GATO = { x: -42.05, z: 98.42, ry: 0.12 }, BANCA = 0.67;
 /**
  * El perro. `cartero(t)` da { x, z, dx, dz, parado } y se repite cada `vuelta` segundos: sale cuando lo ve pasar cerca, lo sigue algo más de
  * una vuelta y se queda en su sitio cuando vuelve a pasar.
  */
-export function paseoDelPerro(cartero, vuelta) {
+export function paseoDelPerro(cartero, vuelta, casa = PERRO) {
   // Cuándo pasa más cerca de su sitio.
   let junto = 0, d0 = 1e9;
-  for (let t = 0; t < vuelta; t += 0.1) { const c = cartero(t), d = Math.hypot(c.x - PERRO.x, c.z - PERRO.z) + (c.parado > 0.1 ? 3 : 0); if (d < d0) [junto, d0] = [t, d]; }
-  const sale = junto + 0.2, vuelve = junto + 2 * vuelta - 1.2, a = andarin(PERRO, { zancada: 1.3 });
+  for (let t = 0; t < vuelta; t += 0.1) { const c = cartero(t), d = Math.hypot(c.x - casa.x, c.z - casa.z) + (c.parado > 0.1 ? 3 : 0); if (d < d0) [junto, d0] = [t, d]; }
+  const sale = junto + 0.2, vuelve = junto + 2 * vuelta - 1.2, a = andarin(casa, { zancada: 1.3 });
   let lado = 1, quieto = false;
   return ensaya(vuelta * 4, a, (t) => {
-    if (t < sale || t > vuelve) { a.va(PERRO.x, PERRO.z, 2.4, { mira: PERRO.ry, sienta: true }); return; }
+    if (t < sale || t > vuelve) { a.va(casa.x, casa.z, 2.4, { mira: casa.ry, sienta: true }); return; }
     const c = cartero(t), para = c.parado > 0.25;
     // Cuando se para, el perro se pone a su lado, del que ya pasó (así no le estorba al seguir), y mira a quien mira.
     if (para && !quieto) lado = c.dx > 0 ? -1 : 1;
@@ -112,12 +113,12 @@ const MONTE = [[-21.4, 112.2], [-18.2, 117.6]], CALLEJON = { x: -36.7, z: 94.6, 
 export const alCallejon = (de, gente) => ({ anda: porLaPlaza(de, null, gente, CALLEJON), v: 2.1 });
 export const delCallejon = (a, gente) => ({ anda: [CALLEJON.sigue[0], ...porLaPlaza(a, null, gente, CALLEJON).slice(0, -2).reverse(), a], v: 1.7 });
 export const FONDO = [CALLEJON.sigue[1][0], PISO, CALLEJON.sigue[1][1]];
-const vaDelPerro = (gente) => {
+const vaDelPerro = (gente, casa = PERRO) => {
   const op = { zancada: 1.3, giro: 5 };
   return vaiven({
-    casa: { ...PERRO, y: PISO },
+    casa: { ...casa, y: PISO },
     ida: (d) => irse(d, [{ anda: [...porLaPlaza([d.x, d.z], MONTE[0], gente()), MONTE[1]], v: 3.3 }], op),
-    vuelta: () => llegar([MONTE[1][0], altura(...MONTE[1]), MONTE[1][1]], [{ anda: [...porLaPlaza([PERRO.x, PERRO.z], MONTE[0], gente()).slice(0, -1).reverse(), [PERRO.x, PERRO.z]], v: 2.7 }], PERRO.ry, op),
+    vuelta: () => llegar([MONTE[1][0], altura(...MONTE[1]), MONTE[1][1]], [{ anda: [...porLaPlaza([casa.x, casa.z], MONTE[0], gente()).slice(0, -1).reverse(), [casa.x, casa.z]], v: 2.7 }], casa.ry, op),
   });
 };
 const vaDelGato = (gente) => {
@@ -133,12 +134,22 @@ export function mascotas(osos) {
   const G = new T.Group();
   /** Quién está ahora en la plaza y no hay que atropellar. */
   const gente = () => osos.todos.filter((s) => s.obj.visible && s.obj.position.z > 84).map((s) => [s.obj.position.x, s.obj.position.z]);
+  const aqui = (donde) => (t) => { const d = donde(t); return { ...d, y: PISO + d.y, vuela: d.y > 0.02 && Math.abs(d.y - BANCA) > 0.02 }; };
   const hazlo = (sentado, anda, alto, fase, donde, suelo, va) => {
     const q = animal(sentado, { alto, fase }), p = animal(anda, { alto, fase });
     G.add(q.obj, p.obj);
-    return { q, p, suelo, va: va(gente), ahora: null, cuando: NaN, donde: (t) => { const d = donde(t); return { ...d, y: PISO + d.y, vuela: d.y > 0.02 && Math.abs(d.y - BANCA) > 0.02 }; } };
+    return { q, p, suelo, va: va(gente), ahora: null, cuando: NaN, donde: aqui(donde) };
   };
   const { cartero, vuelta } = osos.cartero, perro = hazlo('perro', 'perroAnda', 2.15, 1.9, paseoDelPerro(cartero, vuelta), 1.6, vaDelPerro), gato = hazlo('gato', 'gatoAnda', 1.75, 0.4, paseoDelGato(), 1.2, vaDelGato);
+  /** Dónde se sienta hoy el perro, y dónde está sentado: de un lugar a otro no brinca; se va al monte y vuelve por el otro lado. */
+  const suyos = [{ donde: perro.donde, va: perro.va }];
+  let toca1 = 0, puesto = 0;
+  const seCambia = (yaEsta) => {
+    if (toca1 === puesto || !(yaEsta || Number.isNaN(perro.cuando) || perro.va.modo === 'fuera')) return;
+    suyos[1] ??= { donde: aqui(paseoDelPerro(cartero, vuelta, CON_REYES)), va: vaDelPerro(gente, CON_REYES) };
+    Object.assign(perro, suyos[puesto = toca1]);
+    perro.va.mueve(0, false, PERRO, true); // allá todavía no hay nadie: si no es de golpe, llega andando
+  };
   const mueve = (m, t, toca, yaEsta, extra, salto = 0) => {
     const d = m.va.mueve(t, toca, m.donde(t), yaEsta);
     m.ahora = d && { ...d }; m.cuando = t;
@@ -162,10 +173,13 @@ export function mascotas(osos) {
     mueve(t, { perro: hayPerro, gato: hayGato, falta, salto = 0, yaEsta = false, gatoYa = false }, sombra) {
       // Seis segundos antes de que asome y hasta que ya se ve.
       const oye = falta < 32 ? paso(6.5, 5.7, falta) : paso(61.2, 62.4, falta);
-      const p = mueve(perro, t, hayPerro, yaEsta, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), g = mueve(gato, t, hayGato, yaEsta || gatoYa, undefined, salto);
+      seCambia(yaEsta);
+      const p = mueve(perro, t, hayPerro && toca1 === puesto, yaEsta, (d) => ({ oye: oye * (1 - d.anda), hacia: tope(cerca(-1.75, d.ry), -1, 1) })), g = mueve(gato, t, hayGato, yaEsta || gatoYa, undefined, salto);
       if (p) sombra(p, perro.suelo);
       if (g) sombra(g, gato.suelo);
     },
+    /** (817) Por dónde van los Reyes, de 0 a 1, si es que vienen. */
+    conReyes(cerca) { toca1 = Number(cerca > YA_LLEGAN); },
     /** Dónde anda el gato ahora mismo, o nulo si se fue. */
     get gato() { return gato.ahora; },
     /** Si el perro está a la vista. */

@@ -22,10 +22,13 @@ Lote 34. El dueño pidió mirar las islas a detalle antes de subirlas. Esto es l
 | De cerca, las flores del suelo junto al camino parecían pelotas | De cerca van más menudas; de lejos se ven igual | `tierra.js: ramos` |
 | Desde la vista de «Tú», detrás de la hamaca asomaba el pelo de quien levanta las pesas | Un arbolito queda en medio. En su primer plano no sale | `casco.js: arboleda` |
 | Pinitos que salían del tronco de otro árbol o de la falda de un pino grande, y dos copas metidas una en otra detrás de la plaza | Se midió la distancia entre los 619 troncos de la isla de abajo y se corrieron los nueve encimados, menos de dos metros cada uno | `arbolado.js`, `mundo.js: SEPARA_RAICES` |
+| Las señales de las etapas grandes, de piedra clara, se confundían con las losas, y en una rampa o en la plancha empinada quedaban en el aire | Dos pilotes con su franja, su soga y su tapa de latón, pegados al borde y a la altura de las tablas. En los otros cuatro mapas, las de piedra de siempre | `marca.js` |
 | La tripulación se armaba entera en un solo cuadro, y la página se detenía medio segundo a los nueve de abrir | Se arma por turnos, un oso en cada uno: el paso más cargado baja de 1.8 millones de puntos a 377 mil | `guardia-islas.js: arma` |
 | La tripulación aparecía de golpe cuando llegaba su archivo | Cada quien crece en su puesto, uno tras otro, en unos dos segundos y medio, como en los relevos | `guardia-islas.js: entra` |
 
-**`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. El valle, el reino, el remendado y la tortuga siguen con la misma ruta.
+**`reparto.js` es de todos los mapas**: por dónde da su vuelta el cartero en la plaza. Antes estaba escrito dentro de `vida.js`. Al unir las islas a la app toman la misma ruta que los demás, la del 817: con la suya, el cartero se quedaba parado delante del globero.
+
+**Dos enganches en `montar.js`**, que en los otros mapas no cambian ni un píxel (se compararon «Tú» y una etapa grande, antes y después, en los cuatro): un mapa puede traer su vista de «Tú» (`mundo.js: VISTAS.tu`) y su señal de etapa (`marca.js: MARCA`).
 
 ## Las manos
 Se miraron una por una, de cerca y desde dos lados: el timón, los cabos, el mazo, el catalejo, la lona, las pesas, el mapa, la charola, la guitarra, las tres visitas a la plaza y la canasta de la panadera. En la canaleta no hay nadie. Tres se corrigieron, en `oficios-de-mar.js`, sin cambiar el gesto:
@@ -42,14 +45,15 @@ Los topes no subieron, así que lo nuevo se pagó quitando de donde no se nota.
 
 | | Antes | Ahora | Tope |
 |---|---|---|---|
-| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.4 KB | 120 KB |
+| Sobre el valle, con la tripulación, las fiestas y las obras | 118.4 KB | 119.5 KB | 120 KB |
 | El cuadro más cargado: la maqueta en Nochebuena, con el pueblo lleno | 3.59 M | 3.48 M | 3.6 M de triángulos |
 | Lo que más llamadas pide: el mismo cuadro, en el teléfono acostado | 297 | 291 | 320 |
+
+**Las fotos de la app se rehicieron todas** con el mapa pulido y unido a `main`: las del 903 todavía enseñaban el río viejo. «La casa de la plaza» tiene ahora su toma (`tomas-islas.json`): con la del valle, la rockola la tapaba entera.
 
 ## Lo que se miró y no se cambió
 - **Los roces entre vecinos al cambiar de escena.** `movimiento.mjs --reales`, los dos años enteros de calendario, con el portal de diciembre y sin él: tres, de una décima de segundo cada uno. Son de los guiones comunes: de la siesta a guardar (una patita, 27 cm), de las pupusas a la fogata (dos cabezas, 36 cm) y de la pizza a la lluvia (una patita, 26 cm). Los dos primeros salen igual en el valle. Los otros cuatro avisos son falsos: un brinquito al correr, o un escalón.
 - **La panadera detrás de la fuente en la noche de los farolitos.** No está parada ahí: pasea con su farol alrededor, y cada vuelta pasa unos segundos por detrás. Moverla un paso no lo cambia.
-- **Los dos postes claros del camino** no son letreros: son las señales de las etapas grandes, de piedra clara en todos los mapas, y al atardecer toman el tono de las losas.
 
 ## Al repetir una prueba con este mapa
 Unas escogen el mapa con `MUNDO=islas` y otras con `MAPA=islas`. La que lleva `MAPA` no hace caso de `MUNDO`: corre el reino y sale en verde sin haber mirado las islas. Pasó con `la_foto_fija`. Cuál lleva cada una está en `tests/expediciones.mjs`, y la última línea de la prueba dice qué mapa fue.

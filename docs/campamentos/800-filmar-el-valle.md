@@ -14,3 +14,4 @@ node rodar.mjs sitios.jpg --sitios 16 --entre 0.1,0.9 --una "tele.envivo(…)"  
 - El letrero del prado pide una ventana de 1000 px de ancho o más.
 - Lo que avanza con el desplazamiento no lleva reloj, y no se toca.
 - Pasa de tres filmaciones a la vez y ninguna acaba antes.
+- De los tres cuadros que hacen falta para uno, los dos primeros dibujan solo las sombras y el agua. [[924](924-filmar-en-la-mitad.md)]

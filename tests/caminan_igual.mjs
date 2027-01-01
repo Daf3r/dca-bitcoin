@@ -6,6 +6,7 @@
 // (879) La misa se acomodó para que nadie le tape la cara a otro frente a la iglesia: cambian «domingo nada», «amanece domingo», «cena misa» y «misa doce» en los dos mapas, y nada más.
 // (859) Dos sitios de siempre estorbaban, y se corrieron en los cuatro mapas: el músico ya no toca metido en la fuente cuando se va la luz («fresca apagon», en los dos), y en diciembre el de los globos
 // queda detrás de donde se posa el globo («amanece domingo» y «trompo posada», en los dos, y «posada fresca», en el valle). Nada más cambia.
+// (817) La vuelta del cartero es más corta, porque atravesaba la maceta y el portal: cambian los pares en que hace su ronda («nada», «sombra» y «primercafe»), seis en el valle y siete en el Remendado. Los demás lo rodean por otro lado. Y «trono rasgadura», donde los dos oseznos se sientan 25 cm más afuera.
 //   node tests/caminan_igual.mjs --guarda   vuelve a apuntarlos: solo si se cambió a propósito cómo caminan, un guion o un sitio de esos mapas
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

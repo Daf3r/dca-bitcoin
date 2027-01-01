@@ -65,10 +65,10 @@ ${antes}`) });
   for (let i = 0; i <= (cuantas ? cuantas - 1 : total); i++) {
     if (op.una) { const q = await p.evaluate(op.una.replaceAll('$i', String(i))); dice(i, JSON.stringify(q)); if (q === null) break; await corre(Math.round((num('aguarda', 1.5) * 1000) / PASO)); }
     await p.evaluate(async ([n, ms, pinta]) => {
-      // Las sombras y el agua se rehacen cada dos o tres cuadros: se pintan los últimos.
+      // Las sombras y el agua se rehacen cada dos o tres cuadros: en los de antes del que se guarda se pintan solo ellas, y la pantalla no (920).
       // Las sombras de lo quieto se guardan (sombras.js); hechas a ciegas quedarían vacías, así que se rehacen aquí.
       window.valle?.ahorra(true);
-      for (let j = 0; j < n; j++) { window.__aciegas = j < n - pinta; await window.__pasa(ms); }
+      for (let j = 0; j < n; j++) { window.__aciegas = j < n - pinta || (j < n - 1 && 'fuera'); await window.__pasa(ms); }
       window.__aciegas = true;
     }, [i ? cada : 3, PASO, i ? num('pinta', 3) : 3]);
     const f = join(papeles, `${String(i).padStart(5, '0')}.jpg`);

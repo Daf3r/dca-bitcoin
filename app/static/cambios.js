@@ -14,10 +14,28 @@ export const CAMBIOS = [
   {
     id: '2026-12-x-islas-del-cielo',
     items: [
-      'Un mapa nuevo: las islas del cielo. Se escoge en «Tu cuenta», en Apariencia.',
-      'La montaña es un barco sobre una isla que flota. Se sube por puentes y escaleras.',
-      'Diez marineros viven a bordo, cada quien en su rincón: la cocina, el huerto, la biblioteca.',
+      'Dos mapas nuevos: las islas del cielo y la montaña tortuga. Están en «Tu cuenta», Apariencia.',
+      'En las islas, la montaña es un barco que flota, con diez marineros a bordo.',
       'Abajo, el pueblo es un puerto, y el lago tiene ocho paradas nuevas.',
+      'A los Reyes ya les quedan bien las coronas, y en el circo las manos agarran bien.',
+    ],
+  },
+  {
+    id: '2026-12-wz-y-llegan-los-reyes',
+    items: [
+      'A los tres Reyes ya les quedan bien las coronas, y el perro ya no los tapa.',
+      'En el circo las manos ya agarran bien: la cuerda, el mazo y las pelotas.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
+    ],
+  },
+  {
+    id: '2026-12-wz-un-valle-mas-ligero',
+    items: [
+      'El agua del lago acompaña a la cámara cuando viaja, sin saltar al llegar.',
+      'El valle le pide menos trabajo a tu computadora, y se ve igual.',
+      'Los hermanos y Puppy también bajan a jugar en Navidad y fin de año.',
+      'Hay un mapa nuevo, la montaña tortuga: está en «Tu cuenta», Apariencia.',
     ],
   },
   {

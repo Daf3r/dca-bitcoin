@@ -132,3 +132,26 @@ Detalle y cifras: [campamentos/473-el-valle-ligero-del-telefono.md](campamentos/
 
 ## La sombra ligera (campamento 690, 26 dic 2026)
 - **Lo que mide menos de 40 cm no se dibuja otra vez para la sombra**: entre 140 y 240 mil triángulos menos al abrir, en los tres mapas y en cualquier tamaño, con las mismas llamadas. La marca (`userData.grandes`) viaja con la malla cuando se junta o se simplifica. Lo vigila `tests/sombra_ligera.mjs`; medidas, en [690](campamentos/690-la-sombra-ligera.md).
+
+## Lo que cumple una pieza nueva del valle en 3D (campamento 920, 31 dic 2026)
+Vale para un mapa, una isla, una escena o un objeto. Todo esto lo vigila `tests/cuentas_del_valle.mjs` con cuentas, no con milisegundos: en el CI salen iguales.
+
+**Cómo avisa que se movió.** De nada, si se mueve con `position`, `quaternion`, `rotation` o `scale`: el valle se da cuenta solo y no repite la cuenta de lo que sigue quieto.
+- Si escribe a mano en `matrix`, pone `matrixAutoUpdate = false` y, cada vez que la cambia, `matrixWorldNeedsUpdate = true`. Sin eso se queda congelada donde estaba.
+- Nunca se escribe en `matrixWorld`.
+- Lo que no se ve también se mira: hay osos que se dibujan con los huesos de un cuerpo escondido. No se saltan los escondidos para ganar tiempo; se probó y se quedaban atrás.
+- Dentro de un cuadro, lo que se mueva después de `montar.js: pinta → e.updateMatrixWorld()` sale movido hasta el cuadro siguiente. Todo se mueve antes.
+
+**Cómo prepara sus materiales.** Un material que la tarjeta no conoce detiene la página cuando se dibuja por primera vez.
+- Primero, uno de los que ya hay (`materiales.js`). Un material nuevo por color no hace falta: el color va en los vértices.
+- Si llega después de abrir, se compila antes de enseñarlo, con `compila` de `montar.js`, que le entrega la lista a la tarjeta y sigue sin detener la página.
+- No se crea y se tira un material por cuadro ni por cambio de momento. Se guarda y se vuelve a usar.
+- `onBeforeCompile` va siempre con su `customProgramCacheKey`, y esa clave se arma una vez.
+
+**Cómo se arma.** Por pasos, detrás de la foto o con el valle ya a la vista. `montar.js: adelanta` da ratos de 7 ms en la PC y de 4 en el teléfono, uno cada 70 ms y solo con la cámara quieta; la pieza tiene un `prepara(ms)` que trabaja hasta que se le acaba el rato y devuelve `true` cuando terminó.
+- Una pieza grande se parte: ningún paso suyo arma más de unos cien mil puntos. Los topes de hoy son más altos por piezas viejas, no para que quepan otras.
+- Las texturas y las formas grandes se suben de una en una, no todas en el cuadro en que aparecen.
+
+**Con qué se mide.** `node tests/cuentas_del_valle.mjs` (con `MUNDO=` el mapa y `DICE=1` para ver quién pide cada cosa) y, en un equipo real, `/medir`, que dice el mapa, lo que tarda cada cuadro en el procesador y en la tarjeta, y cómo va la tele. Dos informes se comparan en [comparar-medidas.html](comparar-medidas.html).
+
+Los topes están al principio de la prueba y no suben. Si una cosa nueva los pasa, se arregla la cosa.

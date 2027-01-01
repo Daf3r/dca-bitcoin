@@ -372,6 +372,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [813 · Las tomas de la tele](campamentos/813-las-tomas-de-la-tele.md): las ideas aprobadas que ya se ven, cómo se escribe una y qué pasa si no se puede contar.
 - [814 · El cielo del reino, de cerca](campamentos/814-el-cielo-del-reino.md): la función de la tarima contada cada hora, el duelo y las visitas al prado.
 - [816 · Nada estorba en la tele](campamentos/816-nada-estorba-en-la-tele.md): el paseo sin nada encima, ningún texto sobre un castillo o un oso, y la cámara que no se mete en nada y mira a la cara.
+- [817 · Arreglos de enero](campamentos/817-arreglos-de-enero.md): las coronas de los Reyes, el perro, los peces de la cubeta y el circo, con sus manos: cómo se abre y se cierra una patita.
 - [830 · La montaña tortuga, en pie](campamentos/830-la-montana-tortuga-en-pie.md): **el cuarto mapa**: dónde está cada cosa, las siete correcciones del boceto y las catorce que siguieron, lo que se mueve, los ganchos que sumó al valle y cuánto pesa.
 - [831 · Los diez vecinos de la montaña tortuga](campamentos/831-los-diez-de-la-tortuga.md): **quiénes son, sus veinte ratos**, qué no romper y qué se midió.
 - [832 · La poza, las tortuguitas y la cocina de Puppy](campamentos/832-la-poza-y-las-tortuguitas.md): lo que hacen **los cinco** solo en la tortuga, y por dónde van.
@@ -430,6 +431,11 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [903 · Las fotos de las islas](campamentos/903-las-fotos-de-las-islas.md): sus tomas propias, la foto fija y las láminas que no podían ser las del valle.
 - [904 · Las islas en la tele, y la maqueta en su frasco](campamentos/904-las-islas-en-la-tele.md): sus lugares, el barril, el velero de luces, el barquito del recuerdo y la botella.
 - [905 · Las islas, pulidas antes de entrar](campamentos/905-las-islas-pulidas.md): la canaleta, la loma, las flores, los barcos con globo, las manos una por una y los detalles del repaso; de dónde se quitó peso.
+- [920 · El valle no repite cuentas](campamentos/920-el-valle-no-repite-cuentas.md): las matrices que ya no se rehacen, el reflejo antes del cuadro, cómo se comprobó que nada se queda congelado y qué se cubrió.
+- [921 · El agua, mientras la cámara viaja](campamentos/921-el-agua-mientras-la-camara-viaja.md): el reflejo que se quedaba quieto en el viaje y cada cuántos cuadros se rehace.
+- [922 · Medir también la tele](campamentos/922-medir-tambien-la-tele.md): `/medir` espera al valle, mide la tele quieta y de viaje, dice el mapa y separa el procesador de la tarjeta; el comparador lo lee.
+- [923 · Relevo: lo que sigue](campamentos/923-relevo-lo-que-sigue.md): lo que se sabe de abrir detrás de la foto, armar por pasos, lo que llega tarde y el ritmo parejo; qué se probó, las trampas y cómo se corren las cuentas.
+- [924 · Filmar el valle en la mitad](campamentos/924-filmar-en-la-mitad.md): los cuadros que nadie ve ya no se dibujan enteros.
 - [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
 - Generales: [reglas-completas.md](reglas-completas.md) (las reglas de `CLAUDE.md` con sus ejemplos), [pendientes.md](pendientes.md) (lo pendiente del dueño y lo descartado), [39-50-decisiones-diseno.md](campamentos/39-50-decisiones-diseno.md) y [39-50-pendientes-revision.md](campamentos/39-50-pendientes-revision.md) (decisiones y revisión de «La vida del valle»).

@@ -28,7 +28,7 @@ const C = ctx.libroCielo,
   { build } = await import('../valle3d/mundos.mjs'),
   { JUEGOS, ratosDe } = await import('../app/static/hermanos-3d.js');
 // (940) En Navidad y fin de año la fiesta es en la plaza: ellos bajan a jugar al prado, y no pasan más de veinticinco minutos seguidos sentados. El Viernes Santo, no.
-for (const mundo of ['', 'reino', 'remiendo', 'tortuga'])
+for (const mundo of ['', 'reino', 'remiendo', 'tortuga', 'islas'])
   for (const f of ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-03']) {
     const fuera = ratosDe(C, f, {}, mundo).filter(([r]) => !/^(despiertan|descansan|duermen|cuento|cenan)$/.test(r)),
       juegan = fuera.filter(([r]) => JUEGOS.includes(r));

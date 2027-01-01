@@ -12,7 +12,7 @@ const QUIETO = 20, MOVIDO = 21; // capas que solo mira la cámara del sol
 export function guardaSombras(r, sol) {
   const nativa = r.shadowMap.render, camara = sol.shadow.camera, capas = camara.layers.mask, nada = () => {};
   /** Lo último que se supo de cada pieza: sus versiones, dónde estaba, cuántas veces seguidas lleva igual y cuántas se le piden. */
-  const sabe = new WeakMap(), luz = new Float64Array(6), antes = new Float64Array(6);
+  const sabe = new WeakMap(), luz = new Float64Array(6), antes = new Float64Array(6), ahora = new Float64Array(9);
   let copia = null, vale = false, quietas = 0, rehechas = 0, usa = true, toda = false;
 
   /** Marca a cada quien y dice si lo guardado sigue valiendo. */
@@ -20,13 +20,18 @@ export function guardaSombras(r, sol) {
     let n = 0, igual = true;
     escena.traverseVisible((o) => {
       if (!o.castShadow || !o.geometry) return;
-      const m = o.matrixWorld.elements, g = o.geometry.userData.entera ?? o.geometry, v = `${g.id} ${g.attributes.position.version} ${g.index?.version} ${g.drawRange.start} ${g.drawRange.count} ${o.count} ${o.instanceMatrix?.version} ${o.material.id} ${o.material.visible}`;
+      const m = o.matrixWorld.elements, g = o.geometry.userData.entera ?? o.geometry, d = g.drawRange;
       let s = sabe.get(o);
-      if (!s) sabe.set(o, s = { m: new Float32Array(16), v: '', van: 0, pide: 6, fija: false });
-      let cambia = Boolean(o.isSkinnedMesh) || s.v !== v;
+      if (!s) sabe.set(o, s = { m: new Float32Array(16), v: new Float64Array(9).fill(-2), van: 0, pide: 6, fija: false });
+      // (920) Con números, uno por uno: antes se armaba un texto por pieza, unas cuarenta y cinco mil veces por segundo.
+      const { v } = s;
+      ahora[0] = g.id; ahora[1] = g.attributes.position.version; ahora[2] = g.index?.version ?? -1; ahora[3] = d.start; ahora[4] = d.count;
+      ahora[5] = o.count ?? -1; ahora[6] = o.instanceMatrix?.version ?? -1; ahora[7] = o.material.id; ahora[8] = Number(o.material.visible);
+      let cambia = Boolean(o.isSkinnedMesh);
+      for (let i = 0; i < 9; i++) if (v[i] !== ahora[i]) { v[i] = ahora[i]; cambia = true; }
       for (let i = 0; i < 16 && !cambia; i++) cambia = s.m[i] !== Math.fround(m[i]);
       if (cambia) {
-        s.m.set(m); s.v = v; s.van = 0;
+        s.m.set(m); s.van = 0;
         // Quien va y viene tiene que estarse quieto cada vez más rato: si no, se reharía todo a cada parada.
         if (s.fija) { s.fija = false; s.pide = Math.min(960, s.pide * 3); igual = false; }
       } else if (!s.fija && ++s.van >= s.pide) { s.fija = true; igual = false; }

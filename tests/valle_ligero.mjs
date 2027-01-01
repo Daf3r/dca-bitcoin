@@ -53,6 +53,8 @@ try {
     for (const entero of [true, false]) {
       const lienzo = document.createElement('canvas'); document.body.append(lienzo); let X = null; nada = true;
       const v = await montar(lienzo, { caja: () => [360, 240], hora: 'dia', vista: 'portada', t: 40, fijo: true, entero, altitud: 0.55, dia: { navidad: true, turno: '' }, alArmar: (x) => { X = x; }, hilo: hiloDelDetalle });
+      // (921) Que pinte un rato por su cuenta: el agua ya se refleja antes de cada cuadro, y la foto que viene enseguida, desde otro lado, no se puede quedar con ese reflejo.
+      if (!entero) for (let i = 0; i < 25; i++) await new Promise((s) => { requestAnimationFrame(s); });
       v.pausa(true);
       const cuadro = (o) => { v.cuadro({ t: 40, horas: ['dia'], altitud: 0.55, ligera: !entero, ...o }); return v.info.triangles; }, mallas = () => { let n = 0; X.e.traverseVisible((o) => { n += o.isMesh && !o.userData.juntas ? o.count ?? 1 : 0; }); return n; };
       const de = cuadro({ sombras: true });

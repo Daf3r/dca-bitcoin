@@ -4,7 +4,7 @@
 //   node tests/cielo_tele.mjs        · MUNDO=reino, remiendo, tortuga o islas
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pagina, servidor } from './segunda_base.mjs';
+import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
 const mundo = process.env.MUNDO || 'valle', b = await chromium.launch(), s = await servidor('anio');
@@ -19,6 +19,7 @@ const LETRAS = () => [...document.querySelectorAll('#s-saldo-v, #tv-fija, #tv-tu
 });
 const { p, abrir, cerrar } = await pagina(b, s.url, { width: 1280, height: 720, hora: '9.5', dia: '2026-12-30', hoy: '2026-12-30', config: { tresd: '3d' } });
 p.setDefaultTimeout(90_000);
+await p.addInitScript(SIN_FUNCION);
 try {
   for (const f of [sinTarjeta, appSinTarjeta]) await p.addInitScript(f);
   await p.route('**/tele-3d.js*', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('valle = suyo;', 'valle = window.__valle = suyo;') }); });
