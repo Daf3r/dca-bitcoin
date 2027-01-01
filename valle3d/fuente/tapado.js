@@ -21,6 +21,8 @@ const RECIEN = 25;
 
 /** Lo que se busca o se cuenta en cada cuadro, en milisegundos: con la pantalla a 170 cuadros por segundo, cada uno dura seis. */
 const RATITO = 1.5;
+/** (819) Espera `s` segundos del valle, cuadro a cuadro: para volver a buscar cuando la plaza se despeje. @param {any} v @param {number} s */
+export const pausa = async (v, s) => { for (const de = v.reloj; v.reloj - de < s && !v.apagado; ) await new Promise((ya) => { v.alCuadro(ya); }); };
 /** (810) Una cuenta larga, un ratito en cada cuadro: de corrido eran varias décimas de segundo en un aparato lento, y se notaba el tirón. Se detiene en cada `yield`; y si el valle se apagó, se deja ahí. Va en el mismo cuadro que el valle, sin pedir otro (montar.js: `alCuadro`). @template X @param {Generator<void, X>} va @param {any} v lo que presta el valle @returns {Promise<X>} */
 export const aRatos = (va, v) => new Promise((ya, no) => {
   const sigue = () => {

@@ -2,6 +2,7 @@
 // ahora. El telar (telar-tele.js) se pone cuando la cámara ya no mira la plaza y se quita cuando vuelve a dejar de mirarla: nadie lo ve aparecer. Aquí se busca quién teje y dónde cabe.
 import * as T from 'three';
 import { largo, telar, teje } from './telar-tele.js';
+import { pausa } from './tapado.js';
 import { enLargo } from './terreno.js';
 import { paso, tope } from './util.js';
 
@@ -63,8 +64,6 @@ async function sitios(/** @type {any} */ q, /** @type {number} */ L, /** @type {
 export async function manta(h) {
   const { hermanos, v, visitas, tonos } = h, pueden = (/** @type {any[]} */ todos) => todos.filter((/** @type {any} */ w) => w.alto > 2.9 && !NO_TEJEN.includes(w.quien) && !hermanos.has(w.s) && visitas.puede(w.s));
   if (v.farolero) return null;
-  // Quien acaba de llegar a su sitio tarda un momento en pararse: se le da.
-  const pausa = async (/** @type {number} */ s) => { for (const de = v.reloj; v.reloj - de < s && !v.apagado; ) await new Promise((ya) => { v.alCuadro(ya); }); };
   let { gente } = h;
   const semanas = tonos?.length ? tonos : Array.from({ length: 30 }, (_, i) => [2, 0, 3, 1, 4, 0][i % 6]), L = largo(semanas.length);
   /** @type {{ x: number, z: number, lado: number, aparta: number, llega: number } | null} */
@@ -77,9 +76,10 @@ export async function manta(h) {
   const turno = (/** @type {any} */ w) => { const i = TEJEN.indexOf(w.quien); return i < 0 ? TEJEN.length : i; };
   // Si justo ahora no le cabe a nadie, se le dan unos segundos a la plaza y se vuelve a buscar: siempre hay alguien cruzando.
   for (let vez = 0; vez < 4 && !va; vez++) {
-    if (vez) await pausa(2.5);
+    if (vez) await pausa(v, 2.5);
     gente = h.hay();
-    for (let k = 0; k < 5 && !pueden(gente).some((w) => w.anda < 0.2); k++) { await pausa(0.8); gente = h.hay(); }
+    // Quien acaba de llegar a su sitio tarda un momento en pararse: se le da.
+    for (let k = 0; k < 5 && !pueden(gente).some((w) => w.anda < 0.2); k++) { await pausa(v, 0.8); gente = h.hay(); }
     if (v.apagado) return null;
     const caben = /** @type {any[]} */ ([]);
     for (const w of pueden(gente).filter((w) => w.anda < 0.2).sort((a, b) => turno(a) - turno(b)).filter((w) => !(v.seVa(w.s) < 75)).slice(0, 4)) {

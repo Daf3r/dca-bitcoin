@@ -9,6 +9,7 @@ import { TOMA } from './gestos.js';
 import { ASOMA, CABINA, CANCION, CASAS, GLOBO, HILERA, LIBRERIA, LLEGAN, LUNA, PASA_EL_TREN, SUBIO, NOCHE, TECHOS, TORRE } from './tomas-lugares.js';
 import { delante, reparte } from './reparto-tele.js';
 import { manta } from './manta-tele.js';
+import { pausa } from './tapado.js';
 import { mezcla, paso } from './util.js';
 import { cercaDe, LLEVA, prende } from './ventanas-vivas.js';
 
@@ -291,8 +292,8 @@ export const GUION = {
       cada() { if (v.reloj < vuelve) visitas.quedense(); },
       pasos: [
         { t: 0, a: fijo(V(-31.9, 8.6, 91)), alto: 9.4, giro: -0.24, alza: -0.02, fov: 34, corre: 0.12, libre: true, pega: 4 },
-// Por encima de los que esperan: así se ven la puerta, la canasta y a quién se la trae.
-        { t: 8.5, a: de(q, 0.6), sera: V(P[0], q.y + 2.1, P[1]), alto: 6.6, giro: 0.1, alza: 0.34, corre: 0.1, ve: [ella], pega: 2.6 }, { t: 13.5, a: de(q, 0.6), sera: V(P[0], q.y + 2.1, P[1]), alto: 6.2, giro: 0.05, alza: 0.34, corre: 0.1, ve: [ella], pega: 2.6 },
+        // Por encima de los que esperan: así se ven la puerta, la canasta y a quién se la trae; y luego de cerca, las patitas y el pan que huele.
+        { t: 7.6, a: de(q, 0.6), sera: V(P[0], q.y + 2.1, P[1]), alto: 6.6, giro: 0.1, alza: 0.34, corre: 0.1, ve: [ella], pega: 2.6 }, { t: 14.2, a: de(q, 0.5), sera: V(P[0], q.y + 1.75, P[1]), alto: 4.1, fov: 21, giro: 0.05, alza: 0.32, corre: 0.08, detalle: [ella], pega: 2.6 },
         { t: 21, a: fijo(V(x, q.y + 1.9, z)), alto: 8, giro: despeja(deCara(q) * 0.5 + 0.06), alza: 0.12, corre: 0.06, ve: [q, ...lado] },
         { t: 29.5, a: de(come, 0.62), alto: come.alto * 1.7, giro: despeja(deCara(come)), alza: 0.06, corre: 0.18, ve: [come, q] },
         { t: 44, a: fijo(V(-32, 6.2, 97)), alto: 20, giro: 0.1, alza: 0.08, fov: 36, libre: true, firme: true },
@@ -303,7 +304,9 @@ export const GUION = {
   async reparto(h) {
     const { gente, v, visitas } = h, q = gente.find((w) => w.quien === 'cartero');
     if (!q || v.cartero?.horas) return null;
-    const va = await reparte(q, h);
+    // Si ahora no hay a quién dársela sin estorbos, se le dan unos segundos a la plaza.
+    let va = await reparte(q, h);
+    for (let vez = 0; vez < 3 && !va && !v.apagado; vez++) { await pausa(v, 2.5); va = await reparte(q, { ...h, gente: h.hay() }); }
     if (!va) return null;
     // Los segundos de la toma, desde que se llega.
     const { l, horas, sale } = va, de0 = max(v.reloj + VUELO, sale + 0.8), T1 = horas.map((u) => u - de0), dura = T1[T1.length - 1] + 11.5;
