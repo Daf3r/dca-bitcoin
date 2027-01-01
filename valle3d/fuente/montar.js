@@ -1249,7 +1249,7 @@ export async function montar(lienzo, op) {
     if (k === 'mirador' && mirador) return mirador.vista(as, an, cartelTaller);
     if (oficio && k === juguetes?.lugar(oficio)?.vista) return juguetes.toma(oficio, as, sitioTaller);
     if (VIVAS[k]) return VIVAS[k].pose;
-    const v = VISTAS[k];
+    const v = VISTAS[k] && tv.recorre(VISTAS[k], k, as, reloj); // (819)
     if (k === 'orilla') return deOrilla();
     if (k === 'cueva') return frente(as);
     if (k === 'arriba') return asiento(as);
@@ -1258,10 +1258,10 @@ export async function montar(lienzo, op) {
     if (k === 'calle') return { p: new T.Vector3(...v.p), o: new T.Vector3(...v.o), fov: v.fov, aire: 0.3 };
     if (!v) return franja(k, laFranja(), tu.p, afuera(momentoDe(dia)), k === 'historia' ? quepan.ajuste : undefined) ?? portada(); // (563)
     const ancho = Math.max(1, (k === 'plaza' || k === 'tren' || k === 'escuela' || k === 'tres' ? 1.5 : k === 'claro' ? 0.82 : 1.05) / as);
-    const [abre, sube, lado] = tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
+    const [abre, sube, lado] = v.sola ? [1, 0, 0] : tv.abre(k !== 'cumbre' ? k : cieloAbierto.abajo ? 'estrellas' : deCena() ? 'cena' : k, momentoDe(dia), as); // (710)
     let fov = Math.min(75, grados(Math.tan((v.fov * Math.PI) / 360) * ancho * abre));
     const p = new T.Vector3(...v.p), o = new T.Vector3(...v.o), alLado = (/** @type {number} */ m) => o.add(new T.Vector3(p.z - o.z, 0, o.x - p.x).setLength(1).multiplyScalar(m));
-    if (giro) p.sub(o).applyAxisAngle(T.Object3D.DEFAULT_UP, giro).add(o); // (810)
+    if (giro && !v.sola) p.sub(o).applyAxisAngle(T.Object3D.DEFAULT_UP, giro).add(o); // (810)
     if (lado) alLado(lado);
     if (k === 'plaza' && abre > 1 && mom?.reyes.length) { const t = Math.tan((fov * Math.PI) / 360), [mas, corre] = cabida(p, o, t * as, mom.reyes); if (corre) alLado(corre); fov = grados(t * mas); } // (711)
     o.y += sube;
