@@ -11,7 +11,7 @@ export const HILERA = [-64, 5.4, 75];
 /** Cómo se entra a la canción de la plaza: 'plaza', bajando hasta el músico; 'gente', por quien la oye; 'cuerdas', por las patitas. */
 export const CANCION = 'plaza';
 /** «La luna en el lago»: a ras del agua, delante de la vía, que es desde donde su camino se ve entero, también con luna llena; después sube por encima de la vía y se corre por la orilla, hasta que cabe el tren. En cada momento: el segundo, dónde está la cámara, cuánto mira a un lado de la luna, cuánto por debajo del horizonte y su lente. */
-export const LUNA = [[0, -92, 5, 16, 0, 0.07, 32], [7, -91, 4.4, 16, -0.01, 0.04, 32], [14, -87, 4.6, 17, -0.03, 0.015, 34], [19, -80, 14.6, 21, -0.05, 0.035, 38], [24, -64, 15.2, 37, -0.08, 0.04, 42], [29, -50, 12.5, 43, -0.08, 0.035, 42], [36, -50, 12.5, 43, -0.08, 0.025, 42]];
+export const LUNA = [[0, -92, 7.4, 15, 0, 0.08, 32], [7, -91, 4.4, 16, -0.01, 0.04, 32], [14, -87, 4.6, 17, -0.03, 0.015, 34], [19, -80, 14.6, 21, -0.05, 0.035, 38], [24, -64, 15.2, 37, -0.08, 0.04, 42], [29, -50, 12.5, 43, -0.08, 0.035, 42], [36, -50, 12.5, 43, -0.08, 0.025, 42]];
 /** Cuánto ha de haber subido, en radianes, para que no la tape la otra orilla. */
 export const SUBIO = 0.055;
 /** ¿Pasa el tren por delante? Si es así, se le espera. */
