@@ -71,7 +71,7 @@ function referencias(escena, ellos) {
 // El mismo dibujo de piel, contorno y sombra para todos los de una talla.
 // El grosor de la línea se conserva también al acercar la cámara. El grupo
 // solo reúne mallas. Cada brazo, cara y objeto sigue con sus propios huesos.
-function porTalla(grupo, gente) {
+function* porTalla(grupo, gente) {
   // Mantener juntas las figuras próximas permite dejar fuera del encuadre
   // un rincón entero. Cada índice cabe en dos bytes hasta los 65 535 vértices.
   const tallas=[];
@@ -85,7 +85,10 @@ function porTalla(grupo, gente) {
     grupoDePie.actores.push(s);
     grupoDePie.puntos+=n;
   }
-  for (const { lote, actores } of tallas) lote.arma(actores);
+  for (const { lote, actores } of tallas) {
+    lote.arma(actores);
+    yield;
+  }
   return ojo => {
     for (const { lote, actores } of tallas) {
       for (const s of actores) if (s.obj.visible) s.talla.copy(s.obj.scale);
@@ -94,13 +97,38 @@ function porTalla(grupo, gente) {
   };
 }
 
+// (920) Se arma por turnos, un oso en cada uno y con un respiro entre medio. Los catorce de una vez detenían
+// la página medio segundo. Mientras tanto no hay nadie; con todo quieto se hace de una.
 export function guardianes() {
-  const grupo = new T.Group(), ellos = OFICIOS.map(tripulante);
+  const grupo = new T.Group(), nadie = () => [];
   grupo.name = 'Tripulación de las Islas';
+  grupo.visible = false;
+  let turno = -9;
+  const guardia = {
+    grupo, ellos: [], monte: [], visitantes: [], retratos: nadie, alToque: nadie, caras: nadie, primerPlano() {}, compra() {},
+    entera() { while (!pasos.next().done); },
+    mueve(t, op) {
+      if (op.deUna) guardia.entera();
+      else if (Math.abs(t - turno) < .07) return;
+      else pasos.next();
+      turno = t;
+      if (guardia.visita) guardia.mueve(t, op); // ya es la de verdad
+    },
+  }, pasos = arma(guardia);
+  return guardia;
+}
+
+function* arma(guardia) {
+  const { grupo } = guardia, ellos = [];
+  for (const [i, o] of OFICIOS.entries()) {
+    ellos.push(tripulante(o, i));
+    yield;
+  }
   const monte = vecinosDeMonte();
+  yield;
   grupo.add(...ellos.map(s => s.obj), monte.grupo);
   const deCasa = [...ellos, ...monte.ellos], punto = new T.Vector3();
-  const coloca = porTalla(grupo, deCasa);
+  const coloca = yield* porTalla(grupo, deCasa);
   let proa, anterior, desfase, compra = -99, hoy, fecha, llego;
   const visitas = reciben(grupo), cambio = () => { guardia.nuevo = true; };
   const descanso = relevos(grupo, cambio);
@@ -110,8 +138,8 @@ export function guardianes() {
     proa?.descansa(true);
     coloca(ojo);
   });
-  const guardia = {
-    grupo, ellos, visita, monte: monte.ellos, visitantes: visitas.gente,
+  Object.assign(guardia, {
+    ellos, visita, monte: monte.ellos, visitantes: visitas.gente,
     retratos: () => ellos.filter(enSuPuesto).map(s => ({ id: s.quien, nombre: s.nombre, oficio: s.puesto.oficio })),
     primerPlano: (...a) => encuadraPuesto(ellos, ...a),
     // Cada uno conserva su nombre aunque cambie de puesto. En el relevo
@@ -181,6 +209,7 @@ export function guardianes() {
     },
     caras: () => [...ellos, ...visitas.gente].filter(s => s.obj.visible).map(s => s.huesos[2].localToWorld(s.cara.set(0, 21, 20))).concat(monte.caras()),
     compra(t) { compra = t; },
-  };
-  return guardia;
+  });
+  grupo.traverse(o => { o.layers.mask = grupo.layers.mask; }); // sin reflejo en el agua, como pide montar.js
+  guardia.nuevo = grupo.visible = true;
 }

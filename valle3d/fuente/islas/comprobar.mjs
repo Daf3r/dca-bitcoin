@@ -55,6 +55,7 @@ try {
   await peticiones(mundo);
   const nave = barco({ compacto: true, semana: 4, orilla: bandada });
   const escena = new Scene(), guardia = guardianes();
+  guardia.entera();
   escena.add(nave.grupo, guardia.grupo);
   const pieza = nombre => {
     const p = nave.grupo.getObjectByName(nombre);

@@ -103,6 +103,7 @@ function conRetraso(mundo, citas) {
   const guardia = hay('guardia-islas'), invitados = hay('peluche');
   llegan(guardia.visten);
   const g = guardia.guardianes(), nave = barco({ semana: 3, compacto: true });
+  g.entera();
   llegan(invitados.visten);
   escena.add(nave.grupo, g.grupo);
   const reloj = globalThis.libroCielo;
@@ -353,6 +354,7 @@ function turnos(mundo, citas) {
   const guardia = hay('guardia-islas'), compania = hay('peluche');
   llegan(guardia.visten);
   const g = guardia.guardianes();
+  g.entera();
   llegan(compania.visten);
   const casa = {}, f = tres({ viejos: () => [], vecino: q => casa[q] ??= oso(q, { alto: 2.9 }) });
   const nave = barco({ semana: 3, compacto: true });
