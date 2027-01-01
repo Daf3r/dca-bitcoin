@@ -1,4 +1,5 @@
 {
+  "casa-plaza": {"p": [-24.6, 3.2, 102], "o": [-25.8, 2.7, 91.4], "fov": 40, "reparto": {"sin": "todos", "quita": [[-24.3, 98.3, 1.5]]}},
   "foto-observatorio": {"junto": "osos", "reparto": {"borra": [[69.95, -13.33, 0.55, 29.91, 1]]}},
   "foto-guia": {"junto": "osos", "reparto": {"borra": [[69.95, -13.33, 0.55, 29.91, 1]]}},
   "lamina-sendero": {"junto": "tu", "altitud": 0.3, "p": [7, 4.4, 9], "o": [-3, 3.2, 0], "fov": 46, "reparto": {"osos": [{"quien": "caminante", "alto": 3.0, "p": [0, 0.05, 0], "ry": 0.3, "t": 1.6, "pose": {"guarda": 1}}]}, "capas": [{"de": 95}, {"de": 4, "a": 95}, {"p": [-1.22, 2.21, 10.2], "o": [0, 1.55, 0]}]},
