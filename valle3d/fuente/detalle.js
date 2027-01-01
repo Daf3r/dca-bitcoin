@@ -21,10 +21,12 @@ function deQueEs(s, oso) {
   for (let i = 0, j = 0; i < s.length; i += 4, j += w) { d[j] = s[i] + 256 * s[i + 1]; if (oso) d[j + 1] = s[i + 2] / 255; }
   return [d, w];
 }
-/** Lo que hace falta de una pieza para calcularla, o `null` si no se puede: sin forma propia, o demasiado chica para que se note. */
+/** Lo que hace falta de una pieza para calcularla, o `null` si no se puede: sin forma propia, o demasiado chica para que se note.
+ * (819) Tampoco lo que se dobla a cada rato, como la caña del pescador: la de lejos se calculó con ella derecha y, al tirarla, la tarjeta borraba los puntos que comparten las dos. La entera seguía
+ * dibujándose con una copia vieja, tiesa, y el sedal salía del aire. */
 function pieza(g) {
   const { position: p, normal, color, skinIndex, skinWeight, ...mas } = g.attributes, m = g.index?.count ?? p?.count ?? 0;
-  if (!p || p.itemSize !== 3 || !crudo(p) || m < 90 || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || Number.isFinite(g.drawRange.count)) return null;
+  if (!p || p.usage !== T.StaticDrawUsage || p.itemSize !== 3 || !crudo(p) || m < 90 || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || Number.isFinite(g.drawRange.count)) return null;
   const otras = [];
   for (const [k, a] of Object.entries(mas)) if (k !== 'uv' && !a.isInstancedBufferAttribute) { if (!crudo(a)) return null; otras.push(k === 'piel' ? deQueEs(a.array, Boolean(skinIndex)) : [a.array, a.itemSize]); }
   return { pos: p.array, indice: g.index?.array ?? null, nor: normal && crudo(normal), col: color && crudo(color), cw: color?.itemSize, ck: color?.normalized ? 1 / 255 : 1, si: skinIndex && crudo(skinIndex), sw: skinWeight && crudo(skinWeight), otras };
@@ -58,7 +60,7 @@ function lejos(q, ojo) {
  */
 export function detalles(e, cam, abre) {
   /** Una por malla: `g` es la entera, `l` la de lejos y `eps` lo que se aparta esa de la entera. */
-  const sabe = new WeakMap(), guardadas = new Map(), usos = new Map(), hechas = [], cola = [], ojo = new T.Vector3(1e9), espera = new Map();
+  const sabe = new WeakMap(), guardadas = new Map(), usos = new Map(), hechas = [], cola = [], dobladas = new Set(), ojo = new T.Vector3(1e9), espera = new Map();
   let hilo = null, roto = !abre, id = 0, alto = 0, k = 0, fov = 0, toca = 0, solo = null, viva = true, busca = 0, ocio = 0, activa = true, suelto = 1;
 
   /** Cuánto se puede apartar una pieza ahora mismo; a los ositos se les afloja menos, que son lo que más se mira. */
@@ -83,6 +85,7 @@ export function detalles(e, cam, abre) {
       usos.set(l, (usos.get(l) ?? 0) + 1);
     }
     q.eps = eps;
+    q.v = q.g.attributes.position.version;
     guardadas.set(q.g, [l, eps]);
     ojo.x = 1e9;
     l.addEventListener('dispose', alTirar);
@@ -172,7 +175,7 @@ export function detalles(e, cam, abre) {
       const n = (g.index?.count ?? g.attributes.position?.count ?? 0) / 3;
       if (n * (o.isInstancedMesh ? o.count : 1) < 600 || o.userData.entera) return;
       g.computeBoundingSphere();
-      const nueva = { o, g, s: g.boundingSphere, n, oso: Boolean(o.isSkinnedMesh), l: null, eps: 0, pide: 0, va: false, no: false, fuera: false, van: '', sitios: null };
+      const nueva = { o, g, s: g.boundingSphere, n, oso: Boolean(o.isSkinnedMesh), l: null, eps: 0, pide: 0, v: 0, va: false, no: false, fuera: false, van: '', sitios: null };
       g.addEventListener('dispose', alTirar);
       sabe.set(o, nueva);
       hechas.push(nueva);
@@ -204,10 +207,13 @@ export function detalles(e, cam, abre) {
         // Con la cámara parada más lejos que cuando se calculó, sobra detalle: se vuelve a calcular.
         if (quieta && q.eps && d * cede(q) > q.eps * 1.9 && !cola.includes(q)) cola.push(q);
         if (!q.l || q.va) continue;
+        if (q.g.attributes.position.version !== q.v) { dobladas.add(q.g); continue; }
         if (q.o.geometry !== q.g && q.o.geometry !== q.l) continue; // le cambiaron la forma: `apunta` lo verá
         const cabe = d * cede(q) * (q.o.geometry === q.l ? 1.12 : 1.04) >= q.eps, g = cabe ? q.l : q.g;
         if (q.o.geometry !== g) q.o.geometry = g;
       }
+      // Una que se creía quieta cambió de forma: se tiran las dos, se vuelve a subir entera y así se queda.
+      for (const g of dobladas) { dobladas.delete(g); g.attributes.position.usage = T.DynamicDrawUsage; g.dispose(); }
     },
     /** (506) Con menos calidad, lo lejano se simplifica `n` veces más; al volver a subir, se calcula otra vez más fino. */
     afloja(n) {
