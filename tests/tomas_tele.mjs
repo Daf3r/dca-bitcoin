@@ -1,6 +1,6 @@
 // (813, 814) Las tomas de la tele, con el valle de verdad y sin pintar un píxel: que cada una se pueda contar en su mapa y a su hora, que la cámara no dé tirones, que ningún cuadro pase de
 // 320 dibujos, que la cámara no se meta en nada ni en nadie (815), que al gato se le vea siempre, y que al acabar, o si entra una compra a la mitad, cada quien vuelva a lo suyo: los que se acercaron a oír, los que madrugaron y el gato.
-//   node tests/tomas_tele.mjs            · MUNDO=reino, remiendo o tortuga; TOMA=cielo para una sola; PARTE=1/2, la mitad
+//   node tests/tomas_tele.mjs            · MUNDO=reino, remiendo, tortuga o islas; TOMA=cielo para una sola; PARTE=1/2, la mitad
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { roces } from './roces.mjs';

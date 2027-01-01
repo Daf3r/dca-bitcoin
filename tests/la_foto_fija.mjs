@@ -93,8 +93,8 @@ try {
         assert.ok(x <= t[0] || a >= t[2] || y <= t[1] || b >= t[3], `${donde}: el guía y su nombre no se cruzan con el saldo (${[a, b, x, y]} y ${t})`);
       }
     }
-    // La cara del globero, en la foto de pie, en tantos por uno del ancho y del alto. (692) En el mundo remendado, con la de la maestra; (852) en la tortuga también.
-    const [x0, y0, x1, y1] = v.foto, [c0, c1, c2, c3] = /** @type {Record<string, number[]>} */ ({ reino: [0.722, 0.796, 0.782, 0.82], remiendo: [0.7, 0.8, 0.79, 0.822], tortuga: [0.725, 0.792, 0.825, 0.824] })[MAPA], cara = [x0 + c0 * (x1 - x0), y0 + c1 * (y1 - y0), x0 + c2 * (x1 - x0), y0 + c3 * (y1 - y0)];
+    // La cara del globero, en la foto de pie, en tantos por uno del ancho y del alto. (692) En el mundo remendado, con la de la maestra; (852) en la tortuga y (903) en las islas también.
+    const [x0, y0, x1, y1] = v.foto, [c0, c1, c2, c3] = /** @type {Record<string, number[]>} */ ({ reino: [0.722, 0.796, 0.782, 0.82], remiendo: [0.7, 0.8, 0.79, 0.822], tortuga: [0.725, 0.792, 0.825, 0.824], islas: [0.718, 0.79, 0.826, 0.82] })[MAPA], cara = [x0 + c0 * (x1 - x0), y0 + c1 * (y1 - y0), x0 + c2 * (x1 - x0), y0 + c3 * (y1 - y0)];
     const seVe = !v.barra[2] || cara[3] <= v.barra[1]; // en un teléfono bajito la foto lo deja detrás de la barra, con letrero o sin él
     if (seVe) for (const k of [v.poste, v.letras]) assert.ok(k[2] <= cara[0] || k[0] >= cara[2] || k[3] <= cara[1] || k[1] >= cara[3], `${donde}: el letrero no le tapa la cara al globero (${k.map(Math.round)} y ${cara.map(Math.round)})`);
     assert.ok(y0 <= v.escena[1] + 0.1 && y1 >= v.escena[3] - 0.1, `${donde}: la foto cubre la escena aunque haya que desplazarla`);
@@ -127,14 +127,17 @@ try {
   assert.equal(pesa, statSync(`${raiz}/app/static/${MAPA}/foto-espera-dia.webp`).size, 'la foto es la de su mapa');
 
   // ── «Tú» sube con el saldo ──
-  const altura = /** @type {Record<string, number>} */ ({});
+  const altura = /** @type {Record<string, number>} */ ({}), avance = /** @type {Record<string, number>} */ ({});
   for (const que of ['vacio', 'anio', 'mil']) {
     const q = await abre(await libro(que), { width: 1920, height: 1080, hora: 11, efectos: 'esenciales' }).catch((e) => { throw new Error(`${que}: ${e.message}`); });
-    altura[que] = (await mira(q.p)).tu.pie;
+    ({ pie: altura[que], cx: avance[que] } = (await mira(q.p)).tu);
     await q.foto(`fija-${que}`);
     await q.cerrar();
   }
-  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + 50 && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+  // (903) En las islas el último tramo cruza la cubierta del barco: sube poco y avanza mucho.
+  const cubierta = MAPA === 'islas';
+  assert.ok(altura.vacio > altura.anio + 100 && altura.anio > altura.mil + (cubierta ? 25 : 50) && altura.mil > 0, `sube con el saldo ${JSON.stringify(altura)}`);
+  if (cubierta) assert.ok(avance.mil > avance.anio + 200, `por la cubierta, avanza ${JSON.stringify(avance)}`);
 
   // ── La tele: ni el saldo ni lo que se turna tocan el camino, a «Tú» o un rótulo ──
   for (const [width, height] of [[1920, 1080], [1366, 768]]) {

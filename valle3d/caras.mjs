@@ -15,8 +15,8 @@ import { build } from './mundos.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(process.env.PLAYWRIGHT ?? join(aqui, '../tests/'))('playwright');
 const arg = process.argv.slice(2), lee = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, hay = (k) => { const i = arg.indexOf(k); return i >= 0 && Boolean(arg.splice(i, 1)); };
 const [parte, partes] = lee('--parte', '1/1').split('/').map(Number), DESDE = Number(lee('--desde', 12)), HASTA = Number(lee('--hasta', 60)), TODO = hay('--todo'), VISTAS = hay('--vistas'), VISITA = lee('--visita', ''), DICIEMBRE = hay('--diciembre'), DATOS = lee('--datos', ''), FOTOS = lee('--fotos', ''), TERCIO = 1 / 3, SEGUIDO = 5;
-/** (720) En el reino y en la tortuga la fecha dice por dónde entran y qué llevan puesto: sin `--diciembre`, un día de febrero. */
-const HOY = ['reino', 'tortuga'].includes(process.env.MUNDO) && !DICIEMBRE ? '2027-02-03' : '2026-12-24';
+/** (720) En el reino, en la tortuga y en las islas la fecha dice por dónde entran y qué llevan puesto: sin `--diciembre`, un día de febrero. */
+const HOY = ['reino', 'tortuga', 'islas'].includes(process.env.MUNDO) && !DICIEMBRE ? '2027-02-03' : '2026-12-24';
 /** Los que se tapan a propósito: se abrazan, bailan pegados, van en fila o llevan a otro en brazos. */
 const TODOS = '*', APOSTA = { desfile: TODOS, palmas: TODOS, /* pasan en fila por delante */ reparte: TODOS, /* la abuela rodea a cada vecino para darle lo suyo */ };
 const entrada = `import { CARTELES } from '../../app/static/programa-plaza.js'; import * as T from 'three'; import { montar } from './montar.js'; import { MOMENTO } from './momentos.js'; import { DIARIO } from './guiones.js'; import { MOMENTO_MUNDO } from './guiones-mundo.js'; import { PISO } from './pueblo.js';
@@ -41,7 +41,7 @@ window.escena = (k) => {
   if (CARTELES[k]) {
     dia.hora = 6.5;
     dia.turno = 'amanece';
-    dia.plazaViva = { nombre: k, turno: v.momentoDe(dia.turno, dia.navidad, dia), dato: '2', mapa: ${['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? '')} };
+    dia.plazaViva = { nombre: k, turno: v.momentoDe(dia.turno, dia.navidad, dia), dato: '2', mapa: ${Math.max(0, ['', 'reino', 'remiendo'].indexOf(process.env.MUNDO ?? ''))} };
   }
   v.ponDia({ ...dia, deUna: true }); pasa(1);
   if (CARTELES[k] && v.momento !== k) throw Error('No entró ' + k);

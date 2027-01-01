@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { pagina, servidor } from './segunda_base.mjs';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
-const { archivoDe, paraLaApp } = await import('../valle3d/mundos.mjs'), MAPAS = /** @type {const} */ ({ '': 'el valle', reino: 'el reino', remiendo: 'el mundo remendado', tortuga: 'la montaña tortuga' });
+const { archivoDe, paraLaApp } = await import('../valle3d/mundos.mjs'), MAPAS = /** @type {const} */ ({ '': 'el valle', reino: 'el reino', remiendo: 'el mundo remendado', tortuga: 'la montaña tortuga', islas: 'las islas del cielo' });
 const DIAS = [['2026-12-24', 'nb-cena', 'navidad'], ['2027-06-10', ''], ['2026-09-15', 'desfile', 'patria'], ['2027-02-03', 'fresca']];
 /** Lo que solo sale unas noches en un mapa: en la tortuga, la arribada y el mar que brilla sin luna. */
 const SUYOS = /** @type {Record<string, string[][]>} */ ({ tortuga: [['2027-08-23', ''], ['2027-01-07', '']] });

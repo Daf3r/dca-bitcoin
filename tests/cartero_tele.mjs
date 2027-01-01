@@ -56,16 +56,18 @@ const DE_LOS_DIEZ = [['primercafe', 5.4], ['ciencias', 9.4], ['travesura', 11.4]
 const DEL_REINO = [['abrepuertas', 5.4], ['vidrio', 9.4], ['anuncio', 11.4], ['guardia', 12.1], ['comereal', 13.4], ['sobremesa', 14.4], ['malabares', 15.4], ['libros', 16.4], ['vuelo', 17.4], ['comal', 19.4], ['velada', 20.4]];
 /** Y los de la tortuga. (834) @type {[string, number][]} */
 const DEL_ARRECIFE = [['nidos', 5.4], ['marea', 6.4], ['vivero', 9.4], ['lanchas', 10.4], ['cocofrio', 12.4], ['hamaca', 13.4], ['cepillada', 15.4], ['equilibrio', 16.4], ['tendedero', 17.4], ['plancha', 18.6], ['frascos', 19.4]];
+/** Y los de las islas: tres son arriba, con la plaza en su día de siempre. (901) @type {[string, number][]} */
+const DE_LAS_ISLAS = [['reglaDelMuelle', 10.4], ['panDeTurno', 12.4], ['cuentoDeBruma', 13.6]];
 const b = await chromium.launch();
 try {
-  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga']).map(async (mundo) => {
+  await Promise.all((UNO ? [UNO === 'valle' ? '' : UNO] : ['', 'reino', 'remiendo', 'tortuga', 'islas']).map(async (mundo) => {
     process.env.MUNDO = mundo; // `build` lo lee al llamarlo
     const n = mundo || 'valle', { outputFiles } = await build({ stdin: { contents: entrada, resolveDir: fileURLToPath(new URL('../valle3d/fuente', import.meta.url)) }, write: false, bundle: true, format: 'iife', target: 'es2022', logLevel: 'warning' });
     const p = await b.newPage(); p.on('pageerror', (e) => { mal++; console.error(e.stack?.slice(0, 600)); }); p.setDefaultTimeout(160_000);
     await p.evaluate(sinTarjeta);
     await p.addScriptTag({ content: outputFiles[0].text });
     await p.evaluate(() => /** @type {any} */ (window).arma());
-    for (const [animo, h] of mundo === 'remiendo' ? [...RATOS, ...DE_LOS_DIEZ] : mundo === 'tortuga' ? [...RATOS.slice(3, 5), ...DEL_ARRECIFE] : mundo ? [...RATOS.slice(3, 5), ...DEL_REINO] : RATOS) {
+    for (const [animo, h] of mundo === 'remiendo' ? [...RATOS, ...DE_LOS_DIEZ] : mundo === 'tortuga' ? [...RATOS.slice(3, 5), ...DEL_ARRECIFE] : mundo === 'islas' ? [...RATOS, ...DE_LAS_ISLAS] : mundo ? [...RATOS.slice(3, 5), ...DEL_REINO] : RATOS) {
       const r = await p.evaluate(([a, q]) => /** @type {any} */ (window).visita(a, q), /** @type {[string, number]} */ ([animo, h])), fallas = [];
       if (!r.salio && !r.esta) { console.log(`· ${n}, ${animo}: ese rato el cartero no está en la plaza, y se queda la carta de antes`); continue; }
       if (!r.salio) fallas.push('no salió');

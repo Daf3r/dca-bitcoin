@@ -8,8 +8,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('FOTOS_A', os.path.join(AQUI, '../app/static'))
-PROPIOS = {'remiendo': 'alfiletero telar relojes gata cierre jardin dedal puntada', 'tortuga': 'hamaca golfina vela tortuguitas rayas poza aleta perla'}.get(
-    os.environ.get('MUNDO', ''), '')  # (692, 852) los que solo tiene ese mapa (`orilla-<mundo>.json`)
+PROPIOS = {'remiendo': 'alfiletero telar relojes gata cierre jardin dedal puntada', 'tortuga': 'hamaca golfina vela tortuguitas rayas poza aleta perla',
+           'islas': 'redmar veleria botadura cofagaviotas barriles pozonubes granproa campanaislas'}.get(
+    os.environ.get('MUNDO', ''), '')  # (692, 852, 902) los que solo tiene ese mapa (`orilla-<mundo>.json`)
 # (852) Las quince del cuaderno, en el orden de `arte-fauna.js`. En la montaña tortuga, tres de la costa toman el lugar de tres del monte (`fauna-tortuga.json`).
 FAUNA = 'venado buho gallina colibri ardilla torogoz abeja mariposa perro gato bandada conejo rana luciernagas cusuco'.split()
 DE_COSTA = {'ardilla': 'garza', 'conejo': 'pelicano', 'rana': 'punche'} if os.environ.get('MUNDO') == 'tortuga' else {}

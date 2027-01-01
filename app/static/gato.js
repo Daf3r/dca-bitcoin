@@ -29,6 +29,8 @@ export const SITIOS = Object.keys(ESCONDITES);
 export const DE_MAPA = { reino: { milpa: { nombre: 'En el trigal', pista: 'Le gusta ver la plaza desde el sembrado.' } }, remiendo: { cabana: { nombre: 'En el taller de costura', pista: 'Encontró un taller lleno de carretes. Dice que no ha jugado con ninguno.' } }, tortuga: {
   banca: { nombre: 'En la banca del almendro', pista: ESCONDITES.banca.pista }, ceiba: { nombre: 'Al pie del almendro', pista: ESCONDITES.ceiba.pista }, milpa: { nombre: 'En las salinas', pista: ESCONDITES.milpa.pista },
   cabana: { nombre: 'En la casa caracola', pista: 'Se quedó en la entrada. Dice que adentro se oye el mar.' },
+}, islas: {
+  cabana: { nombre: 'En la casa de las amarras', pista: 'Subió la escalera y se quedó en la primera isla. Desde ahí se ve todo el puerto.' },
 } };
 /** (678) Donde pasa un rato y vuelve al suyo: no es un escondite del cuaderno. Encima del mural (en el reino, del pozo; en el remendado, del telar), mientras los tres de la cumbre lo buscan por todos lados menos arriba. @type {Record<string, { en: number[] }>} */
 export const DE_PASO = { mural: { en: [24.6, 9.9, 70, 0.1] }, pozo: { en: [4.4, 33.35, 5, 0.1] }, carrete: { en: [9, 5.52, 98.2, 0.1] } };

@@ -1,14 +1,14 @@
 // (920) Una computadora dormida entre el 1 y el 6 de enero que despierta del 8 al 12: ya no hay portal y sí hay circo. El portal se decidía por una marca de la página que ese día aún no se
 // había puesto al día, así que salían los dos y el camino de los hermanos daba error. Se mira en cada mapa, de verdad: la página abierta, el salto de días y el valle siguiendo.
 //
-//   node tests/del_portal_al_circo.mjs    · MUNDO=reino, remiendo o tortuga: solo ese
+//   node tests/del_portal_al_circo.mjs    · MUNDO=reino, remiendo, tortuga o islas: solo ese
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { relojDeCine } from '../valle3d/reloj-de-cine.mjs';
 import { pagina, servidor } from './segunda_base.mjs';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
-const MAPAS = process.env.MUNDO ? [process.env.MUNDO] : ['valle', 'reino', 'remiendo', 'tortuga'], de = Date.parse('2027-01-06T10:00:00-06:00');
+const MAPAS = process.env.MUNDO ? [process.env.MUNDO] : ['valle', 'reino', 'remiendo', 'tortuga', 'islas'], de = Date.parse('2027-01-06T10:00:00-06:00');
 const s = await servidor('anio'), b = await chromium.launch();
 try {
   for (const mundo of MAPAS) {

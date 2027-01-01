@@ -80,7 +80,7 @@ try {
         });
       }
       // El de siempre se llama como se ve en su foto. Un mapa en obra enseña la del valle: el día que tenga la suya, si su tejado es azul, aquí se sabrá que le falta el nombre (casa.js).
-      if (nombre === 'Tejado') assert.equal(opciones[0].texto, primera[2] > primera[0] ? 'Azul' : 'Barro', `${mapa}: el tejado de siempre se llama como se ve (${primera.map(Math.round)})`);
+      if (nombre === 'Tejado') assert.equal(opciones[0].texto, mapa === 'islas' ? 'Coral' : primera[2] > primera[0] ? 'Azul' : 'Barro', `${mapa}: el tejado de siempre se llama como se ve (${primera.map(Math.round)})`);
     }
     assert.deepEqual(grupos[1].opciones.map((o) => o.v), ['barro', 'cafe', 'pino'], 'lo guardado no cambia de un mapa a otro');
     await p.click('#pu-cerrar');

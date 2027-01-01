@@ -12,11 +12,20 @@ import { alCambiarVoces, callar, leer, leyendo, vozEspanol } from './escuchar.js
 // avisar. Si la novedad es alguien, `oso` pone su retrato (ositos.js) en vez de los tres que saludan. Aquí quedan solo las últimas entradas (el archivo se sirve entero); las anteriores están en el historial de git.
 export const CAMBIOS = [
   {
-    id: '2026-12-wz-y-puppy-en-la-plaza',
+    id: '2026-12-xa-puppy-en-la-plaza',
     items: [
       'Los hermanos y Puppy ahora también pasan el día en la plaza, entre los vecinos: en el valle y en la montaña tortuga.',
       'Echan barquitos a la fuente, saltan la rayuela, tocan una serenata y bañan a Puppy en una tina.',
       'Por la tarde le enseñan a dar la pata. Después el guía lo carga dormido, con una bufanda prestada.',
+    ],
+  },
+  {
+    id: '2026-12-x-islas-del-cielo',
+    items: [
+      'Dos mapas nuevos: las islas del cielo y la montaña tortuga. Están en «Tu cuenta», Apariencia.',
+      'En las islas, la montaña es un barco que flota, con diez marineros a bordo.',
+      'Abajo, el pueblo es un puerto, y el lago tiene ocho paradas nuevas.',
+      'A los Reyes ya les quedan bien las coronas, y en el circo las manos agarran bien.',
     ],
   },
   {

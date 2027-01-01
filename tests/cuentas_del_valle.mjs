@@ -3,7 +3,7 @@
 // 2. con todo quieto (el modo foto) y con el valle vivo: cuántas matrices se rehacen en cada cuadro;
 // 3. por todo el día, el calendario, las vistas y los paseos: cada pieza y cada hueso está donde dice la cuenta entera hecha aparte. Lo que se mueve sin avisar se queda atrás, y no sale en una foto.
 // Los topes son de lo que mide hoy y **no suben**: si una cosa nueva los pasa, se arma por pasos, comparte material o avisa cuándo se mueve (docs/rendimiento.md, «Lo que cumple una pieza nueva»).
-//   node tests/cuentas_del_valle.mjs    · MUNDO=reino, remiendo o tortuga; DICE=1, quién pide cada cosa; ENTERO=1, todas las paradas y no solo las de ese mapa (minuto y medio); TELEFONO=1, lo mismo en un teléfono, sin topes
+//   node tests/cuentas_del_valle.mjs    · MUNDO=reino, remiendo, tortuga o islas; DICE=1, quién pide cada cosa; ENTERO=1, todas las paradas y no solo las de ese mapa (minuto y medio); TELEFONO=1, lo mismo en un teléfono, sin topes
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { relojDeCine } from '../valle3d/reloj-de-cine.mjs';
@@ -21,6 +21,7 @@ const TOPES = /** @type {Record<string, number[]>} */ ({
   reino: [20, 16, 6, 215, 16, 11600, 800, 23, 720, 1300],
   remiendo: [21, 13, 6, 196, 12, 9400, 310, 23, 950, 1500],
   tortuga: [15, 18, 6, 185, 10, 9100, 545, 23, 665, 1130],
+  islas: [16, 10, 5, 163, 11, 8750, 400, 17, 1080, 1810],
 })[mundo];
 /** Cuándo, desde dónde se mira, qué tiempo hace y qué pasa. En orden: el reloj solo va hacia delante. Entre todas pasan por las vistas, los paseos y las fiestas que más cosas mueven; el 24
  * nieva en la cumbre, el 3 de febrero hay neblina y el 8 se va la luz. */
@@ -30,8 +31,8 @@ const PARADAS = [
   ['2026-12-13T21:30:00', 'cumbre', '', ''], ['2026-12-24T20:00:00', 'plaza', '', ''], ['2026-12-31T23:59:40', 'plaza', '', ''], ['2027-01-06T09:00:00', 'historia', '', 'pestanas'], ['2027-01-09T17:45:00', 'plaza', '', ''], ['2027-01-20T14:26:00', 'plaza', '', ''], ['2027-01-20T16:16:00', 'plaza', '', ''], ['2027-02-03T07:00:00', 'mirador', '', ''], ['2027-02-08T21:00:00', 'plaza', '', ''],
   ['2027-03-26T18:00:00', 'plaza', '', ''], ['2027-05-03T15:40:00', 'escuela', 'aguacero', ''], ['2027-07-08T17:45:00', 'calle', '', ''], ['2027-08-05T19:00:00', 'plaza', '', ''], ['2027-09-15T10:00:00', 'plaza', '', ''], ['2027-11-02T18:30:00', 'laguna', '', ''], ['2027-11-20T08:00:00', 'claro', '', ''], ['2027-11-20T16:00:00', 'playa', '', ''], ['2027-11-20T22:20:00', 'tren', '', ''],
 ];
-/** En el CI cada mapa recorre la cuarta parte, y entre los cuatro, todas. La tele, en todos. */
-const SUYAS = PARADAS.filter(([, , , que], i) => process.env.ENTERO || que === 'tele' || i % 4 === ['valle', 'reino', 'remiendo', 'tortuga'].indexOf(mundo));
+/** En el CI cada mapa recorre la cuarta parte, y entre los cuatro primeros, todas; las islas, la de la tortuga. La tele, en todos. */
+const SUYAS = PARADAS.filter(([, , , que], i) => process.env.ENTERO || que === 'tele' || i % 4 === Math.min(3, ['valle', 'reino', 'remiendo', 'tortuga', 'islas'].indexOf(mundo)));
 const s = await servidor('anio'), b = await chromium.launch();
 /** Abre la app en ese momento. El valle se arma con el reloj parado, paso a paso: así lo que cae en un cuadro es siempre lo mismo. */
 async function abre(/** @type {string} */ cuando, ruta = '/', op = {}) {
@@ -59,7 +60,7 @@ async function abre(/** @type {string} */ cuando, ruta = '/', op = {}) {
   const llega = async () => { for (let i = 0; vienen.size && i < 200; i++) await new Promise((si) => { setTimeout(si, 5); }); };
   let suelta = () => {};
   const espera = new Promise((si) => { suelta = () => si(0); });
-  await p.route(/valle-3d(-reino|-remiendo|-tortuga)?\.js/, async (r) => { await espera; await r.continue(); });
+  await p.route(/valle-3d(-reino|-remiendo|-tortuga|-islas)?\.js/, async (r) => { await espera; await r.continue(); });
   if (ruta === '/') await abrir(ruta); else await p.goto(s.url + ruta, { waitUntil: 'domcontentloaded' });
   await p.evaluate(() => /** @type {any} */ (window).__congela());
   suelta();
