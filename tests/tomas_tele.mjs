@@ -31,8 +31,8 @@ const TOMAS = [
   ['cancion', '2026-11-18', ['reino', 'tortuga'].includes(mundo) ? 18.1 : 8.6, undefined, 24],
   // (811) Y un rato con alguien, hasta el final: quien ande por ahí, el cachorrito y uno de los hermanos.
   ['rato:vecino', '2026-12-14', 10.05, undefined, 15], ['rato:peluche', '2026-11-18', mundo === 'remiendo' ? 17.2 : 18.2, undefined, 15], ['rato:hermano', '2026-12-15', 16, undefined, 15, 75],
-  // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van.
-  ['rato:hermano', '2026-12-14', 9.9964, undefined, 15],
+  // (816) Y cuando el juego de la mañana está por empezar: aún parados, la cámara ya sabe a dónde van. (817) También desde un segundo fijo: según la máquina, la cámara tomaba otro camino y una vez pasó a 63 cm de algo.
+  ['rato:hermano', '2026-12-14', 9.9964, undefined, 15, 16],
   // (816) Con el cartero, cuando va a colgar la carta de esa hora.
   ['rato:carta', '2026-12-30', 12.8, undefined, 12],
   ...(mundo === 'reino' ? /** @type {[string, string, number, number, number, number?][]} */ ([['cielo', '2026-11-18', 10.2, 10, 20], ['cielo', '2026-11-18', 15.2, 0, 30]]) : []),

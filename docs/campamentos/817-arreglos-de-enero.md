@@ -1,6 +1,6 @@
 # 817 · Arreglos de enero: los Reyes, los peces y el circo
 
-Seis defectos vistos en `main` y corregidos en los cuatro mapas.
+Siete defectos vistos en `main` y corregidos en los cuatro mapas.
 
 ## 1. Las coronas de los Reyes
 Quedaban en el aire, encima de las orejas. Ahora van a su medida y asentadas en la cabeza (`enseres.js: reyes`), y se ven bien por los seis lados.
@@ -39,6 +39,23 @@ Medido con `movimiento.mjs --fino carpa ensayo funcion`: la carpa va pareja, y e
 ## 6. El borde del kiosco, con un punteado café
 La cal desconchada busca su dibujo por el lado al que mira la pared. Las caras del kiosco miran a 45 grados exactos, y cada punto elegía un lado distinto. Ahora hay un margen de 2 % para decidirlo (`texturas.js: SALTADO` y `granoDe`). Vale para cualquier pieza de ocho caras.
 
-## Una prueba que dependía del minuto
+## 7. El cartero atravesaba el nacimiento
+En las mañanas y las tardes sin otra cosa en la plaza, de diciembre al 6 de enero, la vuelta del cartero pasaba por la maceta y por en medio del portal, en los cuatro mapas. Ahora da la vuelta antes (`valle3d/fuente/reparto.js`), todo el año: 26 m en lugar de 38, con dos paradas en lugar de tres para que siga andando lo mismo entre una y otra. Con los Reyes en camino nunca queda a menos de 1.8 m. `reyes_en_la_tele` revisa las cuatro vueltas que tardan él y su perro en repetirse; `caras.mjs` no encuentra a nadie tapado en ningún mapa.
+
+Los demás lo rodean según por dónde va, así que al cambiar de escena caminan distinto en los pares en que hace su ronda (seis de los 23 del valle y ocho de los 38 del remendado; `caminan_igual` se volvió a apuntar). Roces en los cambios de escena del calendario, antes y ahora: ninguno y un saltito de un cuadro en el valle, uno y uno en el reino, uno y uno en el remendado, 20 y 22 en la tortuga. Los de la tortuga ya estaban y van aparte (ver pendientes).
+
+Al moverse la vuelta aparecieron en el remendado dos apuros que ya estaban y que `medio_metro` no veía, porque solo prueba desde un segundo del reloj:
+- **El rey deja el trono** con los dos oseznos todavía sentados a sus pies, y su capa les pasaba a 30 o 40 cm. Ahora se sientan 30 cm más afuera y la grada es más ancha, para que quepan enteros. Medido desde doce segundos distintos: nunca menos de medio metro.
+- **El del martillo**, cuando empieza a llover, daba la vuelta por entre dos puestos del mercado, con la capa a 12 cm de uno. Ahora entra cuatro segundos después, cuando los demás ya se guardaron, y pasa por la plaza. Medido desde ocho.
+
+`holgura.mjs` acepta ahora `--desde`, para probar desde otro segundo.
+
+**Dónde se para.** El primer sitio que se escogió le quedaba justo a otros: desde un segundo del reloj, la cámara del gato pasaba a 29 cm de él. Cambiar dónde se para mueve también a su perro y a quienes lo rodean, así que se probaron veinte sitios contra todo a la vez: que no le tape la cara a nadie, que el perro no se meta en el portal, el paseo del gato, la carta de la tele y el medio metro del remendado. Quedó en `para: 0.18` (`vida.js`).
+
+**Al volver de colgar la carta de la tele** se volteaba de golpe si su guion giraba justo entonces (hasta 7.9 radianes por segundo, según el rato). Ahora tarda medio segundo más en acomodarse y lo que le falta por girar se sigue de un cuadro al otro, así que ya no puede dar la vuelta entera por el otro lado (`cartero-tele.js: ACOMODA`). Lo más rápido que gira ahora, en los cuatro mapas, es 4.5.
+
+## Dos pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
+
+`tomas_tele` también falló una vez en `main`: la toma de los hermanos justo antes de jugar no fijaba desde qué segundo empieza, y según lo que tardó la máquina la cámara tomó otro camino y pasó a 63 cm de algo. Ahora lo fija, como las demás. Eso arregla la prueba, no la cámara: de 36 segundos probados, 31 salen limpios y en cinco pasa cerca de algo o pierde la cara varios segundos. Queda en [pendientes](../pendientes.md).
