@@ -84,10 +84,12 @@ La piel de esos tres se arma unos veinte segundos antes, con lo demás de ese vi
 ## 13. Cinco pinos que crecían dentro de otro árbol
 Al agrupar el bosque de la ladera (873), cuatro pinos chicos quedaron dentro de la copa de un árbol redondo, uno de ellos a trece centímetros del tronco; en la tortuga pasaba con uno. Se corrieron a metro y medio, donde no estorban a nadie (`arbolado.js: MUDA`, y la lista propia de la tortuga). Se mudan y no se quitan: si falta uno, giran todos los demás. Quedan pinos chicos a medio metro de otro pino chico, y así se dejan: es un bosque.
 
-## Tres pruebas que dependían del minuto
+## Cuatro pruebas que dependían del minuto
 
 `tele_3d` falló una vez en GitHub, y no por estos cambios: arrancó a las 19:54:57. A los :05 de cada diez minutos la tele tiene su función y se lleva la cámara, así que se la quitó a la prueba cuando ya estaba en la plaza y el nombre de la fiesta no salió. En la app es lo correcto. Ahora las cinco pruebas que mueven la cámara a mano empiezan en los :06 (`segunda_base.mjs: SIN_FUNCION`) y tienen nueve minutos libres.
 
 `tomas_tele` también falló una vez en `main`: la toma de los hermanos justo antes de jugar no fijaba desde qué segundo empieza, y según lo que tardó la máquina la cámara tomó otro camino y pasó a 63 cm de algo. Ahora lo fija, como las demás. Eso arregla la prueba, no la cámara: de 36 segundos probados, 31 salen limpios y en cinco pasa cerca de algo o pierde la cara varios segundos. Queda en [pendientes](../pendientes.md).
 
 `cielo_tele` falló una vez con las islas a 844×390, un teléfono acostado. El que les da la lección a los hermanos llega, se para unos veinte segundos a la derecha de la fila, detrás de donde está el letrero, y se va; la prueba miraba una sola vez y salía bien o mal según el segundo. El letrero ya está en el claro que menos tapa (en el otro les taparía medio cuerpo a los hermanos) y a la vista no se muda. Ahora la prueba vuelve a mirar y solo cuenta a quien sigue ahí; si alguien se queda plantado detrás, sale roja igual. En un monitor no lo tapa.
+
+`valle_3d` (la parte de la app) falló una vez con este arreglo, y tampoco por él. Busca la puerta de la cabaña tocando la pantalla punto por punto, y dos puntos antes está la cascada, que abre la cueva y se lleva el valle a otra ventana. Si en esa misma vuelta da con la puerta, no se nota; si no, ya no queda valle dónde seguir buscando y espera un minuto hasta rendirse. Abriendo la cueva a propósito sale el mismo error. Ahora, mientras busca la puerta, lo demás no se abre, como ya hacía `lugares_nuevos` con el teleférico. En la app no cambia nada: nadie toca ochocientos puntos seguidos.
