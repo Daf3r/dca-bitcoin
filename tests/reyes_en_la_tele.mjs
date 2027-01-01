@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pagina, SIN_FUNCION, servidor } from './segunda_base.mjs';
 import { NACE } from '../valle3d/fuente/donde-nace.js';
+import { NACE as EN_EL_PUERTO } from '../valle3d/fuente/islas/donde-nace.js';
 import { NACE as EN_LA_PLAYA } from '../valle3d/fuente/tortuga/donde-nace.js';
 import { appSinTarjeta, sinTarjeta } from './sin_tarjeta.mjs';
 
@@ -103,13 +104,13 @@ async function mira(/** @type {string} */ mundo) {
     for (let q = 0; q < osos.cartero.vuelta * 4; q += 0.25) for (const [n, a] of [['el cartero', osos.cartero.cartero(q)], ['el perro', v.animales(q).perro]]) if (a && Math.abs(a.x - px) < 3.3 && Math.abs(a.z - pz) < 1.6) dentro.push(`${n}, al segundo ${q}: ${a.x.toFixed(1)}, ${a.z.toFixed(1)}`);
     v.destruye();
     return { caras: tapan, vistos, dentro };
-  }, mundo === 'tortuga' ? EN_LA_PLAYA : NACE);
+  }, mundo === 'tortuga' ? EN_LA_PLAYA : mundo === 'islas' ? EN_EL_PUERTO : NACE);
   assert.ok(vistos > 180, `${que}: el perro anda por ahí (${vistos} de 208)`);
   assert.deepEqual(caras, [], `${que}: nadie les tapa la cara`);
   assert.deepEqual(dentro, [], `${que}: nadie atraviesa el portal`);
   await cerrar();
 }
 try {
-  for (const m of UNO === undefined ? ['', 'reino', 'remiendo', 'tortuga'] : [UNO]) await mira(m);
+  for (const m of UNO === undefined ? ['', 'reino', 'remiendo', 'tortuga', 'islas'] : [UNO]) await mira(m);
   console.log('OK 711 · los Reyes salen enteros en el paseo de la tele, los trece días y en todos los mapas');
 } finally { s.parar(); await b.close(); }

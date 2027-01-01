@@ -19,7 +19,7 @@ const entrada = `
   export { llegan } from './osos.js';
   export { juegos } from './los-juegos.js';
   export { Vector3, Matrix4 } from 'three';`;
-for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
+for (const mapa of ['', 'reino', 'remiendo', 'tortuga', 'islas']) {
   const nombre = mapa || 'valle', veces = new Map();
   for (let d = 0; d < 365; d++) {
     const f = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);

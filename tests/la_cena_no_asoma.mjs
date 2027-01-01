@@ -7,7 +7,7 @@ import http from 'node:http';
 import { chromium } from 'playwright';
 import { sinTarjeta } from './sin_tarjeta.mjs';
 
-const RAIZ = new URL(process.env.RAIZ ?? '../app/static/', import.meta.url), MAPAS = process.env.MAPA ? [process.env.MAPA] : ['valle', 'reino', 'remiendo', 'tortuga'];
+const RAIZ = new URL(process.env.RAIZ ?? '../app/static/', import.meta.url), MAPAS = process.env.MAPA ? [process.env.MAPA] : ['valle', 'reino', 'remiendo', 'tortuga', 'islas'];
 const servidor = http.createServer((pide, da) => {
   const cual = String(pide.url).split('?')[0].slice(1);
   if (!cual) { da.setHeader('content-type', 'text/html'); da.end('<!doctype html><body></body>'); return; }

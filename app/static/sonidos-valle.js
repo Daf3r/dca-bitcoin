@@ -1,7 +1,7 @@
 // El altavoz del valle (Modo ambiental, visitas y «Recorrer el valle»). Siempre apagado: nada se construye hasta que alguien lo toca, y no se
 // recuerda. (465) Al encenderlo, cada pocas décimas mira qué pasa y se lo cuenta a la orquesta: la plaza, la lluvia en los techos, la guitarra
 // cuando el músico toca, la campana a la hora en punto, los grillos, el tren.
-const CADA = 300, ADELANTO = 1.6, MAR = document.documentElement.dataset.mundo === 'tortuga';
+const CADA = 300, ADELANTO = 1.6, MAR = ['tortuga', 'islas'].includes(document.documentElement.dataset.mundo ?? '');
 /** Jueves y Viernes Santo: ni campana ni música en todo el día. */
 export const diaSanto = () => ['jueves', 'viernes'].includes(window.libroCielo.fiestaDelAnio(window.libroCielo.dia()));
 

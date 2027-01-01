@@ -16,7 +16,7 @@ vm.runInNewContext(readFileSync(new URL('../app/static/cielo.js', import.meta.ur
 const TINTA = { clara: '#fff6df', oscura: '#082c35' }, lin = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), lum = ([r, v, a]) => 0.2126 * r + 0.7152 * v + 0.0722 * a;
 const tono = Object.fromEntries(Object.entries(TINTA).map(([k, h]) => [k, lum([1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16) / 255)))])), contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
+for (const mapa of ['', 'reino', 'remiendo', 'tortuga', 'islas']) {
   process.env.MUNDO = mapa;
   const { outputFiles } = await build({ stdin: { contents: "export * from './luz-del-dia.js'; export { LISTAS } from './horas.js';", resolveDir: new URL('../valle3d/fuente', import.meta.url).pathname }, write: false, bundle: true, format: 'esm', logLevel: 'error' });
   const { luzDeLaHora, franjaDe, velo, LISTAS } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`), quien = mapa || 'valle';

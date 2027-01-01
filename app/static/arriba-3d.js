@@ -23,6 +23,7 @@ const ANDAN = {
   espadas: ['andan jugando en el prado', 'Espadas de madera', 'Puppy da la salida. Siempre ganan los chicos, y al final juntan las espadas en alto.', 'orilla'],
   retazos: ['andan jugando en el prado', 'De retazo en retazo', 'Van brincando en ronda de una tela a otra, y a media vuelta se quedan como estatuas.', 'orilla'],
   surf: ['andan jugando en el prado', 'Ahí viene la ola', `Practican surf en la arena. Puppy avisa cuándo viene la ola, y al final ${EL_MAS_CHICO} le presta su tabla.`, 'orilla'],
+  senales: ['andan jugando en el prado', 'Señal a la vista', 'El guía levanta una figura y los demás la buscan en su caja. Cuando todos la encuentran, Puppy toca la campana.', 'orilla'],
   pesca: ['andan en el muelle', 'En el muelle', 'El de la camisita cuenta de qué tamaño era el pescado. El guía no le cree.', 'laguna'],
   escuela: ['andan en la escuela', '¿Cuánto creció?', 'El guía marca al chiquitín en la puerta de la escuela. El de la camisita se mide solo.', 'escuela'],
   cartero: ['andan entregando cartas', 'Una carta por entregar', 'El guía carga el paquete. Su hermano toca el timbre y el chiquitín pide que lo carguen a él.', 'plaza'],
@@ -40,7 +41,7 @@ const ANDAN = {
   cartas: ['andan entregando cartas', 'Cartas en el castillo', 'El guía carga el paquete, el de la camisita toca la puerta y el chiquitín quiere que lo carguen a él.', 'cumbre'],
 };
 /** (768) A estos ratos van siempre los cinco, en todos los mapas; a los demás, Puppy o el más chico a veces se quedan arriba. Lo comprueba `los_cinco_juntos`. */
-export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'surf', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
+export const VAN_LOS_CINCO = [...RONDAS_DEL_PRADO, 'lleva', 'pelota', 'bandeja', 'cuerda', 'espadas', 'surf', 'senales', 'pesca', 'pozas', 'escuela', 'cartero', 'libreria', 'comen', 'siesta'];
 /** Los títulos de los juegos del prado. */
 export const TITULOS_DE_JUEGOS = Object.values(ANDAN).filter(([andan]) => andan === 'andan jugando en el prado').map(([, titulo]) => titulo);
 /** @typedef {{ rato: string, van: boolean, fuera: boolean, mira: string, cena?: boolean } | null | undefined} Tres en qué andan ahora y si Puppy está arriba con la cena (montar.js: `hermanos`) */

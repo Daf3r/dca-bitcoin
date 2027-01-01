@@ -42,7 +42,7 @@ function distancia(a, b) {
   return Math.sqrt(d);
 }
 
-for (const mapa of ['', 'reino', 'remiendo', 'tortuga']) {
+for (const mapa of ['', 'reino', 'remiendo', 'tortuga', 'islas']) {
   const P = await piezasDelMapa(mapa, entrada);
   P.llegan(P.visten);
   const her = P.tres({ viejos: () => [], vecino: () => null }), dos = P.compania();

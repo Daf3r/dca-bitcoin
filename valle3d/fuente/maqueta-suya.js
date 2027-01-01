@@ -9,4 +9,6 @@ export const SUYA = {
   adorno: null,
   /** @type {null | ((g: import('three').BufferGeometry) => import('three').Material)} pinta la loma del túnel, si no es de zacate y roca */
   loma: null,
+  /** @type {null | number[][]} puntos [x, y, z] que también tienen que caber al llegar, con la pantalla ancha */
+  cabe: null,
 };
