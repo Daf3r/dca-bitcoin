@@ -58,8 +58,8 @@ export const GATO = {
   estacion: { en: [78.36,29.36,-15.49,.1], baja: [[77.6,29.434,-15.23],[77,29.508,-14.91],[76.5,29.581,-14.67],[75.83,29.654,-14.32],[75.35,29.728,-14.12],[75.06,29.8,-14]], via: [[74.6,-14],[72,-13.8]], llano: 29.8 },
   // (901) Delante del torno, en el borde de las tablas: donde estaba, el torno le quedaba encima. Baja al pasto y dobla por fuera de la pared.
   cabana: { en: [-18.21,22.9,16.01,.3], baja: [[-18.35,22.578,16.75],[-20.13,22.253,15.73],[-20.53,21.994,14.93]], via: [[-20.8,14],[-20.73,13]], llano: 21.95 },
-  // La orilla de la laguna baja más que en el valle: el segundo brinco va donde ya hay arena.
-  barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [27.6, 0.3, 101.9]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
+  // La orilla de la laguna baja más que en el valle: el segundo brinco va donde ya hay arena, antes del pasto.
+  barca: { en: [-0.86, 0.02, 0, 0.25], baja: [[30, 0.27, 98], [27.6, 0.09, 101.2]], via: [[26.3, 103], [21.6, 106], [19.6, 109.4], [22.4, 111.3], [25.6, 110.9]], v: 3.2 },
 };
 // Los farolitos trazan el espacio entre las torres del puerto y la primera isla.
 export const SUBEN = (i,w,t) => [mezcla(-36+i*2,-36+i*1.65,w**1.25)+.9*Math.sin(t*.8+i*2),mezcla(4.5,40+i%3*4,w),mezcla(101,30,w)];
