@@ -13,7 +13,7 @@ import { deEscuela, FRENTE, PISO_E } from './escuela.js';
 import { TOMA as V } from './gestos.js';
 import { PUENTE } from './laguna.js';
 import { U } from './materiales.js';
-import { oso } from './osos.js';
+import { oso, pielDePuerta } from './osos.js';
 import { PISO } from './pueblo.js';
 import { ANDEN, ASIENTO, CABINA, LLENA, PUERTA, SITIO, TALLA } from './teleferico.js';
 import { altura } from './terreno.js';
@@ -25,6 +25,8 @@ const { PI, abs, atan2, ceil, cos, floor, hypot, max, min, sin, sqrt } = Math;
 const CICLO = 80, MEDIO = CICLO / 2;
 /** La puerta de su casa, la librería (pueblo.js), que es la que se ve entera desde la portada: lo que mide y, a tantos metros de lado y de frente, el sitio. */
 const CASA = { ry: -0.18, w: 0.95, h: 1.85, en: (a, b) => { const c = cos(-0.18), s = sin(-0.18), u = a - 1.65, v = b + 2.25; return [-19.2 + u * c + v * s, 90.8 - u * s + v * c]; } };
+/** La hoja de luz del hueco de esa puerta: a cuánto queda, de qué color es, abajo y arriba, y por cuánto se multiplica de día. `SALE_LUZ`, lo que alumbra hacia afuera; `ADENTRO`, los metros que siguen caminando ya dentro. */
+const HOJA = 0.125, LUZ_P = ['#e9a24e', '#fff0c4'].map((c) => new T.Color(c)), DE_DIA = '#5a4030', SALE_LUZ = 0.26, ADENTRO = 1.3;
 /** El vecino, ya de pie en el andén, junto a los pequeños. En la cabina va más chico (561): crece mientras baja y espera, y no se nota. */
 const GRANDE = 2.15;
 /** La plaza queda más cerca de quien mira, y ahí todos son más grandes: en el camino crecen de a poquito, él más que ellos (que han de caber por la puerta). */
@@ -147,7 +149,7 @@ function hojaDe(malla, [de, a], bisagra) {
 }
 
 /**
- * @param {{ tel: T.Group, osos: any, pueblo: { malla: T.Mesh, hojas: Record<string, { partes: number[], en: number[] }[]> }, estorbos?: () => number[][], alPoner?: (o: T.Object3D) => void }} de
+ * @param {{ tel: T.Group, osos: any, pueblo: { malla: T.Mesh, hojas: Record<string, { partes: number[], en: number[] }[]>, cuarto?: boolean }, estorbos?: () => number[][], alPoner?: (o: T.Object3D) => void }} de
  */
 export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas = () => [], alPoner }) {
   const G = new T.Group(), D = tel.userData, [roja, amarilla] = D.cabinas, S4 = sombras(4), M4 = new T.Matrix4(), NADA = new T.Matrix4().makeScale(0, 0, 0), v3 = new T.Vector3();
@@ -187,8 +189,17 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
     nuevos.parasoles[quien] ??= de(vecino(quien), 0, -1, '#2b7f86');
     if (!nuevos.suyos.length) nuevos.suyos.push(de(nuevos.tres[0], 1, 1, '#d9382f'), null, de(nuevos.tres[2], 1, 1, '#f0a23a'));
   }
+  // (817) Los tres se van fundiendo con la luz de su puerta al llegar al umbral. Abajo y arriba, con la altura del piso y cuánto está abierta.
+  const luzP = LUZ_P.map(({ r, g, b }) => new T.Vector4(r, g, b, PISO + 0.02)), [px, pz] = CASA.en(0, HOJA), telas = pielDePuerta({ en: { value: new T.Vector4(px, pz, sin(CASA.ry), cos(CASA.ry)) }, luz: { value: luzP }, dia: new T.Color(DE_DIA), azar: new T.Vector2(...[-0.465, 0.465].map((u) => { const [x, z] = CASA.en(u, HOJA + 0.01), n = sin(floor(x * 0.7) * 12.9 + floor(z * 0.5) * 7.3) * 437.5; return n - floor(n); })), cuarto: pueblo.cuarto });
   const porHacer = [
-    ...LLENA.map(([, , alto, , tono], i) => () => { const s = oso('andariego', { alto, fase: 1.3 + i * 2.1 }); s.viste('bufanda', ...tono); nuevos.tres.push({ ...s, alto }); G.add(s.obj); alPoner?.(s.obj); }),
+    ...LLENA.map(([, , alto, , tono], i) => () => {
+      const s = oso('andariego', { alto, fase: 1.3 + i * 2.1 });
+      s.viste('bufanda', ...tono);
+      s.obj.traverse((o) => { if (o.isSkinnedMesh) o.material = telas[o.material.side === T.BackSide ? 1 : 0]; });
+      nuevos.tres.push({ ...s, alto });
+      G.add(s.obj);
+      alPoner?.(s.obj);
+    }),
     ...[0, 1].map((i) => () => { const h = D.conPuerta(i); nuevos.huecas.push(h); alPoner?.(h); }),
     () => {
       // En la cabina cada quien tiene su tarima, para asomarse.
@@ -196,9 +207,9 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
       for (const [x, z] of LLENA) t.bloque(0.6, TARIMA - 0.13, 0.46, '#d5a068', { x, y: CABINA.y0 + 0.13 + (TARIMA - 0.13) / 2, z, r: 0.025 });
       nuevos.huecas[0].add(new T.Mesh(t.geometria(), nuevos.huecas[0].children[0].material));
       // El hueco de su puerta, con la luz de adentro.
-      const m = new Modelo(), [lx, lz] = CASA.en(0, 0.125), [hx, hz] = CASA.en(0, 0.22), brilla = nuevos.brilla = new T.Mesh(m.bloque(CASA.w - 0.02, CASA.h - 0.02, 0.02, (_x, y) => (y > 0.3 ? '#fff0c4' : y > -0.3 ? '#ffd98a' : '#e9a24e'), { x: lx, y: PISO + 0.01 + CASA.h / 2, z: lz, ry: CASA.ry, r: 0.005 }).geometria(), brillo({ vertexColors: true, dia: '#5a4030' }));
+      const m = new Modelo(), [lx, lz] = CASA.en(0, HOJA), [hx, hz] = CASA.en(0, 0.22), brilla = nuevos.brilla = new T.Mesh(m.bloque(CASA.w - 0.02, CASA.h - 0.02, 0.02, (_x, y) => (y > 0.3 ? '#fff0c4' : y > -0.3 ? '#ffd98a' : '#e9a24e'), { x: lx, y: PISO + 0.01 + CASA.h / 2, z: lz, ry: CASA.ry, r: 0.005 }).geometria(), brillo({ vertexColors: true, dia: DE_DIA }));
       nuevos.suLuz = halos([[0, 0, 0, 1.02]], '#ffb648', 0.8);
-      nuevos.deCasa = halos([[hx, PISO + 1, hz, 2.6]], '#ffb648', 0.26);
+      nuevos.deCasa = halos([[hx, PISO + 1, hz, 2.6]], '#ffb648', SALE_LUZ);
       brilla.layers.set(1);
       G.add(brilla, nuevos.suLuz, nuevos.deCasa, S4);
       for (const [k, l] of Object.entries(pueblo.hojas ?? {})) nuevos.hojas[k] = l.map((h) => { const o = hojaDe(pueblo.malla, h.partes, h.en); G.add(o.grupo); alPoner?.(o.grupo); return o; });
@@ -228,7 +239,7 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
       const hasta = (fin) => { const P = ruta(M, [40.4, 103.2], fin).slice(1), Q = conCirco(P) ? P : [...PRADO, ...P.filter(([x]) => x < -8)]; return Q.filter(([x, z]) => hypot(x - fin[0], z - fin[1]) > 1.7); };
       // Los que van de la mano se paran a un lado, frente a los libros, y así no tapan la puerta.
       const aUnLado = CASA.en(1.75, 2.9), cabe = [...estorbos(), ...quietos.map(([x, z]) => [x, z, 0.7])].every(([x, z, r = 0.6]) => hypot(x - aUnLado[0], z - aUnLado[1]) > r + 1.5);
-      final = { par: cabe && [...hasta(CASA.en(3.6, 4.2)), CASA.en(3.6, 4.2), aUnLado], P: [...hasta(al), al, CASA.en(0, -1.3)], umbral: CASA.en(0, 0.9), seVa: (de) => [...ruta(M, de, [SALIDAS[1].x, SALIDAS[1].z], { sale: SALIDAS[1] })] };
+      final = { par: cabe && [...hasta(CASA.en(3.6, 4.2)), CASA.en(3.6, 4.2), aUnLado], P: [...hasta(al), al, CASA.en(0, -ADENTRO)], umbral: CASA.en(0, 0.9), seVa: (de) => [...ruta(M, de, [SALIDAS[1].x, SALIDAS[1].z], { sale: SALIDAS[1] })] };
     } else final = { P: [...PRADO.slice(0, 3), [21.6, 102.8], [15, 102.2], [9, 96.4], [10.2, 91.4], [13.6, 87], deEscuela(0.1, 9.4), deEscuela(0, FRENTE + 2.4), deEscuela(0, FRENTE - 1.6)], umbral: deEscuela(0, FRENTE + 0.9) };
     // Los dos que van de la mano: el centro de su camino.
     const centro = senda([A(-1.6, 0.72), A(ESCALON.x, 1.6), A(ESCALON.x, 2.6), ...orilla(), ...(final.par || final.P)]);
@@ -247,7 +258,7 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
     // Paran a saludar en el prado, pasado el puente, con la laguna detrás. Con prisa, no.
     const saluda = prisa ? 0 : 3.6, prado = metros(centro, [33.8, 103.9]);
     // De la puerta hacia atrás: dónde se queda cada quien mientras se abre.
-    const adentro = 1.3, frente = (s, m) => s.largo - adentro - m;
+    const frente = (s, m) => s.largo - ADENTRO - m;
     const salen = prisa ? 5.6 : 7.4; // (652) con un segundo menos, el de adelante no alcanzaba a sacar sus dos metros y llegaba a la puerta casi pegado
     const abre = 0.9, dosAntes = final.par ? centro.largo : frente(centro, 4.5), dos = marcha(dosAntes, vel(centro), saluda ? [[prado, saluda]] : [], salen + 0.75);
     /** Cuánto más ha andado cada quien al llegar al puentecito: con eso se sabe quién va delante, aunque sus caminos no midan lo mismo. */
@@ -440,10 +451,17 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
     // El foco de cada cabina se apaga cuando ya no queda nadie.
     huecas[0].children[1].visible = w < q.salen + 0.2;
     huecas[1].children[1].visible = u < 4.6;
+    let tapa = 0;
     tres.forEach((s, i) => {
       const m = i === 1 ? q.entraA : i ? q.mC : q.mB, S1 = i === 1 ? q.Aentra : i ? q.C : q.B;
       s.obj.visible = rojaViva && (w < m.cuando(0) || m.d(w) < S1.largo - 0.4); // adentro ya no se ve
-      if (s.obj.visible) { const h = pequeno(i, w, t); s.obj.scale.setScalar(s.va / 100); s.anima(t + i * 0.4, h); }
+      if (s.obj.visible) {
+        // Lo que le falta para el umbral. Ya en él se va haciendo un poco más chico, como quien se aleja hacia adentro: así no roza el marco.
+        const h = pequeno(i, w, t), falta = q.aCasa && w > 0 ? S1.largo - m.d(w) - ADENTRO : 9;
+        tapa = max(tapa, paso(-0.5, 0, falta) * (1 - paso(1.1, 1.9, falta)));
+        s.obj.scale.setScalar((s.va / 100) * (1 - 0.17 * (1 - paso(0.1, 1.3, falta))));
+        s.anima(t + i * 0.4, h);
+      }
       if (suyos[i]) abreSe(suyos[i], q.agua && w > 0 ? s.tapa ?? 0 : 0);
       sombra(i, s.obj, s.va ?? s.alto, w > 0.8);
     });
@@ -464,8 +482,11 @@ export function ultimoViaje({ tel, osos, pueblo, estorbos = () => [], mascotas =
     const abierta = paso(q.abrePuerta, q.abrePuerta + 0.8, w) * (1 - paso(q.cierraPuerta, q.cierraPuerta + 0.8, w));
     const l = hojas[q.aCasa ? 'casa' : 'escuela'] ?? [];
     l.forEach((h, i) => h.abre(abierta * (q.aCasa || !i ? -1.75 : 1.75)));
-    brilla.visible = q.aCasa && abierta > 0.001;
-    deCasa.visible = brilla.visible && deNoche;
+    const seVe = q.aCasa && abierta > 0.001;
+    brilla.visible = seVe && !pueblo.cuarto;
+    luzP[1].w = q.aCasa ? paso(0, 0.3, abierta) : 0;
+    deCasa.visible = seVe && deNoche;
+    deCasa.material.uniforms.uF.value = SALE_LUZ * (1 - tapa); // quien pasa por la puerta tapa la luz que sale
   }
   function sombra(i, o, alto, si) {
     const r = si && o.visible ? alto * 0.78 : 0;

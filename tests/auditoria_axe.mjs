@@ -424,7 +424,11 @@ try {
       await auditar(p, `pasaporte de semanas ${esquema}`);
       for (const v of ['estratos', 'partitura']) {
         await p.click(`#dh-vistas [data-vh="${v}"]`); await p.waitForTimeout(400);
-        await p.locator('#dh-lienzo .pieza').nth(2).click({ force: true }); await p.waitForTimeout(250);
+        const piezas = p.locator('#dh-lienzo .pieza');
+        if (await piezas.count() < 3) { // de enero a marzo, el año en curso tiene menos de tres meses: se abre el anterior
+          await p.locator('#dh-anios button:not(.sel):not([data-anio="todos"])').first().click(); await p.waitForTimeout(250);
+        }
+        await piezas.nth(2).click({ force: true }); await p.waitForTimeout(250);
         await auditar(p, `${v==='estratos'?'río':v} con una pieza elegida ${esquema}`);
       }
       await ctx.close();

@@ -127,7 +127,7 @@ export function pueblo() {
   const c = Math.cos(-0.18), s = Math.sin(-0.18), LIBRERIA = [-19.2 - 2.12 * c + 2.35 * s, PISO, 90.8 + 2.12 * s + 2.35 * c];
   Object.assign(G.userData, {
     campana, plaza: suelo, casas: { malla: quieto, puertas: viven },
-    hojas: { malla: quieto, hojas: { casa: [{ partes: [viven.libreria.partes[1][0], viven.libreria.partes[5][1]], en: LIBRERIA }], escuela: deEscuela.map(([i, n, x, z]) => ({ partes: [van[i], van[i + n]], en: [x, PISO_E, z] })) } },
+    hojas: { malla: quieto, cuarto: true, hojas: { casa: [{ partes: [viven.libreria.partes[1][0], viven.libreria.partes[5][1]], en: LIBRERIA }], escuela: deEscuela.map(([i, n, x, z]) => ({ partes: [van[i], van[i + n]], en: [x, PISO_E, z] })) } },
   });
   return G;
 }
