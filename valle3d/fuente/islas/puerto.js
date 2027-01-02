@@ -676,6 +676,8 @@ export function aire() {
   p.name = 'El puerto al viento';
   p.receiveShadow = true;
   LONAS.puerto = p;
+  // (937) Al apagar el 3D se suelta: por esta referencia se quedaba en memoria la escena entera. Solo si sigue siendo el suyo, porque un cierre tardío no debe borrar el puerto que ya se armó de nuevo.
+  p.userData.suelta = () => { if (LONAS.puerto === p) LONAS.puerto = null; };
   return p;
 }
 const TENDIDAS = [

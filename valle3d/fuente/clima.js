@@ -170,6 +170,10 @@ export function clima() {
   llueve.add(cortina(caja), salpicaduras(alto));
   G.add(llueve, ch, arco, hj, go, va);
   G.traverse((h) => h.layers.set(1));
+  // (936) Las gotas necesitan sus atributos para compilar la variante correcta.
+  // Del clima oculto, solo el frente estrena otro programa en el reflejo.
+  go.userData.antesDeCompilar = go.cuelga;
+  for (const o of fr.children) o.userData.preparaEspejo = true;
   G.add(av, fr); // el frente también se refleja en el lago
   G.userData.lejos = [llueve.children[0], arco, fr]; // lo que solo tiene sentido con el cielo detrás (622)
   arco.layers.set(0); // el arcoíris sí se refleja en el agua

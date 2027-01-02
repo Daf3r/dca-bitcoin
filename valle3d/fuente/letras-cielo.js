@@ -139,12 +139,14 @@ export function letras(titulo, fecha, altoPunto) {
   }));
   hoja.renderOrder = 80;
   puntos.renderOrder = 81;
-  for (const o of [hoja, puntos]) { o.frustumCulled = false; o.layers.set(1); G.add(o); }
+  const propias = [hoja, puntos];
+  for (const o of propias) { o.frustumCulled = false; o.layers.set(1); G.add(o); }
   // El trapo cuelga de dos hilos que se pierden arriba, y se mece desde ellos.
   const cuelga = new T.Group();
   if (TELA) {
     puntos.visible = false;
     const hilo = new T.Mesh(new T.PlaneGeometry(0.0075, 6), new T.MeshBasicMaterial({ color: '#1f9a72', depthTest: false, depthWrite: false, transparent: true })), y0 = (0.5 - 80 / c.height) * al;
+    propias.push(hilo); // La copia comparte la forma y el material. Basta soltarlos una vez.
     for (const x of [-0.6, 0.6]) { const h = x < 0 ? hilo : hilo.clone(); h.position.set(x, y0 + 3 - 3, 0); h.renderOrder = 79; h.frustumCulled = false; h.layers.set(1); cuelga.add(h); }
     hoja.position.y = -3;
     cuelga.add(hoja);
@@ -182,6 +184,6 @@ export function letras(titulo, fecha, altoPunto) {
       u.uVa.value = 1;
       u.uFuera.value = 0;
     },
-    destruye() { G.removeFromParent(); mapa.dispose(); for (const o of [hoja, puntos]) { o.geometry.dispose(); o.material.dispose(); } },
+    destruye() { G.removeFromParent(); mapa.dispose(); for (const o of propias) { o.geometry.dispose(); o.material.dispose(); } },
   });
 }

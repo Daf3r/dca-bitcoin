@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Segundos para repartir las expediciones: la mediana de tres corridas completas del CI, el 29 de diciembre. De una máquina a otra, una misma prueba puede tardar el doble. */
 const REPARTIDAS = {
+  cierre_del_valle: 5,
   entrada_mirador: 24, rotulo_se_va: 5, arrancan_los_mapas: 35, la_cena_no_asoma: 60,
   // Los dos calendarios en 3D se reparten también: entre los cálculos se estorbaban.
   los_cinco_juntos: 149, 'los_cinco_juntos MUNDO=tortuga': 90, los_diez_reino: 72, 'los_diez_reino MUNDO=tortuga': 70,
@@ -45,6 +46,7 @@ const CALCULOS = [
   'quince_recados', 'quince_banco', 'quince_fuente', 'quince_juegos', 'quince_turnos', 'quince_ritmo', 'catorce_plazuela', 'catorce_relato',
   'catorce_navidad', 'catorce_oficios', 'catorce_pan', 'catorce_fachadas', 'quince_fachadas', 'catorce_recreo', 'catorce_semanas', 'catorce_taller',
   'catorce_viento', 'catorce_cuentas', 'catorce_plan', 'catorce_intervalos', 'catorce_qr', 'catorce_ocaso', 'catorce_velada', 'catorce_estaciones',
+  'lluvia_preparada',
   'por_donde', 'travesia_nieve', 'cielo_y_estaciones', 'la_luz_de_la_hora', 'los_tres_trenes',
 ];
 /** Las que se corren a mano: diagnósticos, capturas y comparaciones. No están en el CI. */

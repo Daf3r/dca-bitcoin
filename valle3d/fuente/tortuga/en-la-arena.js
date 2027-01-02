@@ -136,7 +136,7 @@ export const ovalo = (x, z, cx, cz, rx, rz, a = 0.7, b = 1) => 1 - paso(a, b, hy
 export function tela(c, nx, ny, en, tono, voltea = false) {
   const g = new T.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, C1 = new Float32Array(p.count * 3), UV = Array.from({ length: p.count }, (_, i) => [p.getX(i) + 0.5, 0.5 - p.getY(i)]), K = new T.Color(); UV.forEach(([u, v], i) => K.set(tono(u, v)).toArray(C1, i * 3)); g.setAttribute('color', new T.BufferAttribute(C1, 3)); g.setAttribute('hueso', new T.BufferAttribute(new Float32Array(p.count), 1));
   if (voltea) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; }
-  const mat = (tela.mat ??= mate({ side: T.DoubleSide }, { brillo: 'outgoingLight += diffuseColor.rgb*mix(.26, .05, uNoche);' })), o = c.extra(new T.Mesh(g, mat)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const mueve = (f) => { UV.forEach(([u, v], i) => p.setXYZ(i, ...f(u, v))); p.needsUpdate = true; g.computeVertexNormals(); }; mueve(en); return { o, mueve };
+  const mat = (c.compartidos.tela ??= mate({ side: T.DoubleSide }, { brillo: 'outgoingLight += diffuseColor.rgb*mix(.26, .05, uNoche);' })), o = c.extra(new T.Mesh(g, mat)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const mueve = (f) => { UV.forEach(([u, v], i) => p.setXYZ(i, ...f(u, v))); p.needsUpdate = true; g.computeVertexNormals(); }; mueve(en); return { o, mueve };
 }
 /** Una soga que se mueve entre puntos: `f(pts)`. */
 export function sogaViva(c, n, r, tono) {
