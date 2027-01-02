@@ -21,6 +21,7 @@ const { outputFiles } = await build({
     export { refugios } from './ladera.js';
     export { engalana } from './engalana.js';
     export { embarca } from './guiones-mundo.js';
+    export { aire, LONAS } from './puerto.js';
     export { U } from '../materiales.js';
     export { orilla } from './orilla.js';
     export { viajes, montajes } from 'pedidos-islas';
@@ -66,6 +67,7 @@ try {
   oficios(nave, pieza, escena, guardia, Vector3);
   nave.destruir();
   luzFija(mundo);
+  cierre(mundo);
 } finally {
   await rm(carpeta, { recursive: true, force: true });
 }
@@ -252,6 +254,17 @@ function luzFija({ Scene, refugios, engalana, embarca, U }) {
   assert(real[0].distanceTo(real.at(-1)) > 16);
   assert(fija.every((p, i) => p.distanceTo(real[i]) < .0001), 'Ave suspendida al fijar la luz');
   console.log('Mismo aterrizaje con el reloj del Libro y con la luz fija en la tele.');
+}
+
+// (937) Apagar y volver a encender el 3D: el puerto viejo se suelta, y su cierre no toca al nuevo aunque llegue tarde.
+function cierre({ aire, LONAS }) {
+  const viejo = aire(), nuevo = aire();
+  assert(LONAS.puerto === nuevo, 'El puerto nuevo no quedó puesto');
+  viejo.userData.suelta();
+  assert(LONAS.puerto === nuevo, 'Un cierre tardío borró el puerto nuevo');
+  nuevo.userData.suelta();
+  assert(LONAS.puerto === null, 'El puerto se queda en memoria al apagar');
+  console.log('El puerto se suelta al apagar, y un cierre tardío no borra el nuevo.');
 }
 
 async function peticiones({ orilla, viajes, montajes }) {
