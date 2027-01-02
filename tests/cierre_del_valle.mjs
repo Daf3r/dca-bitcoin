@@ -110,4 +110,3 @@ try {
   assert.deepEqual(retiros, [[1, 1], [1, 1]], 'Cada cartel debe liberar una vez la geometría y el material de sus dos hilos');
 } finally { await navegador.close(); }
 console.log('937 · Cierre de la playa y de la orilla, descarga pendiente e hilos del cartel');
-
