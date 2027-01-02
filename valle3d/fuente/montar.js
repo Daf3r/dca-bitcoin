@@ -28,6 +28,7 @@ import { isla } from './faro.js';
 import { faroles as delSendero } from './faroles.js';
 import { luces } from './luces.js';
 import { clima } from './clima.js';
+import { preparaOcultas } from './prepara-ocultas.js';
 import { MIRADOR_CONCURSO } from './concurso.js';
 import { MIRADOR_CINE } from './cine.js';
 import { MIRADOR_CUENTOS } from './cuentos.js';
@@ -2036,7 +2037,7 @@ export async function montar(lienzo, op) {
   // (476) El modo foto: nadie se mueve, pero la cámara y la luz sí.
   let helado = false;
   /** Prepara los sombreadores de una lista de piezas sin detener la pantalla. */
-  const compila = (l) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), cam, e).catch(() => {});
+  const compila = (l, desde = cam) => r.compileAsync(/** @type {any} */ ({ traverse: (f) => l.forEach(f), traverseVisible() {} }), desde, e).catch(() => {});
   document.addEventListener('visibilitychange', alVer);
   const perdido = (ev) => {
     ev.preventDefault();
@@ -2082,7 +2083,7 @@ export async function montar(lienzo, op) {
     const sigue = () => {
       if (destruido) return;
       if (!luego.length) { sirve = true; losTrae(); calleTrae(); gal?.baja?.(); adelanta(); return; }
-      if (viva) prepara(luego.splice(0, 5));
+      if (viva) preparaOcultas(luego.splice(0, 5), r, cam, lago, prepara);
       setTimeout(sigue, viva ? 60 : 1000);
     };
     setTimeout(sigue, 400);

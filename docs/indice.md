@@ -439,6 +439,7 @@ Los documentos son historia: cuando un campamento posterior cambió algo, manda 
 - [922 · Medir también la tele](campamentos/922-medir-tambien-la-tele.md): `/medir` espera al valle, mide la tele quieta y de viaje, dice el mapa y separa el procesador de la tarjeta; el comparador lo lee.
 - [923 · Relevo: lo que sigue](campamentos/923-relevo-lo-que-sigue.md): lo que se sabe de abrir detrás de la foto, armar por pasos, lo que llega tarde y el ritmo parejo; qué se probó, las trampas y cómo se corren las cuentas.
 - [924 · Filmar el valle en la mitad](campamentos/924-filmar-en-la-mitad.md): los cuadros que nadie ve ya no se dibujan enteros.
+- [936 · Los dos programas de la primera lluvia](campamentos/936-los-dos-programas-de-la-primera-lluvia.md) explica cómo preparar las gotas de los aleros y el reflejo del frente de tormenta después de la portada.
 - [940 · Los hermanos en las fiestas](campamentos/940-los-hermanos-en-las-fiestas.md): **del 24 de diciembre al 6 de enero también bajan**, a jugar lejos de la plaza; qué fiestas les dejan sitio.
 - [941 · Los cinco en la plaza](campamentos/941-los-cinco-en-la-plaza.md): barquitos, rayuela, baño y serenata, y **dos ratos de unos cuantos con Puppy**; el valle, la tortuga y las islas. Dónde está cada cosa y qué pasa al venir de la siesta.
 - [39-50-para-fable-y-decisiones.md](campamentos/39-50-para-fable-y-decisiones.md): lo que quedó para dibujar y las decisiones tomadas en «La vida del valle».
