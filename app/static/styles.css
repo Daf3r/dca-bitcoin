@@ -13112,9 +13112,9 @@ html:not([data-contraste=alto]) :is(.dolar,.prom,#rep-anios,#aportes,#red) {
 #lista .mes-cab summary { padding-inline:28px 137px; }
 #lista .mes-sierra { width:128px; right:1px; bottom:1px; border-radius:0 14px 14px 0; }
 @container movimientos (max-width:42rem) and (width>20rem) {
-  /* Reservar el ancho de «Cambio del mes» y la cantidad antes de ampliar el paisaje. */
+  /* Reservar el ancho de «Cambio del mes» y la cantidad, también con seis cifras, antes de ampliar el paisaje. */
   #lista .mes-cab summary {
-    --mini:clamp(64px,100cqi - 15.8rem,128px);
+    --mini:clamp(64px,100cqi - 16.6rem,128px);
     padding-inline:25px calc(var(--mini) + 4px); grid-template-columns:minmax(0,1fr);
   }
   #lista .mes-sierra { width:var(--mini); height:calc(100% - 2px); aspect-ratio:auto; }
