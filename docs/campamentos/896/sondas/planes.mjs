@@ -32,6 +32,12 @@ export function observaPlanes(modo) {
       const m=planes?.deref();
       return {guardados:m?.size??0,creados:refs.length,vivos:refs.filter(r=>r.deref()).length};
     },
+    cierraSesion(limite){
+      const m=planes?.deref();
+      if(!m||modo!=='recuento'||m.size<1||m.size>6||![1,6].includes(limite))
+        throw Error('No se reconoció la agenda de esta sesión');
+      acota(m,limite);
+    },
     deja(n){
       const m=planes?.deref();
       if(!m || modo!=='final' || ![1,6].includes(n) || m.size!==6)throw Error('No se identificaron los seis planes');

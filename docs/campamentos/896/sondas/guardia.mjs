@@ -13,7 +13,10 @@ const {LISTOS}=await modulo('app/static/mapa.js');
 const {chromium}=createRequire(join(raiz,'tests/package.json'))('playwright');
 const mundo=process.argv[2]||'valle', minutos=Number(process.env.MINUTOS || 720), paso=Number(process.env.PASO || 500);
 assert.ok(LISTOS.some(m=>m.id===mundo),'Escoge un mapa disponible');
-assert.ok(Number.isInteger(minutos) && minutos>0 && minutos<=1440 && [50,100,250,500,1000,2000].includes(paso));
+// Tras 38 h hay un segundo amanecer en el mismo mapa, sin saltos de fecha.
+const dosAmaneceres=minutos===2280&&process.env.RASTRO_896==='1'&&process.env.PROPIEDAD_896==='1';
+assert.ok(Number.isInteger(minutos) && minutos>0 && (minutos<=1440||dosAmaneceres)
+  && [50,100,250,500,1000,2000].includes(paso));
 const l=(datos)=>console.log(JSON.stringify({mundo,...datos}));
 const fecha=Date.parse('2026-12-12T17:20:00-06:00');
 if (process.env.MUNDO) throw Error('Usa el mapa del argumento, sin MUNDO');
@@ -28,6 +31,23 @@ try {
   let fallos=0,remotas=0;
   p.on('pageerror',()=>fallos++);
   p.on('request',q=>{if(q.url().startsWith('http')&&!q.url().startsWith(s.url+'/'))remotas++;});
+  const cambios=process.env.LUCES_FIJAS_896==='1';
+  if(cambios)assert(process.env.LUCES_896&&minutos===30&&paso===2000);
+  if(process.env.LUCES_896){
+    const modo=process.env.LUCES_896;
+    assert.ok(['A','B'].includes(modo)&&process.env.DESTINO_GL_896==='1');
+    const {luces896}=await import('./luces.mjs');
+    await p.addInitScript(luces896,modo);
+  }
+  if(process.env.HILOS_896==='1'){
+    assert(mundo==='remiendo'&&process.env.DESTINO_GL_896==='1'&&!process.env.LUCES_896);
+    const {cuerdas896}=await import('./cuerdas.mjs');
+    await p.addInitScript(cuerdas896);
+  }
+  if(process.env.DESTINO_GL_896==='1'){
+    const {destinoGL}=await import('./destino-gl.mjs');
+    await p.addInitScript(destinoGL);
+  }
   await p.addInitScript(recursos);
   await p.addInitScript(()=>{
     for (const k of ['hora','dia','madrugada']) localStorage.removeItem('libro.'+k);
@@ -38,7 +58,10 @@ try {
     document.addEventListener('webglcontextlost',ev=>{if(ev.target.matches('canvas.valle-3d')) guardias.perdidas++;},true);
     window.__THREE_DEVTOOLS__=new EventTarget();
     window.__THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
-      if (r.isWebGLRenderer && r.domElement.matches('canvas.valle-3d')) guardias.relevos++;
+      if (r.isWebGLRenderer && r.domElement.matches('canvas.valle-3d')) {
+        guardias.relevos++;
+        window.destinoGL896?.enlaza(r);
+      }
     });
   });
   await p.addInitScript({content:'('+relojDeCine+')(0,'+fecha+');window.__aciegas=true;'});
@@ -46,6 +69,12 @@ try {
   const vueltas=Number(process.env.MADRUGADAS||0),intervalo=Number(process.env.INTERVALO||10000);
   assert(Number.isInteger(vueltas)&&vueltas>=0&&vueltas<=5&&!(vueltas&&noches));
   assert(['','uno','final'].includes(planes));
+  const efecto=process.env.AGENDA_JS_896==='1';
+  if(efecto){
+    assert(minutos===720&&!noches&&!planes&&process.env.MUESTRA_JS_896==='1');
+    const {observaPlanes}=await import('./planes.mjs');
+    await p.addInitScript(observaPlanes,'recuento');
+  }
   if(planes){
     assert(noches>=7,'Usa al menos siete cambios de fecha');
     const {observaPlanes}=await import('./planes.mjs');
@@ -59,7 +88,7 @@ try {
   if(camara)l({fase:'camara',version:b.version(),camara});
   else if(noches)l({fase:'fechas',version:b.version(),paso:2000,noches,planes});
   else if(vueltas)l({fase:'madrugadas',version:b.version(),vueltas,intervalo});
-  else l({fase:'carga',version:b.version(),paso,minutos});
+  else l({fase:'carga',version:b.version(),paso,minutos,...(cambios?{lucesFijas:true}:{})});
   await abrir('/?mundo='+mundo+'#tv');
   await p.evaluate(async()=>{
     const link=document.querySelector('link[href^="/tresd.js"]');
@@ -96,10 +125,17 @@ try {
         mapa:d.mapa || d.mundo || 'valle',tv:'tv' in d,duerme:'tvDuerme' in d,fecha:libroCielo.dia(),
         ...guardias,...__pendientes(),geometrias,texturas,programas,ancho,alto,nivel,
         formas:formas.size,materiales:materiales.size,mapas:mapas.size,cuadros3d:r.info.render.frame,
-        gl:corteGL(r.getContext()),planes:window.plan896?.leer()
+        gl:corteGL(r.getContext()),planes:window.plan896?.leer(),luces:window.luces896?.lee(),
+        cuerdas:window.cuerdas896?.lee()
       };
     };
   });
+  let observa;
+  if(process.env.MUESTRA_JS_896==='1'){
+    assert(!noches&&!vueltas&&!camara&&!planes&&!cambios&&!process.env.PROPIEDAD_896&&!process.env.DESTINO_GL_896);
+    const {observaReservas}=await import('./reservas-js.mjs');
+    observa=await observaReservas(c,s.url);
+  }
   const mide=async(minuto,fase='corte')=>{
     const antes=await c.send('Runtime.getHeapUsage');
     await c.send('HeapProfiler.collectGarbage');
@@ -107,12 +143,23 @@ try {
     const despues=await c.send('Runtime.getHeapUsage');
     const nodos=await c.send('Memory.getDOMCounters');
     const z=await p.evaluate(()=>lectura());
+    if(observa&&(minuto%60===0||minuto===minutos))z.reservas=await observa(minuto===minutos&&!efecto);
     l({fase,minuto,jsAntes:antes.usedSize,js:despues.usedSize,externa:despues.backingStorageSize,
       dom:nodos.nodes,oyentes:nodos.jsEventListeners,documentos:nodos.documents,...z,fallos,remotas});
     assert.equal(z.mapa,mundo);assert(z.tv&&!z.duerme);assert.equal(z.ms,minuto*60000);
     assert(z.geometrias>0 && z.texturas>0 && z.gl?.vivos?.Buffer>0);
     return z;
   };
+  if(process.env.RASTRO_896==='1'){
+    assert.equal(process.env.PROPIEDAD_896,'1');
+    const {instalaRastro896}=await import('./rastro.mjs');
+    await p.evaluate(instalaRastro896);
+  }
+  if(process.env.PROPIEDAD_896==='1'){
+    assert(!camara&&!noches&&!vueltas,'Repetir por separado, sin otros inventarios');
+    const {propiedad896}=await import('./propiedad.mjs');
+    await p.evaluate(propiedad896);
+  }
   const inicio=await mide(0);
   if(camara){
     const apagar=process.env.APAGA_896==='1';
@@ -149,6 +196,13 @@ try {
       // No se salta ninguna alarma. Entre controles se preparan los recursos, pero no se rasteriza.
       // El último cuadro de cada media hora sí se manda completo a WebGL.
       const corte=m%30===0 || m===minutos;
+      if(cambios&&[4,6,10,12,16,18].includes(m-1)){
+        // Cambiar la gala con la misma interfaz del motor, sin depender de qué
+        // escena elija la tele. No se toca la forma ni se fuerza su baja desde aquí.
+        await p.evaluate(poner=>{
+          activo().ponDia({deUna:true,gala:poner?'navidad':'',meta:false});
+        },(m-1)%6===0);
+      }
       const q=await p.evaluate(async({paso,corte})=>{
         const vistas=new Set();
         for (let i=paso;i<=60000;i+=paso) {
@@ -166,6 +220,12 @@ try {
     assert(ultimo.cuadros3d>inicio.cuadros3d);
     if (minutos>=391) assert(ultimo.dias>inicio.dias && ultimo.fecha!==inicio.fecha);
     assert.equal(ultimo.perdidas,0);assert.equal(fallos,0);assert.equal(remotas,0);
-    l({fase:'fin',minutos});
+    const fin={fase:'fin',minutos};
+    if(efecto){
+      const {cierraAgenda}=await import('./cierra-agenda.mjs');
+      fin.agenda=await cierraAgenda(p,c,observa,ultimo);
+      assert.equal(fallos,0);assert.equal(remotas,0);
+    }
+    l(fin);
   }
 } finally { await b?.close(); s.parar(); }

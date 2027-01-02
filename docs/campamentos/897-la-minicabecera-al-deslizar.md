@@ -138,3 +138,75 @@ done
 ```
 
 La carpeta de referencia debe contener la aplicación, el servidor de pruebas y sus dependencias. Para comparar la base antigua, quitar `VILLA_897` y usar `normal,local,normal` como arriba. El verificador comprueba la dirección de la herencia en las dos variantes y vuelve a contar los eventos del archivo de cada traza.
+
+## Dos cifras distintas que conviene comparar por separado
+
+En `019ad21a`, `app/static/medir.js:236–261,311–325` calcula la referencia de frecuencia durante la parte final de la cuenta atrás. `app/static/lib.js:2901–2924` toma la inversa de la **mediana** de los intervalos positivos entre peticiones de animación. El recorrido de siete segundos, en cambio, informa cuántos intervalos se completaron por unidad de tiempo, la inversa de la **media** según `lib.js:2932–2951`. El campo de montaña toma los intervalos que empezaron con la escena a la vista. El peor medio segundo es otra magnitud.
+
+[El control numérico](897/sondas/ritmos.mjs) usa directamente esas funciones con intervalos fabricados. La serie uniforme tiene 100 intervalos de 4,2 ms. En la otra se sustituyen 14 por intervalos de 37,5 ms y dos por intervalos de 41,7 ms. Ambas superan el criterio de estabilidad del 80 % de la prueba.
+
+| Ventana inicial y final | Referencia inicial, Hz | Media inicial, cuadros/s | Media final, cuadros/s | Cambio entre medias |
+|---|---:|---:|---:|---:|
+| Ambas uniformes | 238 | 238,1 | 238,1 | 0 |
+| La misma serie irregular repetida | 238 | 104,0 | 104,0 | 0 |
+| Uniforme y después irregular | 238 | 238,1 | 104,0 | −134,1 |
+| Ambas uniformes otra vez | 238 | 238,1 | 238,1 | 0 |
+
+Es un contraejemplo reproducible con `VILLA_897=../referencia-305 node docs/campamentos/897/sondas/ritmos.mjs`. Las filas centrales darían la misma pareja de números si se leyera solo la referencia inicial y la media final. Una tiene una caída real de la media y la otra no. Los intervalos se eligieron para mostrar esa ambigüedad. No proceden de una traza del propietario. Si las dos cifras originales venían de un mismo contador externo de cuadros, la diferencia de fórmulas de esta pantalla ni siquiera interviene.
+
+Por eso hace falta medir el mismo indicador durante el reposo y al desplazar. También hay que separar la frecuencia de los avisos del navegador, los envíos efectivos de WebGL y la presentación por el compositor. Este control aritmético no decide qué ocurrió en Brave.
+
+
+## Contrastar dos medias con una captura de Brave
+
+El [lector local](897/sondas/brave.mjs) permite buscar la diferencia en la propia computadora. Funciona sin instalación adicional en el navegador del dueño. Se puede generar en el directorio del proyecto.
+
+```sh
+p=docs/campamentos/897/sondas
+node "$p/prueba-promedios.mjs"
+node "$p/brave.mjs" > /tmp/Leer-897.html
+```
+
+1. En una copia con datos ficticios, abrir el recorrido de desplazamiento de `/medir`. Esperar a que esté listo el 3D. La página de la app puede guardar la medición en su propio servidor.
+2. En Rendimiento, en una ventana aparte, dejar desactivadas las capturas, la limitación de procesador y la de red. Grabar desde antes de pulsar Empezar hasta que termine la vuelta. Una sola ejecución en el archivo. Guardar la traza localmente con los nombres de las funciones.
+3. Abrir `Leer-897.html` y seleccionar el JSON o JSON comprimido con gzip. El límite de 240 MiB se comprueba también al descomprimir. El lector no abre conexiones. Para compartir algo, usar **Guardar resumen**. Conservar el archivo original en privado. Puede incluir direcciones, procesos, imágenes o datos ajenos al ensayo.
+4. Repetir con la misma ventana, mapa, clima, zoom y ajustes. La grabación añade trabajo. Comparar pasadas hechas con la misma instrumentación.
+
+[El cálculo](897/sondas/promedios.mjs) busca la entrada a `paso` de `medir.js` dentro de `FireAnimationFrame`. Exige un único hilo candidato, entre 9,75 y 11,25 s de registro útil y señales de desplazamiento en las dos mitades. Descarta desplazamientos durante el reposo. Para cada tramo pide al menos 20 intervalos y una cobertura temporal de al menos el 70 %. Si falta una señal, evita inventar el valor. Si faltan datos que validen el recorrido, rechaza el archivo.
+
+| Ventana desde la primera llamada | Segundos |
+|---|---:|
+| Reposo | 1,50–2,95 |
+| Recorrido | 3,05–9,95 |
+| Bajada | 3,05–5,30 |
+| Fondo | 5,35–7,65 |
+| Vuelta | 7,70–9,95 |
+
+Se comparan media con media e inversa de la mediana con inversa de la mediana. Los instantes son entradas en la función. Pueden diferir del tiempo que el navegador entrega al callback. Las duraciones de eventos anidados se unen dentro de cada categoría. Las categorías se pueden solapar. El tiempo de rasterización tampoco equivale a sumar el uso de todos los hilos. La pista `DrawFrame` solo se cuenta si aparece en un único hilo. Ni esa pista ni las llamadas garantizan presentación en pantalla.
+
+Si solo se separan las dos formas de resumir el mismo tramo, revisar la etiqueta de la frecuencia. Si cae la media al bajar, buscar primero dónde se alargan los intervalos y qué trabajo coincide. Antes de atribuir la caída a un componente hay que quitar ese componente por separado y restituirlo en el mismo equipo. Siguen pendientes la traza física del caso y ese contraste en Brave.
+
+## Cuántas llamadas recupera el lector en la aplicación
+
+Se contrastó el lector de trazas con un segundo oyente en la página de prueba de `019ad21a` para cada uno de los cinco mapas. [El control](897/sondas/coteja-lector.mjs) comprueba que se pidió el paquete del mapa y que el 3D está activo, captura el recorrido de `/medir`, lee el GZIP en memoria y no guarda la traza. Usa la tarjeta simulada del repositorio, Chromium 161.0.8219.4, una vista de 1280 × 720 y escala 0,5. No se varió la espera normal del servidor de pruebas en estas cinco ejecuciones.
+
+El segundo oyente se inscribe justo antes de `paso`. Anota dos tiempos por aviso. El primero es la marca del pulso que entrega `requestAnimationFrame` a todos los oyentes. El segundo es la lectura de `performance.now()` al entrar. La traza contiene la entrada posterior en `paso`. Se compara el número de intervalos por ventana, contando cada serie desde su primera muestra. La instrumentación añade una llamada y afecta al ritmo, por lo que aquí solo interesa cotejar el lector.
+
+| Mapa | Llamadas de la traza / avisos contados | Reposo, traza / entrada del oyente / pulso | Desplazamiento, traza / entrada del oyente / pulso |
+|---|---:|---:|---:|
+| Valle | 380 / 380 | 72 / 72 / 73 | 229 / 229 / 228 |
+| Reino | 390 / 390 | 69 / 69 / 70 | 229 / 229 / 229 |
+| Remiendo | 374 / 374 | 87 / 87 / 86 | 192 / 192 / 191 |
+| Tortuga | 377 / 377 | 75 / 75 / 77 | 219 / 219 / 219 |
+| Islas | 405 / 405 | 66 / 66 / 67 | 249 / 249 / 248 |
+
+El lector encontró las **1 926 llamadas**. En las 25 ventanas, incluidas bajada, fondo y vuelta, el número de intervalos coincidió con el testigo que lee el reloj al entrar. Al contar por la marca del pulso la discrepancia máxima fue de tres intervalos, en el fondo del Reino. El cambio de ventana basta para que no se deban exigir dos medias idénticas construidas con relojes distintos. Estas cuentas validan el método de lectura. El mecanismo que produjo la caída a 104 cuadros/s en el equipo del dueño **sigue sin comprobarse**.
+
+```sh
+p=docs/campamentos/897/sondas
+for mapa in valle reino remiendo tortuga islas; do
+  VILLA_897="$ANTES" node "$p/coteja-lector.mjs" "$mapa" || exit 1
+done
+```
+
+`ANTES` es la raíz de la referencia del 305 con paquetes compilados y dependencias de prueba. El script usa datos ficticios del servidor local y comprueba que no se hicieron peticiones externas desde la página. El lector de Brave trabaja en el navegador del dueño. No hace falta publicar una grabación para comunicar su resumen.

@@ -5,19 +5,27 @@ export function recursos() {
   const clases = ['Buffer','Texture','Renderbuffer','Framebuffer','VertexArray','Program','Shader'];
   function instala(gl) {
     const datos = new WeakMap(), altas = {}, bajas = {}, pendientes = new Map();
+    const destino=window.destinoGL896;
     const ligas = new Map(), elementos = new WeakMap(), porUnidad = new Map();
     let unidad = gl.TEXTURE0, vao = gl, serie = 0;
     const toca = (tipo,obj) => {
       if (!obj) return;
       const id = ++serie;
       const q = {id,tipo,bytes:0,ref:new WeakRef(obj)};
+      destino?.alta(q,obj);
       datos.set(obj,q);
       pendientes.set(id,q);
       altas[tipo] = (altas[tipo] || 0)+1;
     };
     const quita = obj => {
       const q = datos.get(obj);
-      if (q && pendientes.delete(q.id)) bajas[q.tipo] = (bajas[q.tipo] || 0)+1;
+      if (q && pendientes.delete(q.id)) {
+        bajas[q.tipo] = (bajas[q.tipo] || 0)+1;
+        if(q.tipo==='Buffer'){
+          window.luces896?.borra(q);
+          window.cuerdas896?.borra(q);
+        }
+      }
     };
     const bpp = new Map();
     for (const [k,n] of Object.entries({
@@ -39,6 +47,7 @@ export function recursos() {
     funciones.bufferData = ([target,src,_,desde=0,largo=0]) => {
       const q = target===gl.ELEMENT_ARRAY_BUFFER ? elementos.get(vao) : ligas.get(target);
       if (!q) return;
+      destino?.datos(q,src);
       const paso = src?.BYTES_PER_ELEMENT || 1;
       q.bytes = typeof src==='number' ? src : largo ? largo*paso : (src?.byteLength || 0)-desde*paso;
     };
@@ -77,14 +86,14 @@ export function recursos() {
     funciones.renderbufferStorageMultisample = a=>reserva(...a);
     // Un recurso inaccesible desde JS no demuestra que el controlador ya liberó la memoria.
     function corte() {
-      const vivos={}, bytes={}, formatos={}, sinRef={};
+      const vivos={}, bytes={}, formatos={}, sinRef={}, salidas=destino?[]:null;
       for (const [k,q] of pendientes) {
-        if (!q.ref.deref()) { pendientes.delete(k); sinRef[q.tipo]=(sinRef[q.tipo]||0)+1; continue; }
+        if (!q.ref.deref()) { if(salidas)salidas.push(destino.salida(q)); pendientes.delete(k); sinRef[q.tipo]=(sinRef[q.tipo]||0)+1; continue; }
         vivos[q.tipo]=(vivos[q.tipo]||0)+1;
         bytes[q.tipo]=(bytes[q.tipo]||0)+q.bytes;
         if (q.formato && !bpp.has(q.formato)) formatos[q.formato]=(formatos[q.formato]||0)+1;
       }
-      return {vivos,bytes,altas:{...altas},bajas:{...bajas},sinRef,formatos};
+      return {vivos,bytes,altas:{...altas},bajas:{...bajas},sinRef,formatos,...(salidas?{salidas}:{})};
     }
     const cuenta={funciones,corte};
     contextos.set(gl,cuenta);

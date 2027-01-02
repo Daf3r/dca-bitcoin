@@ -367,3 +367,320 @@ En cada copia se hicieron dos ciclos completos, con la tele y la misma vista de 
 En los diez controles, un montaje retirado dejaba viva su escena, su renderizador, su lienzo y su contexto. Los motores públicos ya no aparecían. En las cinco intervenciones no quedaba ninguna de las diez referencias tras volver a entrar. **Mientras el 3D permanece apagado** hay una diferencia en Islas. El último puerto conserva enlaces que se sueltan al montar el siguiente. No se atribuye a una tele que nunca apaga el 3D el crecimiento provocado por desmontarlo y montarlo varias veces.
 
 La primera serie se reproduce con los comandos de la segunda prueba de WebGL, cambiando `DIBUJO=reservas` por `DIBUJO=logico` y el último argumento por cada mapa. Para repetir sobre una versión posterior hay que mantener la aplicación, sus paquetes generados y las dependencias en la misma revisión en cada lado. Durante los ensayos en paralelo de este laboratorio se espaciaron las comprobaciones de inicio del servidor local de datos ficticios de 140 a 800 ms antes de la navegación. Los tiempos de los recorridos, sus condiciones de éxito y los archivos del repositorio de pruebas no se cambiaron.
+
+## El relevo entre cinco mapas y la pérdida de contexto tras el PR 305
+
+Se repitieron los dos recorridos en Chromium 161.0.8219.4 con el libro ficticio. Se usaron el original `019ad21a`, la copia compilada con el cierre del 937 y otra vez el original. El recorrido de tele cambia de documento. El de pérdida de contexto ocurre **en la portada y en el mismo documento**. No se mezclan con la visita controlada a la orilla, que descubre otro defecto.
+
+En cada combinación se hizo una vuelta de Valle a Reino, Remiendo, Tortuga, Islas y de regreso al Valle, y se repitió una vez. En los 66 puntos de lectura de las seis series había un solo lienzo activo y el mapa elegido estaba dibujando. Cada visita a otro mapa cargó un documento nuevo. Esta prueba no establece cuánta memoria conserva la caché de navegación.
+
+| Ventana de prueba | Versión | Cambios en tele | Contextos perdidos en portada | Motor de reemplazo conectado en la primera lectura | Con dibujo al final | Avisos de recuperación del contexto antiguo |
+|---|---|---:|---:|---:|---:|---:|
+| 1280 × 720 | Original | 10 | 5 | 5 | 5 | 0 |
+| 1280 × 720 | Cierre | 10 | 5 | 4 | 5 | 0 |
+| 1280 × 720 | Retirada | 10 | 5 | 5 | 5 | 0 |
+| 390 × 844 | Original | 10 | 5 | 4 | 5 | 0 |
+| 390 × 844 | Cierre | 10 | 5 | 4 | 5 | 0 |
+| 390 × 844 | Retirada | 10 | 5 | 5 | 5 | 0 |
+
+Se utilizó `DIBUJO=reservas`, con WebGL por software y escala de prueba 0,5. El cambio de ventana no reproduce el navegador ni la tarjeta del teléfono. Se envían recursos y se cuentan los cuadros, sin rasterizar cada dibujo. Se comprueban lienzo conectado, recursos, eventos y referencias débiles. Para comprobar la imagen se usan otras pruebas.
+
+La sonda llamó a `WEBGL_lose_context.loseContext()` en cada mapa. En los 30 casos se registraron dos altas del renderizador y una baja. El lienzo anterior ya había sido reemplazado en la primera lectura. Se puede comprobar el reemplazo porque la referencia débil al anterior, su contexto, su escena, su motor y su renderizador ya no devolvían objeto. El primer control empieza después de esperar 700 ms y de recoger memoria. En tres tomas del Valle aún no figuraba el motor nuevo como conectado. Ese dato **no es una medición de latencia**.
+
+Se solicitó `restoreContext()` al contexto anterior tras esa lectura. No se observó un solo evento de restauración del anterior. Al volver a medir, las 30 portadas estaban conectadas con recursos de dibujo, sin usar el interruptor manual. Pasaron las comprobaciones de recursos y no se registraron errores de página ni solicitudes HTTP externas. La evidencia describe la sustitución en este ensayo. No demuestra recuperación tras una suspensión física de la tarjeta.
+
+### Cómo repetir el relevo
+
+La [comprobación del relevo](896/sondas/verifica-relevos.mjs) carga la lista de mapas de la referencia indicada por `VILLA_896`. Requiere dos vueltas en tele, una pérdida por mapa, datos del mismo perfil y navegador y la secuencia de reemplazo descrita. Una plataforma que recupere el mismo contexto requeriría revisar sus eventos antes de interpretar la prueba.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for movil in 0 1; do
+  n=0
+  for raiz in ../referencia-305 ../cierre-305 ../referencia-305; do
+    n=$((n+1))
+    salida="$tmp/$movil-$n"
+    VILLA_896="$raiz" TELEFONO="$movil" VUELTAS=2 DIBUJO=reservas \
+      node "$p/relevos.mjs" mapas valle > "$salida-mapas-valle.jsonl" || exit 1
+    for mapa in valle reino remiendo tortuga islas; do
+      VILLA_896="$raiz" TELEFONO="$movil" VUELTAS=1 DIBUJO=reservas \
+        node "$p/relevos.mjs" perdida "$mapa" > "$salida-perdida-$mapa.jsonl" || exit 1
+    done
+  done
+  VILLA_896=../referencia-305 node "$p/verifica-relevos.mjs" \
+    "$tmp/$movil-1" "$tmp/$movil-2" "$tmp/$movil-3" || exit 1
+done
+```
+
+## Diez sesiones con la referencia del 305
+
+Una copia de `019ad21a` y otra con la reutilización del grupo lejano del tren, B6 del documento 939. Se comprobaron los 4 741 archivos de la aplicación y del entorno de prueba por copia. Solo difieren los cinco paquetes compilados de los mapas. Se tomó una sesión de doce horas simuladas por mapa y versión. Cada una empieza a las 17:30, cruza medianoche en el minuto 390 y termina a las 05:30. Son **120 horas simuladas y 250 lecturas**. No son 120 horas de funcionamiento físico ni un ensayo de velocidad de una tarjeta.
+
+Chromium `161.0.8219.4`, rasterización por software, página de 1 280 × 720, lienzo de 640 × 360, nivel 0, datos ficticios y modo tele despierto. Paso de dos segundos en el reloj de cine, con la preparación de WebGL en todos los pasos y dibujo completo en cada corte de media hora. Los 324 752 incrementos del contador de Three incluyen sus pasadas, no equivalen a imágenes presentadas. Hubo un solo renderizador del mapa por sesión, cero pérdidas de contexto, fallos de página o solicitudes externas y cero formatos de memoria sin clasificar. El balance por tipo cerró en cada lectura.
+
+Cada celda contiene **máximo / final**. JS indica el montón de JavaScript después de dos recolecciones. JS, búferes y almacenamiento de texturas están en MiB. La última columna es la mediana de las pendientes tras la tercera hora, en MiB por hora.
+
+| Mapa y versión | JS | Búferes GL | Texturas GL | Geometrías | Texturas | Programas | JS por hora |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Valle A | 63,27 / 63,27 | 129,36 / 93,40 | 270,05 / 254,73 | 532 / 465 | 70 / 61 | 130 / 127 | 0,53 |
+| Valle B6 | 63,33 / 63,33 | 130,15 / 94,52 | 270,05 / 254,73 | 536 / 466 | 70 / 61 | 130 / 127 | 0,53 |
+| Reino A | 72,24 / 72,24 | 188,01 / 154,35 | 272,93 / 255,12 | 660 / 590 | 111 / 103 | 129 / 125 | 0,56 |
+| Reino B6 | 72,51 / 72,51 | 187,28 / 154,54 | 272,93 / 255,12 | 661 / 597 | 111 / 103 | 129 / 125 | 0,56 |
+| Remiendo A | 68,84 / 68,84 | 140,33 / 111,62 | 271,39 / 256,17 | 593 / 539 | 73 / 69 | 159 / 159 | 0,54 |
+| Remiendo B6 | 69,34 / 69,34 | 140,10 / 112,14 | 271,39 / 256,17 | 597 / 548 | 73 / 69 | 160 / 160 | 0,57 |
+| Tortuga A | 76,06 / 76,06 | 142,72 / 111,48 | 276,85 / 259,06 | 626 / 542 | 70 / 69 | 145 / 143 | 0,66 |
+| Tortuga B6 | 76,95 / 76,95 | 142,59 / 111,07 | 276,85 / 259,06 | 624 / 546 | 70 / 69 | 146 / 146 | 0,70 |
+| Islas A | 65,27 / 65,27 | 140,89 / 116,24 | 269,54 / 256,71 | 526 / 471 | 71 / 67 | 131 / 131 | 0,54 |
+| Islas B6 | 64,25 / 64,25 | 140,04 / 115,91 | 274,50 / 256,71 | 516 / 461 | 68 / 66 | 130 / 130 | 0,56 |
+
+Se contrastaron los destinos de la cámara al minuto 1, 2, 3 y luego cada cinco minutos. Cambiaron entre A y B6 en 23 de 147 muestras del Valle, 39 del Reino, 44 de Remiendo, 37 de Tortuga y 54 de Islas. Los cambios de destino pueden estrenar recursos diferentes. **No se puede usar la diferencia entre los finales para adjudicarle un ahorro al tren.** La comparación de trabajo del 939 fija las respuestas y la cámara por separado.
+
+- En las diez sesiones quedó una subida de JS de 0,53 a 0,70 MiB/h. La pendiente de oyentes y temporizadores fue cero. Hay que separar las reservas de la agenda, las visitas y la medición misma antes de extrapolar la subida a otra noche.
+- La mediana de la pendiente de bytes de textura fue cero en los diez casos. Los búferes, las formas y el número de texturas suben en algunos tramos del Reino y la Tortuga. Las reservas pueden cambiar en saltos, incluso con mediana cero. La última parte incluye el amanecer.
+- Las columnas de WebGL expresan capacidad lógica. No incluyen todo el trabajo del sistema, ni indican cuántos bytes de memoria física acaba de liberar el controlador.
+
+Para repetir se necesitan las dos aplicaciones ya compiladas y sus dependencias. `ANTES` apunta a la referencia y `TREN` a esa misma referencia con B6. El [lector de guardias](896/sondas/compara-guardia.mjs) coteja todos los minutos, las 25 muestras y el recuento de reservas, incluidas las que perdieron la referencia de JavaScript. El [resumen](896/sondas/resume.mjs) da los valores y pendientes.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for mapa in valle reino remiendo tortuga islas; do
+  for caso in A B; do
+    raiz=$ANTES
+    if [ "$caso" = B ]; then raiz=$TREN; fi
+    VILLA_896="$raiz" PASO=2000 MINUTOS=720 \
+      node "$p/guardia.mjs" "$mapa" > "$tmp/$mapa-$caso" || exit 1
+  done
+  node "$p/compara-guardia.mjs" "$tmp/$mapa-A" "$tmp/$mapa-B" || exit 1
+  node "$p/resume.mjs" "$tmp/$mapa-A" "$tmp/$mapa-B" || exit 1
+done
+```
+
+En recorridos auxiliares simultáneos el servidor de datos ficticios llegó tarde a un arranque. Se repitió el inventario ordinario con el plazo original. En las pasadas auxiliares de identidad y destino del recurso, las del rótulo y las del muestreo de JS, la espera **antes de abrir la página** usó hasta cien intentos de 800 ms frente a los cien de 140 ms de `segunda_base.mjs`. Se hizo en el lanzador local y se mantuvieron las mismas comprobaciones. Ni la aplicación ni las pruebas del repositorio dependen de ese ajuste. No se midió rapidez de arranque con esas pasadas.
+
+
+### Reino al cerrar el teleférico
+
+Se investigó la subida nocturna fuera de las diez sesiones anteriores. El [inventario](896/sondas/propiedad.mjs) se instala después de abrir la tele. Identifica formas y texturas cuando reciben un oyente de `dispose` y las sigue por referencias débiles. El corte compara lo que queda con los objetos del árbol completo, incluidos los escondidos, las geometrías alternativas de detalle, los materiales, sus uniformes y las texturas de huesos. Una entrada no equivale necesariamente a una reserva de la tarjeta. Puede haber oyentes de otras partes del motor y recursos que ya estaban al abrir. Una forma fuera del árbol puede seguir guardada para el siguiente viaje.
+
+Tres sesiones adicionales de 24 horas, de 17:30 a 17:30. Las columnas con pares indican formas / texturas.
+
+| Sesión | Altas | Bajas explícitas | En la escena al final | Fuera al final | Sin objeto antes de la baja |
+|---|---:|---:|---:|---:|---:|
+| Referencia | 5 416 / 2 097 | 4 857 / 2 016 | 549 / 81 | 10 / 0 | 0 / 0 |
+| B6 | 5 329 / 2 046 | 4 775 / 1 965 | 543 / 81 | 11 / 0 | 0 / 0 |
+| Referencia con [seguimiento de identidades](896/sondas/rastro.mjs) | 5 975 / 2 300 | 5 415 / 2 219 | 550 / 81 | 10 / 0 | 0 / 0 |
+
+En los tres casos quedaron nueve formas fuera a las 22:30. A las 06:00 quedaban cero. A las 06:30 eran 26, 27 y 26 respectivamente. En la sesión con seguimiento las primeras nueve **volvieron a la escena con su identidad original**. Hubo 41 retornos de 26 identidades diferentes a lo largo del día. Una misma forma puede retirarse y regresar varias veces.
+
+Las nueve pertenecen a las dos cabinas con puerta del último viaje. Se observó su recorrido por los hijos 2 y 3 de un grupo con `focos` y `mueve`. `teleferico.js:195–212` coloca allí las cabinas. `ultimo-viaje.js:171,192–197` crea y conserva las piezas huecas y `427–433,474–484` las monta o retira en cada paso. Son siete formas completas y dos variantes de detalle. Contarlas como nueve objetos abandonados daría un diagnóstico equivocado.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for caso in A B R; do
+  raiz=$ANTES
+  if [ "$caso" = B ]; then raiz=$TREN; fi
+  rastro=0
+  if [ "$caso" = R ]; then rastro=1; fi
+  VILLA_896="$raiz" PROPIEDAD_896=1 RASTRO_896="$rastro" PASO=2000 MINUTOS=1440 \
+    node "$p/guardia.mjs" reino > "$tmp/$caso" || exit 1
+done
+node "$p/lee-propiedad.mjs" "$tmp/A" "$tmp/B" "$tmp/R"
+MINUTOS=1440 node "$p/lee-rastro.mjs" "$tmp/R"
+```
+
+### Las dos mañanas del mismo Reino
+
+Se repitió el seguimiento en una sola sesión de 38 horas simuladas. Se obtuvieron 77 cortes de media hora, con dos medianoches y dos amaneceres. El [lector de identidades](896/sondas/lee-rastro.mjs) coteja las retiradas y los regresos con el conjunto de piezas de cada corte. La hora de la tabla es la del primer corte en que se detectó cada situación.
+
+| Observación de la referencia | Formas fuera | De ellas, fuera al menos una hora | Texturas fuera |
+|---|---:|---:|---:|
+| Primera noche, 22:30 | 9 | 0 | 0 |
+| Primera mañana, 06:00 | 0 | 0 | 0 |
+| Primera mañana, 06:30 | 26 | 0 | 0 |
+| Segundo día, 17:30 | 10 | 10 | 0 |
+| Segunda noche, 22:00 | 0 | 0 | 0 |
+| Segunda noche, 22:30 | 11 | 0 | 0 |
+| Segunda mañana, 06:00 | 0 | 0 | 0 |
+| Segunda mañana, 06:30 | 11 | 0 | 1 |
+| Segunda mañana, 07:30 | 11 | 11 | 0 |
+
+Se observaron 46 retornos de 27 identidades. Las nueve de la primera noche volvieron a las 06:00, salieron a las 06:30, volvieron a las 22:00, salieron a las 22:30 y se reconocieron otra vez a las 06:00. Las dos identidades adicionales de la segunda noche apuntaban mediante `userData.entera` a otras dos formas de las mismas cabinas. Cada una conserva 425 posiciones y tiene arreglos de 18 796 bytes frente a 23 020 en su versión completa. Las once piezas observadas fuera al terminar ya habían vuelto al menos una vez. Las cuatro observaciones de una textura fuera fueron aisladas, en cada corte siguiente el recuento volvió a cero. No hubo ninguna desaparición de objetos de este inventario sin una baja explícita. No hay razón para destruir las puertas cuando termina el viaje.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+VILLA_896="$ANTES" PROPIEDAD_896=1 RASTRO_896=1 PASO=2000 MINUTOS=2280 \
+  node "$p/guardia.mjs" reino > "$tmp/dos" &&
+  MINUTOS=2280 node "$p/lee-rastro.mjs" "$tmp/dos"
+```
+
+### Búferes que pierden la referencia sin recibir una baja
+
+En una serie independiente con la referencia de `019ad21a` se siguieron seis horas en cada mapa. Se observaron los objetos que dejó de poder recuperar JavaScript sin que se hubiera registrado la llamada de WebGL para destruirlos. El [observador](896/sondas/destino-gl.mjs) enlaza la carga del arreglo con el atributo en el dibujo. Distingue matriz, color, posición y otros atributos. El [lector](896/sondas/lee-destino.mjs) coteja cada baja implícita con el balance de WebGL. Se repitió Islas con la identificación de matriz y color habilitada. Se conserva esa última pasada para la tabla.
+
+| Mapa | Búferes | Bytes lógicos sumados | Instancias de luz por retirada | Objetos de sombreado sin uso |
+|---|---:|---:|---:|---:|
+| Valle | 0 | 0 | — | 10 |
+| Reino | 8 | 166 288 | 547 | 8 |
+| Remiendo | 12 | 68 560 | 225 | 10 |
+| Tortuga | 8 | 91 200 | 300 | 28 |
+| Islas | 16 | 109 440 | 268 y 92 | 12 |
+
+Qué significa la cuenta de las cinco sesiones.
+
+- De 44 búferes, 40 son atributos de luces. Se retiraron en los intervalos que terminan a los 60, 180, 240 y 300 minutos. Cada ejemplar necesita 64 bytes para su matriz y 12 para su color. Las referencias a los atributos y a sus geometrías ya no estaban vivas al detectarlos.
+- Otros cuatro en Remiendo corresponden a dos pares de normal y coordenadas de textura de planos de cuatro vértices. Suman 160 bytes. No se los carga al alumbrado.
+- Los 68 objetos de sombreado estaban asociados a programas nunca seleccionados mediante `useProgram` y que ya habían recibido `deleteProgram`. En Three r188, `WebGLProgram.js:817,904–905` retira los dos objetos en el primer uso. El cierre de `965–969` elimina el programa. El recuento no indica que queden 68 programas vivos.
+- **435 488 bytes** es la suma de las capacidades de los búferes cuya referencia se perdió durante las cinco sesiones. No es una medida de una fuga ni del consumo simultáneo. El navegador puede recuperarlos. El objetivo del control siguiente es que el motor solicite la liberación explícita en el momento de retirar las luces.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for mapa in valle reino remiendo tortuga islas; do
+  VILLA_896="$ANTES" PASO=2000 MINUTOS=360 DESTINO_GL_896=1 \
+    node "$p/guardia.mjs" "$mapa" > "$tmp/$mapa" || exit 1
+done
+node "$p/lee-destino.mjs" "$tmp"/*
+```
+
+
+### Qué se libera al quitar las luces de una fiesta
+
+`navidad.js:20–39` crea un disco exclusivo y un `InstancedMesh` para dibujar toda una tira de luces. Posición y color de los ejemplares van en los atributos `instanceMatrix` e `instanceColor` de la malla. Los cierres de fiesta de `reino/engalana.js:19`, `remiendo/engalana.js:72`, `tortuga/engalana.js:27` e `islas/fiestas-islas.js:261` liberan la geometría y el material. En Three r188, `WebGLObjects.js:24–36,70–80` libera los atributos de los ejemplares al recibir el evento de la propia malla. Son rutas distintas. `WebGLAttributes.js:163–171` es donde acaba la baja del búfer.
+
+Primero se probó dejando que la tele decidiera a qué hora retirar los adornos. En Islas la primera baja ocurrió en el minuto 46 de una ejecución y en el 45 de otra. En Reino la segunda varió del 165 al 166. El comparador exige la misma secuencia. Se descartaron esos recorridos para la comparación emparejada.
+
+Se repitió con el [observador de luces](896/sondas/luces.mjs) y el mismo calendario en una página nueva por condición. El método normal del motor `ponDia` pide retirar la gala a los minutos 4, 10 y 16 y volverla a poner a los 6, 12 y 18. Se conservan el alumbrado original y la misma forma de dibujarlo. El único cambio de B en la página de prueba consiste en liberar el `InstancedMesh` dueño del disco cuando se retira su geometría. Se rechaza un disco compartido por dos mallas, un atributo compartido o una baja doble.
+
+| Tres retiradas por condición | Búferes que pierden la referencia sin baja, A / B / retirada | Bajas explícitas en B | Bytes lógicos de esos búferes |
+|---|---:|---:|---:|
+| Reino | 6 / 0 / 6 | 6 | 124 716 |
+| Remiendo | 6 / 0 / 6 | 6 | 51 300 |
+| Tortuga | 6 / 0 / 6 | 6 | 68 400 |
+| Islas | 12 / 0 / 12 | 12 | 82 080 |
+
+En los doce montajes se cotejaron las cantidades y los minutos de entrada y salida. La intervención pidió la baja de los **30 búferes** junto con su disco. Al retirarla reaparecieron las 30 bajas implícitas. Los 326 496 bytes de las doce retiradas de B ya acababan perdiendo su referencia en el original. La prueba permite adelantar la petición de liberación, no demostrar una reducción de ese tamaño en la memoria residente. No se midió una ganancia de tiempo ni se usó esta intervención para hacer una comparación de imagen. Queda como recomendación de mantenimiento de baja prioridad. Si se lleva al producto conviene actuar al quitar el grupo definitivo y comprobar que la malla sea exclusiva. No se propone liberar un atributo todavía compartido ni modificar cómo se ven las lámparas.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for mapa in reino remiendo tortuga islas; do
+  for tipo in A B V; do
+    modo=A
+    if [ "$tipo" = B ]; then modo=B; fi
+    VILLA_896="$ANTES" DESTINO_GL_896=1 LUCES_896="$modo" LUCES_FIJAS_896=1 \
+      MINUTOS=30 PASO=2000 node "$p/guardia.mjs" "$mapa" > "$tmp/$mapa-$tipo" || exit 1
+  done
+  MINUTOS=30 node "$p/compara-luces.mjs" "$tmp/$mapa-A" "$tmp/$mapa-B" "$tmp/$mapa-V" || exit 1
+done
+```
+
+Para observar el horario elegido por la tele se omite `LUCES_FIJAS_896` y se usan 180 minutos en ambos comandos. Si el horario difiere, la [comprobación](896/sondas/compara-luces.mjs) rechaza la pareja.
+
+
+### Los otros cuatro búferes de Remiendo
+
+Se repitió el rastreo con el tamaño y el color del objeto en el registro. El plano tenía 0,0075 × 6, material básico transparente, color `#1f9a72` y orden 79. En `letras-cielo.js:140–154` cuelga de él un letrero. Los dos hilos tienen una sola geometría y un solo material. `remiendo/aire-viva.js:3` pide ese acabado y `tele-ideas.js:225` llama al cierre. `letras-cielo.js:185` quita la textura, la hoja y los puntos, pero deja las dos sujeciones sin baja.
+
+Se aisló el rótulo en un lienzo real de WebGL 2 con el mismo motor durante ocho entradas y salidas. Se dibujó la escena vacía después de cada cierre. Para el ensayo se liberó una vez la geometría y el material que comparten las dos cuerdas. Se repitió con el original y con el cambio retirado.
+
+| Resultado al octavo cierre | Original | Liberar una vez | Retirada |
+|---|---:|---:|---:|
+| Geometrías de más en el contador de Three | 8 | 0 | 8 |
+| Programas de más en el motor | 1 | 0 | 1 |
+| Búferes sin baja explícita | 32 | 0 | 32 |
+| Objetos de matriz de vértices sin baja explícita | 8 | 0 | 8 |
+
+El programa se comparte desde la primera aparición. Se acumula una geometría por cierre. Los cuatro búferes de la sesión larga de arriba son solo aquellos cuya referencia débil se perdió **durante esa sesión**. En la prueba aislada se cuentan todas las creaciones menos todas las bajas de WebGL. Son contadores distintos. Los cuatro mapas sin tela terminaron cada vuelta en su estado inicial.
+
+Las dos revisiones `019ad21a` y `541b44cc` dieron el mismo resultado. En cada una se compararon 80 pares de la misma pose al reabrir, entre los cinco mapas y los dos tamaños. No cambió ningún píxel. Al esconder solo las cuerdas para comprobar que eran visibles cambiaron 771 píxeles en horizontal y 808 en vertical. El [experimento C5 del 937](https://github.com/Daf3r/dca-bitcoin/blob/codex/valle-preparado/docs/campamentos/937-lo-que-aparece-en-la-plaza.md) incluye la reproducción, la prueba que falla antes del arreglo y el parche aislado. Es un defecto de cierre. Las cifras no miden el consumo físico ni una ganancia de cuadros por segundo.
+
+### El rótulo en la propia tele
+
+Se confirmó con el flujo normal de la app en Remiendo, sin llamar al letrero desde la prueba. Se verificaron 4 741 archivos por copia. Solo variaron los cinco paquetes diferidos de `tele-viva` obtenidos con `node compilar.mjs --app` en la copia con C5. Los originales corresponden a `019ad21a`. Se usó el libro ficticio en tres sesiones de 150 minutos simulados del 12 de diciembre, de 17:30 a 20:00, paso de dos segundos. Como en las otras guardias, se preparan los envíos de WebGL y se completa el dibujo en cada corte de media hora.
+
+[El observador de las cuerdas](896/sondas/cuerdas.mjs) identifica el plano al dibujarlo, comprueba que haya dos mallas con la misma forma y material, escucha la retirada del grupo y los cierres de sus recursos y asocia los cuatro arreglos con sus propios búferes. No retiene las mallas. Se observó una aparición en la vista `envivo` por sesión y una duración de 184 segundos hasta retirar el grupo.
+
+| Programa de Remiendo | Primer dibujo detectado | Retirada del grupo | Bajas de forma / material | Bajas explícitas de sus cuatro búferes |
+|---|---|---|---:|---:|
+| Original | 18:58:38 | 19:01:42 | 0 / 0 | 0 |
+| C5 | 18:59:02 | 19:02:06 | 1 / 1 | 4 |
+| Original de nuevo | 18:58:38 | 19:01:42 | 0 / 0 | 0 |
+
+En la copia con C5 **las seis bajas llegaron en el mismo paso que la retirada del grupo**. El índice, las posiciones, las normales y las coordenadas de textura suman 12 + 48 + 48 + 32 bytes por aparición. En los dos controles se perdió la referencia a los dos últimos búferes sin haber pedido su baja, detectada en el corte de las 19:30. Son los mismos dos atributos encontrados al investigar las luces. La diferencia de 24 segundos en el inicio de la emisión impide interpretar como efecto del parche la diferencia de cuadros o memoria global entre sesiones. El contraste es del mismo objeto entre su entrada y su retirada en cada sesión. La imagen se comprobó por separado con el reloj fijo.
+
+`ANTES` y `HILOS` son copias compiladas de la misma referencia. Solo la segunda lleva el [parche del rótulo](https://github.com/Daf3r/dca-bitcoin/blob/codex/valle-preparado/docs/campamentos/937/sondas/hilos.patch). El [comparador de la tele](896/sondas/compara-cuerdas.mjs) comprueba las bajas y el tiempo de vida. Rechazó también los tres controles negativos obtenidos cambiando de sitio las versiones o quitando la intervención.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+for caso in A B V; do
+  raiz=$ANTES
+  if [ "$caso" = B ]; then raiz=$HILOS; fi
+  VILLA_896="$raiz" PASO=2000 MINUTOS=150 DESTINO_GL_896=1 HILOS_896=1 \
+    node "$p/guardia.mjs" remiendo > "$tmp/$caso" || exit 1
+done
+node "$p/compara-cuerdas.mjs" "$tmp/A" "$tmp/B" "$tmp/V"
+```
+
+## Qué queda de los recorridos de la familia en el JS
+
+A las diez sesiones de la referencia del 305 se añadieron perfiles independientes. En el Valle y en Tortuga se muestrearon las asignaciones del hilo de la página durante doce horas simuladas de tele. Se empezó después de abrir el mapa con el reloj de la prueba. Cada media hora se pidió dos veces la recolección de basura y se leyó el tamaño del montón de V8. A cada hora se extrajo también una muestra de las reservas nuevas que seguían vivas.
+
+[El observador](896/sondas/reservas-js.mjs) usa `HeapProfiler.startSampling` de Chromium, intervalo medio de 32 768 bytes, sin incluir lo ya recuperado. El [lector](896/sondas/lee-reservas.mjs) agrupa por la primera ubicación local, comprueba los totales y compara las horas 3 y 12. Se guardan los nombres de los archivos JS, línea y columna, sin URL, argumentos ni contenido de los objetos. En el [control local](896/sondas/prueba-reservas.mjs) se añadió un arreglo temporal de 165 000 objetos. La señal asignada a ese archivo pasó de cero a 3 938 008 bytes y volvió a cero al soltar el arreglo. La cifra exacta cambia con el muestreo.
+
+| Hora desde la apertura | Valle, JS en MiB | Valle, estimación de reservas nuevas vivas en MiB | Tortuga, JS en MiB | Tortuga, estimación en MiB |
+|---|---:|---:|---:|---:|
+| 0 | 46,91 | 0,06 | 48,64 | 0,06 |
+| 3 | 57,29 | 6,53 | 67,70 | 11,50 |
+| 6 | 60,12 | 8,32 | 71,96 | 15,83 |
+| 7 | 62,06 | 11,42 | 73,85 | 18,63 |
+| 10 | 62,48 | 11,33 | 74,94 | 19,13 |
+| 12 | 63,46 | 11,92 | 77,02 | 20,37 |
+
+El muestreo termina con 360 y 617 observaciones respectivamente. No se pueden sumar las dos columnas de cada mapa. La estimación corresponde a una parte del JS, varía con el azar y no describe el hilo auxiliar, los arreglos externos ni WebGL. Las horas 6 y 7 abarcan el paso de las 23:30 a las 00:30. En ambos tramos aparecen recorridos de una nueva fecha.
+
+| Origen en `019ad21a` | Ubicación en el paquete del Valle | Ubicación en el paquete de Tortuga | Aumento estimado de la hora 3 a la 12 en bytes, Valle / Tortuga |
+|---|---|---|---:|
+| `camina.js:205–209`, suavizar el paseo y calcular sus distancias | `valle-3d.js`, línea 68, columnas 1 024 156 y 1 024 200 | `valle-3d-tortuga.js`, línea 68, columnas 1 247 584 y 1 247 628 | 1 744 224 / 2 955 212 |
+| `juntos-plan.js:34–36`, posiciones de los hermanos a lo largo de la ruta | `valle-3d-los-juegos.js`, línea 1, columna 36 886 | `valle-3d-los-juegos-tortuga.js`, línea 1, columna 40 106 | 557 584 / 360 752 |
+
+Estos puntos identifican dónde se construyeron los datos. La pila de llamadas de una asignación no permite saber qué referencia los mantiene vivos. Por eso se hizo un segundo control sobre el almacén de planes, al acabar el recorrido, sin cambiar la imagen ni el reloj.
+
+
+### Retirada de planes en el último cuadro
+
+Se repitieron ambos recorridos con el observador de la agenda. Se pidieron dos recogidas de basura sin tocar el límite de seis y otras dos tras dejar la última entrada del almacén. En esa retirada de diagnóstico el [control](896/sondas/cierra-agenda.mjs) exige que no avancen el reloj ni el número de cuadros, que no se cree un plan adicional y que coincidan las geometrías, texturas, programas y bytes de WebGL.
+
+| Lectura al final de la sesión | Valle | Tortuga |
+|---|---:|---:|
+| Planes creados durante el seguimiento | 20 | 21 |
+| Entradas antes / después | 6 / 1 | 6 / 1 |
+| Planes vivos antes / después | 6 / 2 | 6 / 1 |
+| JS a las doce horas, MiB | 63,58 | 75,97 |
+| Control sin retirar entradas, MiB | 63,58 | 75,98 |
+| Tras dejar una entrada, MiB | 62,15 | 75,81 |
+| Diferencia sin redondear, bytes | 1 505 108 | 170 472 |
+| Reservas muestreadas antes / después, MiB | 12,33 / 10,58 | 21,42 / 21,36 |
+
+Al conservar solo la última entrada, **el JS bajó 1,44 MiB en el Valle y 0,16 en Tortuga**, calculado antes de redondear. En el Valle las dos ubicaciones de `paseo` aportan juntas 1 299 008 bytes de las reservas muestreadas que desaparecen. En Tortuga no se detectó una reducción de ese tipo en `paseo`. Puede haber trayectorias alcanzables desde otros objetos. El observador solo tiene referencias débiles a los planes. Una entrada del almacén y dos planes vivos son compatibles si otra parte del motor usa el segundo.
+
+En ambos casos el almacén ya tenía seis entradas al cumplirse dos horas. Los datos impiden atribuirle por sí solo el aumento de memoria de toda la noche y tampoco prueban una fuga en `paseo`. El contraste de las ocho medianoches produjo un valor mayor en otro recorrido. No se puede multiplicar ese resultado por noches de uso. **Se conserva la agenda de seis entradas.** Reducirla durante el uso podría obligar a rehacer recorridos justo cuando cambia una escena.
+
+```sh
+p=docs/campamentos/896/sondas
+tmp=$(mktemp -d)
+node "$p/prueba-reservas.mjs" || exit 1
+for mapa in valle tortuga; do
+  for agenda in 0 1; do
+    VILLA_896="$ANTES" MUESTRA_JS_896=1 AGENDA_JS_896="$agenda" PASO=2000 MINUTOS=720 \
+      node "$p/guardia.mjs" "$mapa" > "$tmp/$mapa-$agenda" || exit 1
+  done
+  node "$p/lee-reservas.mjs" "$tmp/$mapa-0" "$tmp/$mapa-1" || exit 1
+done
+```
+
+Las cifras anteriores corresponden a sesiones independientes dentro de Chromium 161.0.8219.4 con el mismo libro de prueba. El reloj simulado, WebGL por software, las recolecciones forzadas y la instrumentación alteran el tiempo. No se usaron para estimar los cuadros por segundo, la temperatura o la memoria del iPhone.
