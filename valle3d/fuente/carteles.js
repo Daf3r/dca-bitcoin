@@ -39,6 +39,12 @@ function escribe(k, texto, x, y, tam, peso, letra, color, cabe) {
 const FRAUNCES = 'Fraunces, "Fraunces reserva", serif', BRICOLAGE = 'Bricolage, "Bricolage reserva", sans-serif';
 let OBRA;
 
+/** La madera se comparte hasta cerrar el mapa, incluso si ya se retiró el último cartel. */
+export function sueltaCarteles() {
+  OBRA?.dispose();
+  for (const g of Object.values(obras)) g.dispose();
+}
+
 /**
  * @param {{ nombre: string, cifra: string, abajo: string, reverso?: [string, string, string], hecho?: boolean }} q
  * @param {{ px?: number }} [op] `px`: puntos por metro de tabla

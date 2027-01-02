@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Segundos para repartir las expediciones: la mediana de tres corridas completas del CI, el 29 de diciembre. De una máquina a otra, una misma prueba puede tardar el doble. */
 const REPARTIDAS = {
+  cierre_del_valle: 5,
   entrada_mirador: 24, rotulo_se_va: 5, arrancan_los_mapas: 35, la_cena_no_asoma: 60,
   // Los dos calendarios en 3D se reparten también: entre los cálculos se estorbaban.
   los_cinco_juntos: 149, 'los_cinco_juntos MUNDO=tortuga': 90, los_diez_reino: 72, 'los_diez_reino MUNDO=tortuga': 70,

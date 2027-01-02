@@ -7,7 +7,7 @@ import { animal } from './animales.js';
 import { barrido, brillo, halos } from './camino.js';
 import { EPOCA } from './epoca.js';
 import { formaBuzon } from './buzon.js';
-import { banderin, cartel } from './carteles.js';
+import { banderin, cartel, sueltaCarteles } from './carteles.js';
 import { detenido } from './detenido.js';
 import { CAMPO } from './orilla-campo.js';
 import { LUGARES } from './orilla-lugares.js';
@@ -169,6 +169,8 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
   function contexto(q, O) {
     const m = new Modelo(), v = new Modelo(), h = new Modelo(), y = (x, z) => suelo(q.x + x, z);
     return {
+      /** Materiales de varios lugares. Se sueltan juntos al cerrar la orilla. */
+      compartidos: materiales(),
       m, v, h, y, az: semilla(q.azar), H: alto(q.x), G: O, nav, w: q.w, AGUA, senda: (x) => senda(q.x + x), piso: (x) => piso(q.x + x), chorro: materiales().chorro, obra: materiales().obra, hojas: materiales().hojas, brilla: materiales().luz, agua: materiales().agua,
       hal: (...a) => q.halos.push(a), lamp: (...a) => q.lamparas.push(a), extra: (o) => { O.add(o); return o; }, en: (o, f) => m.en(o, () => v.en(o, () => h.en(o, f))),
       luces: (pts, cae, cada, k) => luces(m, v, pts, cae, cada, k),
@@ -672,6 +674,7 @@ export function orilla({ ligero = false, foto = false, alQuitar } = {}) {
       if (obraEn) tira(obraEn.q);
       ponBanderines([]);
       junta();
+      sueltaCarteles();
       for (const m of Object.values(MAT ?? {})) m.dispose(); // (812) son de todos los valles: sin esto recuerdan el motor que los pintó
     },
   };

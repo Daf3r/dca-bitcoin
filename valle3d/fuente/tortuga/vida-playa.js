@@ -200,6 +200,11 @@ function quieto(dentro) {
 }
 let G = null;
 /** El grupo, todavía vacío: el pueblo se arma antes que el suelo. */
-export const vidaDePlaya = () => (G = new T.Group());
+export function vidaDePlaya() {
+  const playa = G = new T.Group();
+  // Un cierre tardío no debe soltar el suelo de la playa siguiente.
+  playa.userData.suelta = () => { if (G === playa) G = suelo = null; };
+  return playa;
+}
 /** Ya con el suelo: `alto(x, z)`, lo alto de su malla. */
 export function llenaLaPlaya(alto) { if (!G || G.children.length) return; suelo = alto; G.add(quieto(true), soloSinMesa(quieto(false)), tortuguitas(), cangrejos()); }
