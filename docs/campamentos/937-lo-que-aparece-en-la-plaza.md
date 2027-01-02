@@ -393,3 +393,82 @@ done
 ```
 
 `ANTES` es la referencia de `019ad21a`. `CIERRE` es el árbol de fuentes con solo [el parche de cierre](937/sondas/cierre.patch). Se necesitan las dependencias del 932.
+
+
+## C5 · Las dos cuerdas de un rótulo de Remiendo
+
+La tele retira el dibujo completo de la escena y aun así sube el contador de geometrías. La pista apareció al seguir las bajas de los adornos. Dos atributos en Remiendo tenían cuatro vértices, color `#1f9a72`, orden de dibujo 79 y tamaño 0,0075 × 6. Es la pieza con la que se cuelga el rótulo de tela. Se comprobó por separado del problema de la orilla y del alumbrado.
+
+- `remiendo/aire-viva.js:3` activa la tela. `letras-cielo.js:140–154` crea una malla y un duplicado que comparten la geometría y el material. Los otros cuatro mapas no usan cuerdas en este dibujo.
+- `tele-ideas.js:215–225` pide destruir el letrero al terminar. `letras-cielo.js:185` elimina la textura, la hoja y los puntos. Falta cerrar el par de recursos de las cuerdas.
+- [El cambio que se ensayó](937/sondas/hilos.patch) añade una sola de las dos mallas a la lista de recursos propios. Su forma y su material se liberan juntos una vez al retirar el cartel. El parche se conserva como archivo de prueba. No se modificó el código de la tele.
+
+### Ocho entradas y salidas en el mismo lienzo
+
+Se hicieron tres montajes independientes por mapa y tamaño. Primero el original, después solo C5 y al final el original de nuevo. Cada montaje crea, dibuja y destruye el rótulo ocho veces con el mismo motor. Se vuelve a dibujar la escena vacía, se lee el balance y se piden dos recolecciones de basura entre vueltas. Se compara la huella de todos los píxeles RGBA de la misma pose al volver a abrir. El control de retirada debe devolver el registro entero del original.
+
+| Cambio respecto al inicio después de ocho cierres en Remiendo | Original | C5 | Retirada |
+|---|---:|---:|---:|
+| Geometrías en el contador de Three | +8 | 0 | +8 |
+| Texturas en el contador de Three | 0 | 0 | 0 |
+| Programas enlazados en el motor | +1 | 0 | +1 |
+| Búferes creados menos bajas explícitas | +32 | 0 | +32 |
+| Objetos de matriz de vértices creados menos bajas explícitas | +8 | 0 | +8 |
+| Eventos de cierre de la geometría y el material de los hilos | 0 y 0 | 8 y 8 | 0 y 0 |
+
+Se repitió sobre `019ad21a` y `541b44cc`, Chromium 161.0.8219.4 y WebGL por software. En cada revisión se ejecutaron 30 montajes. El control estricto falló exactamente en los cuatro casos previstos, el original y la retirada en Remiendo a los dos tamaños. C5 devolvió los contadores al inicio en cada vuelta. Los otros cuatro mapas volvían al inicio en las tres condiciones. El programa pendiente es uno desde el primer uso. Solo la geometría, los búferes y las matrices suben en cada repetición. Las altas menos bajas de WebGL no permiten saber cuánta memoria física retuvo el controlador.
+
+Por revisión se compararon 80 pares de imagen, **31 406 400 píxeles y cero diferencias**, con las mismas llamadas y triángulos. Es una pose repetida para verificar la reapertura. Se ocultaron únicamente las cuerdas durante un dibujo de control en Remiendo. Cambiaron 771 píxeles a 960 × 475 y 808 a 390 × 844. Al mostrarlas se recuperó la huella original. Así se comprueba que el rótulo y sus dos sujeciones realmente estaban en pantalla. No se midió un cambio de velocidad en el equipo del dueño.
+
+### Reproducción de C5
+
+Usar árboles desechables con las dependencias del 932. `ANTES` y `HILOS` apuntan a copias limpias del mismo commit. En la segunda se aplica únicamente `git apply` con la ruta absoluta de `937/sondas/hilos.patch`. Los dos scripts se ejecutan desde la rama de las sondas. [La primera prueba](937/sondas/hilos.mjs) escribe el registro antes de exigir el cierre. El [comparador](937/sondas/compara-hilos.mjs) verifica el defecto y su retirada, además de rechazar un cartel sin cuerdas visibles en Remiendo.
+
+```sh
+p=docs/campamentos/937/sondas
+tmp=$(mktemp -d)
+for mapa in valle reino remiendo tortuga islas; do
+  for perfil in pc telefono; do
+    salida="$tmp/$mapa-$perfil"
+    for caso in A B V; do
+      raiz=$ANTES
+      if [ "$caso" = B ]; then raiz=$HILOS; fi
+      rc=0
+      VILLA_937="$raiz" VUELTAS_937=8 EXIGE_CIERRE_937=1 \
+        node "$p/hilos.mjs" "$mapa" "$perfil" > "$salida-$caso" 2> "$salida-$caso.err" || rc=$?
+      if [ "$mapa" = remiendo ] && [ "$caso" != B ]; then
+        test "$rc" = 1 && grep -q 'Queda una geometría' "$salida-$caso.err" || exit 1
+      else
+        test "$rc" = 0 || exit 1
+      fi
+    done
+    node "$p/compara-hilos.mjs" "$salida-A" "$salida-B" "$salida-V" || exit 1
+  done
+done
+```
+
+
+### Peso del cierre del rótulo
+
+Se compiló por separado cada árbol de prueba mediante `node compilar.mjs --app` desde `valle3d`, con Node 22.24.0. La referencia de `019ad21a` reprodujo las 77 huellas de los archivos de mapas y binarios. Las dos referencias y sus dos variantes de las cuerdas pasaron `node tests/la_malla.mjs` desde la raíz, sin cambiar topes. Los binarios de Reino y Remiendo siguieron siendo idénticos.
+
+| Bytes comprimidos que añade C5 en el módulo de tele de cada mapa | Valle | Reino | Remiendo | Tortuga | Islas |
+|---|---:|---:|---:|---:|---:|
+| `019ad21a` | 22 | 20 | 18 | 21 | 26 |
+| `541b44cc` | 39 | 10 | 26 | 22 | 16 |
+
+Son diferencias de gzip, una por archivo. No hay que sumar los cinco para abrir un solo mapa. En cada revisión solo cambiaron los cinco módulos `valle-3d-tele-viva*.js`, que comparten el constructor del rótulo. **El aumento del paquete inicial fue cero** en todos los mapas. Los módulos se generaron en copias de laboratorio y no se subieron.
+
+
+### C5 en la emisión de la tele
+
+Se confirmó el cierre del rótulo en tres sesiones de 150 minutos simulados dentro de la aplicación de `019ad21a`. La tele eligió la escena y la retiró a los 184 segundos en las tres. Solo la copia compilada con C5 liberó la geometría, el material y los cuatro búferes de las sujeciones en el mismo paso en que se retiró el grupo. La vuelta al original recuperó el defecto. En las sesiones de control los dos atributos que perdieron la referencia sin una baja explícita fueron la normal y las coordenadas de textura.
+
+La escena comenzó 24 segundos más tarde en una de las sesiones. Se contrastan los eventos propios del letrero, sin inferir ahorro de memoria de toda la jornada ni tiempo de dibujo. Se puede seguir la [prueba del 896](https://github.com/Daf3r/dca-bitcoin/blob/cc190d9f0f5e4efbdfa8f0229f058513b9f90da4/docs/campamentos/896-doce-horas-de-tele.md#el-rótulo-en-la-propia-tele) con los dos árboles compilados. El cambio queda independiente de los demás ensayos de preparación.
+
+
+### Compatibilidad del cierre de la orilla
+
+En `541b44cc` se aplicó solamente `cierre.patch` a la segunda copia. Se repitió la prueba de [volver a abrir sin descargar el módulo](#reabrir-sin-descargar-el-módulo) sobre los cinco mapas y los dos perfiles. Quedan 80 pares de imagen en 40 montajes, **31 406 400 píxeles y ninguna diferencia**. También coincidieron llamadas y triángulos de cada pareja. Hubo 6 220 solicitudes y 6 200 respuestas del ayudante antes de cerrar. Esta comprobación protege el dibujo de las dos aperturas en esa versión. Las cuentas de memoria de la orilla siguen identificadas con `019ad21a`.
+
+Tras `node compilar.mjs --app` desde `valle3d` con Node 22.24.0 pasaron los topes de `tests/la_malla.mjs`. El cambio en bytes gzip del paquete inicial al comparar con esa misma revisión fue +20 en Valle, +16 en Reino, −13 en Remiendo, +141 en Tortuga y +61 en Islas. Solo cambió además la orilla diferida de Tortuga, +3 bytes. Las Islas con tripulación, fiestas y obras quedaron en 118,8 KB sobre el Valle. No se cambió la integración de la rama.

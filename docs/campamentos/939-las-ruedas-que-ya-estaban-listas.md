@@ -387,3 +387,44 @@ Los valores finales son **referencia / B6**. Las tres primeras medidas de memori
 | Islas | 54 | 65,27 / 64,25 | 116,24 / 115,91 | 256,71 / 256,71 | 471 / 461 | 67 / 66 |
 
 En ambos grupos la memoria de JavaScript después de recoger basura sigue al alza, con una pendiente de 0,53 a 0,70 MiB por hora tras la tercera hora. No se demuestra que B6 la cambie. Hay 197 discrepancias de destinos en 735 comparaciones. El recuento de bytes de la prueba controlada mide trabajo evitado durante la apertura. No es memoria que quede libre toda la noche ni predice los cuadros por segundo en Brave.
+
+
+### Prueba de compatibilidad sobre otra revisión de main
+
+Se mantuvo una sola integración de `main`. Después se consultó [`541b44cc`](https://github.com/Daf3r/dca-bitcoin/commit/541b44cc347c03ab8bc44524b4f8f3cb92fdbaac), 77 commits por delante de `019ad21a`. Los ensayos de compatibilidad se hicieron en copias aisladas de los archivos que usa la prueba, sin cambiar la base de esta rama ni regenerar los paquetes de la aplicación. Se comprobaron 1 267 huellas por árbol. Las 91 entradas nuevas o modificadas con respecto al conjunto anterior se verificaron con la huella de GitHub. La copia del tren difiere en `una-pieza.js`. La de cierre difiere solamente en los cinco archivos del parche del 937.
+
+Se repitió la serie de quince aperturas controladas, con `ORIGEN_939=fijo` y `COLA_939=1`. Para esta vuelta, `ANTES` y `DESPUES` se preparan ambos desde `541b44cc`. Se conserva el procedimiento del apartado de cinco mapas.
+
+- La referencia de esta revisión envió **639 243 524 bytes** y B6, **588 091 004**. La resta vuelve a dar **51 152 520 bytes**, con los mismos ahorros por mapa que antes. Son reservas y cargas de búferes solicitadas durante el recorrido, no tamaño de descarga.
+- Las cuatro reutilizaciones por mapa, las 507 respuestas por condición, la igualdad de llamadas y triángulos en cada cuadro de cada pareja y el regreso exacto al control se comprobaron de nuevo.
+- Al cambiar de revisión hay un programa menos en cada mapa y 7 500 bytes más de envíos en Islas. El máximo de triángulos de Islas pasó de 3 077 554 a 3 077 634. Estas diferencias existen ya en el control. No se le atribuyen a B6.
+- Esta prueba usa fuentes y un reloj de laboratorio. El archivo de comparación para Brave continúa identificado con la referencia de `019ad21a`. No se extrapola una mejora de tiempo entre revisiones.
+
+
+### Peso de B6 en la segunda revisión
+
+En una copia desechable se compilaron los árboles por separado, con Node 22.24.0 y el mismo comando de la sección de descarga. Se verificó que entre las dos revisiones no cambiaron `compilar.mjs`, `aprieta.mjs`, `cuece.mjs` ni `tests/la_malla.mjs`. Se usó el `mundos.mjs` de cada revisión. Pasó la prueba de peso en los dos árboles de `541b44cc` y al comparar los 80 archivos resultantes entre sí solo cambiaron los cinco paquetes de mapa. Las cifras se refieren a la descarga inicial comprimida, incluido el binario propio cuando corresponde.
+
+| Mapa | Referencia en bytes | B6 en bytes | Aumento en bytes | KB sobre el Valle con B6 | Tope en KB |
+|---|---:|---:|---:|---:|---:|
+| Valle | 871 835 | 872 089 | 254 | — | — |
+| Reino | 1 034 285 | 1 034 505 | 220 | 158,6 | 168 |
+| Remiendo | 993 422 | 993 630 | 208 | 118,7 | 120 |
+| Tortuga | 983 049 | 983 241 | 192 | 108,5 | 120 |
+| Islas | 934 636 | 934 845 | 209 | 118,7 | 120 |
+
+En Islas, `la_malla` da 61,3 KB solo por el mapa y 118,7 KB al añadir tripulación, fiestas y obras. La prueba de compatibilidad no incorpora otro cambio de base a la rama.
+
+
+### Segunda comparación de las imágenes
+
+Con `541b44cc` se repitieron también la portada y la cámara de la estación. En los cinco mapas se usaron los mismos dos perfiles, el mismo origen del reloj y los mismos recorridos de cámara. Los mandatos son los de los apartados de imágenes con el ayudante activo y de aportación de las ruedas. En esta repetición los dos árboles de entrada parten de la misma revisión posterior.
+
+| Recorrido | Montajes | Solicitudes y respuestas antes de cerrar | Pares | Píxeles | Píxeles diferentes |
+|---|---:|---:|---:|---:|---:|
+| Portada y primeros usos de los cuatro coches | 20 | 2 090 / 2 090 | 120 | 47 109 600 | 0 |
+| Estación y comprobación de las ruedas | 40 | 3 432 / 3 400 | 50 | 19 629 000 | 0 |
+
+En cada pareja coinciden también las llamadas y los triángulos. Se comprobó el estreno en los cuadros 41, 56, 71 y 86. Los diez controles de visibilidad de la estación cambiaron entre 4 818 y 12 509 píxeles al descartar únicamente el grupo lejano de las ruedas. Al volver a pintarlo se recuperó la imagen original. Se incluyen los montajes de control en las cuentas del ayudante. Los descartes intencionados se usan para validar la cámara y están fuera de la suma de pares iguales.
+
+Sumados los 80 pares de [la reapertura de la orilla](937-lo-que-aparece-en-la-plaza.md#compatibilidad-del-cierre-de-la-orilla), la revisión posterior acumula **250 pares y 98 145 000 píxeles iguales**. Son ensayos de dos propuestas independientes. No se han combinado sus parches. La repetición aislada del rótulo de tela se cuenta aparte.
