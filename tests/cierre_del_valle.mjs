@@ -89,6 +89,25 @@ try {
     return cuentas;
   });
   assert.deepEqual(salidas, [[1, 1, 1, 1], [1, 1, 1, 1]], 'Hay que retirar la tela, las dos tablas y su material una vez en cada cierre');
+
+  await carga(p, 'remiendo', "export { letras } from './letras-cielo.js';");
+  const retiros = await p.evaluate(() => {
+    const vueltas = [];
+    for (let i = 0; i < 2; i++) {
+      const cartel = window.escena.letras('Una vuelta por el prado', 'Lunes', { value: 475 });
+      const hilos = [];
+      cartel.traverse((o) => { if (o.isMesh && o.renderOrder === 79) hilos.push(o); });
+      if (hilos.length !== 2) throw Error('Faltan los dos hilos del cartel');
+      const [a, b] = hilos, bajas = [0, 0];
+      if (a.geometry !== b.geometry || a.material !== b.material) throw Error('Los hilos dejaron de compartir recursos');
+      a.geometry.addEventListener('dispose', () => bajas[0]++);
+      a.material.addEventListener('dispose', () => bajas[1]++);
+      cartel.destruye();
+      vueltas.push(bajas);
+    }
+    return vueltas;
+  });
+  assert.deepEqual(retiros, [[1, 1], [1, 1]], 'Cada cartel debe liberar una vez la geometría y el material de sus dos hilos');
 } finally { await navegador.close(); }
-console.log('937 · Cierre de la playa y de la orilla, también con una descarga pendiente');
+console.log('937 · Cierre de la playa y de la orilla, descarga pendiente e hilos del cartel');
 
